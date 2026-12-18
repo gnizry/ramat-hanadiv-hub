@@ -29,3 +29,18 @@ python3 -m http.server 8000
 ## אירוח
 כל הנתיבים יחסיים, ואין תלות ב-GitHub Pages או ב-Actions. מעלים את התיקייה כמות שהיא לכל שרת סטטי
 (שרת רמת הנדיב, Netlify, Cloudflare Pages ועוד). אין בקוד מפתחות או סודות.
+
+## פרסום (Deploy)
+
+האתר סטטי לגמרי: אין build ואין שרת. מעלים את תוכן התיקייה כמות שהוא (נתיבים יחסיים, עובד גם מתיקייה משנית).
+
+**Cloudflare Pages** (מומלץ, חינם): Workers & Pages → Create → Pages → Connect to Git → בוחרים את הריפו והענף `main`.
+Build command: ריק. Build output directory: `/` (שורש). אחרי ה-Deploy מקבלים כתובת `*.pages.dev`, ובהגדרות Custom domains מחברים דומיין (למשל `maps.ramat-hanadiv.org.il`).
+
+**Netlify** (חינם): Add new site → Import from Git → הריפו והענף `main`. Build command ריק, Publish directory `.`.
+
+**GitHub Pages**: Settings → Pages → Deploy from a branch → `main` / `(root)`.
+
+**שרת רגיל** (IIS / Apache / Nginx): מעתיקים את כל הקבצים לתיקיית האתר. אין דרישות נוספות.
+
+לפני עלייה לאוויר: להעתיק את תמונת הרקע של דף הבית (`home.heroImage` ב-`config/site.json`) לתיקיית הריפו ולהצביע אליה בנתיב יחסי. אם מוסיפים API key של Esri, מגדירים בו את הדומיין הסופי (בלי לשמור את המפתח בקוד).
