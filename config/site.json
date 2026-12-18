@@ -35,7 +35,8 @@
     "scene": {
       "tilt": 45,
       "ground": "world-elevation",
-      "exaggeration": 2
+      "exaggeration": 2,
+      "openScaleFactor": 1.8
     },
     "defaultMode": "3d"
   },

@@ -349,3 +349,8 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
   .nav { gap: 0; }
   .nav a { padding: 6px 9px; font-size: .88rem; }
 }
+
+/* כפתורי ניווט במפה בטור אחד */
+.ctrl-col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ctrl-col > * { margin: 0; }
+@media (max-width: 760px) { .ctrl-col arcgis-compass, .ctrl-col arcgis-home { display: none; } }

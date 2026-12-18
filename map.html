@@ -25,10 +25,13 @@
       <!-- תצוגת דו-ממד -->
       <arcgis-map id="view2d">
         <arcgis-search slot="top-left" id="search2d"></arcgis-search>
-        <arcgis-zoom slot="bottom-left"></arcgis-zoom>
-        <arcgis-compass slot="bottom-left"></arcgis-compass>
-        <arcgis-home slot="bottom-left"></arcgis-home>
-        <arcgis-locate slot="bottom-left"></arcgis-locate>
+        <!-- כפתורי הניווט בטור אחד -->
+        <div slot="bottom-left" class="ctrl-col">
+          <arcgis-zoom></arcgis-zoom>
+          <arcgis-home></arcgis-home>
+          <arcgis-locate></arcgis-locate>
+          <arcgis-compass></arcgis-compass>
+        </div>
         <arcgis-distance-measurement-2d slot="bottom-left" id="dist2d" hidden></arcgis-distance-measurement-2d>
         <arcgis-area-measurement-2d slot="bottom-left" id="area2d" hidden></arcgis-area-measurement-2d>
       </arcgis-map>
@@ -80,9 +83,11 @@
       <!-- תצוגת תלת-ממד -->
       <arcgis-scene id="view3d" ground="world-elevation">
         <arcgis-search slot="top-left" id="search3d"></arcgis-search>
-        <arcgis-zoom slot="bottom-left"></arcgis-zoom>
-        <arcgis-navigation-toggle slot="bottom-left"></arcgis-navigation-toggle>
-        <arcgis-compass slot="bottom-left"></arcgis-compass>
+        <div slot="bottom-left" class="ctrl-col">
+          <arcgis-zoom></arcgis-zoom>
+          <arcgis-compass></arcgis-compass>
+          <arcgis-navigation-toggle></arcgis-navigation-toggle>
+        </div>
         <arcgis-direct-line-measurement-3d slot="bottom-left" id="dist3d" hidden></arcgis-direct-line-measurement-3d>
         <arcgis-area-measurement-3d slot="bottom-left" id="area3d" hidden></arcgis-area-measurement-3d>
       </arcgis-scene>

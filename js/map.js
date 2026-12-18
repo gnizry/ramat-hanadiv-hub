@@ -20,12 +20,13 @@ const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap, Basemap, Vect
 ]);
 
 // מפת רקע: מזהה מובנה של Esri (למשל hybrid) או מזהה פריט (32 תווים) של מפת רקע בארגון
-// "relief" (תבליט): אפור בהיר של Esri + צללית תבליט (World Hillshade) בהכפלה, עם תוויות מעל
+// "relief" (תבליט): אפור בהיר של Esri + צבע שטח (World Terrain Base) + צללית תבליט (World Hillshade) בהכפלה, עם תוויות מעל
 function reliefBasemap() {
   const base = new VectorTileLayer({ style: 'https://cdn.arcgis.com/sharing/rest/content/items/29468182830d41d7a2fedf9a39c9ca5f/resources/styles/root.json' });
-  const shade = new TileLayer({ url: 'https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer', blendMode: 'multiply', opacity: 0.75 });
+  const tint = new TileLayer({ url: 'https://services.arcgisonline.com/arcgis/rest/services/World_Terrain_Base/MapServer', blendMode: 'multiply', opacity: 0.55 });
+  const shade = new TileLayer({ url: 'https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer', blendMode: 'multiply', opacity: 0.95 });
   const labels = new VectorTileLayer({ style: 'https://cdn.arcgis.com/sharing/rest/content/items/aaf44bf544304c218ef811ec0f38e0e8/resources/styles/root.json' });
-  return new Basemap({ baseLayers: [base, shade], referenceLayers: [labels], title: 'תבליט' });
+  return new Basemap({ baseLayers: [base, tint, shade], referenceLayers: [labels], title: 'תבליט' });
 }
 const resolveBasemap = (id) => (id === 'relief' ? reliefBasemap() : /^[0-9a-f]{32}$/i.test(id) ? new Basemap({ portalItem: { id } }) : id);
 esriConfig.portalUrl = site.portalUrl;
@@ -271,7 +272,7 @@ async function setMode(next) {
   // goTo מבוטל אם התצוגה עדיין משנה גודל אחרי שהוצגה, לכן ממתינים וחוזרים על הניסיון
   await to.view.when();
   const target = next === '3d'
-    ? { center: last2d.center, scale: last2d.scale, tilt: site.map.scene.tilt, heading: 0 }
+    ? { center: last2d.center, scale: last2d.scale * (site.map.scene.openScaleFactor ?? 1), tilt: site.map.scene.tilt, heading: 0 }
     : { center: from.center, scale: last2d.scale };
   for (let attempt = 0; attempt < 3; attempt++) {
     await new Promise((r) => setTimeout(r, 250));
