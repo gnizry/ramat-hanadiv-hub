@@ -95,6 +95,19 @@ export function applyDefaultStyle(layer, cfg, category) {
   layer.renderer = build(false);
   // תוויות של נקודות כבויות כברירת מחדל (בשכבות צפופות הן מכסות את המפה); המשתמש מדליק בתפריט השכבה
   if (isPoint && !cfg.labels) layer.labelsVisible = false;
+  // שכבת נקודות צפופה: אשכולות עם מספר הישויות בזום החוצה, ונקודות בודדות כשמקרבים (2D בלבד; בתלת-ממד אין אשכולות)
+  if (cfg.dense && isPoint) {
+    const col = shade(baseColor, 0.15);
+    layer.__cluster = {
+      type: 'cluster', clusterRadius: '55px', maxScale: 2500,
+      popupEnabled: false,
+      symbol: { type: 'simple-marker', style: 'circle', color: col, outline: { color: [255, 255, 255, 0.95], width: 2 }, size: 22 },
+      visualVariables: [{ type: 'size', field: 'cluster_count', stops: [{ value: 2, size: 22 }, { value: 100, size: 32 }, { value: 1000, size: 44 }, { value: 10000, size: 56 }] }],
+      labelingInfo: [{ deconflictionStrategy: 'none', labelExpressionInfo: { expression: 'Text($feature.cluster_count, "#,###")' }, labelPlacement: 'center-center',
+        symbol: { type: 'text', color: '#fff', haloColor: [0, 0, 0, 0.25], haloSize: 0.6, font: { family: 'Noto Sans', size: 11, weight: 'bold' } } }],
+    };
+    layer.featureReduction = layer.__cluster;
+  }
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)

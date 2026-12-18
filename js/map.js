@@ -96,6 +96,7 @@ async function createLayer(cfg) {
   if (layer.effect) layer.effect = null; // בלי צל/אפקט שהוגדר בפריט המקורי
   applyDefaultStyle(layer, eff, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
   if (mode === '3d' && layer.__build) layer.renderer = layer.__build(true);
+  if (mode === '3d' && layer.__cluster) layer.featureReduction = null;
   return layer;
 }
 
@@ -290,7 +291,10 @@ async function setMode(next) {
   layers.forEach((l) => from.map.remove(l));
   layers.forEach((l) => to.map.add(l));
   // קווים עם מסגרת (CIM) לא נתמכים בתלת-ממד: מחליפים לסמל פשוט ובחזרה
-  layers.forEach((l) => { if (l.__build) l.renderer = l.__build(next === '3d'); });
+  layers.forEach((l) => {
+    if (l.__build) l.renderer = l.__build(next === '3d');
+    if (l.__cluster) l.featureReduction = next === '3d' ? null : l.__cluster; // אשכולות רק ב-2D
+  });
 
   from.hidden = true;
   to.hidden = false;
@@ -434,6 +438,13 @@ function updateContours() {
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
 syncToggle();
+// כיבוי כל השכבות בלחיצה אחת
+$('#clear-layers').addEventListener('click', () => {
+  allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => {
+    sidebar.setChecked(layerKey(l), false);
+    setLayerVisible(l, false);
+  });
+});
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
 
 // פתיחה בתלת-ממד (מבט 45°) כברירת מחדל, אלא אם הקישור מבקש 2D

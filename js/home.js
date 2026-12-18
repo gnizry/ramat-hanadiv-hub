@@ -1,4 +1,4 @@
-import { loadConfig } from './config.js';
+import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
 import { appCard } from './appcard.js';
 
@@ -16,7 +16,7 @@ const cards = document.getElementById('cards');
 categories.forEach((cat) => {
   const a = document.createElement('a');
   a.className = 'card';
-  const first = cat.layers.slice(0, 3).map((l) => `${l.itemId}`).join(',');
+  const first = cat.layers.slice(0, 3).map(layerKey).join(',');
   a.href = `map.html#layers=${first}`;
   a.innerHTML = `
     <span class="card__icon"><calcite-icon icon="${cat.icon}" scale="m"></calcite-icon></span>

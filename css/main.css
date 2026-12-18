@@ -395,3 +395,6 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 .sym__swatch { width: 26px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); }
 .sym__note { margin: 0; font-size: .82rem; color: #5b6b73; }
 .sym__reset { justify-self: start; border: 0; background: transparent; color: var(--green-800); font-weight: 600; text-decoration: underline; cursor: pointer; padding: 2px 0; }
+
+.sidebar__clear { margin-inline-start: auto; margin-inline-end: 8px; border: 1px solid var(--line); background: #fff; color: var(--green-800); font-weight: 600; font-size: .82rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.sidebar__clear:hover { background: var(--green-50); }
