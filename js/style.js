@@ -62,8 +62,9 @@ export function makeSymbol(geometryType, hex, { width, casing } = {}) {
       symbol = {
         type: 'cim',
         data: { type: 'CIMSymbolReference', symbol: { type: 'CIMLineSymbol', symbolLayers: [
-          { type: 'CIMSolidStroke', enable: true, width: (width || 3) + 2.6, color: [255, 255, 255, 215], capStyle: 'Round', joinStyle: 'Round' },
+          // ב-CIM השכבה הראשונה ברשימה מצוירת למעלה: הצבע ראשון, המסגרת הלבנה מתחתיו
           { type: 'CIMSolidStroke', enable: true, width: width || 3, color: [r, g, b, 255], capStyle: 'Round', joinStyle: 'Round' },
+          { type: 'CIMSolidStroke', enable: true, width: (width || 3) + 2.6, color: [255, 255, 255, 215], capStyle: 'Round', joinStyle: 'Round' },
         ] } },
       };
       break;
