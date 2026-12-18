@@ -10,7 +10,6 @@
         {
           "title": "שבילי טיול מסומנים",
           "itemId": "46977411ceee4c25a68a4535a0fb3ac7",
-          "visible": true,
           "colors": {
             "Green": "#2e9e47",
             "Red": "#d63a2f",
@@ -45,16 +44,16 @@
         {
           "title": "שמות מקומות",
           "itemId": "5202092f95ba4466ac26e88a54dd196c",
-          "visible": true,
           "style": "keep"
         },
         {
           "title": "גבול רמת הנדיב",
           "itemId": "abbaafda33bc457998158d8bf818107f",
           "visible": true,
-          "color": "#ffffff",
+          "color": "#0b566f",
           "fillAlpha": 0,
-          "lineWidth": 2.5
+          "lineWidth": 1.6,
+          "lineStyle": "dash-dot"
         }
       ],
       "color": "#0d9488"
@@ -424,7 +423,6 @@
         {
           "title": "קווי גובה",
           "itemId": "6108464c73c9422c84f56e49ff1eb901",
-          "visible": true,
           "style": "contours",
           "color": "#8d5a35",
           "minScale": 20000

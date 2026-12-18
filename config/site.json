@@ -8,9 +8,13 @@
       34.9455,
       32.5535
     ],
-    "zoom": 15.2,
-    "basemap": "gray-vector",
+    "zoom": 14.3,
+    "basemap": "relief",
     "basemaps": [
+      {
+        "id": "relief",
+        "title": "תבליט (אפור)"
+      },
       {
         "id": "gray-vector",
         "title": "אפור בהיר"

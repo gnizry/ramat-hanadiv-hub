@@ -12,7 +12,7 @@ export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (cfg.style === 'contours') return applyContours(layer, cfg);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
-  const opts = { width: cfg.lineWidth, casing: cfg.casing, fillAlpha: cfg.fillAlpha };
+  const opts = { width: cfg.lineWidth, casing: cfg.casing, fillAlpha: cfg.fillAlpha, lineStyle: cfg.lineStyle };
   const baseColor = cfg.color || category.color || '#0e6b87';
   // נקודות: סמל "סיכה" עגול עם אייקון. אייקון לפי ערך (icons) או אחד לכל השכבה (icon).
   if (layer.geometryType === 'point' && (cfg.icon || cfg.icons)) {
@@ -55,7 +55,7 @@ export function applyDefaultStyle(layer, cfg, category) {
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
-export function makeSymbol(geometryType, hex, { width, casing, flat, fillAlpha } = {}) {
+export function makeSymbol(geometryType, hex, { width, casing, flat, fillAlpha, lineStyle } = {}) {
   const [r, g, b] = hexToRgb(hex);
   let symbol;
   switch (geometryType) {
@@ -81,7 +81,7 @@ export function makeSymbol(geometryType, hex, { width, casing, flat, fillAlpha }
       };
       break;
     case 'polygon':
-      symbol = { type: 'simple-fill', color: [r, g, b, fillAlpha ?? 0.22], outline: { color: [r, g, b, 1], width: width || 1.8 } };
+      symbol = { type: 'simple-fill', color: [r, g, b, fillAlpha ?? 0.22], outline: { color: [r, g, b, 1], width: width || 1.8, style: lineStyle || 'solid' } };
       break;
     default:
       return null;

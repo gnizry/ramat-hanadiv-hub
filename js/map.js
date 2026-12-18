@@ -8,17 +8,26 @@ import { buildLayerOptions } from './layer-options.js';
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
 
-const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap, Basemap] = await $arcgis.import([
+const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap, Basemap, VectorTileLayer, TileLayer] = await $arcgis.import([
   '@arcgis/core/config.js',
   '@arcgis/core/layers/Layer.js',
   '@arcgis/core/layers/FeatureLayer.js',
   '@arcgis/core/widgets/Search/LayerSearchSource.js',
   '@arcgis/core/WebMap.js',
   '@arcgis/core/Basemap.js',
+  '@arcgis/core/layers/VectorTileLayer.js',
+  '@arcgis/core/layers/TileLayer.js',
 ]);
 
 // מפת רקע: מזהה מובנה של Esri (למשל hybrid) או מזהה פריט (32 תווים) של מפת רקע בארגון
-const resolveBasemap = (id) => (/^[0-9a-f]{32}$/i.test(id) ? new Basemap({ portalItem: { id } }) : id);
+// "relief" (תבליט): אפור בהיר של Esri + צללית תבליט (World Hillshade) בהכפלה, עם תוויות מעל
+function reliefBasemap() {
+  const base = new VectorTileLayer({ style: 'https://cdn.arcgis.com/sharing/rest/content/items/29468182830d41d7a2fedf9a39c9ca5f/resources/styles/root.json' });
+  const shade = new TileLayer({ url: 'https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer', blendMode: 'multiply', opacity: 0.75 });
+  const labels = new VectorTileLayer({ style: 'https://cdn.arcgis.com/sharing/rest/content/items/aaf44bf544304c218ef811ec0f38e0e8/resources/styles/root.json' });
+  return new Basemap({ baseLayers: [base, shade], referenceLayers: [labels], title: 'תבליט' });
+}
+const resolveBasemap = (id) => (id === 'relief' ? reliefBasemap() : /^[0-9a-f]{32}$/i.test(id) ? new Basemap({ portalItem: { id } }) : id);
 esriConfig.portalUrl = site.portalUrl;
 
 const $ = (sel) => document.querySelector(sel);
