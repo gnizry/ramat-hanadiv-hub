@@ -65,11 +65,6 @@
       "description": "הצמחים, השבילים והשירותים בגנים",
       "layers": [
         {
-          "title": "צמחי הגן (סייר הגן)",
-          "itemId": "11ae40ff5cac4e84b01ea921443c1d40",
-          "icon": "flower"
-        },
-        {
           "title": "מרכז הצמחים – כל הצמחים בגן",
           "itemId": "9562973d62234416b77d45a25a46a821",
           "icon": "flower"
