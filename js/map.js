@@ -306,7 +306,13 @@ async function setMode(next) {
   if (next === '3d') {
     // goTo עם מצלמה נכשל ב-SDK 5.2 כשיש שכבות בסצנה, לכן קובעים את המצלמה ישירות
     const c = cameraTarget(last2d.center, last2d.scale);
-    to.view.camera = { position: { type: 'point', ...c.position, spatialReference: { wkid: 4326 } }, tilt: c.tilt, heading: c.heading };
+    const cam = { position: { type: 'point', ...c.position, spatialReference: { wkid: 4326 } }, tilt: c.tilt, heading: c.heading };
+    // הרכיב מאתחל את המצלמה בעצמו (center/scale) גם אחרי שהתצוגה מוכנה, לכן חוזרים על הקביעה עד שהיא נשמרת
+    for (let i = 0; i < 8; i++) {
+      to.view.camera = cam;
+      await new Promise((r) => setTimeout(r, i < 2 ? 300 : 700));
+      if (Math.abs((to.view.camera?.tilt ?? 0) - c.tilt) < 1) break;
+    }
   }
   const target = next === '3d' ? null : { center: from.center, scale: last2d.scale };
   for (let attempt = 0; attempt < 3 && target; attempt++) {
