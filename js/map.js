@@ -267,15 +267,13 @@ async function ensureScene() {
 // מצלמה בתלת-ממד: מכוונת צפונה בזווית tilt, מרחוק מספיק כדי שכל הפארק ייכנס.
 // המרחק נגזר מקנה המידה של ה-2D כפול openScaleFactor (ב-config/site.json).
 function cameraTarget(center, scale) {
-  const tilt = site.map.scene.tilt;
-  const f = site.map.scene.openScaleFactor ?? 1;
-  const visibleHeight = scale * 0.000264583 * (el2d.clientHeight || 700); // מטרים על הקרקע
-  const dist = (visibleHeight / 1.04) * f;
-  const rad = (tilt * Math.PI) / 180;
+  // מצלמה מדרום, מוטה 45°: מרחק דרומה וגובה ב-config/site.json (scene.south, scene.height), מכוילים לקנה מידה refScale
+  const sc = site.map.scene;
+  const k = scale / (sc.refScale || 18000);
   const [lon, lat] = Array.isArray(center) ? center : [center.longitude, center.latitude];
   return {
-    position: { longitude: lon, latitude: lat - (dist * Math.sin(rad)) / 111320, z: dist * Math.cos(rad) + 120 },
-    tilt, heading: 0,
+    position: { longitude: lon, latitude: lat - (sc.south * k) / 111320, z: sc.height * k },
+    tilt: sc.tilt, heading: 0,
   };
 }
 
@@ -321,6 +319,7 @@ async function setMode(next) {
     catch (err) { if (attempt === 2) console.warn('goTo failed', err?.message || err); }
   }
   document.body.dataset.mode = mode;
+  updateContours();
   $('#exag').hidden = mode !== '3d';
   $('#mode-2d').classList.toggle('is-on', mode === '2d');
   $('#mode-3d').classList.toggle('is-on', mode === '3d');
@@ -436,7 +435,9 @@ function updateContours() {
   const el = currentEl();
   const scale = el?.scale;
   if (!scale || scale < 1) return;
-  const where = scale > 40000 ? 'Elevation - 50 * FLOOR(Elevation / 50) = 0' : scale > 12000 ? 'Elevation - 10 * FLOOR(Elevation / 10) = 0' : 'Elevation - 5 * FLOOR(Elevation / 5) = 0';
+  // בתלת-ממד פחות קווים (בלי 5 מ') כי הציור על השטח צפוף ופחות חלק
+  const fine = mode === '3d' ? 'Elevation - 10 * FLOOR(Elevation / 10) = 0' : 'Elevation - 5 * FLOOR(Elevation / 5) = 0';
+  const where = scale > 40000 ? 'Elevation - 50 * FLOOR(Elevation / 50) = 0' : scale > 12000 ? 'Elevation - 10 * FLOOR(Elevation / 10) = 0' : fine;
   allLayers.filter((l) => l.style === 'contours').forEach((l) => {
     const layer = created.get(layerKey(l));
     if (layer && layer.definitionExpression !== where) layer.definitionExpression = where;

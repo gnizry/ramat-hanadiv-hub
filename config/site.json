@@ -44,7 +44,9 @@
       "tilt": 45,
       "ground": "world-elevation",
       "exaggeration": 2,
-      "openScaleFactor": 2.2
+      "south": 2250,
+      "height": 1500,
+      "refScale": 18000
     },
     "defaultMode": "3d"
   },

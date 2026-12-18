@@ -277,10 +277,14 @@ function applyPopup(layer, cfg, category) {
 // אפור בהיר וגם על צילום אוויר. תוויות גובה רק בקווים של כל 5 מטר.
 function contourSymbol(hex, width, alpha, flat) {
   const [r, g, b] = hexToRgb(hex);
-  if (flat) return { type: 'simple-line', color: [r, g, b, alpha], width: width + 0.3 };
+  // בתלת-ממד: קו עם מסגרת בהירה (line-3d); בדו-ממד: CIM עם הילה בהירה כדי שיראו גם על אורתופוטו
+  if (flat) return { type: 'line-3d', symbolLayers: [
+    { type: 'line', size: width + 2.2, material: { color: [255, 255, 255, 0.55] }, cap: 'round', join: 'round' },
+    { type: 'line', size: width, material: { color: [r, g, b, Math.min(1, alpha + 0.1)] }, cap: 'round', join: 'round' },
+  ] };
   return { type: 'cim', data: { type: 'CIMSymbolReference', symbol: { type: 'CIMLineSymbol', symbolLayers: [
     { type: 'CIMSolidStroke', enable: true, width, color: [r, g, b, Math.round(alpha * 255)] },
-    { type: 'CIMSolidStroke', enable: true, width: width + 1.6, color: [255, 255, 255, 80] },
+    { type: 'CIMSolidStroke', enable: true, width: width + 2.2, color: [255, 255, 255, 150] },
   ] } } };
 }
 // קווי גובה בסגנון מפה לעם: קו כל 5 מ', עבה יותר בכל 10, 50 ו-100 מ'. מרחוק (מעל 1:12,000) רק קווי 10 מ' ומעלה.
