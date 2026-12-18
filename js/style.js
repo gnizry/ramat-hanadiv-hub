@@ -8,50 +8,73 @@ function hexToRgb(hex) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+// --- פלטת צבעים הרמונית -------------------------------------------------------
+// צבעי מחלקות (ערכים שונים בתוך שכבה): גוונים מעט עמומים, שמתאימים זה לזה ולרקע הטבעי.
+export const PALETTE = ['#2f8f83', '#e0a030', '#cf5c4a', '#4a7fb8', '#8a6bb0', '#7fa03a', '#e07b39', '#3aa7c0', '#b0587a', '#9a8458', '#5e9ad8', '#b8a83a'];
+const NEUTRAL = '#9aa7ab';
+
+function rgbToHex([r, g, b]) { return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+function mix(hexA, hexB, t) {
+  const a = hexToRgb(hexA), b = hexToRgb(hexB);
+  return rgbToHex(a.map((v, i) => v + (b[i] - v) * t));
+}
+const tint = (hex, t) => mix(hex, '#ffffff', t);
+const shade = (hex, t) => mix(hex, '#000000', t);
+// גוון קרוב לצבע הקטגוריה (הזזת גוון ובהירות), כדי ששכבות באותה קטגוריה יובחנו זו מזו אך יישארו משפחה אחת
+function variant(hex, i) {
+  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = d === 0 ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  let l = (mx + mn) / 2;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  const shifts = [0, 38, -38, 76, -76, 18, -18];
+  h = (h + shifts[i % shifts.length] + 360) % 360;
+  l = Math.min(0.62, Math.max(0.38, l + (i % 2 ? 0.05 : -0.02)));
+  const c = (1 - Math.abs(2 * l - 1)) * Math.min(sat, 0.62), x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [rr, gg, bb] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return rgbToHex([(rr + m) * 255, (gg + m) * 255, (bb + m) * 255]);
+}
+
 export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (cfg.style === 'contours') return applyContours(layer, cfg);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
+  const geom = layer.geometryType;
+  const isPoint = geom === 'point' || geom === 'multipoint';
   const opts = { width: cfg.lineWidth, casing: cfg.casing, fillAlpha: cfg.fillAlpha, lineStyle: cfg.lineStyle };
-  const baseColor = cfg.color || category.color || '#0e6b87';
-  // נקודות: סמל "סיכה" עגול עם אייקון. אייקון לפי ערך (icons) או אחד לכל השכבה (icon).
-  if (layer.geometryType === 'point' && (cfg.icon || cfg.icons)) {
-    if (layer.renderer?.type === 'unique-value') {
-      const r = layer.renderer.clone();
-      r.uniqueValueInfos.forEach((u) => {
-        const glyph = cfg.icons?.[u.value] || cfg.icon || 'dot';
-        u.symbol = pinSymbol(cfg.colors?.[u.value] || baseColor, glyph);
+  // צבע בסיס: מפורש ב-config, או גוון קרוב לצבע הקטגוריה לפי מיקום השכבה בקטגוריה
+  const idx = Math.max(0, (category.layers || []).findIndex((l) => l.itemId === cfg.itemId && l.layerId === cfg.layerId));
+  const baseColor = cfg.color || (category.color ? variant(category.color, idx) : '#0e6b87');
+  // סמל אחד לפי גאומטריה: נקודה = סיכה עגולה עם אייקון, קו = קו עם מסגרת, שטח = מילוי שקוף עם קו מתאר
+  const sym = (hex, flat) => (isPoint ? pinSymbol(hex, cfg.icon || 'dot') : makeSymbol(geom, hex, { ...opts, flat }));
+  const r0 = layer.renderer;
+  const build = (flat) => {
+    if (!r0 || r0.type === 'simple') return { type: 'simple', symbol: sym(baseColor, flat) };
+    if (r0.type === 'unique-value' && r0.uniqueValueInfos?.length) {
+      const r = r0.clone();
+      r.uniqueValueInfos.forEach((u, i) => {
+        const hex = cfg.colors?.[u.value] || PALETTE[i % PALETTE.length];
+        u.symbol = isPoint ? pinSymbol(hex, cfg.icons?.[u.value] || cfg.icon || 'dot') : sym(hex, flat);
       });
-      r.defaultSymbol = pinSymbol(baseColor, cfg.icon || 'dot');
-      layer.renderer = r;
-    } else {
-      layer.renderer = { type: 'simple', symbol: pinSymbol(baseColor, cfg.icon || 'dot') };
-    }
-    return;
-  }
-  // סימבולוגיה לפי ערך (למשל צבע שביל): colors ב-config מחליף כל ערך בצבע נקי, בלי קו מקווקו
-  if (cfg.colors && layer.renderer?.type === 'unique-value' && layer.geometryType === 'polyline') {
-    const base = layer.renderer.clone();
-    layer.__build = (flat) => {
-      const r = base.clone();
-      r.uniqueValueInfos.forEach((u) => {
-        const hex = cfg.colors[u.value];
-        if (hex) u.symbol = makeSymbol('polyline', hex, { ...opts, flat });
-      });
+      r.defaultSymbol = sym(NEUTRAL, flat);
+      r.visualVariables = (r.visualVariables || []).filter((v) => v.type === 'size');
       return r;
-    };
-    layer.renderer = layer.__build(false);
-    return;
-  }
-  if (layer.renderer && layer.renderer.type !== 'simple') return;
-  const color = cfg.color || category.color || '#2a8a4a';
-  if (layer.geometryType === 'polyline') {
-    layer.__build = (flat) => ({ type: 'simple', symbol: makeSymbol('polyline', color, { ...opts, flat }) });
-    layer.renderer = layer.__build(false);
-    return;
-  }
-  const sym = makeSymbol(layer.geometryType, color, opts);
-  if (sym) layer.renderer = { type: 'simple', symbol: sym };
+    }
+    if (r0.type === 'class-breaks' && r0.classBreakInfos?.length) {
+      // סולם רציף מבהיר לכהה בגוון הבסיס
+      const r = r0.clone();
+      const n = r.classBreakInfos.length;
+      r.classBreakInfos.forEach((c, i) => { c.symbol = sym(mix(tint(baseColor, 0.7), shade(baseColor, 0.25), n < 2 ? 1 : i / (n - 1)), flat); });
+      r.defaultSymbol = sym(NEUTRAL, flat);
+      r.visualVariables = (r.visualVariables || []).filter((v) => v.type === 'size');
+      return r;
+    }
+    return null; // סוג תצוגה אחר (למשל מפת חום): נשאר כמו שהוא
+  };
+  if (!build(false)) return;
+  if (geom === 'polyline') { layer.__build = build; }
+  layer.renderer = build(false);
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
@@ -90,7 +113,9 @@ export function makeSymbol(geometryType, hex, { width, casing, flat, fillAlpha, 
       };
       break;
     case 'polygon':
-      symbol = { type: 'simple-fill', color: [r, g, b, fillAlpha ?? 0.22], outline: { color: [r, g, b, 1], width: width || 1.8, style: lineStyle || 'solid' } };
+      // מילוי שקוף למחצה וקו מתאר כהה במעט מהמילוי: נראה נקי על כל מפת רקע
+      { const [dr, dg, db] = hexToRgb(shade(hex, 0.2));
+        symbol = { type: 'simple-fill', color: [r, g, b, fillAlpha ?? 0.4], outline: { color: [dr, dg, db, 0.95], width: width || 1.2, style: lineStyle || 'solid' } }; }
       break;
     default:
       return null;

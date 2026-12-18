@@ -56,7 +56,7 @@
           "lineStyle": "dash-dot"
         }
       ],
-      "color": "#0d9488"
+      "color": "#0e7c86"
     },
     {
       "id": "gardens",
@@ -106,7 +106,7 @@
           "icon": "tree"
         }
       ],
-      "color": "#15803d"
+      "color": "#3f8f50"
     },
     {
       "id": "nature",
@@ -146,7 +146,7 @@
           "itemId": "8ff7ad08d4974247986fd15f4fce0d53"
         }
       ],
-      "color": "#65a30d"
+      "color": "#7c9a2e"
     },
     {
       "id": "research",
@@ -213,7 +213,7 @@
           "icon": "paw"
         }
       ],
-      "color": "#7c3aed"
+      "color": "#7b61a8"
     },
     {
       "id": "management",
@@ -250,7 +250,7 @@
           "itemId": "7008b79626184e28b4bc36ecfc08dc4c"
         }
       ],
-      "color": "#d97706"
+      "color": "#d08a2e"
     },
     {
       "id": "history",
@@ -279,13 +279,13 @@
           "download": false
         }
       ],
-      "color": "#92400e"
+      "color": "#a0673c"
     },
     {
       "id": "runoff",
       "title": "מי נגר",
       "icon": "water-drop",
-      "color": "#1d4ed8",
+      "color": "#2f6fb0",
       "description": "מודל הנגר: תתי אגנים, ערוצים וניקוז. הסימבולוגיה נלקחת ממפת הווב של מיפוי הנגר",
       "layers": [
         {
@@ -428,7 +428,7 @@
           "minScale": 20000
         }
       ],
-      "color": "#0369a1"
+      "color": "#8c7355"
     },
     {
       "id": "taninim",
@@ -458,7 +458,7 @@
           "itemId": "73e5040bc3a64139af4de0bdba4aeba9"
         }
       ],
-      "color": "#0891b2"
+      "color": "#2a9fb8"
     },
     {
       "id": "imagery",
