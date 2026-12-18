@@ -352,6 +352,8 @@ function bindMenu(btnSel, menuSel) {
     closeMenus();
     menu.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
+    // תפריט כלים וחלונית השכבות חולקים את אותו מקום: פתיחת תפריט סוגרת את חלונית השכבות
+    if (open) { shell.classList.remove('sidebar-open'); syncToggle(); }
   });
 }
 bindMenu('#basemap-btn', '#basemap-menu');

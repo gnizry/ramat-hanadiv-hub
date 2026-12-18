@@ -54,6 +54,28 @@
           "fillAlpha": 0,
           "lineWidth": 1.6,
           "lineStyle": "dash-dot"
+        },
+        {
+          "title": "שביל ישראל (מקטע הפארק)",
+          "itemId": "260d3f4e7a1e45068a5137ae01821ddf",
+          "layerId": 1
+        },
+        {
+          "title": "שערים בדרכי רכב",
+          "itemId": "547a77ae38e7460aaa339e5440e44b1e",
+          "layerId": 49
+        },
+        {
+          "title": "הידרנטים",
+          "itemId": "e7eb5d763dbc483f8b49a23025e331d2"
+        },
+        {
+          "title": "נקודות דיווח בפארק הטבע",
+          "itemId": "e7e5a74833ad4aa49e949b98ca9bf05e"
+        },
+        {
+          "title": "שבילי אופניים – שותפות",
+          "itemId": "9c916357093043d5bfbacd00211f6a0b"
         }
       ],
       "color": "#0e7c86"
@@ -99,6 +121,52 @@
           "title": "אוסף הזיתים",
           "itemId": "c950e9fca67845fab58163e952931f06",
           "icon": "tree"
+        },
+        {
+          "title": "גני הזיכרון – קווי מים",
+          "itemId": "7b039ab9c45343bf83f0fb8703a76b0d",
+          "layerId": 5
+        },
+        {
+          "title": "גני הזיכרון – מתקני מים",
+          "itemId": "75f32b9ac44f428e9804315e018bafd6"
+        },
+        {
+          "title": "גני הזיכרון – שבילים",
+          "itemId": "de1bbb78151945bb985d4fe5f03a660f"
+        },
+        {
+          "title": "עצי גני הזיכרון",
+          "itemId": "62d2e7f6cd7f486799fc728de48eb1d0"
+        },
+        {
+          "title": "אורנים בגני הזיכרון",
+          "itemId": "f421de80ca224e8f9b8450732ba7e8d6"
+        },
+        {
+          "title": "תמונות מהגן",
+          "itemId": "54ce8e3fff404386929b7449332f1263"
+        },
+        {
+          "title": "אזורי השקיה",
+          "itemId": "b1ec3ce831ee4270995efaadbe7ad465"
+        },
+        {
+          "title": "אוסף הזיתים – עצי אם",
+          "itemId": "3759be57a4be4e06a957cbff6d3a7791",
+          "layerId": 1
+        },
+        {
+          "title": "סיור חדש בפארק הטבע",
+          "itemId": "3f0564d88c7648ff8a1ef7aaec67d57c"
+        },
+        {
+          "title": "סיור עצים בגני הזיכרון",
+          "itemId": "41130436e54e4ad09e1e066c88a0c0d4"
+        },
+        {
+          "title": "סיור עצים בגני הזיכרון (אנגלית)",
+          "itemId": "c955310b069044f0bc3763f22af60f96"
         }
       ],
       "color": "#3f8f50"
@@ -139,6 +207,52 @@
         {
           "title": "בתי גידול של פרפרים",
           "itemId": "8ff7ad08d4974247986fd15f4fce0d53"
+        },
+        {
+          "title": "פרחי בר",
+          "itemId": "2237eb980279492d82c1860928909df5"
+        },
+        {
+          "title": "ערוגות פרחי בר",
+          "itemId": "43099556bbd244c09d12693ae0de56e9"
+        },
+        {
+          "title": "תצפיות שום הגלגל",
+          "itemId": "c48e0c384202412a91f8e63ed968c8cd"
+        },
+        {
+          "title": "חתכי ניטור שום הגלגל",
+          "itemId": "4dec9d238dd54815a12e89886a38a64e"
+        },
+        {
+          "title": "טיפוסי צומח (2009)",
+          "itemId": "c7919ed06ab242bfad3979dea2626cda",
+          "layerId": 9
+        },
+        {
+          "title": "התפשטות אורן ירושלים",
+          "itemId": "b2dd0d097d60465cb04230c4f0eca023",
+          "layerId": 10
+        },
+        {
+          "title": "נקודות חמות לדריסת חיות בכביש 652",
+          "itemId": "e240ef822528424d8454acdc26b5bc46"
+        },
+        {
+          "title": "סקר צומח חורשת הברושים 2018",
+          "itemId": "01ca8141ccec4d7abdf390cebad4f8e9"
+        },
+        {
+          "title": "אפקט הדבורה – כתמי פריחה",
+          "itemId": "28a8160c7b5046faa5a86c28c548d18e"
+        },
+        {
+          "title": "אפקט הדבורה – תחנות",
+          "itemId": "aaec518ca5e843d59f396db9aede6b99"
+        },
+        {
+          "title": "אפקט הדבורה – שאלון",
+          "itemId": "b78248f2739b4fdfafb8225e63cf8abc"
         }
       ],
       "color": "#7c9a2e"
@@ -206,6 +320,94 @@
           "title": "סקר עטלפים",
           "itemId": "0f566d9d53cb49a4bf915ad4edfb9771",
           "icon": "paw"
+        },
+        {
+          "title": "חתכי ניטור עופות",
+          "itemId": "d8f5631f714b40a687e7cc65289fb4b7"
+        },
+        {
+          "title": "תחנת טבעת עופות",
+          "itemId": "58d3d414e5ec4561bd362729c786e1e3",
+          "layerId": 13
+        },
+        {
+          "title": "ניטור אלונים – עצים",
+          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e"
+        },
+        {
+          "title": "ניטור אלונים – חלקות",
+          "itemId": "458b9b6578f14fe684e936200786d803",
+          "layerId": 14
+        },
+        {
+          "title": "סקר צבאים וחוגלות",
+          "itemId": "0df7306b615048ad8fdca655afd26f6f"
+        },
+        {
+          "title": "תצפיות צבי יבשה",
+          "itemId": "77689687e4164c6ab2f865246bf893e0",
+          "layerId": 5
+        },
+        {
+          "title": "תצפיות חוזרות בחיות בר משוחררות",
+          "itemId": "d270935bbd534a6182a025035c5fbaca"
+        },
+        {
+          "title": "מפגשים עם חיות בר ממלכודות מצלמה",
+          "itemId": "2a84ca9785624c1f9b9b752b5e30f192",
+          "layerId": 3
+        },
+        {
+          "title": "תצפיות סקר לילה",
+          "itemId": "4f5215bcd5114f1c9a108dc8c0bc18a6",
+          "layerId": 12
+        },
+        {
+          "title": "חתך סקר לילה",
+          "itemId": "8c7c779e82084819a9c32981f79caa7e",
+          "layerId": 13
+        },
+        {
+          "title": "חתך ניטור פנולוגי",
+          "itemId": "899565ccd46f41a08cccbdb6e71ee3e3",
+          "layerId": 16
+        },
+        {
+          "title": "חתכי LTER",
+          "itemId": "d97e01c5b76e4b58b65b2b94710aa581"
+        },
+        {
+          "title": "חלקות ברוש LTER",
+          "itemId": "e07fa5d8dd3b43c89438b74c7a0e8153"
+        },
+        {
+          "title": "ניטור נמלת האש הקטנה בגן",
+          "itemId": "07385b1ab0a245ba9a6fea724aac7f28"
+        },
+        {
+          "title": "ניטור נמלת האש 2017–2021",
+          "itemId": "c79a99c5edfa448f88cba27f049d777d"
+        },
+        {
+          "title": "אזורי הדברת נמלת אש 2019",
+          "itemId": "16ababd3ae324f2ca3890ce84392e656"
+        },
+        {
+          "title": "זריעי אלונים",
+          "itemId": "f986265ced9b437b91b32f0c9c45a5bd"
+        },
+        {
+          "title": "נקודות דיגום דגים בנחל תנינים",
+          "itemId": "3aebb11e89514382b7b2f31b4b1c64c4"
+        },
+        {
+          "title": "ניטור גן ילדים",
+          "itemId": "a013ff766e584c6a9c6a480fd361cd1a"
+        },
+        {
+          "title": "השפעת אורנים על הקרקע",
+          "itemId": "3855f21a0db24c04915f31403e7d5541",
+          "layerId": 12
         }
       ],
       "color": "#7b61a8"
@@ -243,6 +445,45 @@
         {
           "title": "יחידות טיפול במינים פולשים",
           "itemId": "7008b79626184e28b4bc36ecfc08dc4c"
+        },
+        {
+          "title": "דירים וגדרות מחקר",
+          "itemId": "fe413867e25f4929a4a7891fd4192955"
+        },
+        {
+          "title": "דרכי רכב",
+          "itemId": "9f88291c83c94cf691497f1fa4dfd0ed",
+          "layerId": 1
+        },
+        {
+          "title": "אתרי מינים פולשים",
+          "itemId": "835284bf200b47c79d2ccf614c1a73ce",
+          "layerId": 14
+        },
+        {
+          "title": "מיני צומח מתפרץ",
+          "itemId": "fd069b86be2f4522b7b0a076b55e3188"
+        },
+        {
+          "title": "אזורי ריסוס מרחפת באורנים",
+          "itemId": "7967fa361a4242dc86c9ce71b97a9eff",
+          "layerId": 4
+        },
+        {
+          "title": "גזרות מצלמת גילוי אש",
+          "itemId": "ad5ee43773104f7ab0b30f9c77985bc2"
+        },
+        {
+          "title": "גזרות מצלמת גילוי אש (17 מעלות)",
+          "itemId": "5d45946ba8034482853cf4d7d854e66d"
+        },
+        {
+          "title": "אזורי אחזקה – טוליפ",
+          "itemId": "8c4bfdb141eb4820b830e8b5b79ba977"
+        },
+        {
+          "title": "משימות צוות אחזקה",
+          "itemId": "27e10157b9aa4b1ba1b22cccd5ffbbb6"
         }
       ],
       "color": "#d08a2e"
@@ -422,6 +663,25 @@
           "color": "#8d5a35",
           "alwaysOn": true,
           "minScale": 150000
+        },
+        {
+          "title": "יחידות נוף טופוגרפיות",
+          "itemId": "389670151a794e7cab2bf281b8b32643",
+          "layerId": 5
+        },
+        {
+          "title": "תת-יחידות נוף (להב)",
+          "itemId": "623c07f945994194bddcb5001a859302",
+          "layerId": 3
+        },
+        {
+          "title": "שינוי בגובה הצומח 2005–2012",
+          "itemId": "9b325164577e4e459d898480265a728a",
+          "download": false
+        },
+        {
+          "title": "קרקעות באגן נחל תנינים",
+          "itemId": "cc84358c3cb64b099248ac665fbef1a2"
         }
       ],
       "color": "#8c7355"
@@ -452,6 +712,46 @@
         {
           "title": "איומים על האגן",
           "itemId": "73e5040bc3a64139af4de0bdba4aeba9"
+        },
+        {
+          "title": "תתי אגנים בנחל תנינים",
+          "itemId": "748a35cdbd114af79dd5f4a28d62ac74"
+        },
+        {
+          "title": "מקטעים תכנוניים בנחל תנינים",
+          "itemId": "6966dc8c5b404d798c9a6029e068dff8"
+        },
+        {
+          "title": "שבילי נחל תנינים",
+          "itemId": "743c6d410c204916b4164a392ff27e15"
+        },
+        {
+          "title": "סכרים באגן",
+          "itemId": "c873fed3f18a45f88bd44e14af833fb4"
+        },
+        {
+          "title": "תחנות סניקה",
+          "itemId": "770019414e8d42e1ab84412733af25d8"
+        },
+        {
+          "title": "תחנות דלק באגן",
+          "itemId": "5f62c545a3ce44899ef752c445f4575d"
+        },
+        {
+          "title": "שטחים בנויים באגן",
+          "itemId": "320d0cf5abd74017ad70c5606038043e"
+        },
+        {
+          "title": "קווי קולחין",
+          "itemId": "65c83fea7f4d4bce9a6e0e59092eedf8"
+        },
+        {
+          "title": "גבול השותפות",
+          "itemId": "edf7384c6db94da1a6109658901c924d"
+        },
+        {
+          "title": "שטחים פתוחים בנימינה–גבעת עדה",
+          "itemId": "9c0f1bdc660e49bca841625207b9b7c0"
         }
       ],
       "color": "#2a9fb8"
@@ -491,6 +791,71 @@
         {
           "title": "צילום אוויר 1956",
           "itemId": "631a199989b0483f84dd57417114bfff",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2004",
+          "itemId": "6ad036e3876f4f0a9bdce8c50b93cf3d",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2010",
+          "itemId": "35199401a76d4fad9c94c560b0b4c101",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2012",
+          "itemId": "4f3fc6237cc545fcb94f6767d738ac67",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2013",
+          "itemId": "0f322ebd577b4513a724edd461771cf7",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2014",
+          "itemId": "088d5ac103ef46d2897d8f1311087f25",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2016",
+          "itemId": "36585e72322d4b9d9e51e8b0784c5c31",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו 2018",
+          "itemId": "05b61ed74004485b93a350b2083ab972",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו ספטמבר 2019",
+          "itemId": "c9d664e379e54758a6675613eef42f56",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו אוסף הזיתים 2019",
+          "itemId": "0d4e8411ecb648f3a5a6c7b4e2bf8849",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו חורשת הברושים 2019",
+          "itemId": "11ac60f25c044ff58044600d33f6ec0f",
+          "download": false
+        },
+        {
+          "title": "אורתופוטו גני הזיכרון 2016",
+          "itemId": "dd4182c81b594e35bf75f7648ef1da49",
+          "download": false
+        },
+        {
+          "title": "צילום רחפן אזור הדיר 2019",
+          "itemId": "5ecee20f9e16494e8b7f322038179f42",
+          "download": false
+        },
+        {
+          "title": "מפה היסטורית – אזור האמפי",
+          "itemId": "1b8676fe23b245109f394b2f671550e5",
           "download": false
         }
       ]
