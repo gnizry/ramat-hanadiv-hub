@@ -354,3 +354,7 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 .ctrl-col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .ctrl-col > * { margin: 0; }
 @media (max-width: 760px) { .ctrl-col arcgis-compass, .ctrl-col arcgis-home { display: none; } }
+
+.menu--exag { padding: 12px 14px; min-width: 210px; gap: 8px; }
+.menu--exag label { font-weight: 600; display: flex; justify-content: space-between; }
+.menu--exag input { width: 100%; accent-color: var(--green-700); }

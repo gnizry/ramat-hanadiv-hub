@@ -51,6 +51,16 @@
           </button>
           <div class="menu" id="basemap-menu" hidden></div>
         </div>
+        <!-- הגזמת גובה: כפתור בסרגל, מוצג רק בתלת-ממד -->
+        <div class="tool" id="exag" hidden>
+          <button type="button" class="tool__btn" id="exag-btn" aria-haspopup="true" aria-expanded="false" title="הגזמת גובה">
+            <calcite-icon icon="altitude" scale="s"></calcite-icon><span>גובה</span>
+          </button>
+          <div class="menu menu--exag" id="exag-menu" hidden>
+            <label for="exag-range">הגזמת גובה <output id="exag-value">×2</output></label>
+            <input type="range" id="exag-range" min="1" max="5" step="0.5" value="2">
+          </div>
+        </div>
         <div class="tool">
           <button type="button" class="tool__btn" id="measure-btn" aria-haspopup="true" aria-expanded="false" title="מדידה">
             <calcite-icon icon="measure" scale="s"></calcite-icon><span>מדידה</span>
@@ -64,12 +74,6 @@
         <button type="button" class="tool__btn" id="print-btn" title="הדפסה">
           <calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>
         </button>
-      </div>
-      <!-- הגזמת גובה: מוצגת רק בתלת-ממד -->
-      <div class="exag" id="exag" hidden>
-        <label for="exag-range">הגזמת גובה</label>
-        <input type="range" id="exag-range" min="1" max="5" step="0.5" value="2">
-        <output id="exag-value">×2</output>
       </div>
       <!-- טבלת נתונים של שכבה: נפתחת מתחת למפה -->
       <section class="table-dock" id="table-dock" hidden aria-label="טבלת נתונים">

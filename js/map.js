@@ -344,6 +344,8 @@ function bindMenu(btnSel, menuSel) {
 }
 bindMenu('#basemap-btn', '#basemap-menu');
 bindMenu('#measure-btn', '#measure-menu');
+bindMenu('#exag-btn', '#exag-menu');
+$('#exag-menu').addEventListener('click', (e) => e.stopPropagation()); // הסליידר לא סוגר את התפריט
 document.addEventListener('click', closeMenus);
 
 // --- מדידה --------------------------------------------------------------------
