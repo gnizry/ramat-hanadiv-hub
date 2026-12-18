@@ -1,4 +1,4 @@
-// סמלי נקודה בסגנון גוגל מפות: עיגול צבעוני עם טבעת לבנה ואייקון לבן.
+// סמלי נקודה בסגנון גוגל מפות: עיגול לבן עם אייקון בצבע.
 // כל אייקון הוא צורה פשוטה ב-24x24. כדי להוסיף אייקון: שורה חדשה ב-GLYPHS (קוד SVG פנימי).
 const GLYPHS = {
   dot: '<circle cx="12" cy="12" r="3.2"/>',
@@ -27,11 +27,12 @@ const cache = new Map();
 export function pinSymbol(color, glyph = "dot", size = 26) {
   const key = `${color}|${glyph}|${size}`;
   if (cache.has(key)) return cache.get(key);
-  const g = GLYPHS[glyph] || GLYPHS.dot;
+  // אייקון בצבע הקטגוריה; "חורים" בצורה (שקופים בהגדרה) נצבעים בלבן
+  const g = (GLYPHS[glyph] || GLYPHS.dot).replaceAll('#fff', color).replaceAll('#0000', '#fff');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
-    <circle cx="15" cy="16.2" r="12.5" fill="#000" opacity=".22"/>
-    <circle cx="15" cy="15" r="12.5" fill="${color}" stroke="#fff" stroke-width="2"/>
-    <g transform="translate(15 15) scale(.58) translate(-12 -12)" fill="#fff" stroke="none">${g}</g></svg>`;
+    <circle cx="15" cy="16" r="12.5" fill="#000" opacity=".25"/>
+    <circle cx="15" cy="15" r="12.5" fill="#fff" stroke="${color}" stroke-opacity=".35" stroke-width="1"/>
+    <g transform="translate(15 15) scale(.66) translate(-12 -12)" fill="${color}" stroke="none">${g}</g></svg>`;
   const symbol = { type: 'picture-marker', url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), width: size, height: size };
   cache.set(key, symbol);
   return symbol;
