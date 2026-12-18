@@ -9,35 +9,35 @@
       32.5535
     ],
     "zoom": 14.3,
-    "basemap": "5cfd354ca0c44701944199fada3705c1",
+    "basemap": "a94819382e76456fa14bb428f4a65800",
     "basemaps": [
       {
-        "id": "5cfd354ca0c44701944199fada3705c1",
-        "title": "טופוגרפית עם תבליט"
-      },
-      {
-        "id": "relief",
-        "title": "תבליט (אפור)"
-      },
-      {
         "id": "a94819382e76456fa14bb428f4a65800",
-        "title": "Outdoor (עברית)"
+        "title": "שטח (Outdoor, עברית)"
       },
       {
         "id": "1cfd1dbbaf924aa1a6ec9086f5fe9e9f",
         "title": "ניווט (עברית)"
       },
       {
+        "id": "679b3ef5bab04f98800ebe663a23c89f",
+        "title": "קהילה (עברית)"
+      },
+      {
+        "id": "topo-vector",
+        "title": "טופוגרפית"
+      },
+      {
         "id": "gray-vector",
         "title": "אפור בהיר"
       },
       {
-        "id": "7661813778ba43d8bb65061e43f2fecd",
-        "title": "אורתופוטו רמת הנדיב"
-      },
-      {
         "id": "streets-vector",
         "title": "רחובות"
+      },
+      {
+        "id": "7661813778ba43d8bb65061e43f2fecd",
+        "title": "אורתופוטו רמת הנדיב"
       }
     ],
     "scene": {
