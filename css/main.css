@@ -327,3 +327,16 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 .exag input { width: 140px; accent-color: var(--green-700); }
 .exag output { min-width: 2.2em; text-align: center; color: var(--green-800); }
 @media (max-width: 760px) { .exag { bottom: 90px; } }
+
+/* --- כרטיס אפליקציה אחיד: כותרת צבעונית לפי סוג --- */
+.card--app { border-radius: 20px; }
+.card--app .card__thumb {
+  display: grid; place-items: center; aspect-ratio: 16 / 7; color: #fff; overflow: hidden;
+  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.28), transparent 45%), linear-gradient(135deg, var(--from, #0e6b87), var(--to, #2bb3c0));
+}
+.card--app .card__thumb calcite-icon { --calcite-icon-size: 44px; width: 44px; height: 44px; opacity: .95; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+.card--app .card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card--app .card__type { background: rgba(255,255,255,.92); color: var(--ink); z-index: 1; }
+.card--app:hover .card__thumb calcite-icon { transform: scale(1.08); transition: transform .2s; }
+.card--app h3 { font-size: 1.05rem; line-height: 1.35; }
+.card--app .card__body p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
