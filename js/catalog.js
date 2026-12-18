@@ -1,7 +1,7 @@
 // דף קטלוג והורדה. נבנה מאותו config/layers.json של המפה (שכבה עם download:false לא מופיעה).
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
-import { downloadUrl, FORMATS } from './download.js';
+import { downloadUrl, resolveLayerId, FORMATS } from './download.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('data', site);
@@ -22,7 +22,12 @@ function row(layer, cat) {
   FORMATS.forEach((f) => {
     const a = document.createElement('a');
     a.className = 'btn-dl';
-    a.href = downloadUrl(layer, f.id);
+    a.classList.add('is-wait');
+    resolveLayerId(layer, site.portalUrl).then((id) => {
+      if (id == null) { a.remove(); return; }
+      a.href = downloadUrl({ ...layer, layerId: id }, f.id);
+      a.classList.remove('is-wait');
+    });
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = f.label;

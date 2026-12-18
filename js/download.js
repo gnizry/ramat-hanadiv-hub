@@ -12,3 +12,19 @@ export function downloadUrl(layer, format) {
   const layers = layer.layerId != null ? `&layers=${layer.layerId}` : '';
   return `https://hub.arcgis.com/api/download/v1/items/${id}/${format}?redirect=true${layers}`;
 }
+
+// Hub דורש מספר שכבה. כשבקונפיג אין layerId, מוצאים את השכבה הראשונה של השירות (ושומרים בזיכרון).
+const cache = new Map();
+export function resolveLayerId(layer, portalUrl) {
+  if (layer.layerId != null) return Promise.resolve(layer.layerId);
+  if (!cache.has(layer.itemId)) {
+    cache.set(layer.itemId, (async () => {
+      try {
+        const item = await (await fetch(`${portalUrl}/sharing/rest/content/items/${layer.itemId}?f=json`)).json();
+        const svc = await (await fetch(`${item.url}?f=json`)).json();
+        return (svc.layers && svc.layers[0] ? svc.layers[0].id : 0);
+      } catch { return null; }
+    })());
+  }
+  return cache.get(layer.itemId);
+}

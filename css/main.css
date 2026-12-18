@@ -220,3 +220,4 @@ arcgis-scene { position: absolute; inset: 0; }
 .btn-dl--ghost { background: #fff; color: var(--green-700); border: 1px solid var(--green-700); }
 .prose { max-width: 760px; margin: 0 auto; line-height: 1.8; }
 .prose h2 { margin-top: 1.6em; }
+.btn-dl.is-wait { opacity:.4; pointer-events:none; }
