@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>אפליקציות וסיפורי מפות – רמת הנדיב</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main>
+    <section class="page-head">
+      <h1>אפליקציות, סיפורי מפות ודשבורדים</h1>
+      <p>סיורים, דשבורדים ומפות נושאיות של רמת הנדיב. כל קישור נפתח בלשונית חדשה.</p>
+    </section>
+    <section class="section section--tight">
+      <div class="filters">
+        <input type="search" id="apps-search" placeholder="חיפוש…" aria-label="חיפוש אפליקציות" autocomplete="off">
+        <div class="chips" id="apps-chips" role="group" aria-label="סוג"></div>
+      </div>
+      <div class="cards cards--apps" id="apps-grid"></div>
+      <p class="sb-empty" id="apps-empty" hidden>לא נמצאו תוצאות</p>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module" src="js/apps.js"></script>
+</body>
+</html>

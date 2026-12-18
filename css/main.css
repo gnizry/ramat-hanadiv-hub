@@ -78,6 +78,26 @@ button { font: inherit; cursor: pointer; }
 .stat { text-align: center; background: var(--green-50); border-radius: var(--radius); padding: 22px 32px; min-width: 160px; }
 .stat b { display: block; font-size: 2.2rem; color: var(--green-700); line-height: 1.1; }
 
+/* --- דף אפליקציות --- */
+.page-head { background: var(--green-800); color: #fff; padding: 40px 20px; text-align: center; }
+.page-head h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.page-head p { margin: 0; color: #cfe3d5; }
+.section--tight { padding-top: 28px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
+.filters input { flex: 1 1 220px; max-width: 320px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; }
+.filters input:focus { outline: 2px solid var(--green-600); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 16px; border-radius: 999px; font-weight: 600; }
+.chip:hover { border-color: var(--green-600); }
+.chip.is-on { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+.cards--apps { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card--app { padding: 0; overflow: hidden; }
+.card__thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--green-100), #cfe3d5); }
+.card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card__type { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(255,255,255,.92); color: var(--green-800); font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.card__body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
+.card__open { margin-top: auto; padding-top: 8px; color: var(--green-700); font-weight: 700; font-size: .9rem; }
+
 /* --- דף המפה --- */
 /* גוף הדף קבוע למסך: אי אפשר לגלול אותו, גם לא כשרכיב מקבל פוקוס */
 html:has(.page-map) { overflow: hidden; height: 100%; }

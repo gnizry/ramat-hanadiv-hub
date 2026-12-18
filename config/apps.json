@@ -1,0 +1,322 @@
+{
+  "_readme": "הפניות לאפליקציות, סיפורי מפות, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית.",
+  "types": {
+    "story": "סיפור מפות",
+    "app": "אפליקציה",
+    "dashboard": "דשבורד",
+    "map": "מפה",
+    "hub": "אתר מיזם"
+  },
+  "apps": [
+    {
+      "id": "d5063a00afd64441986f53786b221976",
+      "title": "סיור וירטואלי בגנים",
+      "description": "סיור וירטואלי בגני הזיכרון: תמונות, סיפורים ומפה לאורך השביל.",
+      "type": "story",
+      "lang": "he",
+      "featured": true,
+      "url": "https://storymaps.arcgis.com/stories/d5063a00afd64441986f53786b221976",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/d5063a00afd64441986f53786b221976/info/thumbnail/ago_downloaded.jpg"
+    },
+    {
+      "id": "7d91c9b05bf542e29e26196d7950b65a",
+      "title": "סייר הגן רמת הנדיב",
+      "description": "סייר הגן: מצאו צמחים ועצים בגני הזיכרון, עם תמונות ופרטים על כל צמח.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "https://experience.arcgis.com/experience/7d91c9b05bf542e29e26196d7950b65a",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/7d91c9b05bf542e29e26196d7950b65a/info/thumbnail/_D7_A1_D7_99_D7_99_D7_A8__D7_94_D7_92_D7_9F__D7_A8_D7_9E_D7_AA__D7_94_D7_A0_D7_93_D7_99_D7_91.jpg"
+    },
+    {
+      "id": "7ff02b2195004022b918a92ff00c55ed",
+      "title": "נלכדו בעדשת המצלמה",
+      "description": "מבט אל חיות הבר של פארק הטבע דרך מצלמות הגדר המזרחית.",
+      "type": "story",
+      "lang": "he",
+      "featured": true,
+      "url": "https://storymaps.arcgis.com/stories/7ff02b2195004022b918a92ff00c55ed",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/7ff02b2195004022b918a92ff00c55ed/info/thumbnail/ago_downloaded.jpg"
+    },
+    {
+      "id": "abeb46927ec54139b18236cc3e16d7eb",
+      "title": "Spring Trail",
+      "description": "שביל האביב: מפת המסלול בפארק הטבע.",
+      "type": "map",
+      "lang": "en",
+      "featured": true,
+      "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=abeb46927ec54139b18236cc3e16d7eb",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/abeb46927ec54139b18236cc3e16d7eb/info/thumbnail/Spring_Trail_Map.png"
+    },
+    {
+      "id": "93a4e07294f04176ab94b3c0ad9215d2",
+      "title": "Manor Trail",
+      "description": "שביל האחוזה: מפת המסלול בפארק הטבע.",
+      "type": "map",
+      "lang": "en",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=93a4e07294f04176ab94b3c0ad9215d2",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/93a4e07294f04176ab94b3c0ad9215d2/info/thumbnail/Manor_Trail_Map.png"
+    },
+    {
+      "id": "87675cc88bba4fa882d634778217ff0c",
+      "title": "Vultures Trail",
+      "description": "שביל הנשרים: מפת המסלול בפארק הטבע.",
+      "type": "map",
+      "lang": "en",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=87675cc88bba4fa882d634778217ff0c",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/87675cc88bba4fa882d634778217ff0c/info/thumbnail/Vultures_Trail_Map.png"
+    },
+    {
+      "id": "92f60cfdce924284a4d5b0107dfa167d",
+      "title": "מפת תיור - פארק הטבע רמת הנדיב",
+      "description": "מפת תיור של פארק הטבע: שבילים, אתרים ונקודות עניין.",
+      "type": "map",
+      "lang": "he",
+      "featured": true,
+      "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=92f60cfdce924284a4d5b0107dfa167d",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/92f60cfdce924284a4d5b0107dfa167d/info/thumbnail/_D7_9E_D7_A4_D7_AA__D7_AA_D7_99_D7_95_D7_A8__D7_A4_D7_90_D7_A8_D7_A7__D7_94_D7_98_D7_91_D7_A2.png"
+    },
+    {
+      "id": "3eb406d3584741eba8bd2d9c87d48279",
+      "title": "שבילי אופניים ברמת הנדיב",
+      "description": "שבילי האופניים ברמת הנדיב.",
+      "type": "map",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=3eb406d3584741eba8bd2d9c87d48279",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/3eb406d3584741eba8bd2d9c87d48279/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "1a2aa2f65e624d34af11cf1313786af0",
+      "title": "דשבורד ספירת הפרפרים הגדולה",
+      "description": "דשבורד ספירת הפרפרים הגדולה: תוצאות, מינים ומפה.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "https://experience.arcgis.com/experience/1a2aa2f65e624d34af11cf1313786af0/",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/1a2aa2f65e624d34af11cf1313786af0/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "28d0fd80b8ed48129c74d5e062841618",
+      "title": "אוסף עצי זיתים עתיקים - רמת הנדיב",
+      "description": "אוסף עצי הזית העתיקים של רמת הנדיב, על המפה.",
+      "type": "app",
+      "lang": "he",
+      "featured": false,
+      "url": "https://experience.arcgis.com/experience/28d0fd80b8ed48129c74d5e062841618/",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/28d0fd80b8ed48129c74d5e062841618/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "3d8b6d37be7e4109a2474ab7faf7ffd8",
+      "title": "Ramat Hanadiv - Environmental Challanges",
+      "description": "אתגרים סביבתיים ברמת הנדיב: מדדים ותמונת מצב.",
+      "type": "app",
+      "lang": "en",
+      "featured": false,
+      "url": "https://experience.arcgis.com/experience/3d8b6d37be7e4109a2474ab7faf7ffd8/",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/3d8b6d37be7e4109a2474ab7faf7ffd8/info/thumbnail/ExBThumbnail.JPG"
+    },
+    {
+      "id": "4155fa1e95af4203a1c3f33c9fe40055",
+      "title": "מפות השקיה",
+      "description": "מפות השקיה של הגנים.",
+      "type": "app",
+      "lang": "he",
+      "featured": false,
+      "url": "https://experience.arcgis.com/experience/4155fa1e95af4203a1c3f33c9fe40055/",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/4155fa1e95af4203a1c3f33c9fe40055/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "d557dae2dc9748d1b1217dc1b2489bf1",
+      "title": "מיפוי מי נגר רמת הנדיב Sidebar",
+      "description": "מיפוי מי נגר ברמת הנדיב: תתי אגנים, ערוצים וניקוז.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/instant/sidebar/index.html?appid=d557dae2dc9748d1b1217dc1b2489bf1",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/d557dae2dc9748d1b1217dc1b2489bf1/info/thumbnail/blob.png"
+    },
+    {
+      "id": "6d2ba1571b9d42e1bd5a404f877fe530",
+      "title": "עצים ברמת הנדיב והסביבה אפליקצית מפה מינימלית",
+      "description": "עצים ברמת הנדיב והסביבה, באפליקציית מפה מינימלית.",
+      "type": "app",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/instant/minimalist/index.html?appid=6d2ba1571b9d42e1bd5a404f877fe530",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/6d2ba1571b9d42e1bd5a404f877fe530/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "005998e97aef4c20a137ae3eb4473979",
+      "title": "מיפוי עצים בזכרון יעקב",
+      "description": "מיפוי העצים בזכרון יעקב, בשיתוף רמת הנדיב.",
+      "type": "app",
+      "lang": "he",
+      "featured": false,
+      "url": "https://experience.arcgis.com/experience/005998e97aef4c20a137ae3eb4473979/",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/005998e97aef4c20a137ae3eb4473979/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "fd8bfa840f704231811c8f65acdd00f3",
+      "title": "Ramat Hanadiv Oaks monitoring dashboard",
+      "description": "ניטור אלונים לאורך שנים: מפה, גרפים ונתונים.",
+      "type": "dashboard",
+      "lang": "en",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/fd8bfa840f704231811c8f65acdd00f3",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/fd8bfa840f704231811c8f65acdd00f3/info/thumbnail/thumbnail1652179476442.png"
+    },
+    {
+      "id": "68fb2ce683c948bf997c3d4b222ec7c2",
+      "title": "דשבורד ניטור דבורים",
+      "description": "ניטור דבורים בפארק הטבע.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/68fb2ce683c948bf997c3d4b222ec7c2",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/68fb2ce683c948bf997c3d4b222ec7c2/info/thumbnail/thumbnail1700659064486.png"
+    },
+    {
+      "id": "f4bba8e9f506462e8ffdb4b33ca45eb3",
+      "title": "דשבורד ניטור פנולוגי",
+      "description": "ניטור פנולוגי: מועדי פריחה והתפתחות צמחים.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/f4bba8e9f506462e8ffdb4b33ca45eb3",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/f4bba8e9f506462e8ffdb4b33ca45eb3/info/thumbnail/thumbnail1722696338375.png"
+    },
+    {
+      "id": "e3629a7b50f649d7818bc6b2c2befa9b",
+      "title": "סקר עשבוניים",
+      "description": "סקר עשבוניים: חלקות ניטור ותוצאות.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/e3629a7b50f649d7818bc6b2c2befa9b",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/e3629a7b50f649d7818bc6b2c2befa9b/info/thumbnail/thumbnail1759406646346.png"
+    },
+    {
+      "id": "427de5246bff49ddad861747aed5b882",
+      "title": "סקר קינון רמת הנדיב חדש",
+      "description": "סקר קינון עופות בפארק הטבע.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/427de5246bff49ddad861747aed5b882",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/427de5246bff49ddad861747aed5b882/info/thumbnail/thumbnail1694937872750.png"
+    },
+    {
+      "id": "fa9a510500f64167bb64f8c237da7cff",
+      "title": "Roadkill Observations Dashboard",
+      "description": "דריסות בעלי חיים בכבישים סביב הפארק.",
+      "type": "dashboard",
+      "lang": "en",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/fa9a510500f64167bb64f8c237da7cff",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/fa9a510500f64167bb64f8c237da7cff/info/thumbnail/thumbnail1702450551296.png"
+    },
+    {
+      "id": "8d6c7758805c4d8c8d4ce2cc0488edfd",
+      "title": "דשבורד אפקט הדבורה 2022",
+      "description": "אפקט הדבורה: מיזם חקר לבני נוער, תוצאות 2022.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/8d6c7758805c4d8c8d4ce2cc0488edfd",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/8d6c7758805c4d8c8d4ce2cc0488edfd/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "afbd219fb122465ca2c9ecbb868a7676",
+      "title": "מפת סקר עצים זכרון יעקב Dashborad",
+      "description": "סקר העצים בזכרון יעקב.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": false,
+      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/afbd219fb122465ca2c9ecbb868a7676",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/afbd219fb122465ca2c9ecbb868a7676/info/thumbnail/thumbnail1654582998929.png"
+    },
+    {
+      "id": "cd94bf0feec7404abeda3728a4b5c6c8",
+      "title": "אפקט הדבורה",
+      "description": "אפקט הדבורה: אתר המיזם, עם נתונים ומפות.",
+      "type": "hub",
+      "lang": "he",
+      "featured": false,
+      "url": "https://beeeffect-ramathanadiv.opendata.arcgis.com",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/cd94bf0feec7404abeda3728a4b5c6c8/info/thumbnail/ago_downloaded.png"
+    },
+    {
+      "id": "9a4693b7c0d14b9594a84d74ac6b3660",
+      "title": "A Virtual Tour of the Gardens",
+      "description": "A virtual tour of the Memorial Gardens, in English.",
+      "type": "story",
+      "lang": "en",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/9a4693b7c0d14b9594a84d74ac6b3660",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/9a4693b7c0d14b9594a84d74ac6b3660/info/thumbnail/ago_downloaded.jpg"
+    },
+    {
+      "id": "e6beff09a9d0491eaed745573e541bae",
+      "title": "جولة افتراضيّة في الحدائق",
+      "description": "جولة افتراضية في الحدائق، بالعربية.",
+      "type": "story",
+      "lang": "ar",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/e6beff09a9d0491eaed745573e541bae",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/e6beff09a9d0491eaed745573e541bae/info/thumbnail/ago_downloaded.jpg"
+    },
+    {
+      "id": "fd94400df0114a30af6ec9c8f960a840",
+      "title": "Caught on Camera",
+      "description": "Caught on camera: wildlife of the Nature Park, in English.",
+      "type": "story",
+      "lang": "en",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/fd94400df0114a30af6ec9c8f960a840",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/fd94400df0114a30af6ec9c8f960a840/info/thumbnail/ago_downloaded.jpg"
+    },
+    {
+      "id": "8bb047f8d4ac4894be17d8fd19a886e4",
+      "title": "גני הזכרון רמת הנדיב",
+      "description": "גני הזיכרון של רמת הנדיב: סיפור מפות.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/8bb047f8d4ac4894be17d8fd19a886e4?locale=he",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/8bb047f8d4ac4894be17d8fd19a886e4/info/thumbnail/thumbnail.png"
+    },
+    {
+      "id": "d648a27fcd264cad9c056ef6ffed6788",
+      "title": "מיני צמחים פולשים ברמת הנדיב",
+      "description": "מיני צמחים פולשים ברמת הנדיב ואיך מתמודדים איתם.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/d648a27fcd264cad9c056ef6ffed6788?locale=he",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/d648a27fcd264cad9c056ef6ffed6788/info/thumbnail/thumbnail.png"
+    },
+    {
+      "id": "4ce7c3d85c7a4f56b6c6488fa59b7618",
+      "title": "סיור בפארק הטבע של רמת הנדיב",
+      "description": "סיור בפארק הטבע של רמת הנדיב.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/4ce7c3d85c7a4f56b6c6488fa59b7618?locale=he",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/4ce7c3d85c7a4f56b6c6488fa59b7618/info/thumbnail/thumbnail.png"
+    },
+    {
+      "id": "fc7b69a426a1487491fb5b7e6cd4f963",
+      "title": "מה אכפת לו לעץ - סיור עצים בהדרכה עצמית",
+      "description": "מה אכפת לו לעץ: סיור עצים בהדרכה עצמית.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "https://storymaps.arcgis.com/stories/fc7b69a426a1487491fb5b7e6cd4f963?locale=he",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/fc7b69a426a1487491fb5b7e6cd4f963/info/thumbnail/thumbnail.png"
+    }
+  ]
+}

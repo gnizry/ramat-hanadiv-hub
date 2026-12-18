@@ -2,6 +2,7 @@
 const PAGES = [
   { id: 'home', label: 'דף הבית', href: 'index.html' },
   { id: 'map', label: 'המפה', href: 'map.html' },
+  { id: 'apps', label: 'אפליקציות', href: 'apps.html' },
 ];
 
 export function renderLayout(current, site, { footer = true } = {}) {
