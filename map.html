@@ -62,6 +62,12 @@
           <calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>
         </button>
       </div>
+      <!-- הגזמת גובה: מוצגת רק בתלת-ממד -->
+      <div class="exag" id="exag" hidden>
+        <label for="exag-range">הגזמת גובה</label>
+        <input type="range" id="exag-range" min="1" max="5" step="0.5" value="2">
+        <output id="exag-value">×2</output>
+      </div>
       <!-- טבלת נתונים של שכבה: נפתחת מתחת למפה -->
       <section class="table-dock" id="table-dock" hidden aria-label="טבלת נתונים">
         <header><strong id="table-title"></strong><button type="button" class="icon-btn" id="table-close" aria-label="סגירת הטבלה">✕</button></header>

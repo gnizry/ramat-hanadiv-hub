@@ -320,3 +320,10 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 #table-holder { flex: 1; min-height: 0; }
 #table-holder arcgis-feature-table { height: 100%; }
 @media (max-width: 760px) { .table-dock, .sidebar-open .table-dock { left: 8px; right: 8px; bottom: 84px; height: 45%; } }
+
+/* --- הגזמת גובה (3D) --- */
+.exag { position: absolute; z-index: 6; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: #fff; padding: 8px 16px; border-radius: 999px; box-shadow: var(--shadow); font-weight: 600; font-size: .9rem; }
+.exag[hidden] { display: none; }
+.exag input { width: 140px; accent-color: var(--green-700); }
+.exag output { min-width: 2.2em; text-align: center; color: var(--green-800); }
+@media (max-width: 760px) { .exag { bottom: 90px; } }

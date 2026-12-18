@@ -34,7 +34,8 @@
     ],
     "scene": {
       "tilt": 55,
-      "ground": "world-elevation"
+      "ground": "world-elevation",
+      "exaggeration": 2
     }
   },
   "home": {

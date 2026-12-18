@@ -30,21 +30,31 @@ export function applyDefaultStyle(layer, cfg, category) {
   }
   // סימבולוגיה לפי ערך (למשל צבע שביל): colors ב-config מחליף כל ערך בצבע נקי, בלי קו מקווקו
   if (cfg.colors && layer.renderer?.type === 'unique-value' && layer.geometryType === 'polyline') {
-    const r = layer.renderer.clone();
-    r.uniqueValueInfos.forEach((u) => {
-      const hex = cfg.colors[u.value];
-      if (hex) u.symbol = makeSymbol('polyline', hex, opts);
-    });
-    layer.renderer = r;
+    const base = layer.renderer.clone();
+    layer.__build = (flat) => {
+      const r = base.clone();
+      r.uniqueValueInfos.forEach((u) => {
+        const hex = cfg.colors[u.value];
+        if (hex) u.symbol = makeSymbol('polyline', hex, { ...opts, flat });
+      });
+      return r;
+    };
+    layer.renderer = layer.__build(false);
     return;
   }
   if (layer.renderer && layer.renderer.type !== 'simple') return;
-  const sym = makeSymbol(layer.geometryType, cfg.color || category.color || '#2a8a4a', opts);
+  const color = cfg.color || category.color || '#2a8a4a';
+  if (layer.geometryType === 'polyline') {
+    layer.__build = (flat) => ({ type: 'simple', symbol: makeSymbol('polyline', color, { ...opts, flat }) });
+    layer.renderer = layer.__build(false);
+    return;
+  }
+  const sym = makeSymbol(layer.geometryType, color, opts);
   if (sym) layer.renderer = { type: 'simple', symbol: sym };
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
-export function makeSymbol(geometryType, hex, { width, casing } = {}) {
+export function makeSymbol(geometryType, hex, { width, casing, flat } = {}) {
   const [r, g, b] = hexToRgb(hex);
   let symbol;
   switch (geometryType) {
@@ -55,8 +65,9 @@ export function makeSymbol(geometryType, hex, { width, casing } = {}) {
       break;
     case 'polyline':
       // קו עם מסגרת לבנה (casing) כדי שיבלוט מעל האורתופוטו. casing:false = קו דק פשוט (קווי גובה)
-      if (casing === false) {
-        symbol = { type: 'simple-line', color: [r, g, b, 0.85], width: width || 0.8, cap: 'round', join: 'round' };
+      // בתלת-ממד אין תמיכה בסמל CIM של קו, לכן שם (flat) משתמשים בקו פשוט
+      if (casing === false || flat) {
+        symbol = { type: 'simple-line', color: [r, g, b, 0.85], width: width || (flat ? 3 : 0.8), cap: 'round', join: 'round' };
         break;
       }
       symbol = {

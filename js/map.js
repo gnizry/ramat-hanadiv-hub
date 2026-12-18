@@ -76,6 +76,7 @@ async function createLayer(cfg) {
   await layer.load();
   if (cfg.minScale) layer.minScale = cfg.minScale; // מוצגת רק מקנה מידה מסוים ומטה
   applyDefaultStyle(layer, cfg, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
+  if (mode === '3d' && layer.__build) layer.renderer = layer.__build(true);
   return layer;
 }
 
@@ -181,6 +182,45 @@ function configureSearch(searchEl) {
 }
 
 // --- מעבר 2D / 3D -------------------------------------------------------------
+// --- הגזמת גובה בתלת-ממד ------------------------------------------------------
+// שכבת גובה שמכפילה את ערכי הגובה (לפי הדוגמה הרשמית של Esri, BaseElevationLayer).
+// ההגזמה ההתחלתית ב-config/site.json (map.scene.exaggeration), והמשתמש משנה אותה בסליידר.
+const WORLD_ELEVATION = 'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer';
+let exagLayer = null;
+async function setupExaggeration(scene) {
+  const [BaseElevationLayer, ElevationLayer] = await $arcgis.import([
+    '@arcgis/core/layers/BaseElevationLayer.js',
+    '@arcgis/core/layers/ElevationLayer.js',
+  ]);
+  const Exaggerated = BaseElevationLayer.createSubclass({
+    exaggeration: 1,
+    load() {
+      this._base = new ElevationLayer({ url: WORLD_ELEVATION });
+      this.addResolvingPromise(this._base.load().then(() => {
+        this.tileInfo = this._base.tileInfo;
+        this.spatialReference = this._base.tileInfo.spatialReference;
+      }));
+      return Promise.resolve(this);
+    },
+    fetchTile(level, row, col, options) {
+      return this._base.fetchTile(level, row, col, options).then((data) => {
+        const k = this.exaggeration;
+        for (let i = 0; i < data.values.length; i++) data.values[i] *= k;
+        return data;
+      });
+    },
+  });
+  const start = site.map.scene.exaggeration ?? 2;
+  exagLayer = new Exaggerated({ exaggeration: start });
+  scene.map.ground = { layers: [exagLayer] };
+  const slider = $('#exag-range'), label = $('#exag-value');
+  slider.value = start;
+  label.textContent = `×${start}`;
+  slider.addEventListener('input', () => { label.textContent = `×${slider.value}`; });
+  // רענון אריחי הגובה רק בסיום הגרירה, כדי לא להעמיס
+  slider.addEventListener('change', () => { exagLayer.exaggeration = Number(slider.value); exagLayer.refresh(); });
+}
+
 async function ensureScene() {
   if (el3d) return el3d;
   const frag = document.importNode($('#scene-template').content, true);
@@ -195,6 +235,7 @@ async function ensureScene() {
   await scene.componentOnReady();
   configureSearch(scene.querySelector('arcgis-search'));
   scene.addEventListener('arcgisViewChange', scheduleHash);
+  await setupExaggeration(scene);
   el3d = scene;
   return scene;
 }
@@ -211,6 +252,8 @@ async function setMode(next) {
   const layers = [...created.entries()].sort((a, b) => order.get(a[0]) - order.get(b[0])).map(([, l]) => l);
   layers.forEach((l) => from.map.remove(l));
   layers.forEach((l) => to.map.add(l));
+  // קווים עם מסגרת (CIM) לא נתמכים בתלת-ממד: מחליפים לסמל פשוט ובחזרה
+  layers.forEach((l) => { if (l.__build) l.renderer = l.__build(next === '3d'); });
 
   from.hidden = true;
   to.hidden = false;
@@ -227,6 +270,7 @@ async function setMode(next) {
     catch (err) { if (attempt === 2) console.warn('goTo failed', err?.message || err); }
   }
   document.body.dataset.mode = mode;
+  $('#exag').hidden = mode !== '3d';
   $('#mode-2d').classList.toggle('is-on', mode === '2d');
   $('#mode-3d').classList.toggle('is-on', mode === '3d');
   $('#mode-2d').setAttribute('aria-pressed', mode === '2d');

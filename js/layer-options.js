@@ -29,8 +29,9 @@ export function buildLayerOptions(box, layer, cfg, category, { showTable, zoomTo
     color.disabled = !simple || cfg.style === 'keep';
     color.title = color.disabled ? 'לשכבה זו סימבולוגיה מקורית עם כמה סמלים' : '';
     color.addEventListener('input', () => {
-      const sym = makeSymbol(layer.geometryType, color.value);
-      if (sym) layer.renderer = { type: 'simple', symbol: sym };
+      const build = (flat) => ({ type: 'simple', symbol: makeSymbol(layer.geometryType, color.value, { flat }) });
+      layer.__build = layer.geometryType === 'polyline' ? build : null;
+      layer.renderer = build(document.body.dataset.mode === '3d');
     });
     box.appendChild(row('צבע', color));
 
