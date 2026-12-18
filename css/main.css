@@ -359,3 +359,27 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 .menu--exag { padding: 12px 14px; min-width: 210px; gap: 8px; }
 .menu--exag label { font-weight: 600; display: flex; justify-content: space-between; }
 .menu--exag input { width: 100%; accent-color: var(--green-700); }
+
+/* --- חלון תצוגה מקדימה בדף הנתונים --- */
+.btn-dl--preview { border: 0; cursor: pointer; background: var(--green-600); }
+dialog.preview { width: min(1000px, 96vw); height: min(720px, 92vh); border: 0; border-radius: 18px; padding: 0; box-shadow: 0 24px 70px rgba(10, 40, 50, .35); direction: rtl; flex-direction: column; }
+dialog.preview[open] { display: flex; }
+dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
+.preview__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 6px; }
+.preview__title { margin: 0; font-size: 1.25rem; }
+.preview__close { border: 0; background: #eef3f5; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+.preview__tabs { display: flex; gap: 8px; padding: 6px 20px 10px; }
+.preview__body { position: relative; flex: 1; min-height: 0; border-block: 1px solid var(--line); }
+.preview__pane { position: absolute; inset: 0; overflow: auto; }
+.preview__pane[hidden] { display: none; }
+.preview__pane arcgis-map, .preview__pane arcgis-feature-table { display: block; width: 100%; height: 100%; }
+.preview__msg { padding: 24px; color: #5b6b73; }
+.preview__info { padding: 18px 22px; }
+.preview__desc { line-height: 1.6; margin: 0 0 12px; }
+.preview__facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 12px; }
+.preview__facts dt { color: #5b6b73; font-weight: 600; }
+.preview__facts dd { margin: 0; }
+.preview__info h3 { margin: 16px 0 6px; font-size: 1rem; }
+.preview__fields { border-collapse: collapse; width: 100%; max-width: 560px; margin-bottom: 14px; }
+.preview__fields th, .preview__fields td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.preview__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; }

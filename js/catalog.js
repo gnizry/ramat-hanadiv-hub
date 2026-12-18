@@ -2,6 +2,7 @@
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { downloadUrl, resolveLayerId, FORMATS } from './download.js';
+import { openPreview } from './preview.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('data', site);
@@ -19,6 +20,12 @@ function row(layer, cat) {
   li.querySelector('strong').textContent = layer.title;
   li.querySelector('small').textContent = cat.title;
   const btns = li.querySelector('.data-row__btns');
+  const pv = document.createElement('button');
+  pv.type = 'button';
+  pv.className = 'btn-dl btn-dl--preview';
+  pv.textContent = 'תצוגה מקדימה';
+  pv.addEventListener('click', () => openPreview(layer, cat, site));
+  btns.appendChild(pv);
   FORMATS.forEach((f) => {
     const a = document.createElement('a');
     a.className = 'btn-dl';

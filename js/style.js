@@ -137,7 +137,7 @@ export function nameFieldOf(layer) {
 const FIELDS = await fetch('config/fields.json').then((r) => r.json()).catch(() => ({ language: 'he', labels: {} }));
 const HEB = /[\u0590-\u05ff]/;
 const OTHER_LANG = /(_eng|^eng|_arb|_en$)/i; // שדות תרגום באנגלית/ערבית מוסתרים במפה בעברית
-function fieldLabel(f, cfg) {
+export function fieldLabel(f, cfg) {
   const lang = FIELDS.language || 'he';
   const key = f.name.toLowerCase();
   const own = cfg?.fieldLabels?.[f.name] ?? FIELDS.labels?.[lang]?.[key];
