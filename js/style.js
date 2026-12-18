@@ -99,21 +99,89 @@ export function nameFieldOf(layer) {
     || fields.find((f) => f.type === 'string');
 }
 
+// חלונית מידע מעוצבת (HTML משלנו במקום רשימת השדות של Esri): תג קטגוריה צבעוני, שורות שם/ערך,
+// שדות ריקים מוסתרים, תאריכים ומספרים בעברית, קישורים לחיצים ותמונות מצורפות.
+// popup:"keep" ב-config משאיר את החלונית המקורית של הפריט.
+const POPUP_CSS = `
+.rh-pop{font-family:"Heebo","Segoe UI",sans-serif;direction:rtl;text-align:right;color:#14262e;line-height:1.45}
+.rh-chip{display:inline-block;color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:999px;margin:0 0 8px}
+.rh-rows{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.rh-rows dt{color:#5b6b73;font-size:.82rem;font-weight:600;white-space:nowrap}
+.rh-rows dd{margin:0;font-size:.92rem;word-break:break-word}
+.rh-rows a{color:#0e6b87;font-weight:600}
+.rh-empty{color:#5b6b73;font-size:.9rem;margin:0}`;
+
+function fmtValue(field, value, layer, feature) {
+  if (value == null || value === '') return null;
+  // ערך מתוך רשימת ערכים מוגדרת (coded value domain) מוצג בשמו
+  const dom = field.domain?.type === 'coded-value' ? field.domain : layer.getFieldDomain?.(field.name, { feature });
+  if (dom?.type === 'coded-value') {
+    const hit = dom.codedValues?.find((c) => c.code === value);
+    if (hit) return hit.name;
+  }
+  if (field.type === 'date') return new Date(value).toLocaleDateString('he-IL');
+  if (typeof value === 'number') return Number.isInteger(value) ? String(value) : value.toLocaleString('he-IL', { maximumFractionDigits: 2 });
+  return String(value);
+}
+
+function popupContent(layer, fields, category) {
+  return (event) => {
+    const attrs = event.graphic.attributes || {};
+    const root = document.createElement('div');
+    root.className = 'rh-pop';
+    const style = document.createElement('style');
+    style.textContent = POPUP_CSS;
+    root.appendChild(style);
+    if (category?.title) {
+      const chip = document.createElement('span');
+      chip.className = 'rh-chip';
+      chip.style.background = category.color || '#0e6b87';
+      chip.textContent = category.title;
+      root.appendChild(chip);
+    }
+    const dl = document.createElement('dl');
+    dl.className = 'rh-rows';
+    let n = 0;
+    fields.forEach((f) => {
+      const text = fmtValue(f, attrs[f.name], layer, event.graphic);
+      if (text == null) return;
+      const dt = document.createElement('dt');
+      dt.textContent = f.alias || f.name;
+      const dd = document.createElement('dd');
+      if (/^https?:\/\/\S+$/.test(text)) {
+        const a = document.createElement('a');
+        a.href = text; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'פתיחת הקישור ↗';
+        dd.appendChild(a);
+      } else {
+        dd.textContent = text;
+      }
+      dl.append(dt, dd);
+      n++;
+    });
+    if (n) root.appendChild(dl);
+    else {
+      const p = document.createElement('p');
+      p.className = 'rh-empty';
+      p.textContent = 'אין מידע נוסף על האלמנט הזה.';
+      root.appendChild(p);
+    }
+    return root;
+  };
+}
+
 function applyPopup(layer, cfg, category) {
   if (layer.type !== 'feature' || cfg.popup === 'keep') return;
-  if (layer.popupTemplate) return;
   const fields = (layer.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'geometry' && f.type !== 'blob' && f.type !== 'raster');
   if (!fields.length) { layer.popupEnabled = false; return; }
-  const nameField = layer.displayField && fields.find((f) => f.name === layer.displayField)
-    || fields.find((f) => f.type === 'string' && /name|title|label|שם|heb/i.test(f.name + f.alias))
-    || fields.find((f) => f.type === 'string');
+  const nameField = nameFieldOf(layer);
+  const content = [{ type: 'custom', creator: popupContent(layer, fields.filter((f) => f !== nameField), category) }];
+  if (layer.capabilities?.data?.supportsAttachment) content.push({ type: 'attachments' });
   layer.popupTemplate = {
-    title: nameField ? `{${nameField.name}}` : cfg.title,
+    // כותרת: ערך שדה השם, ואם ריק אז שם השכבה
+    title: (event) => (nameField && event.graphic.attributes?.[nameField.name]) || cfg.title,
     outFields: ['*'],
-    content: [{
-      type: 'fields',
-      fieldInfos: fields.filter((f) => f !== nameField).map((f) => ({ fieldName: f.name, label: f.alias || f.name })),
-    }],
+    lastEditInfoEnabled: false,
+    content,
     overwriteActions: false,
   };
 }
