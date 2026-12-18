@@ -10,6 +10,7 @@ function hexToRgb(hex) {
 
 export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
+  if (cfg.style === 'contours') return applyContours(layer, cfg);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
   const opts = { width: cfg.lineWidth, casing: cfg.casing };
   const baseColor = cfg.color || category.color || '#0e6b87';
@@ -115,4 +116,35 @@ function applyPopup(layer, cfg, category) {
     }],
     overwriteActions: false,
   };
+}
+
+// קווי גובה: שלוש רמות (כל 0.5 מ', כל מטר, כל 5 מטר), חום חם עם הילה בהירה כדי שייראו גם על רקע
+// אפור בהיר וגם על צילום אוויר. תוויות גובה רק בקווים של כל 5 מטר.
+function contourSymbol(hex, width, alpha, flat) {
+  const [r, g, b] = hexToRgb(hex);
+  if (flat) return { type: 'simple-line', color: [r, g, b, alpha], width: width + 0.3 };
+  return { type: 'cim', data: { type: 'CIMSymbolReference', symbol: { type: 'CIMLineSymbol', symbolLayers: [
+    { type: 'CIMSolidStroke', enable: true, width, color: [r, g, b, Math.round(alpha * 255)] },
+    { type: 'CIMSolidStroke', enable: true, width: width + 1.6, color: [255, 255, 255, 80] },
+  ] } } };
+}
+function applyContours(layer, cfg) {
+  const hex = cfg.color || '#8d5a35';
+  layer.__build = (flat) => ({
+    type: 'unique-value',
+    valueExpression: 'var e = $feature.Elevation; return IIf(e % 5 == 0, "major", IIf(e % 1 == 0, "mid", "minor"));',
+    uniqueValueInfos: [
+      { value: 'major', symbol: contourSymbol(hex, 1.3, 0.95, flat) },
+      { value: 'mid', symbol: contourSymbol(hex, 0.8, 0.8, flat) },
+      { value: 'minor', symbol: contourSymbol(hex, 0.5, 0.6, flat) },
+    ],
+  });
+  layer.renderer = layer.__build(false);
+  layer.labelsVisible = true;
+  layer.labelingInfo = [{
+    labelExpressionInfo: { expression: 'IIf($feature.Elevation % 5 == 0, Text($feature.Elevation, "#,###.#"), "")' },
+    labelPlacement: 'above-along',
+    symbol: { type: 'text', color: hex, haloColor: [255, 255, 255, 0.9], haloSize: 1.5, font: { family: 'Noto Sans', size: 9, weight: 'bold' } },
+  }];
+  layer.popupEnabled = false;
 }

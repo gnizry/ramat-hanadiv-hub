@@ -420,23 +420,12 @@
           "itemId": "0373966bafb043ebaa04142890080840"
         },
         {
-          "title": "קווי גובה (2 מ')",
-          "itemId": "5e2bafcf262f48fda819b1058deb8d91",
-          "visible": true,
-          "color": "#b08968",
-          "casing": false,
-          "lineWidth": 0.7,
-          "minScale": 12000,
-          "maxScale": 2500
-        },
-        {
-          "title": "קווי גובה (50 ס\"מ)",
+          "title": "קווי גובה",
           "itemId": "6108464c73c9422c84f56e49ff1eb901",
           "visible": true,
-          "color": "#b08968",
-          "casing": false,
-          "lineWidth": 0.5,
-          "minScale": 2500
+          "style": "contours",
+          "color": "#8d5a35",
+          "minScale": 15000
         }
       ],
       "color": "#0369a1"
