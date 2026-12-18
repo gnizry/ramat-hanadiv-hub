@@ -420,7 +420,8 @@
           "itemId": "6108464c73c9422c84f56e49ff1eb901",
           "style": "contours",
           "color": "#8d5a35",
-          "minScale": 20000
+          "alwaysOn": true,
+          "minScale": 25000
         }
       ],
       "color": "#8c7355"

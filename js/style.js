@@ -246,22 +246,20 @@ function contourSymbol(hex, width, alpha, flat) {
     { type: 'CIMSolidStroke', enable: true, width: width + 1.6, color: [255, 255, 255, 80] },
   ] } } };
 }
+// קווי גובה בסגנון מפה לעם: קו כל 5 מ', עבה יותר בכל 10, 50 ו-100 מ'. מרחוק (מעל 1:12,000) רק קווי 10 מ' ומעלה.
+// "hide" = לא מצויר. תוויות גובה בקווי 50/100 תמיד, ובקווי 10 מ' כשמקרבים.
 function applyContours(layer, cfg) {
   const hex = cfg.color || '#8d5a35';
+  const levels = [['c100', 1.7, 0.95], ['c50', 1.25, 0.9], ['c10', 0.85, 0.8], ['c5', 0.45, 0.6]];
   layer.__build = (flat) => ({
     type: 'unique-value',
-    // רמת הפירוט לפי הזום: מרחוק רק קווי 5 מ', מקרוב גם מטר, ומקרוב מאוד גם חצי מטר ("hide" = לא מצויר)
-    valueExpression: 'var e = $feature.Elevation; var s = $view.scale; if (e % 5 == 0) { return "major"; } if (e % 1 == 0 && s < 6000) { return "mid"; } if (s < 2500) { return "minor"; } return "hide";',
-    uniqueValueInfos: [
-      { value: 'major', symbol: contourSymbol(hex, 1, 0.8, flat) },
-      { value: 'mid', symbol: contourSymbol(hex, 0.8, 0.8, flat) },
-      { value: 'minor', symbol: contourSymbol(hex, 0.5, 0.6, flat) },
-    ],
+    valueExpression: 'var e = $feature.Elevation; var s = $view.scale; if (e % 100 == 0) { return "c100"; } if (e % 50 == 0) { return "c50"; } if (e % 10 == 0) { return "c10"; } if (e % 5 == 0 && s < 12000) { return "c5"; } return "hide";',
+    uniqueValueInfos: levels.map(([value, w, a]) => ({ value, symbol: contourSymbol(hex, w, a, flat) })),
   });
   layer.renderer = layer.__build(false);
   layer.labelsVisible = true;
   layer.labelingInfo = [{
-    labelExpressionInfo: { expression: 'IIf($feature.Elevation % 5 == 0 && $view.scale < 7000, Text($feature.Elevation, "#,###.#"), "")' },
+    labelExpressionInfo: { expression: 'IIf($feature.Elevation % 50 == 0 || ($feature.Elevation % 10 == 0 && $view.scale < 6000), Text($feature.Elevation, "#,###"), "")' },
     labelPlacement: 'above-along',
     symbol: { type: 'text', color: hex, haloColor: [255, 255, 255, 0.9], haloSize: 1.5, font: { family: 'Noto Sans', size: 9, weight: 'bold' } },
   }];

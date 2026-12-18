@@ -165,6 +165,8 @@ $('#table-close').addEventListener('click', () => {
 
 const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle, onOptions, initialOn: active });
 if (!active.size) allLayers.filter((l) => l.visible).forEach((l) => active.add(layerKey(l)));
+// alwaysOn (למשל קווי גובה): דלוקה בכל פתיחה של המפה, אפשר לכבות רק בזמן השימוש
+allLayers.filter((l) => l.alwaysOn).forEach((l) => active.add(layerKey(l)));
 allLayers.forEach((l) => sidebar.setChecked(layerKey(l), active.has(layerKey(l))));
 allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => setLayerVisible(l, true));
 sidebar.openCategoryOf();
