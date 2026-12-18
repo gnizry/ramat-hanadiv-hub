@@ -52,7 +52,8 @@ let last2d = { center: el2d.center, scale: el2d.scale };
 // --- ניהול שכבות -------------------------------------------------------
 // השכבות נוצרות רק כשמדליקים אותן בפעם הראשונה, כדי לטעון מהר.
 const allLayers = categories.flatMap((c) => c.layers.map((l) => ({ ...l, category: c })));
-const order = new Map(allLayers.map((l, i) => [layerKey(l), i]));
+// סדר ציור: צילומי אוויר בתחתית, מעליהם קווי הגובה, ומעליהם כל שאר השכבות
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? i - 1000 : l.style === 'contours' ? -500 : i]));
 const created = new Map(); // key -> ArcGIS layer
 const active = new Set(state.layers);
 
@@ -302,10 +303,13 @@ async function setMode(next) {
   mode = next;
   // goTo מבוטל אם התצוגה עדיין משנה גודל אחרי שהוצגה, לכן ממתינים וחוזרים על הניסיון
   await to.view.when();
-  const target = next === '3d'
-    ? cameraTarget(last2d.center, last2d.scale)
-    : { center: from.center, scale: last2d.scale };
-  for (let attempt = 0; attempt < 3; attempt++) {
+  if (next === '3d') {
+    // goTo עם מצלמה נכשל ב-SDK 5.2 כשיש שכבות בסצנה, לכן קובעים את המצלמה ישירות
+    const c = cameraTarget(last2d.center, last2d.scale);
+    to.view.camera = { position: { type: 'point', ...c.position, spatialReference: { wkid: 4326 } }, tilt: c.tilt, heading: c.heading };
+  }
+  const target = next === '3d' ? null : { center: from.center, scale: last2d.scale };
+  for (let attempt = 0; attempt < 3 && target; attempt++) {
     await new Promise((r) => setTimeout(r, 250));
     try { await to.goTo(target, { animate: false }); break; }
     catch (err) { if (attempt === 2) console.warn('goTo failed', err?.message || err); }

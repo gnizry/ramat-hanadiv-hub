@@ -48,7 +48,9 @@ export function symbolFor(layer, cfg, hex, { flat, size, width, fillAlpha, glyph
   const g = layer.geometryType;
   if (g === 'point' || g === 'multipoint') {
     if (cfg.dense) return { type: 'simple-marker', style: 'circle', size: size || 5, color: hex, outline: { color: [255, 255, 255, 0.9], width: 0.5 } };
-    return pinSymbol(hex, glyph || cfg.icon || 'dot', size || 26);
+    // בלי אייקון: עיגול צבעוני נקי עם מסגרת לבנה; עם אייקון: סיכה לבנה עם אייקון בצבע
+    if (!(glyph || cfg.icon)) return { type: 'simple-marker', style: 'circle', size: size ? size / 2.6 : 10, color: hex, outline: { color: [255, 255, 255, 1], width: 1.5 } };
+    return pinSymbol(hex, glyph || cfg.icon, size || 24);
   }
   return makeSymbol(g, hex, { width: width ?? cfg.lineWidth, casing: cfg.casing, fillAlpha: fillAlpha ?? cfg.fillAlpha, lineStyle: cfg.lineStyle, flat });
 }
