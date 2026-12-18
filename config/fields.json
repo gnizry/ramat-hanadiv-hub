@@ -1,0 +1,26 @@
+{
+  "_readme": "כותרות שדות בחלונות הקופצים. language קובע את שפת המפה: he = כותרות בעברית בלבד, en = באנגלית. שדה בלי כותרת בשפה הנבחרת (ובלי כינוי בשירות) מוסתר. לשכבה בודדת אפשר להוסיף fieldLabels ב-layers.json. מפתחות באותיות קטנות.",
+  "language": "he",
+  "labels": {
+    "he": {
+      "taxonname": "שם מדעי (לטינית)", "taxonname_heb": "שם בעברית",
+      "family": "משפחה (לטינית)", "family_heb": "משפחה",
+      "genus": "סוג (לטינית)", "genus_heb": "סוג",
+      "species": "מין (לטינית)", "species_heb": "מין",
+      "cultivar": "זן (לטינית)", "cultivar_heb": "זן",
+      "distribution": "תפוצה (לטינית)", "distribution_heb": "תפוצה",
+      "common_name": "שם נפוץ (אנגלית)", "common_name_heb": "שם נפוץ",
+      "life_form": "צורת חיים (אנגלית)", "life_form_heb": "צורת חיים",
+      "type_life_form": "סוג צורת חיים", "web_ref": "קישור", "comments": "הערות", "description_heb": "תיאור",
+      "date": "תאריך", "year": "שנה", "hour": "שעה", "minute": "דקה", "remarks": "הערות",
+      "sphebname": "שם המין", "splatinname": "שם לטיני",
+      "sexagedescription": "מין וגיל", "socialdescription": "התנהגות חברתית", "activitydescription": "פעילות",
+      "locationdescription": "מיקום", "observationtypedescription": "סוג תצפית", "obsaccuracydescription": "דיוק התצפית",
+      "class_name": "תבנית צומח", "category": "סוג", "locationname": "שם המיקום",
+      "id": "מזהה", "name": "שם", "area_dunam": "שטח (דונם)", "length": "אורך",
+      "plotid": "מזהה חלקה", "areasqm": "שטח (מ\"ר)", "invsivespchecked": "נבדק למינים פולשים", "invsivespcheckdate": "תאריך בדיקה",
+      "info": "מידע", "contractorareaid": "מזהה אזור קבלן"
+    },
+    "en": {}
+  }
+}

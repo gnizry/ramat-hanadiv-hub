@@ -108,6 +108,20 @@ export function nameFieldOf(layer) {
     || fields.find((f) => f.type === 'string');
 }
 
+// כותרות שדות לפי שפת המפה (config/fields.json). שדה בלי כותרת בשפה הנבחרת מוסתר.
+const FIELDS = await fetch('config/fields.json').then((r) => r.json()).catch(() => ({ language: 'he', labels: {} }));
+const HEB = /[\u0590-\u05ff]/;
+const OTHER_LANG = /(_eng|^eng|_arb|_en$)/i; // שדות תרגום באנגלית/ערבית מוסתרים במפה בעברית
+function fieldLabel(f, cfg) {
+  const lang = FIELDS.language || 'he';
+  const key = f.name.toLowerCase();
+  const own = cfg?.fieldLabels?.[f.name] ?? FIELDS.labels?.[lang]?.[key];
+  if (own) return own;
+  const alias = (f.alias || '').trim();
+  if (lang === 'he') return !OTHER_LANG.test(f.name) && HEB.test(alias) ? alias : null;
+  return !/_heb$/i.test(f.name) && alias && !HEB.test(alias) ? alias : null;
+}
+
 // חלונית מידע מעוצבת (HTML משלנו במקום רשימת השדות של Esri): תג קטגוריה צבעוני, שורות שם/ערך,
 // שדות ריקים מוסתרים, תאריכים ומספרים בעברית, קישורים לחיצים ותמונות מצורפות.
 // popup:"keep" ב-config משאיר את החלונית המקורית של הפריט.
@@ -133,7 +147,7 @@ function fmtValue(field, value, layer, feature) {
   return String(value);
 }
 
-function popupContent(layer, fields, category) {
+function popupContent(layer, fields, category, cfg) {
   return (event) => {
     const attrs = event.graphic.attributes || {};
     const root = document.createElement('div');
@@ -152,10 +166,12 @@ function popupContent(layer, fields, category) {
     dl.className = 'rh-rows';
     let n = 0;
     fields.forEach((f) => {
+      const label = fieldLabel(f, cfg);
+      if (!label) return;
       const text = fmtValue(f, attrs[f.name], layer, event.graphic);
       if (text == null) return;
       const dt = document.createElement('dt');
-      dt.textContent = f.alias || f.name;
+      dt.textContent = label;
       const dd = document.createElement('dd');
       if (/^https?:\/\/\S+$/.test(text)) {
         const a = document.createElement('a');
@@ -183,7 +199,7 @@ function applyPopup(layer, cfg, category) {
   const fields = (layer.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'geometry' && f.type !== 'blob' && f.type !== 'raster');
   if (!fields.length) { layer.popupEnabled = false; return; }
   const nameField = nameFieldOf(layer);
-  const content = [{ type: 'custom', creator: popupContent(layer, fields.filter((f) => f !== nameField), category) }];
+  const content = [{ type: 'custom', creator: popupContent(layer, fields.filter((f) => f !== nameField), category, cfg) }];
   if (layer.capabilities?.data?.supportsAttachment) content.push({ type: 'attachments' });
   layer.popupTemplate = {
     // כותרת: ערך שדה השם, ואם ריק אז שם השכבה
