@@ -250,6 +250,21 @@ async function ensureScene() {
   return scene;
 }
 
+// מצלמה בתלת-ממד: מכוונת צפונה בזווית tilt, מרחוק מספיק כדי שכל הפארק ייכנס.
+// המרחק נגזר מקנה המידה של ה-2D כפול openScaleFactor (ב-config/site.json).
+function cameraTarget(center, scale) {
+  const tilt = site.map.scene.tilt;
+  const f = site.map.scene.openScaleFactor ?? 1;
+  const visibleHeight = scale * 0.000264583 * (el2d.clientHeight || 700); // מטרים על הקרקע
+  const dist = (visibleHeight / 1.04) * f;
+  const rad = (tilt * Math.PI) / 180;
+  const [lon, lat] = Array.isArray(center) ? center : [center.longitude, center.latitude];
+  return {
+    position: { longitude: lon, latitude: lat - (dist * Math.sin(rad)) / 111320, z: dist * Math.cos(rad) + 120 },
+    tilt, heading: 0,
+  };
+}
+
 async function setMode(next) {
   if (next === mode) return;
   closeMeasure();
@@ -272,7 +287,7 @@ async function setMode(next) {
   // goTo מבוטל אם התצוגה עדיין משנה גודל אחרי שהוצגה, לכן ממתינים וחוזרים על הניסיון
   await to.view.when();
   const target = next === '3d'
-    ? { center: last2d.center, scale: last2d.scale * (site.map.scene.openScaleFactor ?? 1), tilt: site.map.scene.tilt, heading: 0 }
+    ? cameraTarget(last2d.center, last2d.scale)
     : { center: from.center, scale: last2d.scale };
   for (let attempt = 0; attempt < 3; attempt++) {
     await new Promise((r) => setTimeout(r, 250));
