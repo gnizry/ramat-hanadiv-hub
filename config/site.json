@@ -9,8 +9,16 @@
       32.555
     ],
     "zoom": 14,
-    "basemap": "hybrid",
+    "basemap": "401a59e698b34287b21f88f71b7f4c71",
     "basemaps": [
+      {
+        "id": "401a59e698b34287b21f88f71b7f4c71",
+        "title": "אפור + אורתופוטו"
+      },
+      {
+        "id": "gray-vector",
+        "title": "אפור בהיר"
+      },
       {
         "id": "hybrid",
         "title": "צילום אוויר"

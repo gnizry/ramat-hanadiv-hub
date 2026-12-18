@@ -1,19 +1,21 @@
 import { loadConfig, layerKey } from './config.js';
-import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
 import { applyDefaultStyle } from './style.js';
 
 const { site, categories } = await loadConfig();
-renderLayout('map', site, { footer: false });
 
-const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap] = await $arcgis.import([
+const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap, Basemap] = await $arcgis.import([
   '@arcgis/core/config.js',
   '@arcgis/core/layers/Layer.js',
   '@arcgis/core/layers/FeatureLayer.js',
   '@arcgis/core/widgets/Search/LayerSearchSource.js',
   '@arcgis/core/WebMap.js',
+  '@arcgis/core/Basemap.js',
 ]);
+
+// מפת רקע: מזהה מובנה של Esri (למשל hybrid) או מזהה פריט (32 תווים) של מפת רקע בארגון
+const resolveBasemap = (id) => (/^[0-9a-f]{32}$/i.test(id) ? new Basemap({ portalItem: { id } }) : id);
 esriConfig.portalUrl = site.portalUrl;
 
 const $ = (sel) => document.querySelector(sel);
@@ -26,7 +28,7 @@ let mode = '2d';
 let basemapId = state.basemap || site.map.basemap;
 const currentEl = () => (mode === '3d' ? el3d : el2d);
 
-el2d.basemap = basemapId;
+el2d.basemap = resolveBasemap(basemapId);
 el2d.center = state.center || site.map.center;
 el2d.zoom = state.zoom ?? site.map.zoom;
 await el2d.componentOnReady();
@@ -148,7 +150,10 @@ async function ensureScene() {
   if (el3d) return el3d;
   const frag = document.importNode($('#scene-template').content, true);
   const scene = frag.querySelector('arcgis-scene');
-  scene.setAttribute('basemap', basemapId);
+  scene.basemap = resolveBasemap(basemapId);
+  // מתחילים מיד במיקום ובקנה המידה של ה-2D, כדי שלא יופיע מבט הגלובוס המלא
+  scene.center = el2d.center;
+  scene.scale = el2d.scale;
   scene.hidden = true;
   el2d.after(frag);
   await customElements.whenDefined('arcgis-scene');
@@ -174,7 +179,7 @@ async function setMode(next) {
 
   from.hidden = true;
   to.hidden = false;
-  to.basemap = basemapId;
+  if (!to.basemap) to.basemap = resolveBasemap(basemapId);
   mode = next;
   // goTo מבוטל אם התצוגה עדיין משנה גודל אחרי שהוצגה, לכן ממתינים וחוזרים על הניסיון
   await to.view.when();
@@ -205,8 +210,8 @@ site.map.basemaps.forEach((b) => {
   btn.dataset.id = b.id;
   btn.addEventListener('click', () => {
     basemapId = b.id;
-    el2d.basemap = b.id;
-    if (el3d) el3d.basemap = b.id;
+    el2d.basemap = resolveBasemap(b.id);
+    if (el3d) el3d.basemap = resolveBasemap(b.id);
     markBasemap();
     closeMenus();
     syncHash();
@@ -235,6 +240,7 @@ function bindMenu(btnSel, menuSel) {
 }
 bindMenu('#basemap-btn', '#basemap-menu');
 bindMenu('#measure-btn', '#measure-menu');
+bindMenu('#more-btn', '#more-menu');
 document.addEventListener('click', closeMenus);
 
 // --- מדידה --------------------------------------------------------------------
@@ -293,7 +299,11 @@ el2d.addEventListener('arcgisViewChange', scheduleHash);
 
 // --- סרגל צד בטלפון: פתיחה וסגירה --------------------------------------------
 const shell = $('.map-shell');
-$('#sidebar-toggle').addEventListener('click', () => shell.classList.toggle('sidebar-open'));
-$('#sidebar-close').addEventListener('click', () => shell.classList.remove('sidebar-open'));
+// בדסקטופ הסרגל פתוח כברירת מחדל
+if (window.innerWidth > 760) shell.classList.add('sidebar-open');
+const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
+$('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
+syncToggle();
+$('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
 
 if (state.mode === '3d') setMode('3d');

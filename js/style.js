@@ -7,24 +7,54 @@ function hexToRgb(hex) {
 }
 
 export function applyDefaultStyle(layer, cfg, category) {
+  applyPopup(layer, cfg, category);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
   if (layer.renderer && layer.renderer.type !== 'simple') return;
   const [r, g, b] = hexToRgb(cfg.color || category.color || '#2a8a4a');
-  const outline = { color: [255, 255, 255, 0.95], width: 1 };
   let symbol;
   switch (layer.geometryType) {
     case 'point':
     case 'multipoint':
-      symbol = { type: 'simple-marker', style: 'circle', size: 9, color: [r, g, b, 0.95], outline };
+      // עיגול עם טבעת לבנה רחבה, קריא גם על צילום אוויר וגם על רקע אפור
+      symbol = { type: 'simple-marker', style: 'circle', size: 10, color: [r, g, b, 1], outline: { color: [255, 255, 255, 1], width: 2 } };
       break;
     case 'polyline':
-      symbol = { type: 'simple-line', color: [r, g, b, 0.95], width: 2.5, cap: 'round', join: 'round' };
+      // קו עם מסגרת לבנה (casing) כדי שיבלוט מעל האורתופוטו
+      symbol = {
+        type: 'cim',
+        data: { type: 'CIMSymbolReference', symbol: { type: 'CIMLineSymbol', symbolLayers: [
+          { type: 'CIMSolidStroke', enable: true, width: 5, color: [255, 255, 255, 190], capStyle: 'Round', joinStyle: 'Round' },
+          { type: 'CIMSolidStroke', enable: true, width: 2.6, color: [r, g, b, 255], capStyle: 'Round', joinStyle: 'Round' },
+        ] } },
+      };
       break;
     case 'polygon':
-      symbol = { type: 'simple-fill', color: [r, g, b, 0.28], outline: { color: [r, g, b, 0.95], width: 1.5 } };
+      symbol = { type: 'simple-fill', color: [r, g, b, 0.22], outline: { color: [r, g, b, 1], width: 1.8 } };
       break;
     default:
       return;
   }
   layer.renderer = { type: 'simple', symbol };
+}
+
+// חלונית מידע (popup) אחידה ונקייה: כותרת לפי שדה השם, ורק שדות שימושיים.
+// שכבה שכבר יש לה popup מוגדר בפריט (או במפת הרשת) נשארת כמו שהיא.
+const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor|x|y)/i;
+function applyPopup(layer, cfg, category) {
+  if (layer.type !== 'feature' || cfg.popup === 'keep') return;
+  if (layer.popupTemplate) return;
+  const fields = (layer.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'geometry' && f.type !== 'blob' && f.type !== 'raster');
+  if (!fields.length) { layer.popupEnabled = false; return; }
+  const nameField = layer.displayField && fields.find((f) => f.name === layer.displayField)
+    || fields.find((f) => f.type === 'string' && /name|title|label|שם|heb/i.test(f.name + f.alias))
+    || fields.find((f) => f.type === 'string');
+  layer.popupTemplate = {
+    title: nameField ? `{${nameField.name}}` : cfg.title,
+    outFields: ['*'],
+    content: [{
+      type: 'fields',
+      fieldInfos: fields.filter((f) => f !== nameField).map((f) => ({ fieldName: f.name, label: f.alias || f.name })),
+    }],
+    overwriteActions: false,
+  };
 }

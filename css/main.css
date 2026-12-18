@@ -1,24 +1,24 @@
 /* עיצוב משותף. הצבעים והמרווחים מוגדרים במשתנים בראש הקובץ. */
 :root {
-  --green-900: #14301f;
-  --green-800: #1b4d2e;
-  --green-700: #1f6b3a;
-  --green-600: #2a8a4a;
-  --green-100: #e3f1e7;
-  --green-50: #f2f8f3;
-  --ink: #1d2a22;
-  --muted: #5d6b62;
-  --line: #dfe7e1;
-  --bg: #f7faf7;
-  --radius: 14px;
-  --shadow: 0 6px 24px rgba(20, 48, 31, .12);
+  --green-900: #0a3a4c;
+  --green-800: #0b566f;
+  --green-700: #0e6b87;
+  --green-600: #1585a6;
+  --green-100: #dff0f5;
+  --green-50: #f1f8fa;
+  --ink: #14262e;
+  --muted: #5b6b73;
+  --line: #e1eaee;
+  --bg: #f6f9fa;
+  --radius: 16px;
+  --shadow: 0 8px 28px rgba(10, 58, 76, .14);
   --header-h: 56px;
   --sidebar-w: 360px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  font-family: "Segoe UI", "Heebo", Arial, sans-serif;
+  font-family: "Heebo", "Segoe UI", Arial, sans-serif;
   color: var(--ink);
   background: var(--bg);
   line-height: 1.6;
@@ -37,12 +37,12 @@ button { font: inherit; cursor: pointer; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.1rem; }
 .brand__mark { font-size: 1.4rem; }
 .nav { display: flex; gap: 4px; }
-.nav a { color: #e3f1e7; text-decoration: none; padding: 8px 14px; border-radius: 999px; font-weight: 600; }
+.nav a { color: #dff0f5; text-decoration: none; padding: 8px 14px; border-radius: 999px; font-weight: 600; }
 .nav a:hover { background: rgba(255,255,255,.12); }
 .nav a[aria-current="page"] { background: #fff; color: var(--green-800); }
 
 /* --- תחתית --- */
-.site-footer { background: var(--green-900); color: #cfe3d5; text-align: center; padding: 28px 16px; }
+.site-footer { background: var(--green-900); color: #c9e2ea; text-align: center; padding: 28px 16px; }
 .site-footer p { margin: 4px 0; }
 .site-footer a { color: #fff; }
 
@@ -50,10 +50,10 @@ button { font: inherit; cursor: pointer; }
 .hero {
   position: relative; color: #fff; text-align: center;
   padding: 96px 20px 88px;
-  background: linear-gradient(180deg, rgba(20,48,31,.72), rgba(20,48,31,.88)), var(--hero-image, none) center/cover, var(--green-800);
+  background: linear-gradient(180deg, rgba(10,58,76,.55), rgba(10,58,76,.88)), var(--hero-image, none) center/cover, var(--green-800);
 }
 .hero h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
-.hero p { margin: 0 auto 28px; max-width: 640px; font-size: clamp(1rem, 2.2vw, 1.25rem); color: #e3f1e7; }
+.hero p { margin: 0 auto 28px; max-width: 640px; font-size: clamp(1rem, 2.2vw, 1.25rem); color: #dff0f5; }
 .btn {
   display: inline-block; padding: 13px 28px; border-radius: 999px; border: 0;
   background: #fff; color: var(--green-800); font-weight: 700; text-decoration: none;
@@ -81,7 +81,7 @@ button { font: inherit; cursor: pointer; }
 /* --- דף אפליקציות --- */
 .page-head { background: var(--green-800); color: #fff; padding: 40px 20px; text-align: center; }
 .page-head h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
-.page-head p { margin: 0; color: #cfe3d5; }
+.page-head p { margin: 0; color: #c9e2ea; }
 .section--tight { padding-top: 28px; }
 .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
 .filters input { flex: 1 1 220px; max-width: 320px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; }
@@ -92,7 +92,7 @@ button { font: inherit; cursor: pointer; }
 .chip.is-on { background: var(--green-700); border-color: var(--green-700); color: #fff; }
 .cards--apps { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .card--app { padding: 0; overflow: hidden; }
-.card__thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--green-100), #cfe3d5); }
+.card__thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--green-100), #c9e2ea); }
 .card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card__type { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(255,255,255,.92); color: var(--green-800); font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .card__body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
@@ -221,3 +221,74 @@ arcgis-scene { position: absolute; inset: 0; }
 .prose { max-width: 760px; margin: 0 auto; line-height: 1.8; }
 .prose h2 { margin-top: 1.6em; }
 .btn-dl.is-wait { opacity:.4; pointer-events:none; }
+
+
+/* ===== מראה מחודש (בהשראת omap): כרטיסים צפים, פינות עגולות, צללים רכים ===== */
+.site-header { background: rgba(255,255,255,.92); backdrop-filter: blur(10px); color: var(--green-900); box-shadow: 0 1px 0 var(--line); position: sticky; top: 0; }
+.brand { color: var(--green-800); }
+.nav a { color: var(--ink); }
+.nav a:hover { background: var(--green-50); }
+.nav a[aria-current="page"] { background: var(--green-800); color: #fff; }
+.hero { padding: 120px 20px 110px; }
+.hero h1 { letter-spacing: -.5px; }
+.btn { background: #fff; color: var(--green-800); font-size: 1.05rem; }
+.card { border-radius: 20px; border-color: transparent; box-shadow: 0 2px 12px rgba(10,58,76,.07); }
+.card:hover { box-shadow: var(--shadow); border-color: transparent; }
+.card__icon { background: var(--green-800); color: #fff; border-radius: 14px; }
+.stat { background: #fff; box-shadow: 0 2px 12px rgba(10,58,76,.07); border-radius: 20px; }
+.page-head { background: linear-gradient(135deg, var(--green-900), var(--green-700)); padding: 56px 20px; }
+.chip.is-on, .btn-dl, .cat__count { background: var(--green-800); border-color: var(--green-800); }
+.site-footer { background: var(--green-900); }
+
+/* --- דף המפה: מפה במסך מלא, הכל צף מעליה --- */
+.page-map { background: #e9eef0; }
+.map-shell { position: relative; }
+.map-area { position: absolute; inset: 0; }
+.toolbar {
+  inset: 12px 12px auto auto; bottom: auto; flex-direction: column; align-items: stretch; gap: 4px; flex-wrap: nowrap;
+  background: #fff; border-radius: 20px; padding: 6px; box-shadow: var(--shadow); width: 68px;
+}
+.toolbar .tool { display: block; }
+.tool__btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 8px 2px;
+  border-radius: 14px; box-shadow: none; background: transparent; font-size: .72rem; font-weight: 600; color: var(--ink); text-decoration: none; line-height: 1.2;
+}
+.tool__btn:hover { background: var(--green-50); }
+.tool__btn.is-on { background: var(--green-800); color: #fff; }
+.tool__btn--brand { color: var(--green-800); }
+.seg { box-shadow: none; background: var(--green-50); flex-direction: column; border-radius: 14px; padding: 2px; display: flex; }
+.seg__btn { padding: 7px 0; border-radius: 12px; }
+.seg__btn.is-on { background: var(--green-800); }
+.menu { bottom: auto; top: 0; inset-inline-start: auto; inset-inline-end: calc(100% + 10px); min-width: 190px; border-radius: 16px; padding: 8px; }
+.menu a, .menu button { display: block; border: 0; background: transparent; text-align: start; padding: 9px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; font: inherit; }
+.menu a:hover { background: var(--green-50); }
+.sidebar {
+  position: absolute; top: 12px; bottom: 12px; inset-inline-start: auto; inset-inline-end: auto; right: 92px; width: var(--sidebar-w); border: 0;
+  border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; display: none;
+}
+.sidebar-open .sidebar { display: flex; }
+.sidebar__head { padding: 18px 20px 6px; }
+.sidebar__head h2 { font-size: 1.25rem; }
+.sb-search input { background: var(--green-50); border-color: transparent; }
+.cat { border-bottom: 0; }
+.cat > summary { padding: 11px 12px; }
+.cat[open] > summary { background: var(--green-50); }
+.switch__track { background: #cbd7dc; }
+.switch input:checked + .switch__track { background: var(--green-700); }
+/* חלונית מידע (popup) ופקדי ArcGIS בעיצוב אחיד */
+arcgis-map, arcgis-scene {
+  --calcite-color-brand: #0e6b87; --calcite-color-brand-hover: #0b566f; --calcite-color-brand-press: #0a3a4c;
+  --calcite-corner-radius: 12px; --calcite-font-family: "Heebo", "Segoe UI", sans-serif;
+}
+arcgis-search { --calcite-corner-radius: 999px; }
+@media (max-width: 760px) {
+  .toolbar { inset: auto 8px 8px 8px; flex-direction: row; width: auto; justify-content: space-between; border-radius: 22px; }
+  .toolbar > * { flex: 1; min-width: 0; }
+  .tool__btn--brand, .seg { display: none; }
+  .seg { flex-direction: row; }
+  .tool__btn span { display: block; font-size: .65rem; }
+  .tool__btn { padding: 6px 0; }
+  .menu { top: auto; bottom: calc(100% + 10px); inset-inline-end: 0; }
+  .sidebar { inset: auto 8px 84px 8px; width: auto; height: 58%; transform: none; border-radius: 22px; }
+  .sidebar-open .sidebar { display: flex; }
+}

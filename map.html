@@ -11,7 +11,6 @@
   <script type="module" src="https://js.arcgis.com/5.2/map-components/"></script>
 </head>
 <body class="page-map">
-  <header id="site-header"></header>
   <div class="map-shell">
     <aside class="sidebar" id="sidebar" aria-label="שכבות">
       <div class="sidebar__head">
@@ -24,17 +23,23 @@
     <main class="map-area">
       <!-- תצוגת דו-ממד -->
       <arcgis-map id="view2d">
-        <arcgis-search slot="top-right" id="search2d"></arcgis-search>
-        <arcgis-zoom slot="top-left"></arcgis-zoom>
-        <arcgis-compass slot="top-left"></arcgis-compass>
-        <arcgis-home slot="top-left"></arcgis-home>
-        <arcgis-locate slot="top-left"></arcgis-locate>
-        <arcgis-distance-measurement-2d slot="bottom-right" id="dist2d" hidden></arcgis-distance-measurement-2d>
-        <arcgis-area-measurement-2d slot="bottom-right" id="area2d" hidden></arcgis-area-measurement-2d>
+        <arcgis-search slot="top-left" id="search2d"></arcgis-search>
+        <arcgis-zoom slot="bottom-left"></arcgis-zoom>
+        <arcgis-compass slot="bottom-left"></arcgis-compass>
+        <arcgis-home slot="bottom-left"></arcgis-home>
+        <arcgis-locate slot="bottom-left"></arcgis-locate>
+        <arcgis-distance-measurement-2d slot="bottom-left" id="dist2d" hidden></arcgis-distance-measurement-2d>
+        <arcgis-area-measurement-2d slot="bottom-left" id="area2d" hidden></arcgis-area-measurement-2d>
       </arcgis-map>
 
-      <!-- סרגל כלים משלנו: 2D/3D, מפת רקע, מדידה והדפסה -->
+      <!-- סרגל כלים צף (כמו ב-omap): בית, שכבות, 2D/3D, רקע, מדידה, הדפסה, עוד -->
       <div class="toolbar" role="toolbar" aria-label="כלי מפה">
+        <a class="tool__btn tool__btn--brand" href="index.html" title="לדף הבית">
+          <calcite-icon icon="home" scale="s"></calcite-icon><span>רמת הנדיב</span>
+        </a>
+        <button type="button" class="tool__btn is-on" id="sidebar-toggle" aria-label="שכבות" title="שכבות">
+          <calcite-icon icon="layers" scale="s"></calcite-icon><span>שכבות</span>
+        </button>
         <div class="seg" role="group" aria-label="מצב תצוגה">
           <button type="button" id="mode-2d" class="seg__btn is-on" aria-pressed="true">2D</button>
           <button type="button" id="mode-3d" class="seg__btn" aria-pressed="false">3D</button>
@@ -58,23 +63,29 @@
         <button type="button" class="tool__btn" id="print-btn" title="הדפסה">
           <calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>
         </button>
+        <div class="tool">
+          <button type="button" class="tool__btn" id="more-btn" aria-haspopup="true" aria-expanded="false" title="עוד">
+            <calcite-icon icon="hamburger" scale="s"></calcite-icon><span>עוד</span>
+          </button>
+          <div class="menu" id="more-menu" hidden>
+            <a href="apps.html">אפליקציות ומפות סיפור</a>
+            <a href="data.html">נתונים להורדה</a>
+            <a href="about.html">אודות</a>
+          </div>
+        </div>
       </div>
-
-      <button type="button" class="fab" id="sidebar-toggle" aria-label="פתיחת רשימת השכבות">
-        <calcite-icon icon="layers" scale="m"></calcite-icon><span>שכבות</span>
-      </button>
     </main>
   </div>
   <!-- תצוגת תלת-ממד: נוצרת רק כשמעבירים ל-3D, כדי שהדף ייטען מהר -->
   <template id="scene-template">
       <!-- תצוגת תלת-ממד -->
       <arcgis-scene id="view3d" ground="world-elevation">
-        <arcgis-search slot="top-right" id="search3d"></arcgis-search>
-        <arcgis-zoom slot="top-left"></arcgis-zoom>
-        <arcgis-navigation-toggle slot="top-left"></arcgis-navigation-toggle>
-        <arcgis-compass slot="top-left"></arcgis-compass>
-        <arcgis-direct-line-measurement-3d slot="bottom-right" id="dist3d" hidden></arcgis-direct-line-measurement-3d>
-        <arcgis-area-measurement-3d slot="bottom-right" id="area3d" hidden></arcgis-area-measurement-3d>
+        <arcgis-search slot="top-left" id="search3d"></arcgis-search>
+        <arcgis-zoom slot="bottom-left"></arcgis-zoom>
+        <arcgis-navigation-toggle slot="bottom-left"></arcgis-navigation-toggle>
+        <arcgis-compass slot="bottom-left"></arcgis-compass>
+        <arcgis-direct-line-measurement-3d slot="bottom-left" id="dist3d" hidden></arcgis-direct-line-measurement-3d>
+        <arcgis-area-measurement-3d slot="bottom-left" id="area3d" hidden></arcgis-area-measurement-3d>
       </arcgis-scene>
 
   </template>
