@@ -227,8 +227,7 @@ async function ensureScene() {
   const scene = frag.querySelector('arcgis-scene');
   scene.basemap = resolveBasemap(basemapId);
   // מתחילים מיד במיקום ובקנה המידה של ה-2D, כדי שלא יופיע מבט הגלובוס המלא
-  scene.center = el2d.center;
-  scene.scale = el2d.scale;
+  if (el2d.center && el2d.scale > 1) { scene.center = el2d.center; scene.scale = el2d.scale; }
   scene.hidden = true;
   el2d.after(frag);
   await customElements.whenDefined('arcgis-scene');
@@ -383,4 +382,4 @@ $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('s
 syncToggle();
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
 
-if (state.mode === '3d') setMode('3d');
+if (state.mode === '3d') { await el2d.view.when(); setMode('3d'); }
