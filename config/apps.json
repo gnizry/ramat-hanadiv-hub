@@ -1,7 +1,7 @@
 {
-  "_readme": "הפניות לאפליקציות, סיפורי מפות, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית.",
+  "_readme": "הפניות לאפליקציות, מפות סיפור, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית.",
   "types": {
-    "story": "סיפור מפות",
+    "story": "מפות סיפור",
     "app": "אפליקציה",
     "dashboard": "דשבורד",
     "map": "מפה",
@@ -281,7 +281,7 @@
     {
       "id": "8bb047f8d4ac4894be17d8fd19a886e4",
       "title": "גני הזכרון רמת הנדיב",
-      "description": "גני הזיכרון של רמת הנדיב: סיפור מפות.",
+      "description": "גני הזיכרון של רמת הנדיב: מפות סיפור.",
       "type": "story",
       "lang": "he",
       "featured": false,
