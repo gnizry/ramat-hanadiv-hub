@@ -12,7 +12,7 @@ export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (cfg.style === 'contours') return applyContours(layer, cfg);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
-  const opts = { width: cfg.lineWidth, casing: cfg.casing };
+  const opts = { width: cfg.lineWidth, casing: cfg.casing, fillAlpha: cfg.fillAlpha };
   const baseColor = cfg.color || category.color || '#0e6b87';
   // נקודות: סמל "סיכה" עגול עם אייקון. אייקון לפי ערך (icons) או אחד לכל השכבה (icon).
   if (layer.geometryType === 'point' && (cfg.icon || cfg.icons)) {
@@ -55,7 +55,7 @@ export function applyDefaultStyle(layer, cfg, category) {
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
-export function makeSymbol(geometryType, hex, { width, casing, flat } = {}) {
+export function makeSymbol(geometryType, hex, { width, casing, flat, fillAlpha } = {}) {
   const [r, g, b] = hexToRgb(hex);
   let symbol;
   switch (geometryType) {
@@ -81,7 +81,7 @@ export function makeSymbol(geometryType, hex, { width, casing, flat } = {}) {
       };
       break;
     case 'polygon':
-      symbol = { type: 'simple-fill', color: [r, g, b, 0.22], outline: { color: [r, g, b, 1], width: 1.8 } };
+      symbol = { type: 'simple-fill', color: [r, g, b, fillAlpha ?? 0.22], outline: { color: [r, g, b, 1], width: width || 1.8 } };
       break;
     default:
       return null;
@@ -132,9 +132,10 @@ function applyContours(layer, cfg) {
   const hex = cfg.color || '#8d5a35';
   layer.__build = (flat) => ({
     type: 'unique-value',
-    valueExpression: 'var e = $feature.Elevation; return IIf(e % 5 == 0, "major", IIf(e % 1 == 0, "mid", "minor"));',
+    // רמת הפירוט לפי הזום: מרחוק רק קווי 5 מ', מקרוב גם מטר, ומקרוב מאוד גם חצי מטר ("hide" = לא מצויר)
+    valueExpression: 'var e = $feature.Elevation; var s = $view.scale; if (e % 5 == 0) { return "major"; } if (e % 1 == 0 && s < 6000) { return "mid"; } if (s < 2500) { return "minor"; } return "hide";',
     uniqueValueInfos: [
-      { value: 'major', symbol: contourSymbol(hex, 1.3, 0.95, flat) },
+      { value: 'major', symbol: contourSymbol(hex, 1, 0.8, flat) },
       { value: 'mid', symbol: contourSymbol(hex, 0.8, 0.8, flat) },
       { value: 'minor', symbol: contourSymbol(hex, 0.5, 0.6, flat) },
     ],
@@ -142,7 +143,7 @@ function applyContours(layer, cfg) {
   layer.renderer = layer.__build(false);
   layer.labelsVisible = true;
   layer.labelingInfo = [{
-    labelExpressionInfo: { expression: 'IIf($feature.Elevation % 5 == 0, Text($feature.Elevation, "#,###.#"), "")' },
+    labelExpressionInfo: { expression: 'IIf($feature.Elevation % 5 == 0 && $view.scale < 7000, Text($feature.Elevation, "#,###.#"), "")' },
     labelPlacement: 'above-along',
     symbol: { type: 'text', color: hex, haloColor: [255, 255, 255, 0.9], haloSize: 1.5, font: { family: 'Noto Sans', size: 9, weight: 'bold' } },
   }];

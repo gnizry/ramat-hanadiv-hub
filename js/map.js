@@ -370,17 +370,17 @@ function syncHash() {
   const el = currentEl();
   const c = el?.center;
   if (!c || !(el.zoom >= 0)) return; // המפה עדיין לא מוכנה
-  writeHash({ zoom: el.zoom, center: [c.longitude, c.latitude], layers: [...active], mode, basemap: basemapId === site.map.basemap ? null : basemapId });
+  writeHash({ zoom: el.zoom, center: [c.longitude, c.latitude], layers: [...active], mode, defaultMode: site.map.defaultMode, basemap: basemapId === site.map.basemap ? null : basemapId });
 }
 function scheduleHash() { clearTimeout(scheduleHash.t); scheduleHash.t = setTimeout(syncHash, 300); }
 el2d.addEventListener('arcgisViewChange', scheduleHash);
 
 // --- סרגל צד בטלפון: פתיחה וסגירה --------------------------------------------
-// בדסקטופ הסרגל פתוח כברירת מחדל
-if (window.innerWidth > 760) shell.classList.add('sidebar-open');
+// הסרגל סגור בפתיחה כדי שהמפה תופיע במלוא הדרה; נפתח בכפתור "שכבות"
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
 syncToggle();
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
 
-if (state.mode === '3d') { await el2d.view.when(); setMode('3d'); }
+// פתיחה בתלת-ממד (מבט 45°) כברירת מחדל, אלא אם הקישור מבקש 2D
+if ((state.mode || site.map.defaultMode) === '3d') { await el2d.view.when(); setMode('3d'); }

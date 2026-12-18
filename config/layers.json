@@ -52,7 +52,9 @@
           "title": "גבול רמת הנדיב",
           "itemId": "abbaafda33bc457998158d8bf818107f",
           "visible": true,
-          "style": "keep"
+          "color": "#ffffff",
+          "fillAlpha": 0,
+          "lineWidth": 2.5
         }
       ],
       "color": "#0d9488"
@@ -425,7 +427,7 @@
           "visible": true,
           "style": "contours",
           "color": "#8d5a35",
-          "minScale": 15000
+          "minScale": 20000
         }
       ],
       "color": "#0369a1"

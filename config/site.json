@@ -5,23 +5,19 @@
   "portalUrl": "https://www.arcgis.com",
   "map": {
     "center": [
-      34.945,
-      32.555
+      34.9455,
+      32.5535
     ],
-    "zoom": 14,
-    "basemap": "401a59e698b34287b21f88f71b7f4c71",
+    "zoom": 15.2,
+    "basemap": "gray-vector",
     "basemaps": [
-      {
-        "id": "401a59e698b34287b21f88f71b7f4c71",
-        "title": "אפור + אורתופוטו"
-      },
       {
         "id": "gray-vector",
         "title": "אפור בהיר"
       },
       {
-        "id": "hybrid",
-        "title": "צילום אוויר"
+        "id": "7661813778ba43d8bb65061e43f2fecd",
+        "title": "אורתופוטו רמת הנדיב"
       },
       {
         "id": "topo-vector",
@@ -33,10 +29,11 @@
       }
     ],
     "scene": {
-      "tilt": 55,
+      "tilt": 45,
       "ground": "world-elevation",
       "exaggeration": 2
-    }
+    },
+    "defaultMode": "3d"
   },
   "home": {
     "heroImage": "https://www.ramat-hanadiv.org.il/wp-content/uploads/2020/01/037RHN_Hike0810-aspect-ratio-x.jpg",
