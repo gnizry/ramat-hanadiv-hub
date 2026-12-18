@@ -57,6 +57,8 @@ export function symbolFor(layer, cfg, hex, { flat, size, width, fillAlpha, glyph
 
 export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
+  // קווים ושטחים נצמדים לקרקע בתלת-ממד (גם כשיש הגזמת גובה ולשכבה יש ערכי Z), אחרת הם נעלמים מתחת לשטח
+  if (layer.type === 'feature' && (layer.geometryType === 'polyline' || layer.geometryType === 'polygon')) layer.elevationInfo = { mode: 'on-the-ground' };
   if (cfg.style === 'contours') return applyContours(layer, cfg);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
   const geom = layer.geometryType;
