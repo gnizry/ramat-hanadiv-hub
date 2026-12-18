@@ -1,3 +1,5 @@
+import { pinSymbol } from './icons.js';
+
 // סימבולוגיה ברירת מחדל נעימה לשכבות. נקבעת לפי צבע הקטגוריה בקובץ ההגדרות.
 // שכבה עם כמה סמלים (renderer שאינו simple) נשארת כמו שהיא, וגם שכבה עם style: "keep".
 
@@ -10,6 +12,22 @@ export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
   const opts = { width: cfg.lineWidth, casing: cfg.casing };
+  const baseColor = cfg.color || category.color || '#0e6b87';
+  // נקודות: סמל "סיכה" עגול עם אייקון. אייקון לפי ערך (icons) או אחד לכל השכבה (icon).
+  if (layer.geometryType === 'point' && (cfg.icon || cfg.icons)) {
+    if (layer.renderer?.type === 'unique-value') {
+      const r = layer.renderer.clone();
+      r.uniqueValueInfos.forEach((u) => {
+        const glyph = cfg.icons?.[u.value] || cfg.icon || 'dot';
+        u.symbol = pinSymbol(cfg.colors?.[u.value] || baseColor, glyph);
+      });
+      r.defaultSymbol = pinSymbol(baseColor, cfg.icon || 'dot');
+      layer.renderer = r;
+    } else {
+      layer.renderer = { type: 'simple', symbol: pinSymbol(baseColor, cfg.icon || 'dot') };
+    }
+    return;
+  }
   // סימבולוגיה לפי ערך (למשל צבע שביל): colors ב-config מחליף כל ערך בצבע נקי, בלי קו מקווקו
   if (cfg.colors && layer.renderer?.type === 'unique-value' && layer.geometryType === 'polyline') {
     const r = layer.renderer.clone();

@@ -1,5 +1,5 @@
 {
-  "_readme": "קטגוריות ושכבות של המפה. כל שכבה היא שורה אחת: title (שם בעברית) ו-itemId (מזהה הפריט ב-ArcGIS Online). אופציונלי: layerId (שכבה מסוימת בתוך השירות), visible (דלוקה בפתיחה), download (false כדי להסתיר כפתור הורדה). icon הוא שם אייקון מספריית Calcite: https://developers.arcgis.com/calcite-design-system/icons/ סימבולוגיה: לכל קטגוריה יש color (צבע בסיס). שכבה עם סימבולוגיה פשוטה נצבעת בצבע הקטגוריה; שכבה עם כמה סמלים (למשל לפי ערך) נשארת כמו שהיא. בשכבה אפשר לקבוע color משלה, או style: \"keep\" כדי לשמור את הסימבולוגיה המקורית. שכבה יכולה להילקח ממפת ווב קיימת (עם הסימבולוגיה והחלונות שלה): webMapId ו-webMapLayer (שם השכבה במפה). כך אפשר לעצב ב-Map Viewer והאתר יציג את אותו עיצוב. id הוא מזהה ייחודי (חובה כששתי שכבות חולקות פריט). colors: החלפת צבעי סימבולוגיה לפי ערך (למשל שבילים). lineWidth/casing:false: עובי קו וביטול המסגרת הלבנה. minScale: השכבה מוצגת רק מקנה מידה זה ומטה (למשל 12000).",
+  "_readme": "קטגוריות ושכבות של המפה. כל שכבה היא שורה אחת: title (שם בעברית) ו-itemId (מזהה הפריט ב-ArcGIS Online). אופציונלי: layerId (שכבה מסוימת בתוך השירות), visible (דלוקה בפתיחה), download (false כדי להסתיר כפתור הורדה). icon הוא שם אייקון מספריית Calcite: https://developers.arcgis.com/calcite-design-system/icons/ סימבולוגיה: לכל קטגוריה יש color (צבע בסיס). שכבה עם סימבולוגיה פשוטה נצבעת בצבע הקטגוריה; שכבה עם כמה סמלים (למשל לפי ערך) נשארת כמו שהיא. בשכבה אפשר לקבוע color משלה, או style: \"keep\" כדי לשמור את הסימבולוגיה המקורית. שכבה יכולה להילקח ממפת ווב קיימת (עם הסימבולוגיה והחלונות שלה): webMapId ו-webMapLayer (שם השכבה במפה). כך אפשר לעצב ב-Map Viewer והאתר יציג את אותו עיצוב. id הוא מזהה ייחודי (חובה כששתי שכבות חולקות פריט). colors: החלפת צבעי סימבולוגיה לפי ערך (למשל שבילים). lineWidth/casing:false: עובי קו וביטול המסגרת הלבנה. minScale: השכבה מוצגת רק מקנה מידה זה ומטה (למשל 12000). icon: אייקון לנקודות בסגנון גוגל מפות (tree, flower, paw, landmark, drop, camera, eye, info, hex, star, dot, ועוד, ראו js/icons.js). icons: אייקון לפי ערך בשכבה עם סימבולוגיה לפי ערך (למשל סוגי מתקנים).",
   "categories": [
     {
       "id": "visit",
@@ -35,7 +35,8 @@
         },
         {
           "title": "בשבילנפש – תחנות",
-          "itemId": "c684c7de64ae48128f6ee4a73623ac74"
+          "itemId": "c684c7de64ae48128f6ee4a73623ac74",
+          "icon": "info"
         },
         {
           "title": "עמודי סימון שבילים",
@@ -64,11 +65,13 @@
       "layers": [
         {
           "title": "צמחי הגן (סייר הגן)",
-          "itemId": "11ae40ff5cac4e84b01ea921443c1d40"
+          "itemId": "11ae40ff5cac4e84b01ea921443c1d40",
+          "icon": "flower"
         },
         {
           "title": "מרכז הצמחים – כל הצמחים בגן",
-          "itemId": "9562973d62234416b77d45a25a46a821"
+          "itemId": "9562973d62234416b77d45a25a46a821",
+          "icon": "flower"
         },
         {
           "title": "אזורי הגנים",
@@ -80,15 +83,26 @@
         },
         {
           "title": "שירותים למבקרים בגנים",
-          "itemId": "c431bcbe0a764ed1b0adef30c0ce77b0"
+          "itemId": "c431bcbe0a764ed1b0adef30c0ce77b0",
+          "icons": {
+            "1": "bench",
+            "2": "trash",
+            "3": "picnic",
+            "4": "playground",
+            "6": "shed",
+            "5": "sign",
+            "7": "toilet"
+          }
         },
         {
           "title": "עצים בגן הקיימות",
-          "itemId": "a6119ccdf87043de98df20661a8868dd"
+          "itemId": "a6119ccdf87043de98df20661a8868dd",
+          "icon": "tree"
         },
         {
           "title": "אוסף הזיתים",
-          "itemId": "c950e9fca67845fab58163e952931f06"
+          "itemId": "c950e9fca67845fab58163e952931f06",
+          "icon": "tree"
         }
       ],
       "color": "#15803d"
@@ -101,15 +115,18 @@
       "layers": [
         {
           "title": "אתרי טבע ונוף",
-          "itemId": "0b44126297134442801948cc31a397ee"
+          "itemId": "0b44126297134442801948cc31a397ee",
+          "icon": "landmark"
         },
         {
           "title": "מחצבות עתיקות ואתרי מים",
-          "itemId": "421aca12c25547089076773da6d00ef1"
+          "itemId": "421aca12c25547089076773da6d00ef1",
+          "icon": "landmark"
         },
         {
           "title": "עצים ייחודיים לשימור",
-          "itemId": "4e8d7ade752f4670acb6c99b6479cde4"
+          "itemId": "4e8d7ade752f4670acb6c99b6479cde4",
+          "icon": "tree"
         },
         {
           "title": "מיני צומח ראווה",
@@ -139,15 +156,23 @@
         {
           "title": "ניטור אלונים",
           "itemId": "cc2251eb963d424fbbd39fb13229cfee",
-          "layerId": 0
+          "layerId": 0,
+          "icon": "tree",
+          "colors": {
+            "חי": "#2e9e47",
+            "לא נמצא": "#8a959b",
+            "מת": "#8b5a2b"
+          }
         },
         {
           "title": "סקר עופות מקננים",
-          "itemId": "02f6248c65b64b16bf63a103b30716eb"
+          "itemId": "02f6248c65b64b16bf63a103b30716eb",
+          "icon": "eye"
         },
         {
           "title": "ספירת הפרפרים הגדולה",
-          "itemId": "92a88c8ab54f41a08536242f7c67edd1"
+          "itemId": "92a88c8ab54f41a08536242f7c67edd1",
+          "icon": "flower"
         },
         {
           "title": "חלקות ניטור עשבוניים",
@@ -157,28 +182,34 @@
         {
           "title": "ניטור פנולוגי",
           "itemId": "8afeab90e29c44c08b854022a7177e24",
-          "layerId": 0
+          "layerId": 0,
+          "icon": "flower"
         },
         {
           "title": "ניטור דבורים",
           "itemId": "7ebf7e7b8a174ac2a2b95352cc4923f3",
-          "layerId": 0
+          "layerId": 0,
+          "icon": "hex"
         },
         {
           "title": "תצפיות לילה",
-          "itemId": "5e824da6625d4d229622925d73f39015"
+          "itemId": "5e824da6625d4d229622925d73f39015",
+          "icon": "eye"
         },
         {
           "title": "דריסות בעלי חיים",
-          "itemId": "3776e2feb61d4737b74874dcc0f29dce"
+          "itemId": "3776e2feb61d4737b74874dcc0f29dce",
+          "icon": "paw"
         },
         {
           "title": "מלכודות מצלמה – הגדר המזרחית",
-          "itemId": "802151468c3f4f04823023181656918a"
+          "itemId": "802151468c3f4f04823023181656918a",
+          "icon": "camera"
         },
         {
           "title": "סקר עטלפים",
-          "itemId": "0f566d9d53cb49a4bf915ad4edfb9771"
+          "itemId": "0f566d9d53cb49a4bf915ad4edfb9771",
+          "icon": "paw"
         }
       ],
       "color": "#7c3aed"
@@ -228,11 +259,13 @@
       "layers": [
         {
           "title": "אתרים היסטוריים וארכיאולוגיים",
-          "itemId": "576662b6911542649e98cc6d50c7257b"
+          "itemId": "576662b6911542649e98cc6d50c7257b",
+          "icon": "landmark"
         },
         {
           "title": "סקר ארכיאולוגי",
-          "itemId": "9df4e6ffd8464598b95d78b8406dc3cb"
+          "itemId": "9df4e6ffd8464598b95d78b8406dc3cb",
+          "icon": "landmark"
         },
         {
           "title": "מפת ה-PEF (1880)",
@@ -410,7 +443,8 @@
         },
         {
           "title": "מעיינות",
-          "itemId": "f1380f5cf3634b77885f2879ccda5041"
+          "itemId": "f1380f5cf3634b77885f2879ccda5041",
+          "icon": "drop"
         },
         {
           "title": "שמורות טבע",
