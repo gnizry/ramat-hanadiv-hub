@@ -6,20 +6,30 @@ import { readHash, writeHash } from './urlstate.js';
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
 
-// ממשק בעברית. חייב להיקבע לפני יצירת רכיבי המפה.
-const [esriConfig, Layer, FeatureLayer] = await $arcgis.import([
+const [esriConfig, Layer, FeatureLayer, LayerSearchSource] = await $arcgis.import([
   '@arcgis/core/config.js',
   '@arcgis/core/layers/Layer.js',
   '@arcgis/core/layers/FeatureLayer.js',
+  '@arcgis/core/widgets/Search/LayerSearchSource.js',
 ]);
 esriConfig.portalUrl = site.portalUrl;
 
-const viewEl = document.getElementById('view2d');
+const $ = (sel) => document.querySelector(sel);
 const state = readHash();
-viewEl.basemap = site.map.basemap;
-viewEl.center = state.center || site.map.center;
-viewEl.zoom = state.zoom ?? site.map.zoom;
-await viewEl.componentOnReady();
+
+// --- תצוגות: דו-ממד תמיד קיים, תלת-ממד נוצר בפעם הראשונה שמבקשים אותו --------
+const el2d = $('#view2d');
+let el3d = null;
+let mode = '2d';
+let basemapId = state.basemap || site.map.basemap;
+const currentEl = () => (mode === '3d' ? el3d : el2d);
+
+el2d.basemap = basemapId;
+el2d.center = state.center || site.map.center;
+el2d.zoom = state.zoom ?? site.map.zoom;
+await el2d.componentOnReady();
+configureSearch(el2d.querySelector('arcgis-search'));
+let last2d = { center: el2d.center, scale: el2d.scale };
 
 // --- ניהול שכבות -------------------------------------------------------
 // השכבות נוצרות רק כשמדליקים אותן בפעם הראשונה, כדי לטעון מהר.
@@ -38,6 +48,11 @@ async function createLayer(cfg) {
   return layer;
 }
 
+// שכבות מאוחרות ברשימה מצוירות מעל המוקדמות
+function insertIndex(map, key) {
+  return [...created.entries()].filter(([k, l]) => k !== key && order.get(k) < order.get(key) && map.layers.includes(l)).length;
+}
+
 async function setLayerVisible(cfg, on) {
   const key = layerKey(cfg);
   if (on) active.add(key); else active.delete(key);
@@ -47,9 +62,8 @@ async function setLayerVisible(cfg, on) {
     try {
       layer = await createLayer(cfg);
       created.set(key, layer);
-      // שכבות מאוחרות ברשימה מצוירות מעל המוקדמות
-      const below = [...created.keys()].filter((k) => k !== key && order.get(k) < order.get(key) && viewEl.map.layers.includes(created.get(k))).length;
-      viewEl.map.add(layer, below);
+      const map = currentEl().map;
+      map.add(layer, insertIndex(map, key));
       await layer.when();
       sidebar.setStatus(key, '');
     } catch (err) {
@@ -76,27 +90,186 @@ function onToggle(cfg, on, cat) {
 }
 
 // --- סרגל צד -----------------------------------------------------------------
-const sidebar = buildSidebar(document.getElementById('sidebar-body'), categories, {
-  onToggle,
-  initialOn: active,
-});
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle, initialOn: active });
+if (!active.size) allLayers.filter((l) => l.visible).forEach((l) => active.add(layerKey(l)));
+allLayers.forEach((l) => sidebar.setChecked(layerKey(l), active.has(layerKey(l))));
+allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => setLayerVisible(l, true));
 sidebar.openCategoryOf();
 if (!active.size) sidebar.openCategory(categories[0].id);
 
-// שכבות שהגיעו מהכתובת, או ברירות מחדל (visible: true בקובץ ההגדרות)
-if (!active.size) allLayers.filter((l) => l.visible).forEach((l) => { sidebar.setChecked(layerKey(l), true); active.add(layerKey(l)); });
-allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => setLayerVisible(l, true));
-sidebar.openCategoryOf();
-
-// --- מצב המפה בכתובת --------------------------------------------------------
-function syncHash() {
-  const c = viewEl.center;
-  if (!c || !(viewEl.zoom >= 0)) return; // המפה עדיין לא מוכנה
-  writeHash({ zoom: viewEl.zoom, center: [c.longitude, c.latitude], layers: [...active] });
+// --- חיפוש מקום: שכבת "שמות מקומות" של רמת הנדיב -----------------------------
+function configureSearch(searchEl) {
+  const s = site.search;
+  if (!searchEl || !s) return;
+  const source = new LayerSearchSource({
+    layer: new FeatureLayer({ portalItem: { id: s.itemId }, layerId: s.layerId ?? 0 }),
+    searchFields: s.fields,
+    displayField: s.displayField,
+    outFields: ['*'],
+    name: s.name,
+    placeholder: s.placeholder,
+    zoomScale: s.zoomScale,
+    minSuggestCharacters: 1,
+    maxResults: 8,
+    maxSuggestions: 8,
+    suggestionsEnabled: true,
+    exactMatch: false,
+  });
+  searchEl.includeDefaultSourcesDisabled = true;
+  searchEl.sources = [source];
 }
-viewEl.addEventListener('arcgisViewChange', () => { clearTimeout(syncHash.t); syncHash.t = setTimeout(syncHash, 300); });
+
+// --- מעבר 2D / 3D -------------------------------------------------------------
+async function ensureScene() {
+  if (el3d) return el3d;
+  const frag = document.importNode($('#scene-template').content, true);
+  const scene = frag.querySelector('arcgis-scene');
+  scene.setAttribute('basemap', basemapId);
+  scene.hidden = true;
+  el2d.after(frag);
+  await customElements.whenDefined('arcgis-scene');
+  await scene.componentOnReady();
+  configureSearch(scene.querySelector('arcgis-search'));
+  scene.addEventListener('arcgisViewChange', scheduleHash);
+  el3d = scene;
+  return scene;
+}
+
+async function setMode(next) {
+  if (next === mode) return;
+  closeMeasure();
+  const from = currentEl();
+  if (next === '3d') await ensureScene();
+  const to = next === '3d' ? el3d : el2d;
+
+  if (mode === '2d') last2d = { center: from.center, scale: from.scale };
+  // שכבה יכולה להיות שייכת למפה אחת בלבד, לכן מעבירים אותן
+  const layers = [...created.entries()].sort((a, b) => order.get(a[0]) - order.get(b[0])).map(([, l]) => l);
+  layers.forEach((l) => from.map.remove(l));
+  layers.forEach((l) => to.map.add(l));
+
+  from.hidden = true;
+  to.hidden = false;
+  to.basemap = basemapId;
+  mode = next;
+  // goTo מבוטל אם התצוגה עדיין משנה גודל אחרי שהוצגה, לכן ממתינים וחוזרים על הניסיון
+  await to.view.when();
+  const target = next === '3d'
+    ? { center: last2d.center, scale: last2d.scale, tilt: site.map.scene.tilt, heading: 0 }
+    : { center: from.center, scale: last2d.scale };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await new Promise((r) => setTimeout(r, 250));
+    try { await to.goTo(target, { animate: false }); break; }
+    catch (err) { if (attempt === 2) console.warn('goTo failed', err?.message || err); }
+  }
+  document.body.dataset.mode = mode;
+  $('#mode-2d').classList.toggle('is-on', mode === '2d');
+  $('#mode-3d').classList.toggle('is-on', mode === '3d');
+  $('#mode-2d').setAttribute('aria-pressed', mode === '2d');
+  $('#mode-3d').setAttribute('aria-pressed', mode === '3d');
+  syncHash();
+}
+$('#mode-2d').addEventListener('click', () => setMode('2d'));
+$('#mode-3d').addEventListener('click', () => setMode('3d'));
+
+// --- מפת רקע ------------------------------------------------------------------
+const basemapMenu = $('#basemap-menu');
+site.map.basemaps.forEach((b) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = b.title;
+  btn.dataset.id = b.id;
+  btn.addEventListener('click', () => {
+    basemapId = b.id;
+    el2d.basemap = b.id;
+    if (el3d) el3d.basemap = b.id;
+    markBasemap();
+    closeMenus();
+    syncHash();
+  });
+  basemapMenu.appendChild(btn);
+});
+function markBasemap() {
+  basemapMenu.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.id === basemapId));
+}
+markBasemap();
+
+// --- תפריטים קטנים בסרגל הכלים ---------------------------------------------------
+function closeMenus() {
+  document.querySelectorAll('.menu').forEach((m) => (m.hidden = true));
+  document.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+function bindMenu(btnSel, menuSel) {
+  const btn = $(btnSel), menu = $(menuSel);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = menu.hidden;
+    closeMenus();
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+}
+bindMenu('#basemap-btn', '#basemap-menu');
+bindMenu('#measure-btn', '#measure-menu');
+document.addEventListener('click', closeMenus);
+
+// --- מדידה --------------------------------------------------------------------
+const measureEls = () => ({
+  distance: [$('#dist2d'), $('#dist3d')],
+  area: [$('#area2d'), $('#area3d')],
+});
+function closeMeasure() {
+  Object.values(measureEls()).flat().forEach((e) => {
+    if (!e) return;
+    e.clear?.();
+    e.hidden = true;
+  });
+}
+async function startMeasure(kind) {
+  closeMeasure();
+  const e = measureEls()[kind][mode === '3d' ? 1 : 0];
+  if (!e) return;
+  e.hidden = false;
+  await e.start?.();
+}
+$('#measure-menu').addEventListener('click', (ev) => {
+  const kind = ev.target.dataset?.measure;
+  if (!kind) return;
+  closeMenus();
+  if (kind === 'off') closeMeasure(); else startMeasure(kind);
+});
+
+// --- הדפסה: צילום המפה בגיליון עם כותרת, תאריך ורשימת השכבות ----------------------
+$('#print-btn').addEventListener('click', async () => {
+  const view = currentEl().view;
+  const shot = await view.takeScreenshot({ format: 'png' });
+  const sheet = $('#print-sheet');
+  const names = [...active].map((k) => allLayers.find((l) => layerKey(l) === k)?.title).filter(Boolean);
+  sheet.replaceChildren();
+  const h = document.createElement('h1'); h.textContent = site.title;
+  const date = document.createElement('p'); date.textContent = new Date().toLocaleDateString('he-IL');
+  const img = document.createElement('img'); img.src = shot.dataUrl; img.alt = 'מפה';
+  const list = document.createElement('p'); list.textContent = names.length ? `שכבות: ${names.join(' · ')}` : '';
+  sheet.append(h, date, img, list);
+  sheet.hidden = false;
+  document.body.classList.add('printing');
+  window.addEventListener('afterprint', () => { sheet.hidden = true; document.body.classList.remove('printing'); }, { once: true });
+  img.decode().catch(() => {}).then(() => window.print());
+});
+
+// --- מצב המפה בכתובת ------------------------------------------------------------
+function syncHash() {
+  const el = currentEl();
+  const c = el?.center;
+  if (!c || !(el.zoom >= 0)) return; // המפה עדיין לא מוכנה
+  writeHash({ zoom: el.zoom, center: [c.longitude, c.latitude], layers: [...active], mode, basemap: basemapId === site.map.basemap ? null : basemapId });
+}
+function scheduleHash() { clearTimeout(scheduleHash.t); scheduleHash.t = setTimeout(syncHash, 300); }
+el2d.addEventListener('arcgisViewChange', scheduleHash);
 
 // --- סרגל צד בטלפון: פתיחה וסגירה --------------------------------------------
-const shell = document.querySelector('.map-shell');
-document.getElementById('sidebar-toggle').addEventListener('click', () => shell.classList.toggle('sidebar-open'));
-document.getElementById('sidebar-close').addEventListener('click', () => shell.classList.remove('sidebar-open'));
+const shell = $('.map-shell');
+$('#sidebar-toggle').addEventListener('click', () => shell.classList.toggle('sidebar-open'));
+$('#sidebar-close').addEventListener('click', () => shell.classList.remove('sidebar-open'));
+
+if (state.mode === '3d') setMode('3d');

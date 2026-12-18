@@ -20,17 +20,66 @@
       </div>
       <div id="sidebar-body"></div>
     </aside>
+
     <main class="map-area">
+      <!-- תצוגת דו-ממד -->
       <arcgis-map id="view2d">
+        <arcgis-search slot="top-right" id="search2d"></arcgis-search>
         <arcgis-zoom slot="top-left"></arcgis-zoom>
         <arcgis-compass slot="top-left"></arcgis-compass>
         <arcgis-home slot="top-left"></arcgis-home>
+        <arcgis-locate slot="top-left"></arcgis-locate>
+        <arcgis-distance-measurement-2d slot="bottom-right" id="dist2d" hidden></arcgis-distance-measurement-2d>
+        <arcgis-area-measurement-2d slot="bottom-right" id="area2d" hidden></arcgis-area-measurement-2d>
       </arcgis-map>
+
+      <!-- סרגל כלים משלנו: 2D/3D, מפת רקע, מדידה והדפסה -->
+      <div class="toolbar" role="toolbar" aria-label="כלי מפה">
+        <div class="seg" role="group" aria-label="מצב תצוגה">
+          <button type="button" id="mode-2d" class="seg__btn is-on" aria-pressed="true">2D</button>
+          <button type="button" id="mode-3d" class="seg__btn" aria-pressed="false">3D</button>
+        </div>
+        <div class="tool">
+          <button type="button" class="tool__btn" id="basemap-btn" aria-haspopup="true" aria-expanded="false" title="מפת רקע">
+            <calcite-icon icon="layer-basemap" scale="s"></calcite-icon><span>רקע</span>
+          </button>
+          <div class="menu" id="basemap-menu" hidden></div>
+        </div>
+        <div class="tool">
+          <button type="button" class="tool__btn" id="measure-btn" aria-haspopup="true" aria-expanded="false" title="מדידה">
+            <calcite-icon icon="measure" scale="s"></calcite-icon><span>מדידה</span>
+          </button>
+          <div class="menu" id="measure-menu" hidden>
+            <button type="button" data-measure="distance">מדידת מרחק</button>
+            <button type="button" data-measure="area">מדידת שטח</button>
+            <button type="button" data-measure="off">ניקוי וסגירה</button>
+          </div>
+        </div>
+        <button type="button" class="tool__btn" id="print-btn" title="הדפסה">
+          <calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>
+        </button>
+      </div>
+
       <button type="button" class="fab" id="sidebar-toggle" aria-label="פתיחת רשימת השכבות">
         <calcite-icon icon="layers" scale="m"></calcite-icon><span>שכבות</span>
       </button>
     </main>
   </div>
+  <!-- תצוגת תלת-ממד: נוצרת רק כשמעבירים ל-3D, כדי שהדף ייטען מהר -->
+  <template id="scene-template">
+      <!-- תצוגת תלת-ממד -->
+      <arcgis-scene id="view3d" ground="world-elevation">
+        <arcgis-search slot="top-right" id="search3d"></arcgis-search>
+        <arcgis-zoom slot="top-left"></arcgis-zoom>
+        <arcgis-navigation-toggle slot="top-left"></arcgis-navigation-toggle>
+        <arcgis-compass slot="top-left"></arcgis-compass>
+        <arcgis-direct-line-measurement-3d slot="bottom-right" id="dist3d" hidden></arcgis-direct-line-measurement-3d>
+        <arcgis-area-measurement-3d slot="bottom-right" id="area3d" hidden></arcgis-area-measurement-3d>
+      </arcgis-scene>
+
+  </template>
+  <!-- גיליון להדפסה: מוצג רק בזמן הדפסה -->
+  <div id="print-sheet" class="print-sheet" hidden></div>
   <script type="module" src="js/map.js"></script>
 </body>
 </html>

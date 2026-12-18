@@ -4,9 +4,30 @@
   "tagline": "גלו את גני הזיכרון ופארק הטבע על המפה",
   "portalUrl": "https://www.arcgis.com",
   "map": {
-    "center": [34.945, 32.555],
+    "center": [
+      34.945,
+      32.555
+    ],
     "zoom": 14,
-    "basemap": "hybrid"
+    "basemap": "hybrid",
+    "basemaps": [
+      {
+        "id": "hybrid",
+        "title": "צילום אוויר"
+      },
+      {
+        "id": "topo-vector",
+        "title": "טופוגרפית"
+      },
+      {
+        "id": "streets-vector",
+        "title": "רחובות"
+      }
+    ],
+    "scene": {
+      "tilt": 55,
+      "ground": "world-elevation"
+    }
   },
   "home": {
     "heroImage": "https://www.ramat-hanadiv.org.il/wp-content/uploads/2020/01/037RHN_Hike0810-aspect-ratio-x.jpg",
@@ -16,5 +37,17 @@
   },
   "links": {
     "ramatHanadivSite": "https://www.ramat-hanadiv.org.il/"
+  },
+  "search": {
+    "itemId": "5202092f95ba4466ac26e88a54dd196c",
+    "layerId": 0,
+    "name": "מקומות ברמת הנדיב",
+    "fields": [
+      "LabelHeb",
+      "LabelEng"
+    ],
+    "displayField": "LabelHeb",
+    "placeholder": "חיפוש מקום ברמת הנדיב…",
+    "zoomScale": 3000
   }
 }

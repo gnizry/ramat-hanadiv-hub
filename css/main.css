@@ -130,6 +130,43 @@ arcgis-map { position: absolute; inset: 0; }
 }
 .icon-btn { background: var(--green-50); width: 36px; height: 36px; border-radius: 50%; }
 
+/* --- סרגל כלי המפה (2D/3D, רקע, מדידה, הדפסה) --- */
+arcgis-scene { position: absolute; inset: 0; }
+.toolbar {
+  position: absolute; z-index: 6; bottom: 28px; inset-inline-start: 16px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 3px; box-shadow: var(--shadow); }
+.seg__btn { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font-weight: 700; color: var(--muted); }
+.seg__btn.is-on { background: var(--green-700); color: #fff; }
+.tool { position: relative; }
+.tool__btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: #fff; color: var(--ink);
+  padding: 9px 14px; border-radius: 999px; font-weight: 600; box-shadow: var(--shadow);
+}
+.tool__btn:hover { background: var(--green-50); }
+.menu {
+  position: absolute; bottom: calc(100% + 8px); inset-inline-start: 0; min-width: 170px; z-index: 8;
+  background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column;
+}
+.menu[hidden] { display: none; }
+.menu button { border: 0; background: transparent; text-align: start; padding: 9px 12px; border-radius: 8px; }
+.menu button:hover { background: var(--green-50); }
+.menu button.is-on { font-weight: 700; color: var(--green-700); }
+.menu button.is-on::before { content: "✓ "; }
+.tool__btn:focus-visible, .seg__btn:focus-visible, .menu button:focus-visible { outline: 2px solid var(--green-800); outline-offset: 2px; }
+
+/* --- הדפסה: רק גיליון המפה --- */
+.print-sheet { display: none; }
+@media print {
+  body.printing > :not(#print-sheet) { display: none !important; }
+  body.printing .print-sheet { display: block; padding: 8mm; color: #000; }
+  .print-sheet h1 { margin: 0 0 4px; font-size: 20pt; }
+  .print-sheet img { width: 100%; height: auto; margin: 8px 0; border: 1px solid #999; }
+  .print-sheet p { margin: 2px 0; font-size: 10pt; }
+  @page { size: A4 landscape; margin: 8mm; }
+}
+
 /* --- טלפון: הסרגל הופך ל-bottom sheet --- */
 @media (max-width: 760px) {
   .site-header { padding: 0 12px; }
@@ -144,5 +181,8 @@ arcgis-map { position: absolute; inset: 0; }
   .sidebar__close { display: block; }
   .fab { display: flex; }
   .sidebar-open .fab { display: none; }
+  .toolbar { bottom: 80px; inset-inline-start: 10px; inset-inline-end: 10px; }
+  .tool__btn span { display: none; }
+  .tool__btn { padding: 10px; }
   .hero { padding: 64px 16px 56px; }
 }
