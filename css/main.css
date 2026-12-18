@@ -259,7 +259,7 @@ arcgis-scene { position: absolute; inset: 0; }
 .seg { box-shadow: none; background: var(--green-50); flex-direction: column; border-radius: 14px; padding: 2px; display: flex; }
 .seg__btn { padding: 7px 0; border-radius: 12px; }
 .seg__btn.is-on { background: var(--green-800); }
-.menu { bottom: auto; top: 0; inset-inline-start: auto; inset-inline-end: calc(100% + 10px); min-width: 190px; border-radius: 16px; padding: 8px; }
+.menu { bottom: auto; top: 0; inset-inline: auto; left: auto; right: calc(100% + 10px); min-width: 190px; border-radius: 16px; padding: 8px; }
 .menu a, .menu button { display: block; border: 0; background: transparent; text-align: start; padding: 9px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; font: inherit; }
 .menu a:hover { background: var(--green-50); }
 .sidebar {
@@ -288,7 +288,7 @@ arcgis-search { --calcite-corner-radius: 999px; }
   .seg { flex-direction: row; }
   .tool__btn span { display: block; font-size: .65rem; }
   .tool__btn { padding: 6px 0; }
-  .menu { top: auto; bottom: calc(100% + 10px); inset-inline-end: 0; }
+  .menu { top: auto; bottom: calc(100% + 10px); left: auto; right: 0; }
   .sidebar { inset: auto 8px 84px 8px; width: auto; height: 58%; transform: none; border-radius: 22px; }
   .sidebar-open .sidebar { display: flex; }
 }
@@ -340,3 +340,12 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 .card--app:hover .card__thumb calcite-icon { transform: scale(1.08); transition: transform .2s; }
 .card--app h3 { font-size: 1.05rem; line-height: 1.35; }
 .card--app .card__body p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* --- כותרת בטלפון: בלי גלישת שורות --- */
+.nav a { white-space: nowrap; }
+@media (max-width: 560px) {
+  .brand__name { display: none; }
+  .site-header { padding: 0 8px; }
+  .nav { gap: 0; }
+  .nav a { padding: 6px 9px; font-size: .88rem; }
+}
