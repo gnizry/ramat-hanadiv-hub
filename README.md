@@ -1,4 +1,4 @@
-# רמת הנדיב – אתר מפות ציבורי
+# רמת הנדיב – מפות ומידע גיאוגרפי (אתר ציבורי)
 
 אתר סטטי (HTML, CSS ו-JavaScript, בלי שלב build) שמציג את השכבות הציבוריות של רמת הנדיב מ-ArcGIS Online,
 על גבי [ArcGIS Maps SDK for JavaScript](https://developers.arcgis.com/javascript/latest/) (גרסה 5.2, נטען מה-CDN של Esri).

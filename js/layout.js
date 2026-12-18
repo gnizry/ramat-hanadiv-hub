@@ -24,7 +24,7 @@ export function renderLayout(current, site, { footer = true } = {}) {
   if (foot && footer) {
     foot.className = 'site-footer';
     foot.innerHTML = `
-      <p>רמת הנדיב · מפות ונתונים ציבוריים</p>
+      <p>רמת הנדיב · מפות ומידע גיאוגרפי</p>
       <p><a href="${site.links.ramatHanadivSite}" target="_blank" rel="noopener">לאתר רמת הנדיב</a></p>`;
   }
 }
