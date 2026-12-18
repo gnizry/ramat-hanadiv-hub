@@ -74,6 +74,7 @@ async function createLayer(cfg) {
       : await Layer.fromPortalItem({ portalItem });
   layer.title = cfg.title;
   await layer.load();
+  if (cfg.maxScale) layer.maxScale = cfg.maxScale;
   if (cfg.minScale) layer.minScale = cfg.minScale; // מוצגת רק מקנה מידה מסוים ומטה
   applyDefaultStyle(layer, cfg, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
   if (mode === '3d' && layer.__build) layer.renderer = layer.__build(true);
