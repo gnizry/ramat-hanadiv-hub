@@ -208,3 +208,15 @@ arcgis-scene { position: absolute; inset: 0; }
   .tool__btn { padding: 10px; }
   .hero { padding: 64px 16px 56px; }
 }
+
+/* ===== דף נתונים להורדה ===== */
+.data-list { display: grid; gap: 10px; }
+.data-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.data-row__main { display: grid; gap: 2px; min-width: 200px; }
+.data-row__main small { color: var(--muted, #667); }
+.data-row__btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn-dl { padding: 6px 14px; border-radius: 999px; background: var(--green-700); color: #fff; font-weight: 600; font-size: .9rem; text-decoration: none; }
+.btn-dl:hover { background: var(--green-600); }
+.btn-dl--ghost { background: #fff; color: var(--green-700); border: 1px solid var(--green-700); }
+.prose { max-width: 760px; margin: 0 auto; line-height: 1.8; }
+.prose h2 { margin-top: 1.6em; }

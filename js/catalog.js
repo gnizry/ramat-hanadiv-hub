@@ -1,0 +1,66 @@
+// דף קטלוג והורדה. נבנה מאותו config/layers.json של המפה (שכבה עם download:false לא מופיעה).
+import { loadConfig } from './config.js';
+import { renderLayout } from './layout.js';
+import { downloadUrl, FORMATS } from './download.js';
+
+const { site, categories } = await loadConfig();
+renderLayout('data', site);
+
+const list = document.getElementById('data-list');
+const chips = document.getElementById('data-chips');
+const search = document.getElementById('data-search');
+const empty = document.getElementById('data-empty');
+let filter = 'all';
+
+function row(layer, cat) {
+  const li = document.createElement('div');
+  li.className = 'data-row';
+  li.innerHTML = `<div class="data-row__main"><strong></strong><small></small></div><div class="data-row__btns"></div>`;
+  li.querySelector('strong').textContent = layer.title;
+  li.querySelector('small').textContent = cat.title;
+  const btns = li.querySelector('.data-row__btns');
+  FORMATS.forEach((f) => {
+    const a = document.createElement('a');
+    a.className = 'btn-dl';
+    a.href = downloadUrl(layer, f.id);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = f.label;
+    btns.appendChild(a);
+  });
+  const info = document.createElement('a');
+  info.className = 'btn-dl btn-dl--ghost';
+  info.href = `${site.portalUrl}/home/item.html?id=${layer.itemId}`;
+  info.target = '_blank';
+  info.rel = 'noopener';
+  info.textContent = 'פרטים';
+  btns.appendChild(info);
+  return li;
+}
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  list.replaceChildren();
+  let n = 0;
+  categories.filter((c) => filter === 'all' || c.id === filter).forEach((cat) => {
+    cat.layers.filter((l) => l.download !== false && (!q || l.title.toLowerCase().includes(q)))
+      .forEach((l) => { list.appendChild(row(l, cat)); n++; });
+  });
+  empty.hidden = n > 0;
+}
+
+[['all', 'הכול'], ...categories.filter((c) => c.layers.some((l) => l.download !== false)).map((c) => [c.id, c.title])]
+  .forEach(([id, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (id === 'all' ? ' is-on' : '');
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      filter = id;
+      chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c === b));
+      render();
+    });
+    chips.appendChild(b);
+  });
+search.addEventListener('input', render);
+render();

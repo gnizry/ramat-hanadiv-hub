@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>נתונים להורדה – רמת הנדיב</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main>
+    <section class="page-head">
+      <h1>נתונים להורדה</h1>
+      <p>כל שכבות המפה, בפורמטים פתוחים. ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.</p>
+    </section>
+    <section class="section section--tight">
+      <div class="filters">
+        <input type="search" id="data-search" placeholder="חיפוש שכבה…" aria-label="חיפוש שכבה" autocomplete="off">
+        <div class="chips" id="data-chips" role="group" aria-label="קטגוריה"></div>
+      </div>
+      <div id="data-list" class="data-list"></div>
+      <p class="sb-empty" id="data-empty" hidden>לא נמצאו תוצאות</p>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module" src="js/catalog.js"></script>
+</body>
+</html>
