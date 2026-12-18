@@ -67,6 +67,15 @@ export function makeSymbol(geometryType, hex, { width, casing, flat, fillAlpha, 
     case 'polyline':
       // קו עם מסגרת לבנה (casing) כדי שיבלוט מעל האורתופוטו. casing:false = קו דק פשוט (קווי גובה)
       // בתלת-ממד אין תמיכה בסמל CIM של קו, לכן שם (flat) משתמשים בקו פשוט
+      // בתלת-ממד (flat) אפשר קו עם מסגרת לבנה דרך line-3d: השכבה הראשונה למטה
+      if (flat && casing !== false) {
+        const w = width || 3.5;
+        symbol = { type: 'line-3d', symbolLayers: [
+          { type: 'line', size: w + 2.4, material: { color: [255, 255, 255, 0.9] }, cap: 'round', join: 'round' },
+          { type: 'line', size: w, material: { color: [r, g, b, 1] }, cap: 'round', join: 'round' },
+        ] };
+        break;
+      }
       if (casing === false || flat) {
         symbol = { type: 'simple-line', color: [r, g, b, 0.85], width: width || (flat ? 3 : 0.8), cap: 'round', join: 'round' };
         break;

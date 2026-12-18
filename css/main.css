@@ -295,9 +295,10 @@ arcgis-search { --calcite-corner-radius: 999px; }
 
 /* --- צ'קבוקס במקום מתג --- */
 .switch__track { width: 20px; height: 20px; border-radius: 6px; background: #fff; border: 2px solid #9db0b8; transition: background .15s, border-color .15s; }
-.switch__track::after { content: ""; position: static; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; border-radius: 0; background: none; box-shadow: none; transform: rotate(45deg) scale(0); transition: transform .15s; margin: -2px 0 0 5px; display: block; inset: auto; }
+.switch__track { position: relative; }
+.switch__track::after { content: ""; position: absolute; width: 5px; height: 10px; left: 50%; top: 46%; border: solid #fff; border-width: 0 2.5px 2.5px 0; border-radius: 0; background: none; box-shadow: none; transform: translate(-50%, -50%) rotate(45deg) scale(0); transition: transform .15s; display: block; inset-inline: auto; left: 50%; }
 .switch input:checked + .switch__track { background: var(--green-700); border-color: var(--green-700); }
-.switch input:checked + .switch__track::after { transform: rotate(45deg) scale(1); inset-inline-start: auto; }
+.switch input:checked + .switch__track::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); inset-inline-start: auto; }
 .cat__layers li { display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .cat__layers li .opts { grid-column: 1 / -1; }
 .opts-btn { display: none; border: 0; background: transparent; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); }
