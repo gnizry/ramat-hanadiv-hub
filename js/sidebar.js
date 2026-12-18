@@ -1,0 +1,105 @@
+import { layerKey } from './config.js';
+
+// סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
+// onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
+export function buildSidebar(root, categories, { onToggle, initialOn = new Set() }) {
+  root.innerHTML = `
+    <div class="sb-search">
+      <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
+    </div>
+    <div class="sb-list" id="sb-list"></div>
+    <p class="sb-empty" id="sb-empty" hidden>לא נמצאו שכבות מתאימות</p>`;
+  const list = root.querySelector('#sb-list');
+  const inputs = new Map(); // layerKey -> checkbox
+
+  categories.forEach((cat) => {
+    const d = document.createElement('details');
+    d.className = 'cat';
+    d.dataset.cat = cat.id;
+    d.innerHTML = `
+      <summary>
+        <calcite-icon icon="${cat.icon}" scale="s" aria-hidden="true"></calcite-icon>
+        <span class="cat__title">${cat.title}</span>
+        <span class="cat__count" hidden></span>
+      </summary>
+      <ul class="cat__layers"></ul>`;
+    const ul = d.querySelector('ul');
+    cat.layers.forEach((layer) => {
+      const key = layerKey(layer);
+      const li = document.createElement('li');
+      li.dataset.title = layer.title;
+      const id = `sw-${key.replace(/\W/g, '')}`;
+      li.innerHTML = `
+        <label class="switch" for="${id}">
+          <input type="checkbox" id="${id}" role="switch">
+          <span class="switch__track" aria-hidden="true"></span>
+          <span class="switch__label"></span>
+          <span class="switch__status" aria-live="polite"></span>
+        </label>`;
+      li.querySelector('.switch__label').textContent = layer.title;
+      const input = li.querySelector('input');
+      input.checked = initialOn.has(key);
+      input.addEventListener('change', () => {
+        updateCount(d);
+        onToggle(layer, input.checked, cat);
+      });
+      inputs.set(key, { input, li, cat: d });
+      ul.appendChild(li);
+    });
+    list.appendChild(d);
+    updateCount(d);
+  });
+
+  function updateCount(d) {
+    const n = d.querySelectorAll('input:checked').length;
+    const badge = d.querySelector('.cat__count');
+    badge.hidden = n === 0;
+    badge.textContent = n;
+  }
+
+  // חיפוש: מסתיר שכבות שלא תואמות ופותח קטגוריות עם תוצאות
+  const search = root.querySelector('#layer-search');
+  const empty = root.querySelector('#sb-empty');
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    let any = false;
+    list.querySelectorAll('details.cat').forEach((d) => {
+      let shown = 0;
+      d.querySelectorAll('li').forEach((li) => {
+        const match = !q || li.dataset.title.toLowerCase().includes(q);
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      d.hidden = shown === 0;
+      if (q) d.open = shown > 0;
+      any = any || shown > 0;
+    });
+    empty.hidden = any;
+  });
+
+  return {
+    // עדכון מתג מבחוץ, למשל שכבות שבהן מתג אחד מכבה את האחרים בקטגוריה
+    setChecked(key, on) {
+      const e = inputs.get(key);
+      if (!e) return;
+      e.input.checked = on;
+      updateCount(e.cat);
+    },
+    setStatus(key, text, isError = false) {
+      const e = inputs.get(key);
+      if (!e) return;
+      const s = e.li.querySelector('.switch__status');
+      s.textContent = text;
+      s.classList.toggle('is-error', isError);
+    },
+    openCategoryOf(keys) {
+      list.querySelectorAll('details.cat').forEach((d) => {
+        if (d.querySelector('input:checked')) d.open = true;
+      });
+    },
+    openCategory(id) {
+      const d = list.querySelector(`details[data-cat="${id}"]`);
+      if (d) d.open = true;
+    },
+  };
+}

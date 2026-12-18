@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>המפה – רמת הנדיב</title>
+  <link rel="stylesheet" href="css/main.css">
+  <!-- ArcGIS Maps SDK for JavaScript (גרסה 5.2) ורכיבי המפה, נטענים מה-CDN של Esri -->
+  <link rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css">
+  <script type="module" src="https://js.arcgis.com/5.2/"></script>
+  <script type="module" src="https://js.arcgis.com/5.2/map-components/"></script>
+</head>
+<body class="page-map">
+  <header id="site-header"></header>
+  <div class="map-shell">
+    <aside class="sidebar" id="sidebar" aria-label="שכבות">
+      <div class="sidebar__head">
+        <h2>שכבות</h2>
+        <button type="button" class="icon-btn sidebar__close" id="sidebar-close" aria-label="סגירה">✕</button>
+      </div>
+      <div id="sidebar-body"></div>
+    </aside>
+    <main class="map-area">
+      <arcgis-map id="view2d">
+        <arcgis-zoom slot="top-left"></arcgis-zoom>
+        <arcgis-compass slot="top-left"></arcgis-compass>
+        <arcgis-home slot="top-left"></arcgis-home>
+      </arcgis-map>
+      <button type="button" class="fab" id="sidebar-toggle" aria-label="פתיחת רשימת השכבות">
+        <calcite-icon icon="layers" scale="m"></calcite-icon><span>שכבות</span>
+      </button>
+    </main>
+  </div>
+  <script type="module" src="js/map.js"></script>
+</body>
+</html>

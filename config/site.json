@@ -1,0 +1,20 @@
+{
+  "_readme": "הגדרות כלליות של האתר. כל הטקסטים בדף הנחיתה והגדרות המפה נערכים כאן, בלי לגעת בקוד.",
+  "title": "רמת הנדיב – מפות",
+  "tagline": "גלו את גני הזיכרון ופארק הטבע על המפה",
+  "portalUrl": "https://www.arcgis.com",
+  "map": {
+    "center": [34.945, 32.555],
+    "zoom": 14,
+    "basemap": "hybrid"
+  },
+  "home": {
+    "heroImage": "https://www.ramat-hanadiv.org.il/wp-content/uploads/2020/01/037RHN_Hike0810-aspect-ratio-x.jpg",
+    "heroTitle": "המפה של רמת הנדיב",
+    "heroText": "שבילי טיול, גני הזיכרון, טבע ונוף, מחקר והיסטוריה – כל השכבות של רמת הנדיב במקום אחד, פשוט ונעים לשימוש.",
+    "ctaLabel": "פתחו את המפה"
+  },
+  "links": {
+    "ramatHanadivSite": "https://www.ramat-hanadiv.org.il/"
+  }
+}

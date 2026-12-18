@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>רמת הנדיב – מפות</title>
+  <link rel="stylesheet" href="css/main.css">
+  <!-- אייקונים (Calcite) מגיעים מרכיבי המפה של Esri -->
+  <script type="module" src="https://js.arcgis.com/5.2/map-components/"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main>
+    <section class="hero" id="hero">
+      <h1 id="hero-title"></h1>
+      <p id="hero-text"></p>
+      <a class="btn" id="hero-cta" href="map.html"></a>
+    </section>
+    <section class="section">
+      <h2>מה אפשר למצוא במפה</h2>
+      <p class="section__lead">בחרו קטגוריה כדי לפתוח את המפה עם השכבות שלה.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+    <section class="section">
+      <div class="stats" id="stats"></div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
