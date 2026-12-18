@@ -4,8 +4,7 @@
     "story": "מפות סיפור",
     "app": "אפליקציה",
     "dashboard": "דשבורד",
-    "map": "מפה",
-    "hub": "אתר מיזם"
+    "map": "מפה"
   },
   "apps": [
     {
@@ -237,16 +236,6 @@
       "featured": false,
       "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/afbd219fb122465ca2c9ecbb868a7676",
       "image": "https://www.arcgis.com/sharing/rest/content/items/afbd219fb122465ca2c9ecbb868a7676/info/thumbnail/thumbnail1654582998929.png"
-    },
-    {
-      "id": "cd94bf0feec7404abeda3728a4b5c6c8",
-      "title": "אפקט הדבורה",
-      "description": "אפקט הדבורה: אתר המיזם, עם נתונים ומפות.",
-      "type": "hub",
-      "lang": "he",
-      "featured": false,
-      "url": "https://beeeffect-ramathanadiv.opendata.arcgis.com",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/cd94bf0feec7404abeda3728a4b5c6c8/info/thumbnail/ago_downloaded.png"
     },
     {
       "id": "9a4693b7c0d14b9594a84d74ac6b3660",
