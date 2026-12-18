@@ -2,6 +2,7 @@ import { loadConfig, layerKey } from './config.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
 import { applyDefaultStyle } from './style.js';
+import { buildLayerOptions } from './layer-options.js';
 
 const { site, categories } = await loadConfig();
 
@@ -26,6 +27,7 @@ const el2d = $('#view2d');
 let el3d = null;
 let mode = '2d';
 let basemapId = state.basemap || site.map.basemap;
+const shell = $('.map-shell');
 const currentEl = () => (mode === '3d' ? el3d : el2d);
 
 el2d.basemap = resolveBasemap(basemapId);
@@ -116,7 +118,37 @@ function onToggle(cfg, on, cat) {
 }
 
 // --- סרגל צד -----------------------------------------------------------------
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle, initialOn: active });
+// תפריט אפשרויות לשכבה (שקיפות, צבע, תוויות, פופאפ, טבלה)
+function onOptions(cfg, box) {
+  const layer = created.get(layerKey(cfg));
+  if (!layer) { box.dataset.built = ''; return; }
+  const category = allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category;
+  buildLayerOptions(box, layer, cfg, category, { showTable, zoomTo: (l) => currentEl().goTo(l.fullExtent?.expand(1.2) ?? l) });
+}
+
+// טבלת נתונים מתחת למפה (רכיב arcgis-feature-table), שכבה אחת בכל פעם
+const dock = $('#table-dock');
+async function showTable(layer) {
+  await customElements.whenDefined('arcgis-feature-table');
+  $('#table-title').textContent = layer.title;
+  const holder = $('#table-holder');
+  holder.replaceChildren();
+  const table = document.createElement('arcgis-feature-table');
+  table.layer = layer;
+  table.referenceElement = currentEl();
+  table.hideSelectionColumn = false;
+  holder.appendChild(table);
+  dock.hidden = false;
+  document.body.classList.add('table-open');
+  if (window.innerWidth <= 760) shell.classList.remove('sidebar-open');
+}
+$('#table-close').addEventListener('click', () => {
+  dock.hidden = true;
+  $('#table-holder').replaceChildren();
+  document.body.classList.remove('table-open');
+});
+
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle, onOptions, initialOn: active });
 if (!active.size) allLayers.filter((l) => l.visible).forEach((l) => active.add(layerKey(l)));
 allLayers.forEach((l) => sidebar.setChecked(layerKey(l), active.has(layerKey(l))));
 allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => setLayerVisible(l, true));
@@ -298,7 +330,6 @@ function scheduleHash() { clearTimeout(scheduleHash.t); scheduleHash.t = setTime
 el2d.addEventListener('arcgisViewChange', scheduleHash);
 
 // --- סרגל צד בטלפון: פתיחה וסגירה --------------------------------------------
-const shell = $('.map-shell');
 // בדסקטופ הסרגל פתוח כברירת מחדל
 if (window.innerWidth > 760) shell.classList.add('sidebar-open');
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));

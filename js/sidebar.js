@@ -2,7 +2,7 @@ import { layerKey } from './config.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
-export function buildSidebar(root, categories, { onToggle, initialOn = new Set() }) {
+export function buildSidebar(root, categories, { onToggle, onOptions, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="sb-search">
       <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
@@ -35,7 +35,19 @@ export function buildSidebar(root, categories, { onToggle, initialOn = new Set()
           <span class="switch__track" aria-hidden="true"></span>
           <span class="switch__label"></span>
           <span class="switch__status" aria-live="polite"></span>
-        </label>`;
+        </label>
+        <button type="button" class="opts-btn" aria-label="אפשרויות שכבה" aria-expanded="false" title="אפשרויות שכבה">
+          <calcite-icon icon="sliders-horizontal" scale="s"></calcite-icon>
+        </button>
+        <div class="opts" hidden></div>`;
+      const optsBtn = li.querySelector('.opts-btn');
+      const opts = li.querySelector('.opts');
+      // תפריט אפשרויות לשכבה (שקיפות, תוויות, פופאפ, צבע, טבלה): נבנה בפתיחה הראשונה
+      optsBtn.addEventListener('click', () => {
+        opts.hidden = !opts.hidden;
+        optsBtn.setAttribute('aria-expanded', String(!opts.hidden));
+        if (!opts.hidden && !opts.dataset.built) { opts.dataset.built = '1'; onOptions?.(layer, opts); }
+      });
       li.querySelector('.switch__label').textContent = layer.title;
       const input = li.querySelector('input');
       input.checked = initialOn.has(key);

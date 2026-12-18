@@ -10,9 +10,15 @@ export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
   if (layer.renderer && layer.renderer.type !== 'simple') return;
-  const [r, g, b] = hexToRgb(cfg.color || category.color || '#2a8a4a');
+  const sym = makeSymbol(layer.geometryType, cfg.color || category.color || '#2a8a4a');
+  if (sym) layer.renderer = { type: 'simple', symbol: sym };
+}
+
+// סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
+export function makeSymbol(geometryType, hex) {
+  const [r, g, b] = hexToRgb(hex);
   let symbol;
-  switch (layer.geometryType) {
+  switch (geometryType) {
     case 'point':
     case 'multipoint':
       // עיגול עם טבעת לבנה רחבה, קריא גם על צילום אוויר וגם על רקע אפור
@@ -32,14 +38,21 @@ export function applyDefaultStyle(layer, cfg, category) {
       symbol = { type: 'simple-fill', color: [r, g, b, 0.22], outline: { color: [r, g, b, 1], width: 1.8 } };
       break;
     default:
-      return;
+      return null;
   }
-  layer.renderer = { type: 'simple', symbol };
+  return symbol;
 }
 
 // חלונית מידע (popup) אחידה ונקייה: כותרת לפי שדה השם, ורק שדות שימושיים.
 // שכבה שכבר יש לה popup מוגדר בפריט (או במפת הרשת) נשארת כמו שהיא.
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor|x|y)/i;
+export function nameFieldOf(layer) {
+  const fields = layer.fields || [];
+  return (layer.displayField && fields.find((f) => f.name === layer.displayField))
+    || fields.find((f) => f.type === 'string' && /name|title|label|שם|heb/i.test(f.name + f.alias))
+    || fields.find((f) => f.type === 'string');
+}
+
 function applyPopup(layer, cfg, category) {
   if (layer.type !== 'feature' || cfg.popup === 'keep') return;
   if (layer.popupTemplate) return;
