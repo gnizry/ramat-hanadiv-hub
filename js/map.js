@@ -1,10 +1,12 @@
 import { loadConfig, layerKey } from './config.js';
+import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
 import { applyDefaultStyle } from './style.js';
 import { buildLayerOptions } from './layer-options.js';
 
 const { site, categories } = await loadConfig();
+renderLayout('map', site, { footer: false });
 
 const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap, Basemap] = await $arcgis.import([
   '@arcgis/core/config.js',
@@ -72,6 +74,7 @@ async function createLayer(cfg) {
       : await Layer.fromPortalItem({ portalItem });
   layer.title = cfg.title;
   await layer.load();
+  if (cfg.minScale) layer.minScale = cfg.minScale; // מוצגת רק מקנה מידה מסוים ומטה
   applyDefaultStyle(layer, cfg, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
   return layer;
 }
@@ -272,7 +275,6 @@ function bindMenu(btnSel, menuSel) {
 }
 bindMenu('#basemap-btn', '#basemap-menu');
 bindMenu('#measure-btn', '#measure-menu');
-bindMenu('#more-btn', '#more-menu');
 document.addEventListener('click', closeMenus);
 
 // --- מדידה --------------------------------------------------------------------

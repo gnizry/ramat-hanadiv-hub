@@ -9,13 +9,24 @@ function hexToRgb(hex) {
 export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (layer.type !== 'feature' || cfg.style === 'keep') return;
+  const opts = { width: cfg.lineWidth, casing: cfg.casing };
+  // סימבולוגיה לפי ערך (למשל צבע שביל): colors ב-config מחליף כל ערך בצבע נקי, בלי קו מקווקו
+  if (cfg.colors && layer.renderer?.type === 'unique-value' && layer.geometryType === 'polyline') {
+    const r = layer.renderer.clone();
+    r.uniqueValueInfos.forEach((u) => {
+      const hex = cfg.colors[u.value];
+      if (hex) u.symbol = makeSymbol('polyline', hex, opts);
+    });
+    layer.renderer = r;
+    return;
+  }
   if (layer.renderer && layer.renderer.type !== 'simple') return;
-  const sym = makeSymbol(layer.geometryType, cfg.color || category.color || '#2a8a4a');
+  const sym = makeSymbol(layer.geometryType, cfg.color || category.color || '#2a8a4a', opts);
   if (sym) layer.renderer = { type: 'simple', symbol: sym };
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
-export function makeSymbol(geometryType, hex) {
+export function makeSymbol(geometryType, hex, { width, casing } = {}) {
   const [r, g, b] = hexToRgb(hex);
   let symbol;
   switch (geometryType) {
@@ -25,12 +36,16 @@ export function makeSymbol(geometryType, hex) {
       symbol = { type: 'simple-marker', style: 'circle', size: 10, color: [r, g, b, 1], outline: { color: [255, 255, 255, 1], width: 2 } };
       break;
     case 'polyline':
-      // קו עם מסגרת לבנה (casing) כדי שיבלוט מעל האורתופוטו
+      // קו עם מסגרת לבנה (casing) כדי שיבלוט מעל האורתופוטו. casing:false = קו דק פשוט (קווי גובה)
+      if (casing === false) {
+        symbol = { type: 'simple-line', color: [r, g, b, 0.85], width: width || 0.8, cap: 'round', join: 'round' };
+        break;
+      }
       symbol = {
         type: 'cim',
         data: { type: 'CIMSymbolReference', symbol: { type: 'CIMLineSymbol', symbolLayers: [
-          { type: 'CIMSolidStroke', enable: true, width: 5, color: [255, 255, 255, 190], capStyle: 'Round', joinStyle: 'Round' },
-          { type: 'CIMSolidStroke', enable: true, width: 2.6, color: [r, g, b, 255], capStyle: 'Round', joinStyle: 'Round' },
+          { type: 'CIMSolidStroke', enable: true, width: (width || 3) + 2.6, color: [255, 255, 255, 215], capStyle: 'Round', joinStyle: 'Round' },
+          { type: 'CIMSolidStroke', enable: true, width: width || 3, color: [r, g, b, 255], capStyle: 'Round', joinStyle: 'Round' },
         ] } },
       };
       break;

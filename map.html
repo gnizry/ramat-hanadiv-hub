@@ -11,6 +11,7 @@
   <script type="module" src="https://js.arcgis.com/5.2/map-components/"></script>
 </head>
 <body class="page-map">
+  <header id="site-header"></header>
   <div class="map-shell">
     <aside class="sidebar" id="sidebar" aria-label="שכבות">
       <div class="sidebar__head">
@@ -32,11 +33,8 @@
         <arcgis-area-measurement-2d slot="bottom-left" id="area2d" hidden></arcgis-area-measurement-2d>
       </arcgis-map>
 
-      <!-- סרגל כלים צף (כמו ב-omap): בית, שכבות, 2D/3D, רקע, מדידה, הדפסה, עוד -->
+      <!-- סרגל כלים צף (כמו ב-omap): שכבות, 2D/3D, רקע, מדידה, הדפסה, עוד -->
       <div class="toolbar" role="toolbar" aria-label="כלי מפה">
-        <a class="tool__btn tool__btn--brand" href="index.html" title="לדף הבית">
-          <calcite-icon icon="home" scale="s"></calcite-icon><span>רמת הנדיב</span>
-        </a>
         <button type="button" class="tool__btn is-on" id="sidebar-toggle" aria-label="שכבות" title="שכבות">
           <calcite-icon icon="layers" scale="s"></calcite-icon><span>שכבות</span>
         </button>
@@ -63,16 +61,6 @@
         <button type="button" class="tool__btn" id="print-btn" title="הדפסה">
           <calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>
         </button>
-        <div class="tool">
-          <button type="button" class="tool__btn" id="more-btn" aria-haspopup="true" aria-expanded="false" title="עוד">
-            <calcite-icon icon="hamburger" scale="s"></calcite-icon><span>עוד</span>
-          </button>
-          <div class="menu" id="more-menu" hidden>
-            <a href="apps.html">אפליקציות ומפות סיפור</a>
-            <a href="data.html">נתונים להורדה</a>
-            <a href="about.html">אודות</a>
-          </div>
-        </div>
       </div>
       <!-- טבלת נתונים של שכבה: נפתחת מתחת למפה -->
       <section class="table-dock" id="table-dock" hidden aria-label="טבלת נתונים">
