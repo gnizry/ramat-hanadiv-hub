@@ -2,15 +2,17 @@ import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
+import { applyDefaultStyle } from './style.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
 
-const [esriConfig, Layer, FeatureLayer, LayerSearchSource] = await $arcgis.import([
+const [esriConfig, Layer, FeatureLayer, LayerSearchSource, WebMap] = await $arcgis.import([
   '@arcgis/core/config.js',
   '@arcgis/core/layers/Layer.js',
   '@arcgis/core/layers/FeatureLayer.js',
   '@arcgis/core/widgets/Search/LayerSearchSource.js',
+  '@arcgis/core/WebMap.js',
 ]);
 esriConfig.portalUrl = site.portalUrl;
 
@@ -38,13 +40,35 @@ const order = new Map(allLayers.map((l, i) => [layerKey(l), i]));
 const created = new Map(); // key -> ArcGIS layer
 const active = new Set(state.layers);
 
+// שכבות שנלקחות ממפת ווב: טוענים את המפה פעם אחת ושולפים ממנה את השכבה
+// עם הסימבולוגיה והחלון הקופץ שהוגדרו שם.
+const webMaps = new Map();
+async function layerFromWebMap(cfg) {
+  if (!webMaps.has(cfg.webMapId)) {
+    const wm = new WebMap({ portalItem: { id: cfg.webMapId } });
+    webMaps.set(cfg.webMapId, wm.load().then(() => wm));
+  }
+  const wm = await webMaps.get(cfg.webMapId);
+  const layer = wm.allLayers.find((l) => l.title === cfg.webMapLayer);
+  if (!layer) throw new Error(`Layer "${cfg.webMapLayer}" not found in web map`);
+  layer.parent?.remove(layer);
+  return layer;
+}
+
 async function createLayer(cfg) {
+  if (cfg.webMapId) {
+    const layer = await layerFromWebMap(cfg);
+    layer.title = cfg.title;
+    return layer;
+  }
   const portalItem = { id: cfg.itemId };
   const layer =
     cfg.layerId != null
       ? new FeatureLayer({ portalItem, layerId: cfg.layerId })
       : await Layer.fromPortalItem({ portalItem });
   layer.title = cfg.title;
+  await layer.load();
+  applyDefaultStyle(layer, cfg, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
   return layer;
 }
 

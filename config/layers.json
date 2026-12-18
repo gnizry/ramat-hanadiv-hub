@@ -1,5 +1,5 @@
 {
-  "_readme": "קטגוריות ושכבות של המפה. כל שכבה היא שורה אחת: title (שם בעברית) ו-itemId (מזהה הפריט ב-ArcGIS Online). אופציונלי: layerId (שכבה מסוימת בתוך השירות), visible (דלוקה בפתיחה), download (false כדי להסתיר כפתור הורדה). icon הוא שם אייקון מספריית Calcite: https://developers.arcgis.com/calcite-design-system/icons/",
+  "_readme": "קטגוריות ושכבות של המפה. כל שכבה היא שורה אחת: title (שם בעברית) ו-itemId (מזהה הפריט ב-ArcGIS Online). אופציונלי: layerId (שכבה מסוימת בתוך השירות), visible (דלוקה בפתיחה), download (false כדי להסתיר כפתור הורדה). icon הוא שם אייקון מספריית Calcite: https://developers.arcgis.com/calcite-design-system/icons/ סימבולוגיה: לכל קטגוריה יש color (צבע בסיס). שכבה עם סימבולוגיה פשוטה נצבעת בצבע הקטגוריה; שכבה עם כמה סמלים (למשל לפי ערך) נשארת כמו שהיא. בשכבה אפשר לקבוע color משלה, או style: \"keep\" כדי לשמור את הסימבולוגיה המקורית. שכבה יכולה להילקח ממפת ווב קיימת (עם הסימבולוגיה והחלונות שלה): webMapId ו-webMapLayer (שם השכבה במפה). כך אפשר לעצב ב-Map Viewer והאתר יציג את אותו עיצוב. id הוא מזהה ייחודי (חובה כששתי שכבות חולקות פריט).",
   "categories": [
     {
       "id": "visit",
@@ -7,15 +7,47 @@
       "icon": "walking",
       "description": "שבילי טיול, אופניים ושביל ישראל",
       "layers": [
-        { "title": "שבילי טיול מסומנים", "itemId": "46977411ceee4c25a68a4535a0fb3ac7", "visible": true },
-        { "title": "שביל ישראל", "itemId": "cd4c70fc9fc24c799cd8fd8cf7eb0e5d" },
-        { "title": "מסלולי אופניים", "itemId": "f7a09509fdf0401686baf537323ac937" },
-        { "title": "בשבילנפש – תוואי השביל", "itemId": "c6d96f1f93fb4144a212c21cd2e5a773" },
-        { "title": "בשבילנפש – תחנות", "itemId": "c684c7de64ae48128f6ee4a73623ac74" },
-        { "title": "עמודי סימון שבילים", "itemId": "2c16168aa8194a94a9fcbda9f597458e" },
-        { "title": "שמות מקומות", "itemId": "5202092f95ba4466ac26e88a54dd196c", "visible": true },
-        { "title": "גבול רמת הנדיב", "itemId": "abbaafda33bc457998158d8bf818107f", "visible": true }
-      ]
+        {
+          "title": "שבילי טיול מסומנים",
+          "itemId": "46977411ceee4c25a68a4535a0fb3ac7",
+          "visible": true,
+          "style": "keep"
+        },
+        {
+          "title": "שביל ישראל",
+          "itemId": "cd4c70fc9fc24c799cd8fd8cf7eb0e5d",
+          "style": "keep"
+        },
+        {
+          "title": "מסלולי אופניים",
+          "itemId": "f7a09509fdf0401686baf537323ac937"
+        },
+        {
+          "title": "בשבילנפש – תוואי השביל",
+          "itemId": "c6d96f1f93fb4144a212c21cd2e5a773"
+        },
+        {
+          "title": "בשבילנפש – תחנות",
+          "itemId": "c684c7de64ae48128f6ee4a73623ac74"
+        },
+        {
+          "title": "עמודי סימון שבילים",
+          "itemId": "2c16168aa8194a94a9fcbda9f597458e"
+        },
+        {
+          "title": "שמות מקומות",
+          "itemId": "5202092f95ba4466ac26e88a54dd196c",
+          "visible": true,
+          "style": "keep"
+        },
+        {
+          "title": "גבול רמת הנדיב",
+          "itemId": "abbaafda33bc457998158d8bf818107f",
+          "visible": true,
+          "style": "keep"
+        }
+      ],
+      "color": "#0d9488"
     },
     {
       "id": "gardens",
@@ -23,14 +55,36 @@
       "icon": "tree",
       "description": "הצמחים, השבילים והשירותים בגנים",
       "layers": [
-        { "title": "צמחי הגן (סייר הגן)", "itemId": "11ae40ff5cac4e84b01ea921443c1d40" },
-        { "title": "מרכז הצמחים – כל הצמחים בגן", "itemId": "9562973d62234416b77d45a25a46a821" },
-        { "title": "אזורי הגנים", "itemId": "95c14edb4eeb4467b0ea6a1dc1d6348e" },
-        { "title": "שבילי הגנים", "itemId": "d207da728fa14017a893a3bb7de4f596" },
-        { "title": "שירותים למבקרים בגנים", "itemId": "c431bcbe0a764ed1b0adef30c0ce77b0" },
-        { "title": "עצים בגן הקיימות", "itemId": "a6119ccdf87043de98df20661a8868dd" },
-        { "title": "אוסף הזיתים", "itemId": "c950e9fca67845fab58163e952931f06" }
-      ]
+        {
+          "title": "צמחי הגן (סייר הגן)",
+          "itemId": "11ae40ff5cac4e84b01ea921443c1d40"
+        },
+        {
+          "title": "מרכז הצמחים – כל הצמחים בגן",
+          "itemId": "9562973d62234416b77d45a25a46a821"
+        },
+        {
+          "title": "אזורי הגנים",
+          "itemId": "95c14edb4eeb4467b0ea6a1dc1d6348e"
+        },
+        {
+          "title": "שבילי הגנים",
+          "itemId": "d207da728fa14017a893a3bb7de4f596"
+        },
+        {
+          "title": "שירותים למבקרים בגנים",
+          "itemId": "c431bcbe0a764ed1b0adef30c0ce77b0"
+        },
+        {
+          "title": "עצים בגן הקיימות",
+          "itemId": "a6119ccdf87043de98df20661a8868dd"
+        },
+        {
+          "title": "אוסף הזיתים",
+          "itemId": "c950e9fca67845fab58163e952931f06"
+        }
+      ],
+      "color": "#15803d"
     },
     {
       "id": "nature",
@@ -38,14 +92,36 @@
       "icon": "explore",
       "description": "אתרי טבע, צומח ועצים ייחודיים",
       "layers": [
-        { "title": "אתרי טבע ונוף", "itemId": "0b44126297134442801948cc31a397ee" },
-        { "title": "מחצבות עתיקות ואתרי מים", "itemId": "421aca12c25547089076773da6d00ef1" },
-        { "title": "עצים ייחודיים לשימור", "itemId": "4e8d7ade752f4670acb6c99b6479cde4" },
-        { "title": "מיני צומח ראווה", "itemId": "8ad5514d9a3b46beb7d5fd95263b294f" },
-        { "title": "תבניות צומח (2019)", "itemId": "23c1fb32c872434cb3232f638f7c4452" },
-        { "title": "חורשות נטועות", "itemId": "5fec1a4f55914ebeabcac9d5ff532113" },
-        { "title": "בתי גידול של פרפרים", "itemId": "8ff7ad08d4974247986fd15f4fce0d53" }
-      ]
+        {
+          "title": "אתרי טבע ונוף",
+          "itemId": "0b44126297134442801948cc31a397ee"
+        },
+        {
+          "title": "מחצבות עתיקות ואתרי מים",
+          "itemId": "421aca12c25547089076773da6d00ef1"
+        },
+        {
+          "title": "עצים ייחודיים לשימור",
+          "itemId": "4e8d7ade752f4670acb6c99b6479cde4"
+        },
+        {
+          "title": "מיני צומח ראווה",
+          "itemId": "8ad5514d9a3b46beb7d5fd95263b294f"
+        },
+        {
+          "title": "תבניות צומח (2019)",
+          "itemId": "23c1fb32c872434cb3232f638f7c4452"
+        },
+        {
+          "title": "חורשות נטועות",
+          "itemId": "5fec1a4f55914ebeabcac9d5ff532113"
+        },
+        {
+          "title": "בתי גידול של פרפרים",
+          "itemId": "8ff7ad08d4974247986fd15f4fce0d53"
+        }
+      ],
+      "color": "#65a30d"
     },
     {
       "id": "research",
@@ -53,17 +129,52 @@
       "icon": "beaker",
       "description": "סקרים ותצפיות ארוכי טווח",
       "layers": [
-        { "title": "ניטור אלונים", "itemId": "cc2251eb963d424fbbd39fb13229cfee", "layerId": 0 },
-        { "title": "סקר עופות מקננים", "itemId": "02f6248c65b64b16bf63a103b30716eb" },
-        { "title": "ספירת הפרפרים הגדולה", "itemId": "92a88c8ab54f41a08536242f7c67edd1" },
-        { "title": "חלקות ניטור עשבוניים", "itemId": "fbb36c239b864a7ea39d44c76eb25bc8", "layerId": 1 },
-        { "title": "ניטור פנולוגי", "itemId": "8afeab90e29c44c08b854022a7177e24", "layerId": 0 },
-        { "title": "ניטור דבורים", "itemId": "7ebf7e7b8a174ac2a2b95352cc4923f3", "layerId": 0 },
-        { "title": "תצפיות לילה", "itemId": "5e824da6625d4d229622925d73f39015" },
-        { "title": "דריסות בעלי חיים", "itemId": "3776e2feb61d4737b74874dcc0f29dce" },
-        { "title": "מלכודות מצלמה – הגדר המזרחית", "itemId": "802151468c3f4f04823023181656918a" },
-        { "title": "סקר עטלפים", "itemId": "0f566d9d53cb49a4bf915ad4edfb9771" }
-      ]
+        {
+          "title": "ניטור אלונים",
+          "itemId": "cc2251eb963d424fbbd39fb13229cfee",
+          "layerId": 0
+        },
+        {
+          "title": "סקר עופות מקננים",
+          "itemId": "02f6248c65b64b16bf63a103b30716eb"
+        },
+        {
+          "title": "ספירת הפרפרים הגדולה",
+          "itemId": "92a88c8ab54f41a08536242f7c67edd1"
+        },
+        {
+          "title": "חלקות ניטור עשבוניים",
+          "itemId": "fbb36c239b864a7ea39d44c76eb25bc8",
+          "layerId": 1
+        },
+        {
+          "title": "ניטור פנולוגי",
+          "itemId": "8afeab90e29c44c08b854022a7177e24",
+          "layerId": 0
+        },
+        {
+          "title": "ניטור דבורים",
+          "itemId": "7ebf7e7b8a174ac2a2b95352cc4923f3",
+          "layerId": 0
+        },
+        {
+          "title": "תצפיות לילה",
+          "itemId": "5e824da6625d4d229622925d73f39015"
+        },
+        {
+          "title": "דריסות בעלי חיים",
+          "itemId": "3776e2feb61d4737b74874dcc0f29dce"
+        },
+        {
+          "title": "מלכודות מצלמה – הגדר המזרחית",
+          "itemId": "802151468c3f4f04823023181656918a"
+        },
+        {
+          "title": "סקר עטלפים",
+          "itemId": "0f566d9d53cb49a4bf915ad4edfb9771"
+        }
+      ],
+      "color": "#7c3aed"
     },
     {
       "id": "management",
@@ -71,14 +182,36 @@
       "icon": "check-shield",
       "description": "רעייה, אש, גדרות ומינים פולשים",
       "layers": [
-        { "title": "שטחי רעייה", "itemId": "bc3f7c6f589849b592b7ff3af4b7e0dc" },
-        { "title": "שטחים מגודרים מרעייה", "itemId": "8dc04736af754a379c6d8d4b56644598" },
-        { "title": "גדרות בפארק הטבע", "itemId": "6bc98a8708424728a7aca88aa0412d61" },
-        { "title": "דירים ומקורות מים", "itemId": "a6a61b7961e94ff68b64feda6fc27b0c" },
-        { "title": "אזור חיץ אש", "itemId": "7f142d0fbbea4c3385b8240ed533962b" },
-        { "title": "גבולות השריפה של שנות ה-80", "itemId": "db45296a548042ae8e50250f0ca7ca67" },
-        { "title": "יחידות טיפול במינים פולשים", "itemId": "7008b79626184e28b4bc36ecfc08dc4c" }
-      ]
+        {
+          "title": "שטחי רעייה",
+          "itemId": "bc3f7c6f589849b592b7ff3af4b7e0dc"
+        },
+        {
+          "title": "שטחים מגודרים מרעייה",
+          "itemId": "8dc04736af754a379c6d8d4b56644598"
+        },
+        {
+          "title": "גדרות בפארק הטבע",
+          "itemId": "6bc98a8708424728a7aca88aa0412d61"
+        },
+        {
+          "title": "דירים ומקורות מים",
+          "itemId": "a6a61b7961e94ff68b64feda6fc27b0c"
+        },
+        {
+          "title": "אזור חיץ אש",
+          "itemId": "7f142d0fbbea4c3385b8240ed533962b"
+        },
+        {
+          "title": "גבולות השריפה של שנות ה-80",
+          "itemId": "db45296a548042ae8e50250f0ca7ca67"
+        },
+        {
+          "title": "יחידות טיפול במינים פולשים",
+          "itemId": "7008b79626184e28b4bc36ecfc08dc4c"
+        }
+      ],
+      "color": "#d97706"
     },
     {
       "id": "history",
@@ -86,26 +219,172 @@
       "icon": "clock",
       "description": "אתרים היסטוריים ומפות עבר",
       "layers": [
-        { "title": "אתרים היסטוריים וארכיאולוגיים", "itemId": "576662b6911542649e98cc6d50c7257b" },
-        { "title": "סקר ארכיאולוגי", "itemId": "9df4e6ffd8464598b95d78b8406dc3cb" },
-        { "title": "מפת ה-PEF (1880)", "itemId": "4e8a763092464f429d1eed3c215cabe6", "download": false },
-        { "title": "מפת המחצבות העתיקות", "itemId": "04db44633aa041dbbc49df7eb9ed4e96", "download": false }
+        {
+          "title": "אתרים היסטוריים וארכיאולוגיים",
+          "itemId": "576662b6911542649e98cc6d50c7257b"
+        },
+        {
+          "title": "סקר ארכיאולוגי",
+          "itemId": "9df4e6ffd8464598b95d78b8406dc3cb"
+        },
+        {
+          "title": "מפת ה-PEF (1880)",
+          "itemId": "4e8a763092464f429d1eed3c215cabe6",
+          "download": false
+        },
+        {
+          "title": "מפת המחצבות העתיקות",
+          "itemId": "04db44633aa041dbbc49df7eb9ed4e96",
+          "download": false
+        }
+      ],
+      "color": "#92400e"
+    },
+    {
+      "id": "runoff",
+      "title": "מי נגר",
+      "icon": "water-drop",
+      "color": "#1d4ed8",
+      "description": "מודל הנגר: תתי אגנים, ערוצים וניקוז. הסימבולוגיה נלקחת ממפת הווב של מיפוי הנגר",
+      "layers": [
+        {
+          "id": "rn-park-basins",
+          "title": "תתי אגנים – פארק הטבע",
+          "itemId": "d24360df757b4c6caadc23ba6aadfa20",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "תתי אגנים רמת הנדיב"
+        },
+        {
+          "id": "rn-park-runoff",
+          "title": "עובי נגר מתתי אגנים – פארק הטבע (מ\"מ בשנה)",
+          "itemId": "d24360df757b4c6caadc23ba6aadfa20",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "חישוב עובי נגר מתתי אגנים [מ\"מ/שנה] שנה חציונית"
+        },
+        {
+          "id": "rn-park-infil",
+          "title": "עובי חידור מתתי אגנים – פארק הטבע (מ\"מ בשנה)",
+          "itemId": "d24360df757b4c6caadc23ba6aadfa20",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "עובי חידור מתתי אגנים - [מ\"מ\\שנה] שנה חציונית"
+        },
+        {
+          "id": "rn-park-roads-area",
+          "title": "נגר מדרכי עפר – שטח איסוף",
+          "itemId": "09c70846620a47ed91492e87f316b1cd",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": " נגר שנתי מדרכי עפר - שטח איסוף רמת הנדיב"
+        },
+        {
+          "id": "rn-park-roads-pts",
+          "title": "נגר מדרכי עפר – נקודות ריכוז",
+          "itemId": "861a797721164c47a26f4e77ed95e4cc",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "מיפוי נגר שנתי מדרכי עפר - נקודות ריכוז רמת הנדיב"
+        },
+        {
+          "id": "rn-gardens-basins",
+          "title": "תתי אגנים – אזור הגנים",
+          "itemId": "55f71fc90ef3434084a5d19333840ef3",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "תתי אגנים באזור המשקי"
+        },
+        {
+          "id": "rn-gardens-runoff",
+          "title": "עובי נגר מתתי אגנים – אזור הגנים (מ\"מ בשנה)",
+          "itemId": "55f71fc90ef3434084a5d19333840ef3",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "עובי נגר מתתי אגנים - באזור המשקי - שנה חציונית [מ\"מ\\שנה]"
+        },
+        {
+          "id": "rn-gardens-infil",
+          "title": "עובי חידור מתתי אגנים – אזור הגנים (מ\"מ בשנה)",
+          "itemId": "55f71fc90ef3434084a5d19333840ef3",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "עובי חידור מתתי אגנים - באזור המשקי - שנה חציונית [מ\"מ\\שנה]"
+        },
+        {
+          "id": "rn-gardens-lines",
+          "title": "זרימה עילית וקווי ניקוז – אזור הגנים",
+          "itemId": "f9adb16782e44d94af262682db3b33b5",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "זרימה עילית וקווי ניקוז אזור הגנים רמת הנדיב"
+        },
+        {
+          "id": "rn-gardens-outlets",
+          "title": "מוצאי ניקוז נגר – אזור הגנים",
+          "itemId": "ee9d0f5ed59b4f8791a1a88a9132e7dc",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "מוצאי ניקוז נגר בגני רמת הנדיב"
+        },
+        {
+          "id": "rn-primary",
+          "title": "תתי אגני היקוות ראשיים",
+          "itemId": "db293907919947bcbf6ad73c2c7df2f8",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "תתי אגני היקוות ראשיים רמת הנדיב"
+        },
+        {
+          "id": "rn-secondary",
+          "title": "תתי אגני היקוות משניים",
+          "itemId": "21f43db6f079493f84b837b0ab5d4bfa",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "תתי אגני היקוות משניים רמת הנדיב"
+        },
+        {
+          "id": "rn-channels",
+          "title": "ערוצי זרימה",
+          "itemId": "52ce2d272b0d4e06a3ff89a775550c0e",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "ערוצים רמת הנדיב"
+        },
+        {
+          "id": "rn-pockets",
+          "title": "כיסי אדמה",
+          "itemId": "bc3a8b2753604111b845f73f057813af",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "כיסי אדמה ברמת הנדיב"
+        },
+        {
+          "id": "rn-tuff",
+          "title": "תשתית טוף וטוף חווארי",
+          "itemId": "0f4fe4de47334850b7e802aeea4ce838",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "תשתית טוף וטוף חווארי רמת הנדיב"
+        },
+        {
+          "id": "rn-landcover",
+          "title": "תכסית קרקע",
+          "itemId": "9a635d998a5742f0a846881b4f6c3e0e",
+          "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
+          "webMapLayer": "תכסית קרקע רמת הנדיב"
+        }
       ]
     },
     {
       "id": "land",
-      "title": "קרקע, מים ונוף",
-      "icon": "water-drop",
-      "description": "גאולוגיה, קרקעות, ניקוז ואגני היקוות",
+      "title": "קרקע וטופוגרפיה",
+      "icon": "layers",
+      "description": "גאולוגיה, קרקעות, יחידות נוף וקווי גובה",
       "layers": [
-        { "title": "גאולוגיה", "itemId": "7bd4ef452d33483cb979b53ed82323a0" },
-        { "title": "קרקעות", "itemId": "7ea8dbb742d5423fb72a09a1e5949f3b" },
-        { "title": "יחידות נוף (קפלן)", "itemId": "0373966bafb043ebaa04142890080840" },
-        { "title": "קווי גובה (2 מ')", "itemId": "5e2bafcf262f48fda819b1058deb8d91" },
-        { "title": "ערוצי זרימה", "itemId": "52ce2d272b0d4e06a3ff89a775550c0e" },
-        { "title": "תתי אגני היקוות", "itemId": "d24360df757b4c6caadc23ba6aadfa20" },
-        { "title": "תכסית קרקע", "itemId": "9a635d998a5742f0a846881b4f6c3e0e" }
-      ]
+        {
+          "title": "גאולוגיה",
+          "itemId": "7bd4ef452d33483cb979b53ed82323a0"
+        },
+        {
+          "title": "קרקעות",
+          "itemId": "7ea8dbb742d5423fb72a09a1e5949f3b"
+        },
+        {
+          "title": "יחידות נוף (קפלן)",
+          "itemId": "0373966bafb043ebaa04142890080840"
+        },
+        {
+          "title": "קווי גובה (2 מ')",
+          "itemId": "5e2bafcf262f48fda819b1058deb8d91"
+        }
+      ],
+      "color": "#0369a1"
     },
     {
       "id": "taninim",
@@ -113,12 +392,28 @@
       "icon": "map",
       "description": "השותפות המרחבית באגן נחל תנינים",
       "layers": [
-        { "title": "גבול אגן נחל תנינים", "itemId": "6fbccde0304049c38d2774cd9cc1c52a" },
-        { "title": "מעיינות", "itemId": "f1380f5cf3634b77885f2879ccda5041" },
-        { "title": "שמורות טבע", "itemId": "2f1c3f4e008f41199e7bef909c8b5cb6" },
-        { "title": "קישוריות הידרולוגית", "itemId": "c868138399744621abe5976c4c53240d" },
-        { "title": "איומים על האגן", "itemId": "73e5040bc3a64139af4de0bdba4aeba9" }
-      ]
+        {
+          "title": "גבול אגן נחל תנינים",
+          "itemId": "6fbccde0304049c38d2774cd9cc1c52a"
+        },
+        {
+          "title": "מעיינות",
+          "itemId": "f1380f5cf3634b77885f2879ccda5041"
+        },
+        {
+          "title": "שמורות טבע",
+          "itemId": "2f1c3f4e008f41199e7bef909c8b5cb6"
+        },
+        {
+          "title": "קישוריות הידרולוגית",
+          "itemId": "c868138399744621abe5976c4c53240d"
+        },
+        {
+          "title": "איומים על האגן",
+          "itemId": "73e5040bc3a64139af4de0bdba4aeba9"
+        }
+      ],
+      "color": "#0891b2"
     },
     {
       "id": "imagery",
@@ -127,12 +422,36 @@
       "description": "צילומי אוויר לאורך השנים",
       "exclusive": true,
       "layers": [
-        { "title": "צילום אוויר 2024", "itemId": "b467e4f6b4814a56b374dc80f165a7cb", "download": false },
-        { "title": "צילום אוויר 2022", "itemId": "97a94f35167e4780b19b14282235cf11", "download": false },
-        { "title": "צילום אוויר 2020", "itemId": "931e8d2528bf4be09ca52115bcf67bb2", "download": false },
-        { "title": "צילום אוויר 2007", "itemId": "ad36e0f589ea4974a3b70806751daf64", "download": false },
-        { "title": "צילום אוויר 1997", "itemId": "2088d7f409ba4227b934fe5b761732d3", "download": false },
-        { "title": "צילום אוויר 1956", "itemId": "631a199989b0483f84dd57417114bfff", "download": false }
+        {
+          "title": "צילום אוויר 2024",
+          "itemId": "b467e4f6b4814a56b374dc80f165a7cb",
+          "download": false
+        },
+        {
+          "title": "צילום אוויר 2022",
+          "itemId": "97a94f35167e4780b19b14282235cf11",
+          "download": false
+        },
+        {
+          "title": "צילום אוויר 2020",
+          "itemId": "931e8d2528bf4be09ca52115bcf67bb2",
+          "download": false
+        },
+        {
+          "title": "צילום אוויר 2007",
+          "itemId": "ad36e0f589ea4974a3b70806751daf64",
+          "download": false
+        },
+        {
+          "title": "צילום אוויר 1997",
+          "itemId": "2088d7f409ba4227b934fe5b761732d3",
+          "download": false
+        },
+        {
+          "title": "צילום אוויר 1956",
+          "itemId": "631a199989b0483f84dd57417114bfff",
+          "download": false
+        }
       ]
     }
   ]

@@ -79,7 +79,9 @@ button { font: inherit; cursor: pointer; }
 .stat b { display: block; font-size: 2.2rem; color: var(--green-700); line-height: 1.1; }
 
 /* --- דף המפה --- */
-.page-map { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+/* גוף הדף קבוע למסך: אי אפשר לגלול אותו, גם לא כשרכיב מקבל פוקוס */
+html:has(.page-map) { overflow: hidden; height: 100%; }
+.page-map { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
 .map-shell { flex: 1; min-height: 0; display: flex; position: relative; }
 .map-area { flex: 1; position: relative; min-width: 0; }
 arcgis-map { position: absolute; inset: 0; }
@@ -110,9 +112,9 @@ arcgis-map { position: absolute; inset: 0; }
 .cat__title { flex: none; }
 .cat__count { background: var(--green-700); color: #fff; border-radius: 999px; font-size: .75rem; padding: 0 8px; min-width: 22px; text-align: center; }
 .cat__layers { list-style: none; margin: 0; padding: 0 6px 10px; }
-.switch { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.switch { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
 .switch:hover { background: var(--green-50); }
-.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch input { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .switch__track { width: 36px; height: 20px; border-radius: 999px; background: #c5d0c8; position: relative; flex: none; transition: background .2s; }
 .switch__track::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: inset-inline-start .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .switch input:checked + .switch__track { background: var(--green-600); }

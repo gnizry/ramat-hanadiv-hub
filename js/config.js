@@ -14,4 +14,5 @@ export async function loadConfig() {
 }
 
 // מפתח ייחודי לשכבה: מזהה הפריט, ואם צוין גם מזהה השכבה בשירות
-export const layerKey = (l) => (l.layerId != null ? `${l.itemId}:${l.layerId}` : l.itemId);
+// אם יש id מפורש משתמשים בו (חובה כששתי שכבות חולקות אותו פריט)
+export const layerKey = (l) => l.id || (l.layerId != null ? `${l.itemId}:${l.layerId}` : l.itemId);
