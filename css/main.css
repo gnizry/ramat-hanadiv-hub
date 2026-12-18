@@ -383,3 +383,15 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 .preview__fields { border-collapse: collapse; width: 100%; max-width: 560px; margin-bottom: 14px; }
 .preview__fields th, .preview__fields td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--line); font-size: .9rem; }
 .preview__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; }
+
+/* --- עורך סימבולוגיה בתפריט השכבה --- */
+.sym { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.sym__head { font-weight: 700; font-size: .92rem; }
+.sym__body { display: grid; gap: 8px; }
+.opt-row select { max-width: 60%; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; }
+.sym__legend { display: grid; gap: 4px; max-height: 190px; overflow: auto; }
+.sym__legend-row { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.sym__legend-row input[type=color] { width: 26px; height: 20px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.sym__swatch { width: 26px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); }
+.sym__note { margin: 0; font-size: .82rem; color: #5b6b73; }
+.sym__reset { justify-self: start; border: 0; background: transparent; color: var(--green-800); font-weight: 600; text-decoration: underline; cursor: pointer; padding: 2px 0; }

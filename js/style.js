@@ -12,6 +12,13 @@ function hexToRgb(hex) {
 // צבעי מחלקות (ערכים שונים בתוך שכבה): גוונים מעט עמומים, שמתאימים זה לזה ולרקע הטבעי.
 export const PALETTE = ['#2f8f83', '#e0a030', '#cf5c4a', '#4a7fb8', '#8a6bb0', '#7fa03a', '#e07b39', '#3aa7c0', '#b0587a', '#9a8458', '#5e9ad8', '#b8a83a'];
 const NEUTRAL = '#9aa7ab';
+// פלטות לבחירה בעורך הסימבולוגיה
+export const PALETTES = {
+  'הרמוני': PALETTE,
+  'קר': ['#1d4e89', '#2a7f9e', '#3ba99c', '#6cc3a3', '#8fb8de', '#5b6fb5', '#7a9bb0', '#a2d9a5', '#3d8fa0', '#9fb6d6', '#2f6c8f', '#76c7c0'],
+  'חם': ['#a63d2f', '#d9822b', '#e0a030', '#c75b4a', '#b0587a', '#e6b86a', '#9a5a3c', '#d4743f', '#c98f5a', '#bb4d63', '#e89a58', '#8f4a36'],
+  'ניגודי': ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#bfa600', '#f032e6', '#469990', '#9a6324', '#800000', '#808000'],
+};
 
 function rgbToHex([r, g, b]) { return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); }
 function mix(hexA, hexB, t) {
@@ -36,6 +43,16 @@ function variant(hex, i) {
   return rgbToHex([(rr + m) * 255, (gg + m) * 255, (bb + m) * 255]);
 }
 
+// סמל לפי גאומטריית השכבה: נקודה = סיכה עגולה עם אייקון (או נקודה קטנה בשכבה צפופה), קו = קו עם מסגרת, שטח = מילוי שקוף
+export function symbolFor(layer, cfg, hex, { flat, size, width, fillAlpha, glyph } = {}) {
+  const g = layer.geometryType;
+  if (g === 'point' || g === 'multipoint') {
+    if (cfg.dense) return { type: 'simple-marker', style: 'circle', size: size || 5, color: hex, outline: { color: [255, 255, 255, 0.9], width: 0.5 } };
+    return pinSymbol(hex, glyph || cfg.icon || 'dot', size || 26);
+  }
+  return makeSymbol(g, hex, { width: width ?? cfg.lineWidth, casing: cfg.casing, fillAlpha: fillAlpha ?? cfg.fillAlpha, lineStyle: cfg.lineStyle, flat });
+}
+
 export function applyDefaultStyle(layer, cfg, category) {
   applyPopup(layer, cfg, category);
   if (cfg.style === 'contours') return applyContours(layer, cfg);
@@ -47,15 +64,15 @@ export function applyDefaultStyle(layer, cfg, category) {
   const idx = Math.max(0, (category.layers || []).findIndex((l) => l.itemId === cfg.itemId && l.layerId === cfg.layerId));
   const baseColor = cfg.color || (category.color ? variant(category.color, idx) : '#0e6b87');
   // סמל אחד לפי גאומטריה: נקודה = סיכה עגולה עם אייקון, קו = קו עם מסגרת, שטח = מילוי שקוף עם קו מתאר
-  const sym = (hex, flat) => (isPoint ? pinSymbol(hex, cfg.icon || 'dot') : makeSymbol(geom, hex, { ...opts, flat }));
+  const sym = (hex, flat, glyph) => symbolFor(layer, cfg, hex, { flat, glyph });
   const r0 = layer.renderer;
   const build = (flat) => {
     if (!r0 || r0.type === 'simple') return { type: 'simple', symbol: sym(baseColor, flat) };
-    if (r0.type === 'unique-value' && r0.uniqueValueInfos?.length) {
+    if (r0.type === 'unique-value' && r0.uniqueValueInfos?.length && !(cfg.dense && r0.uniqueValueInfos.length > 12)) {
       const r = r0.clone();
       r.uniqueValueInfos.forEach((u, i) => {
         const hex = cfg.colors?.[u.value] || PALETTE[i % PALETTE.length];
-        u.symbol = isPoint ? pinSymbol(hex, cfg.icons?.[u.value] || cfg.icon || 'dot') : sym(hex, flat);
+        u.symbol = sym(hex, flat, cfg.icons?.[u.value]);
       });
       r.defaultSymbol = sym(NEUTRAL, flat);
       r.visualVariables = (r.visualVariables || []).filter((v) => v.type === 'size');
@@ -70,11 +87,14 @@ export function applyDefaultStyle(layer, cfg, category) {
       r.visualVariables = (r.visualVariables || []).filter((v) => v.type === 'size');
       return r;
     }
+    if (r0.type === 'unique-value' || r0.type === 'class-breaks') return { type: 'simple', symbol: sym(baseColor, flat) }; // צפוף מדי לצבע לכל ערך
     return null; // סוג תצוגה אחר (למשל מפת חום): נשאר כמו שהוא
   };
   if (!build(false)) return;
   if (geom === 'polyline') { layer.__build = build; }
   layer.renderer = build(false);
+  // תוויות של נקודות כבויות כברירת מחדל (בשכבות צפופות הן מכסות את המפה); המשתמש מדליק בתפריט השכבה
+  if (isPoint && !cfg.labels) layer.labelsVisible = false;
 }
 
 // סמל ברירת מחדל לפי סוג גאומטריה וצבע (משמש גם את תפריט השכבה כשמשנים צבע)
@@ -253,15 +273,19 @@ function applyContours(layer, cfg) {
   const levels = [['c100', 1.7, 0.95], ['c50', 1.25, 0.9], ['c10', 0.85, 0.8], ['c5', 0.45, 0.6]];
   layer.__build = (flat) => ({
     type: 'unique-value',
-    valueExpression: 'var e = $feature.Elevation; var s = $view.scale; if (e % 100 == 0) { return "c100"; } if (e % 50 == 0) { return "c50"; } if (e % 10 == 0) { return "c10"; } if (e % 5 == 0 && s < 12000) { return "c5"; } return "hide";',
+    // הרמה לפי גובה בלבד (בלי $view.scale, שלא נתמך בתלת-ממד); רמת הפירוט לפי הזום נקבעת ב-definitionExpression ב-map.js
+    valueExpression: 'var e = $feature.Elevation; if (e % 100 == 0) { return "c100"; } if (e % 50 == 0) { return "c50"; } if (e % 10 == 0) { return "c10"; } return "c5";',
     uniqueValueInfos: levels.map(([value, w, a]) => ({ value, symbol: contourSymbol(hex, w, a, flat) })),
   });
   layer.renderer = layer.__build(false);
   layer.labelsVisible = true;
-  layer.labelingInfo = [{
-    labelExpressionInfo: { expression: 'IIf($feature.Elevation % 50 == 0 || ($feature.Elevation % 10 == 0 && $view.scale < 6000), Text($feature.Elevation, "#,###"), "")' },
-    labelPlacement: 'above-along',
+  const lab = (where, extra) => ({
+    where, labelPlacement: 'above-along',
+    labelExpressionInfo: { expression: 'Text($feature.Elevation, "#,###")' },
     symbol: { type: 'text', color: hex, haloColor: [255, 255, 255, 0.9], haloSize: 1.5, font: { family: 'Noto Sans', size: 9, weight: 'bold' } },
-  }];
+    ...extra,
+  });
+  // תוויות: קווי 50/100 תמיד, קווי 10 מ' רק כשמקרבים (קנה מידה מתחת ל-1:6,000)
+  layer.labelingInfo = [lab('Elevation - 50 * FLOOR(Elevation / 50) = 0'), lab('Elevation - 10 * FLOOR(Elevation / 10) = 0 AND Elevation - 50 * FLOOR(Elevation / 50) <> 0', { maxScale: 0, minScale: 6000 })];
   layer.popupEnabled = false;
 }

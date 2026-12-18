@@ -421,7 +421,7 @@
           "style": "contours",
           "color": "#8d5a35",
           "alwaysOn": true,
-          "minScale": 25000
+          "minScale": 150000
         }
       ],
       "color": "#8c7355"

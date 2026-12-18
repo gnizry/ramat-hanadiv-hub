@@ -86,7 +86,15 @@ async function createLayer(cfg) {
   await layer.load();
   if (cfg.maxScale) layer.maxScale = cfg.maxScale;
   if (cfg.minScale) layer.minScale = cfg.minScale; // מוצגת רק מקנה מידה מסוים ומטה
-  applyDefaultStyle(layer, cfg, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
+  // שכבת נקודות צפופה (יותר מ-1,500): נקודות קטנות במקום סיכות
+  let eff = cfg;
+  if (layer.geometryType === 'point' && typeof layer.queryFeatureCount === 'function') {
+    const n = await layer.queryFeatureCount().catch(() => 0);
+    if (n > 1500) eff = { ...cfg, dense: true };
+  }
+  layer.__cfg = eff;
+  if (layer.effect) layer.effect = null; // בלי צל/אפקט שהוגדר בפריט המקורי
+  applyDefaultStyle(layer, eff, allLayers.find((l) => layerKey(l) === layerKey(cfg))?.category || {});
   if (mode === '3d' && layer.__build) layer.renderer = layer.__build(true);
   return layer;
 }
@@ -119,6 +127,7 @@ async function setLayerVisible(cfg, on) {
     }
   }
   if (layer) layer.visible = on;
+  if (on) updateContours();
   syncHash();
 }
 
@@ -247,6 +256,7 @@ async function ensureScene() {
   await scene.componentOnReady();
   configureSearch(scene.querySelector('arcgis-search'));
   scene.addEventListener('arcgisViewChange', scheduleHash);
+  scene.addEventListener('arcgisViewChange', updateContours);
   await setupExaggeration(scene);
   el3d = scene;
   return scene;
@@ -403,6 +413,19 @@ function syncHash() {
 }
 function scheduleHash() { clearTimeout(scheduleHash.t); scheduleHash.t = setTimeout(syncHash, 300); }
 el2d.addEventListener('arcgisViewChange', scheduleHash);
+el2d.addEventListener('arcgisViewChange', updateContours);
+
+// קווי גובה בכל קנה מידה: מרחוק טוענים רק קווים של 50 מ', באמצע של 10 מ', ומקרוב כל 5 מ' (מונע עומס ושכבה ריקה)
+function updateContours() {
+  const el = currentEl();
+  const scale = el?.scale;
+  if (!scale || scale < 1) return;
+  const where = scale > 40000 ? 'Elevation - 50 * FLOOR(Elevation / 50) = 0' : scale > 12000 ? 'Elevation - 10 * FLOOR(Elevation / 10) = 0' : 'Elevation - 5 * FLOOR(Elevation / 5) = 0';
+  allLayers.filter((l) => l.style === 'contours').forEach((l) => {
+    const layer = created.get(layerKey(l));
+    if (layer && layer.definitionExpression !== where) layer.definitionExpression = where;
+  });
+}
 
 // --- סרגל צד בטלפון: פתיחה וסגירה --------------------------------------------
 // הסרגל סגור בפתיחה כדי שהמפה תופיע במלוא הדרה; נפתח בכפתור "שכבות"
