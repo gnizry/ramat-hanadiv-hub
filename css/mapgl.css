@@ -110,3 +110,16 @@
 .acct-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid #edf2f4; }
 .acct-list small { display: block; color: #5b6b73; font-size: 12px; }
 @media (max-width: 760px), (max-height: 520px) { .acct-panel { inset-inline: 8px 8px; top: 64px; width: auto; max-height: calc(100% - 160px); } }
+
+/* כלים נוספים */
+.qr-box { width: 170px; margin: 4px auto; } .qr-box svg { width: 100%; height: auto; display: block; }
+.dr-modes { grid-template-columns: repeat(3, 1fr); } .dr-modes button { font: inherit; border: 1px solid #cfdde2; background: #fff; border-radius: 10px; padding: 6px; cursor: pointer; }
+.dr-modes button.is-on { background: #0e6b87; color: #fff; border-color: #0e6b87; }
+.dr-colors { display: flex; gap: 8px; } .dr-colors button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cfdde2; cursor: pointer; } .dr-colors button.is-on { box-shadow: 0 0 0 3px #1c2b33; }
+.legend-list { display: grid; gap: 10px; } .lg-layer b { display: block; margin-bottom: 3px; } .lg-row { display: flex; align-items: center; gap: 8px; font-size: 13px; } .lg-row i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); flex: none; }
+.cmp-box { position: absolute; inset: 0; z-index: 2; pointer-events: none; --x: 50%; }
+.cmp-map { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); } .cmp-map .maplibregl-map { width: 100%; height: 100%; }
+.cmp-bar { position: absolute; top: 0; bottom: 0; left: var(--x); width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.5); pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.cmp-bar span { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.cmp-bar span::before { content: "⇄"; position: absolute; inset: 0; display: grid; place-items: center; color: #0e6b87; font-size: 18px; }
+.cmp-lbl { position: absolute; bottom: 70px; right: 90px; background: rgba(255,255,255,.92); padding: 3px 10px; border-radius: 8px; font-size: 13px; }

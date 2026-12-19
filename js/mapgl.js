@@ -11,6 +11,7 @@ import { buildOptions, reapplyOptions } from './mapgl-options.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure } from './mapgl-measure.js';
 import { initAccount } from './mapgl-account.js';
+import { initTools } from './mapgl-tools.js';
 import { withToken } from './auth.js';
 
 const { site, categories } = await loadConfig();
@@ -692,6 +693,8 @@ ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
   allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });
   USER_CATS[c].layers.length = 0; sidebar.removeCategory(c);
 });
+ctx.loadLayer = loadLayer; ctx.saveHash = saveHash;
 initAccount(ctx, site);
+initTools(ctx);
 initMeasure(ctx);
 initPrint(ctx);

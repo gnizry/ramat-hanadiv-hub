@@ -14,7 +14,7 @@ function tile(x, y) {
 const rad = (d) => (d * Math.PI) / 180;
 const dist = (a, b) => { const h = Math.sin(rad(b[1] - a[1]) / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(rad(b[0] - a[0]) / 2) ** 2; return 2 * 6371008.8 * Math.asin(Math.sqrt(h)); };
 function px(lon, lat) { const n = 2 ** Z, s = Math.sin(rad(lat)); return [((lon + 180) / 360) * n * 256, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * 256]; }
-async function elev(lon, lat) { // גובה בינארי-ליניארי משני פיקסלים סמוכים
+export async function elev(lon, lat) { // גובה בינארי-ליניארי משני פיקסלים סמוכים
   const [X, Y] = px(lon, lat);
   const f = (xx, yy) => tile(Math.floor(xx / 256), Math.floor(yy / 256)).then((d) => { const i = ((Math.floor(yy) % 256) * 256 + (Math.floor(xx) % 256)) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; });
   const x0 = Math.floor(X - 0.5), y0 = Math.floor(Y - 0.5), fx = X - 0.5 - x0, fy = Y - 0.5 - y0;
