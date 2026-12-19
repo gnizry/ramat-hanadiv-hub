@@ -142,6 +142,13 @@ async function loadLayer(cfg) {
 
 // --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------
 function colorSpec(L, cfg, base, n) {
+  if (cfg.unitField) {
+    // שכבת יחידות (קרקע/גאולוגיה/נוף): צבע לכל ערך של השדה, לפי cfg.colors (ערך→צבע), ואחרת מהפלטה
+    const vals = [...new Set(L.geojson.features.map((f) => f.properties?.[cfg.unitField]).filter((v) => v != null && v !== ''))].map(String);
+    const cols = vals.map((v, i) => cfg.colors?.[v] || PALETTE[i % PALETTE.length]);
+    const args = []; vals.forEach((v, i) => args.push(v, cols[i]));
+    return { color: ['match', ['to-string', ['get', cfg.unitField]], ...args, NEUTRAL], field: cfg.unitField, uv: vals, uvLabels: vals.map((v) => v.replace(/\s+/g, ' ')), uvColors: cols };
+  }
   const r = L.meta.drawingInfo?.renderer;
   const dense = n > 1500;
   if (r?.type === 'uniqueValue' && r.field1 && r.uniqueValueInfos?.length && !(dense && r.uniqueValueInfos.length > 12)) {
@@ -263,7 +270,13 @@ async function mount(cfg) {
     add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': 'גבול רמת הנדיב', 'text-font': FONT_B, 'text-size': 12, 'symbol-spacing': 450, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#0b6572', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
     return;
   }
-  if (gt === 'esriGeometryPolygon') {
+  if (gt === 'esriGeometryPolygon' && cfg.unitField) {
+    // גבולות ברורים בכל רקע: קו כהה דק עם הילה לבנה דקה, ותווית של שם היחידה
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? 0.6 } });
+    add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.85, 'line-width': 2.6 } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b3a42', 'line-width': 0.9 } });
+    add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 11.5), layout: { 'text-field': ['to-string', ['coalesce', ['get', cfg.labelField || cfg.unitField], '']], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 10, 16, 13], 'text-max-width': 7, 'text-optional': true }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 } });
+  } else if (gt === 'esriGeometryPolygon') {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? 0.4 } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25), 'line-width': 1.2, 'line-opacity': 0.9 } });
   } else if (gt === 'esriGeometryPolyline') {
