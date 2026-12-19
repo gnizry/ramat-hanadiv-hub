@@ -12,7 +12,7 @@ python3 -m http.server 8000
 ## מבנה
 | נתיב | תפקיד |
 |---|---|
-| `index.html`, `map.html` | הדפים |
+| `index.html`, `map.html` | הדפים. `map.html` הוא המפה הראשית (MapLibre GL, קבצי js/mapgl*.js). `map-esri.html` היא הגרסה הקודמת על מנוע Esri (נשמרה כגיבוי, לא בתפריט) |
 | `config/layers.json` | הקטגוריות והשכבות. **כאן מוסיפים שכבה** |
 | `config/site.json` | כותרת, טקסטי דף הנחיתה, מיקום ומפת רקע |
 | `css/main.css` | עיצוב משותף |

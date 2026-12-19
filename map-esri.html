@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>המפה – רמת הנדיב</title>
+  <link rel="stylesheet" href="css/main.css">
+  <!-- ArcGIS Maps SDK for JavaScript (גרסה 5.2) ורכיבי המפה, נטענים מה-CDN של Esri -->
+  <link rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css">
+  <script type="module" src="https://js.arcgis.com/5.2/"></script>
+  <script type="module" src="https://js.arcgis.com/5.2/map-components/"></script>
+</head>
+<body class="page-map">
+  <header id="site-header"></header>
+  <div class="map-shell">
+    <aside class="sidebar" id="sidebar" aria-label="שכבות">
+      <div class="sidebar__head">
+        <h2>שכבות</h2>
+        <button type="button" class="sidebar__clear" id="clear-layers" title="כיבוי כל השכבות">כבה הכול</button>
+        <button type="button" class="icon-btn sidebar__close" id="sidebar-close" aria-label="סגירה">✕</button>
+      </div>
+      <div id="sidebar-body"></div>
+    </aside>
+
+    <main class="map-area">
+      <!-- תצוגת דו-ממד -->
+      <arcgis-map id="view2d">
+        <arcgis-search slot="top-left" id="search2d"></arcgis-search>
+        <!-- כפתורי הניווט בטור אחד -->
+        <div slot="bottom-left" class="ctrl-col">
+          <arcgis-zoom></arcgis-zoom>
+          <arcgis-home></arcgis-home>
+          <arcgis-locate></arcgis-locate>
+          <arcgis-compass></arcgis-compass>
+        </div>
+        <arcgis-distance-measurement-2d slot="bottom-left" id="dist2d" hidden></arcgis-distance-measurement-2d>
+        <arcgis-area-measurement-2d slot="bottom-left" id="area2d" hidden></arcgis-area-measurement-2d>
+      </arcgis-map>
+
+      <!-- סרגל כלים צף (כמו ב-omap): שכבות, 2D/3D, רקע, מדידה, הדפסה, עוד -->
+      <div class="toolbar" role="toolbar" aria-label="כלי מפה">
+        <button type="button" class="tool__btn is-on" id="sidebar-toggle" aria-label="שכבות" title="שכבות">
+          <calcite-icon icon="layers" scale="s"></calcite-icon><span>שכבות</span>
+        </button>
+        <div class="seg" role="group" aria-label="מצב תצוגה">
+          <button type="button" id="mode-2d" class="seg__btn is-on" aria-pressed="true">2D</button>
+          <button type="button" id="mode-3d" class="seg__btn" aria-pressed="false">3D</button>
+        </div>
+        <div class="tool">
+          <button type="button" class="tool__btn" id="basemap-btn" aria-haspopup="true" aria-expanded="false" title="מפת רקע">
+            <calcite-icon icon="layer-basemap" scale="s"></calcite-icon><span>רקע</span>
+          </button>
+          <div class="menu" id="basemap-menu" hidden></div>
+        </div>
+        <!-- הגזמת גובה: כפתור בסרגל, מוצג רק בתלת-ממד -->
+        <div class="tool" id="exag" hidden>
+          <button type="button" class="tool__btn" id="exag-btn" aria-haspopup="true" aria-expanded="false" title="הגזמת גובה">
+            <calcite-icon icon="altitude" scale="s"></calcite-icon><span>גובה</span>
+          </button>
+          <div class="menu menu--exag" id="exag-menu" hidden>
+            <label for="exag-range">הגזמת גובה <output id="exag-value">×2</output></label>
+            <input type="range" id="exag-range" min="1" max="5" step="0.5" value="2">
+          </div>
+        </div>
+        <div class="tool">
+          <button type="button" class="tool__btn" id="measure-btn" aria-haspopup="true" aria-expanded="false" title="מדידה">
+            <calcite-icon icon="measure" scale="s"></calcite-icon><span>מדידה</span>
+          </button>
+          <div class="menu" id="measure-menu" hidden>
+            <button type="button" data-measure="distance">מדידת מרחק</button>
+            <button type="button" data-measure="area">מדידת שטח</button>
+            <button type="button" data-measure="off">ניקוי וסגירה</button>
+          </div>
+        </div>
+        <button type="button" class="tool__btn" id="print-btn" title="הדפסה">
+          <calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>
+        </button>
+      </div>
+      <!-- טבלת נתונים של שכבה: נפתחת מתחת למפה -->
+      <section class="table-dock" id="table-dock" hidden aria-label="טבלת נתונים">
+        <header><strong id="table-title"></strong><button type="button" class="icon-btn" id="table-close" aria-label="סגירת הטבלה">✕</button></header>
+        <div id="table-holder"></div>
+      </section>
+    </main>
+  </div>
+  <!-- תצוגת תלת-ממד: נוצרת רק כשמעבירים ל-3D, כדי שהדף ייטען מהר -->
+  <template id="scene-template">
+      <!-- תצוגת תלת-ממד -->
+      <arcgis-scene id="view3d" ground="world-elevation">
+        <arcgis-search slot="top-left" id="search3d"></arcgis-search>
+        <div slot="bottom-left" class="ctrl-col">
+          <arcgis-zoom></arcgis-zoom>
+          <arcgis-compass></arcgis-compass>
+          <arcgis-navigation-toggle></arcgis-navigation-toggle>
+        </div>
+        <arcgis-direct-line-measurement-3d slot="bottom-left" id="dist3d" hidden></arcgis-direct-line-measurement-3d>
+        <arcgis-area-measurement-3d slot="bottom-left" id="area3d" hidden></arcgis-area-measurement-3d>
+      </arcgis-scene>
+
+  </template>
+  <!-- גיליון להדפסה: מוצג רק בזמן הדפסה -->
+  <div id="print-sheet" class="print-sheet" hidden></div>
+  <script type="module" src="js/map.js"></script>
+</body>
+</html>

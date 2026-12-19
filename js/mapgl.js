@@ -525,4 +525,32 @@ applyTerrain();
 active.forEach((k) => sidebar.setChecked(k, true));
 for (const k of [...active]) { const cfg = allLayers.find((l) => layerKey(l) === k); if (cfg) await setLayerVisible(cfg, true); }
 sidebar.openCategoryOf?.();
+
+// --- חיפוש מקום: לפי שכבת "שמות מקומות" (נטענת בפעם הראשונה שמקלידים) -------------------------------
+const PLACES = allLayers.find((l) => l.itemId === '5202092f95ba4466ac26e88a54dd196c');
+let placesP;
+const placeInput = $('#place-search'), placeList = $('#place-results');
+placeInput.addEventListener('input', async () => {
+  const q = placeInput.value.trim().toLowerCase();
+  placeList.innerHTML = '';
+  if (q.length < 2 || !PLACES) { placeList.hidden = true; return; }
+  placesP ||= loadLayer(PLACES).catch(() => null);
+  const L = await placesP; if (!L) return;
+  const nf = nameField(L.meta);
+  const hits = L.geojson.features.filter((f) => f.geometry && String(f.properties?.[nf.name] ?? '').toLowerCase().includes(q)).slice(0, 8);
+  hits.forEach((f) => {
+    const li = document.createElement('li');
+    li.textContent = f.properties[nf.name];
+    li.addEventListener('click', () => {
+      placeList.hidden = true; placeInput.value = f.properties[nf.name];
+      const c = f.geometry.type === 'Point' ? f.geometry.coordinates : f.geometry.coordinates.flat(3).slice(0, 2);
+      map.flyTo({ center: c, zoom: Math.max(map.getZoom(), 16.5) });
+      new maplibregl.Popup({ closeButton: true }).setLngLat(c).setHTML(`<div class="rh-pop"><h3>${esc(f.properties[nf.name])}</h3></div>`).addTo(map);
+    });
+    placeList.appendChild(li);
+  });
+  placeList.hidden = hits.length === 0;
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.gl-search')) placeList.hidden = true; });
+
 initPrint(ctx);
