@@ -25,8 +25,16 @@ function row(layer, cat) {
   pv.className = 'btn-dl btn-dl--preview';
   pv.textContent = 'תצוגה מקדימה';
   pv.addEventListener('click', () => openPreview(layer, cat, site));
-  btns.appendChild(pv);
-  FORMATS.forEach((f) => {
+  if (layer.download !== false) btns.appendChild(pv);
+  if (layer.sourceItemId) { // תצלום אוויר: הורדת קובץ המקור (פריט ציבורי באונליין, בדרך כלל zip)
+    const a = document.createElement('a');
+    a.className = 'btn-dl';
+    a.href = `${site.portalUrl}/sharing/rest/content/items/${layer.sourceItemId}/data`;
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'הורדת קובץ המקור (zip)';
+    btns.appendChild(a);
+  }
+  (layer.download === false ? [] : FORMATS).forEach((f) => {
     const a = document.createElement('a');
     a.className = 'btn-dl';
     a.classList.add('is-wait');
@@ -42,7 +50,7 @@ function row(layer, cat) {
   });
   const info = document.createElement('a');
   info.className = 'btn-dl btn-dl--ghost';
-  info.href = `${site.portalUrl}/home/item.html?id=${layer.itemId}`;
+  info.href = `${site.portalUrl}/home/item.html?id=${layer.sourceItemId || layer.itemId}`;
   info.target = '_blank';
   info.rel = 'noopener';
   info.textContent = 'פרטים';
@@ -55,13 +63,13 @@ function render() {
   list.replaceChildren();
   let n = 0;
   categories.filter((c) => filter === 'all' || c.id === filter).forEach((cat) => {
-    cat.layers.filter((l) => l.download !== false && (!q || l.title.toLowerCase().includes(q)))
+    cat.layers.filter((l) => (l.download !== false || l.sourceItemId) && (!q || l.title.toLowerCase().includes(q)))
       .forEach((l) => { list.appendChild(row(l, cat)); n++; });
   });
   empty.hidden = n > 0;
 }
 
-[['all', 'הכול'], ...categories.filter((c) => c.layers.some((l) => l.download !== false)).map((c) => [c.id, c.title])]
+[['all', 'הכול'], ...categories.filter((c) => c.layers.some((l) => l.download !== false || l.sourceItemId)).map((c) => [c.id, c.title])]
   .forEach(([id, label]) => {
     const b = document.createElement('button');
     b.type = 'button';

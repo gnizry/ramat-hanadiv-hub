@@ -138,6 +138,7 @@ export function buildOptions(ctx, cfg, root) {
   const note = h('<p class="opts-note">הפעילו את השכבה כדי לשנות הגדרות.</p>');
   const box = h('<div class="opts-box"></div>');
   root.append(note, box);
+  if (cfg.sourceItemId) root.append(h(`<div class="opts-row"><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת קובץ המקור (דף ההורדות)</a></div>`)); // תצלום אוויר: קובץ מקור להורדה
 
   const build = () => {
     const L = get();
@@ -162,7 +163,7 @@ export function buildOptions(ctx, cfg, root) {
       <div class="opts-row"><label>גודל טקסט</label><input type="range" data-lsize min="9" max="20" step="1" value="${o.labelSize || 12}"></div>
       <div class="opts-row"><label><input type="checkbox" data-popup ${L.popup !== false ? 'checked' : ''}> הצג פופאפ בלחיצה</label></div>
       <div class="opts-row"><button type="button" data-reset>איפוס</button><button type="button" data-zoom>התמקד בשכבה</button><button type="button" data-table>הצג כטבלה</button></div>
-      ${cfg.download === false ? '' : `<div class="opts-row"><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת הנתונים (דף ההורדות)</a></div>`}`;
+      ${cfg.download === false || cfg.sourceItemId ? '' : `<div class="opts-row"><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת הנתונים (דף ההורדות)</a></div>`}`;
     const q = (s) => box.querySelector(s);
     if (o.mode) q('[data-mode]').value = o.mode;
     if (o.field) q('[data-field]').value = o.field;

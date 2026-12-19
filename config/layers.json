@@ -873,12 +873,14 @@
         {
           "title": "צילום אוויר 2024",
           "itemId": "b467e4f6b4814a56b374dc80f165a7cb",
-          "download": false
+          "download": false,
+          "sourceItemId": "6f9b8828977240f39739c07f298f274f"
         },
         {
           "title": "צילום אוויר 2022",
           "itemId": "97a94f35167e4780b19b14282235cf11",
-          "download": false
+          "download": false,
+          "sourceItemId": "c003faef488e4146ac89b38b7dc8f572"
         },
         {
           "title": "צילום אוויר 2020",
