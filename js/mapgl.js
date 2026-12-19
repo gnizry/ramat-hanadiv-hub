@@ -401,7 +401,7 @@ async function setLayerVisible(cfg, on) {
     if (!cache.has(key)) {
       sidebar.setStatus(key, 'טוען…');
       try { cache.set(key, await loadLayer(cfg)); }
-      catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, e.message.includes('מפת רשת') ? 'לא נתמך בניסוי' : 'שגיאה בטעינה', true); sidebar.setChecked(key, false); active.delete(key); return; }
+      catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
       sidebar.setStatus(key, '');
     }
     if (!active.has(key) || mounted.has(key)) return;
