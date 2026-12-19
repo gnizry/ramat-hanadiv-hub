@@ -7,6 +7,8 @@ import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
 import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
 import { pinSymbol } from './icons.js';
+import { buildOptions, reapplyOptions } from './mapgl-options.js';
+import { initPrint } from './mapgl-print.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
@@ -64,7 +66,7 @@ async function basemapStyle(b) {
 const state = readHash();
 const defaultMode = site.map.defaultMode || '2d';
 let mode = state.mode || defaultMode;
-let exag = 2;
+let exag = 1.5; // הגזמת גובה ברירת מחדל (מתון)
 // ברירת מחדל: אותה מפת רקע שמפה לעם נפתחת איתה (OpenFreeMap Liberty)
 const DEFAULT_BASE = 'ofm-liberty';
 let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? state.basemap : DEFAULT_BASE;
@@ -76,6 +78,8 @@ const map = new maplibregl.Map({
   pitch: mode === '3d' ? 45 : 0,
   maxPitch: 75,
   attributionControl: { compact: true },
+  preserveDrawingBuffer: true, // נדרש לייצוא תמונה של המפה
+  canvasContextAttributes: { preserveDrawingBuffer: true },
 });
 window.__rh = { map, mounted: new Set() };
 map.on('error', (e) => { if (!e.tile) console.warn('map error', e.error?.message); }); // שגיאות של אריחים ריקים מתעלמים
@@ -88,6 +92,9 @@ const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, cate
 // גבול רמת הנדיב (אזור העניין): מודגש, והסביבה מוחשכת קלות. מצויר מתחת לשאר השכבות
 const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
 const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -1000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : i]));
+// סדר ציור: שטחים הכי למטה, מעליהם קווים ומעליהם נקודות (בתוך כל סוג לפי הסדר ברשימה). תצלומי אוויר, גבול וקווי גובה תמיד למטה.
+const TIER = { esriGeometryPolygon: 0, esriGeometryPolyline: 1, esriGeometryPoint: 2, esriGeometryMultipoint: 2 };
+const rank = (k) => { const b = order.get(k); return b < 0 ? b : (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
 const cache = new Map();   // key -> { cfg, meta, data, ... } אחרי טעינה
 window.__rh.cache = cache;
 const mounted = window.__rh.mounted; // מפתחות של שכבות שמצוירות כרגע
@@ -132,7 +139,7 @@ function colorSpec(L, cfg, base, n) {
     const f = r.field1;
     const args = [];
     r.uniqueValueInfos.forEach((u, i) => args.push(String(u.value), cfg.colors?.[u.value] || PALETTE[i % PALETTE.length]));
-    return { color: ['match', ['to-string', ['get', f]], ...args, NEUTRAL], field: f, uv: r.uniqueValueInfos.map((u) => String(u.value)), uvColors: args.filter((_, i) => i % 2) };
+    return { color: ['match', ['to-string', ['get', f]], ...args, NEUTRAL], field: f, uv: r.uniqueValueInfos.map((u) => String(u.value)), uvLabels: r.uniqueValueInfos.map((u) => u.label || String(u.value)), uvColors: args.filter((_, i) => i % 2) };
   }
   if (r?.type === 'classBreaks' && r.field && r.classBreakInfos?.length && !dense) {
     const infos = r.classBreakInfos, k = infos.length;
@@ -161,9 +168,9 @@ async function ensurePin(color, glyph) {
 const bboxZ = (z) => z; // placeholder לקריאות עתידיות
 const beforeIdFor = (key) => {
   // שכבות בעלות סדר גבוה יותר מצוירות מעל; מחפשים את הנמוכה שבהן שכבר מוצגת
-  const my = order.get(key);
+  const my = rank(key);
   let best = null;
-  mounted.forEach((k) => { if (k !== key && order.get(k) > my && (!best || order.get(k) < order.get(best))) best = k; });
+  mounted.forEach((k) => { if (k !== key && rank(k) > my && (!best || rank(k) < rank(best))) best = k; });
   return best ? cache.get(best).ids[0] : undefined;
 };
 
@@ -191,6 +198,8 @@ async function mount(cfg) {
   const n = L.geojson.features.length;
   const dense = gt === 'esriGeometryPoint' && n > 1500;
   const cs = colorSpec(L, cfg, base, n);
+  L.cfg = cfg; L.base = base; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל
+  L.legend = cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
   map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
 
   if (cfg.style === 'contours') {
@@ -222,8 +231,11 @@ async function mount(cfg) {
     const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
     map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
     map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 } }, before); ids.push(`${sid}-mask`);
-    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.35, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 16, 16], 'line-blur': 6 } });
-    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0e7c86', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 3.5] } });
+    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.3, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 16, 14], 'line-blur': 6 } });
+    // קו נקודה-מקף (סימן גבול מקובל) על קו לבן דק, ותווית לאורך הגבול כשמתקרבים
+    add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 16, 6] } });
+    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b6572', 'line-dasharray': [5, 1.6, 1, 1.6], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.8, 16, 3.2] } });
+    add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': 'גבול רמת הנדיב', 'text-font': FONT_B, 'text-size': 12, 'symbol-spacing': 450, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#0b6572', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
     return;
   }
   if (gt === 'esriGeometryPolygon') {
@@ -233,7 +245,7 @@ async function mount(cfg) {
     const bw = cfg.lineWidth || 2.5;
     const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
     const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
-    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['+', width, 3] } });
+    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5 + 3, 16, bw * 1.1 + 3, 19, bw * 1.8 + 3] } });
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
   } else {
     // נקודות
@@ -288,6 +300,7 @@ async function setLayerVisible(cfg, on) {
     await styleReady();
     await mount(cfg);
     mounted.add(key);
+    await reapplyOptions(ctx, key);
   } else {
     active.delete(key);
     if (mounted.has(key)) { unmount(key); mounted.delete(key); }
@@ -319,7 +332,7 @@ function popupHtml(cfg, L, props) {
   return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}</div>`;
 }
 map.on('click', (e) => {
-  const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids);
+  const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids && cache.get(k).popup !== false);
   const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn|mask|glow)$/.test(id)));
   const pad = 6;
   const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });
@@ -371,7 +384,7 @@ function applyTerrain() {
 }
 function firstCustomId() {
   let best = null;
-  mounted.forEach((k) => { if (!best || order.get(k) < order.get(best)) best = k; });
+  mounted.forEach((k) => { if (!best || rank(k) < rank(best)) best = k; });
   return best ? cache.get(best).ids?.[0] : undefined;
 }
 function setMode(m) {
@@ -393,10 +406,10 @@ $('#exag-range').addEventListener('input', (e) => {
 // --- החלפת רקע: אחרי setStyle משחזרים את כל השכבות והשטח ---------------------------------------
 async function remountAll() {
   applyTerrain.pending = true;
-  const keys = [...mounted].sort((a, b) => order.get(a) - order.get(b));
+  const keys = [...mounted].sort((a, b) => rank(a) - rank(b));
   mounted.clear();
   keys.forEach((k) => { cache.get(k).ids = null; });
-  for (const k of keys) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); }
+  for (const k of keys) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); await reapplyOptions(ctx, k); }
   applyTerrain();
 }
 async function setBasemap(id) {
@@ -434,43 +447,21 @@ buildBasemapMenu();
 bindMenu($('#basemap-btn'), $('#basemap-menu'));
 bindMenu($('#exag-btn'), $('#exag-menu'));
 
-// --- תפריט אפשרויות לשכבה (פשוט: שקיפות, צבע, התמקדות) ------------------------------------------
-function onOptions(cfg, root) {
-  const key = layerKey(cfg);
-  root.innerHTML = `
-    <div class="opts-row"><label>שקיפות</label><input type="range" min="0.1" max="1" step="0.05" value="1" data-op></div>
-    <div class="opts-row"><label>צבע</label><input type="color" data-col><button type="button" data-zoom>התמקד בשכבה</button></div>`;
-  const L = () => cache.get(key);
-  root.querySelector('[data-op]').addEventListener('input', (e) => {
-    const l = L(); if (!l?.ids) return;
-    l.opacity = +e.target.value;
-    l.ids.forEach((id) => {
-      const t = map.getLayer(id).type;
-      const p = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity', raster: 'raster-opacity', symbol: 'icon-opacity' }[t];
-      if (p && !/-case$/.test(id)) map.setPaintProperty(id, p, +e.target.value);
-    });
-  });
-  root.querySelector('[data-col]').addEventListener('input', (e) => {
-    const l = L(); if (!l?.ids) return;
-    l.ids.forEach((id) => {
-      const t = map.getLayer(id).type;
-      if (/-(case|lbl|cn)$/.test(id)) return;
-      const p = { fill: 'fill-color', line: 'line-color', circle: 'circle-color' }[t];
-      if (p) map.setPaintProperty(id, p, e.target.value);
-    });
-  });
-  root.querySelector('[data-zoom]').addEventListener('click', () => {
-    const l = L(); if (!l?.geojson) return;
-    const b = new maplibregl.LngLatBounds();
-    const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
-    l.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
-    if (!b.isEmpty()) map.fitBounds(b, { padding: 60, maxZoom: 17 });
-  });
-}
+// הקשר משותף למודולים של אפשרויות שכבה והדפסה
+const ctx = { map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
+// מצייר מחדש שכבה (למשל אחרי החלפת אייקון)
+ctx.remount = async (key) => {
+  const cfg = allLayers.find((l) => layerKey(l) === key);
+  if (!mounted.has(key)) return;
+  unmount(key); mounted.delete(key);
+  await mount(cfg); mounted.add(key);
+  await reapplyOptions(ctx, key);
+};
+window.__rh.ctx = ctx;
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => onOptions(cfg, root), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
@@ -495,4 +486,4 @@ applyTerrain();
 active.forEach((k) => sidebar.setChecked(k, true));
 for (const k of [...active]) { const cfg = allLayers.find((l) => layerKey(l) === k); if (cfg) await setLayerVisible(cfg, true); }
 sidebar.openCategoryOf?.();
-
+initPrint(ctx);

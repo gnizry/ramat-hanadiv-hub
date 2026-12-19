@@ -58,6 +58,13 @@ export function buildLayerOptions(box, layer, cfg0, category, { showTable, zoomT
   btns.appendChild(mk('התמקד בשכבה', () => zoomTo(layer)));
   if (isFeature) btns.appendChild(mk('הצג כטבלה', () => showTable(layer)));
   box.appendChild(btns);
+  if (cfg0.download !== false) {
+    const dl = document.createElement('a');
+    dl.className = 'opts-dl'; dl.target = '_blank'; dl.rel = 'noopener';
+    dl.href = `data.html#q=${encodeURIComponent(cfg0.title)}`;
+    dl.textContent = 'הורדת הנתונים (דף ההורדות)';
+    box.appendChild(dl);
+  }
 }
 
 // --- עורך סימבולוגיה ------------------------------------------------------------

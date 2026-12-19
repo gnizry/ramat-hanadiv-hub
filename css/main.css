@@ -398,3 +398,4 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 
 .sidebar__clear { margin-inline-start: auto; margin-inline-end: 8px; border: 1px solid var(--line); background: #fff; color: var(--green-800); font-weight: 600; font-size: .82rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
 .sidebar__clear:hover { background: var(--green-50); }
+.opts-dl { display: inline-block; margin-top: 8px; font-size: .85rem; font-weight: 700; color: #0e6b87; }

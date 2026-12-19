@@ -1,8 +1,9 @@
 /* דף הניסוי של MapLibre: המפה ממלאת את האזור, פקדי MapLibre מותאמים לעיצוב האתר */
 #gl { position: absolute; inset: 0; }
 .gl-badge { position: absolute; bottom: 8px; right: 10px; z-index: 2; font-size: .72rem; background: rgba(255,255,255,.85); color: #5b6b73; padding: 2px 8px; border-radius: 999px; pointer-events: none; }
-.maplibregl-popup-content { font-family: "Heebo", "Segoe UI", sans-serif; direction: rtl; text-align: right; padding: 12px 14px; border-radius: 12px; max-width: 300px; }
-.maplibregl-popup-close-button { left: 4px; right: auto; font-size: 18px; }
+.maplibregl-popup-content { font-family: "Heebo", "Segoe UI", sans-serif; direction: rtl; text-align: right; padding: 38px 14px 14px; border-radius: 14px; max-width: 300px; min-width: 150px; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+.maplibregl-popup-close-button { left: 6px; right: auto; top: 6px; width: 28px; height: 28px; border-radius: 50%; font-size: 20px; line-height: 26px; color: #3a4a50; background: #eef3f4; }
+.maplibregl-popup-close-button:hover { background: #dde7ea; }
 .rh-pop { color: #14262e; line-height: 1.45; max-height: 260px; overflow: auto; }
 .rh-pop h3 { margin: 0 0 6px; font-size: 1rem; }
 .rh-chip { display: inline-block; color: #fff; font-size: .74rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin: 0 0 8px; }
@@ -13,3 +14,25 @@
 .opts-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: .85rem; }
 .opts-row input[type=range] { flex: 1; }
 .opts-row button { border: 1px solid #cfd8dc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.opts-sec { font-weight: 700; font-size: .78rem; color: #0e6b87; margin: 10px 0 2px; }
+.opts-note { font-size: .82rem; color: #5b6b73; margin: 4px 0; }
+.opts-row select, .opts-row input[type=color] { flex: 1; min-width: 0; font: inherit; padding: 3px 6px; border: 1px solid #cfd8dc; border-radius: 8px; background: #fff; }
+.opts-row input[type=color] { padding: 0; height: 28px; }
+.opts-row label { min-width: 64px; }
+/* הדפסה וייצוא */
+.pr-dialog { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: flex-start; padding: 16px; pointer-events: none; }
+.pr-card { pointer-events: auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 16px 18px; width: min(340px, 92vw); max-height: 92vh; overflow: auto; display: grid; gap: 8px; font-family: inherit; }
+.pr-card h3 { margin: 0 0 4px; }
+.pr-card label { display: grid; gap: 3px; font-size: .85rem; color: #3a4a50; }
+.pr-card input:not([type=checkbox]), .pr-card select { font: inherit; padding: 6px 8px; border: 1px solid #cfd8dc; border-radius: 8px; }
+.pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pr-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.pr-checks label { display: flex; align-items: center; gap: 6px; }
+.pr-note { margin: 0; font-size: .78rem; color: #5b6b73; }
+.pr-actions { display: flex; gap: 8px; }
+.pr-actions button { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #cfd8dc; background: #fff; font-weight: 700; cursor: pointer; }
+.pr-actions .pr-primary { background: #0e6b87; color: #fff; border-color: #0e6b87; }
+.pr-frame { position: absolute; z-index: 5; pointer-events: none; border: 2px dashed #0e6b87; box-shadow: 0 0 0 100vmax rgba(10,42,51,.35); border-radius: 2px; }
+.pr-busy { position: absolute; inset: 0; z-index: 8; background: rgba(255,255,255,.9); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0a3a4c; }
+.pr-dialog[hidden], .pr-frame[hidden], .pr-busy[hidden] { display: none; }
+.opts-dl { display: inline-block; margin-top: 8px; font-size: .85rem; font-weight: 700; color: #0e6b87; }

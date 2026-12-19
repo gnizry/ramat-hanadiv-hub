@@ -74,5 +74,8 @@ function render() {
     });
     chips.appendChild(b);
   });
+// קישור עמוק מהמפה: data.html#q=שם שכבה מסנן את הרשימה לשכבה הזו
+const hq = new URLSearchParams(location.hash.slice(1)).get('q');
+if (hq) search.value = hq;
 search.addEventListener('input', render);
 render();
