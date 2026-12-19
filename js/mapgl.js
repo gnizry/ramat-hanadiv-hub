@@ -110,9 +110,38 @@ const j = async (url) => { const r = await fetch(url); if (!r.ok) throw new Erro
 const scaleToZoom = (s) => Math.log2(559082264.028 / s) - 1; // קנה מידה -> זום MapLibre
 
 // טוען פריט + נתונים. מחזיר { kind:'feature'|'raster', ... }
+// --- שכבות ממפת רשת (מי נגר): כתובת השירות והסימול נלקחים מהגדרת השכבה במפה ---
+const webMaps = new Map();
+const hex = (c) => '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+function symColor(sym) { // צבע ראשי של סימול Esri רגיל או CIM
+  if (!sym) return null;
+  if (Array.isArray(sym.color)) return hex(sym.color);
+  const layers = sym.symbol?.symbolLayers || sym.symbolLayers || [];
+  const fill = layers.find((l) => l.type === 'CIMSolidFill' && Array.isArray(l.color));
+  const stroke = layers.find((l) => l.type === 'CIMSolidStroke' && Array.isArray(l.color));
+  const m = fill || stroke; if (m) return hex(m.color);
+  return sym.symbol?.symbol ? symColor(sym.symbol) : null;
+}
+function normRenderer(r) { // מוסיף color לכל סימול
+  if (!r) return r;
+  const o = { ...r };
+  if (r.symbol) o.color = symColor(r.symbol);
+  if (r.uniqueValueInfos) o.uniqueValueInfos = r.uniqueValueInfos.map((u) => ({ ...u, color: symColor(u.symbol) }));
+  if (r.classBreakInfos) o.classBreakInfos = r.classBreakInfos.map((u) => ({ ...u, color: symColor(u.symbol) }));
+  return o;
+}
+async function webMapLayer(cfg) {
+  if (!webMaps.has(cfg.webMapId)) webMaps.set(cfg.webMapId, j(`${PORTAL}/${cfg.webMapId}/data?f=json`));
+  const d = await webMaps.get(cfg.webMapId);
+  let found;
+  const walk = (ls) => ls.forEach((l) => { if (l.layers) walk(l.layers); else if (!found && (l.title || '').trim() === cfg.webMapLayer.trim() && l.url) found = l; });
+  walk(d.operationalLayers || []);
+  if (!found) throw new Error('השכבה לא נמצאה במפת הרשת');
+  return found;
+}
 async function loadLayer(cfg) {
-  if (cfg.webMapId) throw new Error('שכבה ממפת רשת: עדיין לא נתמכת בדף הניסוי');
-  const item = await j(`${PORTAL}/${cfg.itemId}?f=json`);
+  const wl = cfg.webMapId ? await webMapLayer(cfg) : null;
+  const item = wl ? { url: wl.url, type: 'Feature Service' } : await j(`${PORTAL}/${cfg.itemId}?f=json`);
   let url = item.url.replace(/\/$/, '');
   if (item.type === 'Map Service') {
     const m = await j(`${url}?f=json`).catch(() => ({}));
@@ -127,6 +156,7 @@ async function loadLayer(cfg) {
   if (m) { lid = +m[2]; url = url.replace(/\/\d+$/, ''); }
   if (lid == null) lid = (await j(`${url}?f=json`)).layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
   const meta = await j(`${url}/${lid}?f=json`);
+  if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
   const features = [];
   for (let off = 0; off < 200000; off += 2000) {
@@ -152,6 +182,19 @@ function colorSpec(L, cfg, base, n) {
   }
   const r = L.meta.drawingInfo?.renderer;
   const dense = n > 1500;
+  if (cfg.webMapId && r) { // סימול מקורי ממפת הרשת
+    if (r.type === 'uniqueValue' && r.uniqueValueInfos?.length) {
+      const args = []; r.uniqueValueInfos.forEach((u, i) => args.push(String(u.value), cfg.colors?.[u.value] || u.color || PALETTE[i % PALETTE.length]));
+      return { color: ['match', ['to-string', ['get', r.field1]], ...args, NEUTRAL], field: r.field1, uv: r.uniqueValueInfos.map((u) => String(u.value)), uvLabels: r.uniqueValueInfos.map((u) => u.label || String(u.value)), uvColors: args.filter((_, i) => i % 2) };
+    }
+    if (r.type === 'classBreaks' && r.classBreakInfos?.length && r.classBreakInfos[0].color) {
+      const infos = r.classBreakInfos;
+      const expr = ['step', ['to-number', ['get', r.field], 0], infos[0].color];
+      for (let i = 1; i < infos.length; i++) expr.push(infos[i - 1].classMaxValue, infos[i].color);
+      return { color: expr, legend: infos.map((u) => ({ label: u.label || '', color: u.color })) };
+    }
+    if (r.color && !cfg.color) return { color: r.color };
+  }
   if (r?.type === 'uniqueValue' && r.field1 && r.uniqueValueInfos?.length && !(dense && r.uniqueValueInfos.length > 12)) {
     const f = r.field1;
     const args = [];
@@ -231,7 +274,7 @@ async function mount(cfg) {
   const dense = gt === 'esriGeometryPoint' && n > 1500;
   const cs = colorSpec(L, cfg, base, n);
   L.cfg = cfg; L.base = base; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל
-  L.legend = cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
+  L.legend = cs.legend ? cs.legend : cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
   map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
 
   if (cfg.style === 'contours') {
@@ -278,7 +321,7 @@ async function mount(cfg) {
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b3a42', 'line-width': 0.9 } });
     add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 11.5), layout: { 'text-field': ['to-string', ['coalesce', ['get', cfg.labelField || cfg.unitField], '']], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 10, 16, 13], 'text-max-width': 7, 'text-optional': true }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 } });
   } else if (gt === 'esriGeometryPolygon') {
-    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? 0.4 } });
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25), 'line-width': 1.2, 'line-opacity': 0.9 } });
   } else if (gt === 'esriGeometryPolyline') {
     const bw = cfg.lineWidth || 2.5;
