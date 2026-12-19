@@ -10,6 +10,7 @@
   <!-- רק לאייקונים של הממשק (calcite). המפה עצמה מצוירת ע"י MapLibre GL JS, שכלול בתיקיית vendor -->
   <script type="module" src="https://js.arcgis.com/calcite-components/3.3.3/calcite.esm.js"></script>
   <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+  <script src="vendor/maplibre-gl/maplibre-contour.js"></script>
 </head>
 <body class="page-map">
   <header id="site-header"></header>
@@ -39,6 +40,9 @@
           </button>
           <div class="menu" id="basemap-menu" hidden></div>
         </div>
+        <button type="button" class="tool__btn is-on" id="contours-btn" aria-pressed="true" title="קווי גובה מהשטח">
+          <span>קווי גובה</span>
+        </button>
         <div class="tool" id="exag">
           <button type="button" class="tool__btn" id="exag-btn" aria-haspopup="true" aria-expanded="false" title="הגזמת גובה">
             <calcite-icon icon="altitude" scale="s"></calcite-icon><span>גובה</span>

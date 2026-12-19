@@ -320,12 +320,36 @@ map.on('mousemove', (e) => {
   map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? 'pointer' : '';
 });
 
+// --- קווי גובה כלליים מתוך מודל הגובה (DEM), כמו במפה לעם: נוצרים בדפדפן עם maplibre-contour ---------
+let demContours = true;
+const demSource = new mlcontour.DemSource({ url: DEM.tiles[0], encoding: 'terrarium', maxzoom: 15, worker: true });
+demSource.setupMaplibre(maplibregl);
+// לכל זום: [מרווח דק, מרווח עבה] במטרים
+const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [20, 100], 13: [10, 50], 14: [5, 25], 15: [2, 10] };
+function applyDemContours() {
+  ['dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
+  if (map.getSource('dc')) map.removeSource('dc');
+  if (!demContours) return;
+  map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: CONTOUR_STEPS, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })] });
+  const before = firstCustomId();
+  const col = '#8d5a35';
+  map.addLayer({ id: 'dc-minor', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 0], paint: { 'line-color': col, 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.4, 16, 0.9] } }, before);
+  map.addLayer({ id: 'dc-major', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], paint: { 'line-color': col, 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.8, 16, 1.7] } }, before);
+  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': '#5e3a1f', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } }, before);
+}
+$('#contours-btn').addEventListener('click', () => {
+  demContours = !demContours;
+  $('#contours-btn').classList.toggle('is-on', demContours); $('#contours-btn').setAttribute('aria-pressed', demContours);
+  applyDemContours();
+});
+
 // --- תלת-ממד: שטח (DEM) עם הגזמת גובה, והטיה 45° מדרום ---------------------------------------
 function applyTerrain() {
   if (!map.getSource('dem')) { map.addSource('dem', DEM); map.addSource('dem-hs', DEM); }
   if (!map.getLayer('hill')) map.addLayer({ id: 'hill', type: 'hillshade', source: 'dem-hs', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#40362a' } }, firstCustomId());
   map.setLayoutProperty('hill', 'visibility', mode === '3d' ? 'visible' : 'none');
   map.setTerrain(mode === '3d' ? { source: 'dem', exaggeration: exag } : null);
+  applyDemContours();
 }
 function firstCustomId() {
   let best = null;
