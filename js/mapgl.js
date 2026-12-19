@@ -93,7 +93,7 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, category: c, idxInCat: i })));
 // גבול רמת הנדיב (אזור העניין): מודגש, והסביבה מוחשכת קלות. מצויר מתחת לשאר השכבות
 const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
-const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -1000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : i]));
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : i]));
 // סדר ציור: שטחים הכי למטה, מעליהם קווים ומעליהם נקודות (בתוך כל סוג לפי הסדר ברשימה). תצלומי אוויר, גבול וקווי גובה תמיד למטה.
 const TIER = { esriGeometryPolygon: 0, esriGeometryPolyline: 1, esriGeometryPoint: 2, esriGeometryMultipoint: 2 };
 const rank = (k) => { const b = order.get(k); return b < 0 ? b : (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
@@ -191,7 +191,7 @@ async function ensureSprite(name) {
 const beforeIdFor = (key) => {
   // שכבות בעלות סדר גבוה יותר מצוירות מעל; מחפשים את הנמוכה שבהן שכבר מוצגת
   const my = rank(key);
-  if (my < -900 && map.getLayer('hill')) return 'hill'; // תצלום אוויר: מתחת לצללית השטח וקווי הגובה הכלליים
+  if (my < -50000 && map.getLayer('hill')) return 'hill'; // תצלום אוויר: מתחת לצללית השטח וקווי הגובה הכלליים
   let best = null;
   mounted.forEach((k) => { if (k !== key && rank(k) > my && (!best || rank(k) < rank(best))) best = k; });
   return best ? cache.get(best).ids[0] : undefined;
@@ -231,7 +231,7 @@ async function mount(cfg) {
     const E = ['to-number', ['get', 'Elevation'], 0];
     const m = (d) => ['==', ['%', E, d], 0];
     const w = ['case', m(100), 1.7, m(50), 1.25, m(10), 0.85, 0.45];
-    const onImg = !!BASEMAPS.find((b) => b.id === basemapId)?.raster;
+    const onImg = onImagery();
     const col = onImg ? '#ffe9bf' : (cfg.color || '#8d5a35');
     const lv = [
       ['c50', m(50), undefined, undefined],
@@ -328,9 +328,10 @@ async function setLayerVisible(cfg, on) {
     await mount(cfg);
     mounted.add(key);
     await reapplyOptions(ctx, key);
+    if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
   } else {
     active.delete(key);
-    if (mounted.has(key)) { unmount(key); mounted.delete(key); }
+    if (mounted.has(key)) { const img = rank(key) < -50000; unmount(key); mounted.delete(key); if (img) applyDemContours(); }
   }
   saveHash();
 }
@@ -384,6 +385,8 @@ const demSource = new mlcontour.DemSource({ url: DEM.tiles[0], encoding: 'terrar
 demSource.setupMaplibre(maplibregl);
 // לכל זום: [מרווח דק, מרווח עבה] במטרים
 const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [20, 100], 13: [10, 50], 14: [5, 25], 15: [2, 10] };
+// רקע של תצלום אוויר, או שכבת צילום אוויר דולקת: קווי הגובה בצבע בהיר
+const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
 function applyDemContours() {
   ['dc-shadow', 'dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
   if (map.getSource('dc')) map.removeSource('dc');
@@ -391,7 +394,7 @@ function applyDemContours() {
   map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: CONTOUR_STEPS, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })] });
   const before = firstCustomId();
   // על תצלום אוויר: קו בהיר עם צל כהה דק, כדי שיבלוט
-  const onImg = !!BASEMAPS.find((b) => b.id === basemapId)?.raster;
+  const onImg = onImagery();
   const col = onImg ? '#ffe9bf' : '#8d5a35';
   if (onImg) map.addLayer({ id: 'dc-shadow', type: 'line', source: 'dc', 'source-layer': 'contours', paint: { 'line-color': '#000', 'line-opacity': 0.4, 'line-blur': 0.6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.4, 16, 3] } }, before);
   map.addLayer({ id: 'dc-minor', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 0], paint: { 'line-color': col, 'line-opacity': onImg ? 0.8 : 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.5, 16, 1] } }, before);
@@ -411,10 +414,16 @@ function applyTerrain() {
   map.setLayoutProperty('hill', 'visibility', mode === '3d' ? 'visible' : 'none');
   map.setTerrain(mode === '3d' ? { source: 'dem', exaggeration: exag } : null);
   applyDemContours();
+  liftBasemapContours();
+}
+// קווי הגובה של מפת הרקע (שכבות הסגנון שמקורן ב-contours) מועלים מעל תצלומי האוויר, כדי שלא יוסתרו
+function liftBasemapContours() {
+  const st = map.getStyle(); if (!st?.layers || !map.getLayer('hill')) return;
+  st.layers.filter((l) => l.source === 'contours' || /contour/i.test(l.id)).filter((l) => !/^dc-/.test(l.id)).forEach((l) => map.moveLayer(l.id, 'hill'));
 }
 function firstCustomId() {
   let best = null;
-  mounted.forEach((k) => { if (rank(k) > -900 && (!best || rank(k) < rank(best))) best = k; });
+  mounted.forEach((k) => { if (rank(k) > -50000 && (!best || rank(k) < rank(best))) best = k; });
   return best ? cache.get(best).ids?.[0] : undefined;
 }
 function setMode(m) {
