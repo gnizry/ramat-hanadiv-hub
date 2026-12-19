@@ -70,6 +70,8 @@ let exag = 1.5; // הגזמת גובה ברירת מחדל (מתון)
 // ברירת מחדל: אותה מפת רקע שמפה לעם נפתחת איתה (OpenFreeMap Liberty)
 const DEFAULT_BASE = 'ofm-liberty';
 let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? state.basemap : DEFAULT_BASE;
+// תוויות בעברית: בלי תוסף כתיבה מימין לשמאל הטקסט מוצג הפוך. כתובת מלאה כי התוסף נטען בתוך worker.
+maplibregl.setRTLTextPlugin(new URL('vendor/maplibre-gl/mapbox-gl-rtl-text.js', location.href).href, false);
 const map = new maplibregl.Map({
   container: 'gl',
   style: await basemapStyle(BASEMAPS.find((b) => b.id === basemapId)),
