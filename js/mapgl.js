@@ -65,7 +65,9 @@ const state = readHash();
 const defaultMode = site.map.defaultMode || '2d';
 let mode = state.mode || defaultMode;
 let exag = 2;
-let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? state.basemap : 'outdoor';
+// ברירת מחדל: אותה מפת רקע שמפה לעם נפתחת איתה (OpenFreeMap Liberty)
+const DEFAULT_BASE = 'ofm-liberty';
+let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? state.basemap : DEFAULT_BASE;
 const map = new maplibregl.Map({
   container: 'gl',
   style: await basemapStyle(BASEMAPS.find((b) => b.id === basemapId)),
@@ -87,8 +89,8 @@ const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'i
 const cache = new Map();   // key -> { cfg, meta, data, ... } אחרי טעינה
 window.__rh.cache = cache;
 const mounted = window.__rh.mounted; // מפתחות של שכבות שמצוירות כרגע
-const active = new Set(state.layers.length ? state.layers : allLayers.filter((l) => l.alwaysOn || l.visible).map(layerKey));
-if (state.layers.length) allLayers.filter((l) => l.alwaysOn).forEach((l) => active.add(layerKey(l)));
+// בדף הזה שכבת קווי הגובה של רמת הנדיב כבויה בפתיחה (קווי הגובה הכלליים מה-DEM דולקים במקומה)
+const active = new Set(state.layers.length ? state.layers : allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey));
 
 // מחכה שהסגנון (לא האריחים) ייטען; isStyleLoaded() כוללת גם אריחים ולכן אינה מתאימה
 const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((r) => map.once('style.load', r)));
@@ -459,12 +461,12 @@ $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('si
 if (innerWidth > 760) shell.classList.add('sidebar-open');
 syncToggle();
 $('#clear-layers').addEventListener('click', () => {
-  allLayers.filter((l) => active.has(layerKey(l)) && !l.alwaysOn).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
+  allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
 });
 
 function saveHash() {
   const c = map.getCenter();
-  writeHash({ zoom: toEsri(map.getZoom()), center: [c.lng, c.lat], layers: [...active].filter((k) => !allLayers.find((l) => layerKey(l) === k)?.alwaysOn), mode, basemap: basemapId === 'outdoor' ? null : basemapId, defaultMode });
+  writeHash({ zoom: toEsri(map.getZoom()), center: [c.lng, c.lat], layers: [...active], mode, basemap: basemapId === DEFAULT_BASE ? null : basemapId, defaultMode });
 }
 map.on('moveend', saveHash);
 
