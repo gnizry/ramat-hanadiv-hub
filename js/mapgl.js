@@ -111,7 +111,14 @@ async function loadLayer(cfg) {
   if (cfg.webMapId) throw new Error('שכבה ממפת רשת: עדיין לא נתמכת בדף הניסוי');
   const item = await j(`${PORTAL}/${cfg.itemId}?f=json`);
   let url = item.url.replace(/\/$/, '');
-  if (item.type === 'Map Service') return { kind: 'raster', url };
+  if (item.type === 'Map Service') {
+    const m = await j(`${url}?f=json`).catch(() => ({}));
+    const merc = (x, y) => [(x * 180) / 20037508.34, (Math.atan(Math.exp((y * Math.PI) / 20037508.34)) * 360) / Math.PI - 90];
+    const fe = m.fullExtent;
+    const bounds = fe && [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)];
+    // שירות אריחים (cache): כתובות /tile/z/y/x; שירות דינמי: export
+    return { kind: 'raster', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? m.tileInfo.lods.length - 1 : undefined };
+  }
   let lid = cfg.layerId;
   const m = url.match(/\/(FeatureServer|MapServer)\/(\d+)$/);
   if (m) { lid = +m[2]; url = url.replace(/\/\d+$/, ''); }
@@ -169,6 +176,7 @@ const bboxZ = (z) => z; // placeholder לקריאות עתידיות
 const beforeIdFor = (key) => {
   // שכבות בעלות סדר גבוה יותר מצוירות מעל; מחפשים את הנמוכה שבהן שכבר מוצגת
   const my = rank(key);
+  if (my < -900 && map.getLayer('hill')) return 'hill'; // תצלום אוויר: מתחת לצללית השטח וקווי הגובה הכלליים
   let best = null;
   mounted.forEach((k) => { if (k !== key && rank(k) > my && (!best || rank(k) < rank(best))) best = k; });
   return best ? cache.get(best).ids[0] : undefined;
@@ -190,7 +198,8 @@ async function mount(cfg) {
   const zr = { ...(minzoom != null ? { minzoom } : {}), ...(maxzoom != null ? { maxzoom } : {}) };
 
   if (L.kind === 'raster') {
-    map.addSource(sid, { type: 'raster', tiles: [`${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`], tileSize: 256 });
+    map.addSource(sid, { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
+      tiles: [L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`] });
     add({ id: `${sid}-r`, type: 'raster', paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
@@ -384,7 +393,7 @@ function applyTerrain() {
 }
 function firstCustomId() {
   let best = null;
-  mounted.forEach((k) => { if (!best || rank(k) < rank(best)) best = k; });
+  mounted.forEach((k) => { if (rank(k) > -900 && (!best || rank(k) < rank(best))) best = k; });
   return best ? cache.get(best).ids?.[0] : undefined;
 }
 function setMode(m) {
