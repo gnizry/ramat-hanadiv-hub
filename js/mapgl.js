@@ -109,7 +109,14 @@ const active = new Set(state.layers.length ? state.layers : allLayers.filter((l)
 
 // מחכה שהסגנון (לא האריחים) ייטען; isStyleLoaded() כוללת גם אריחים ולכן אינה מתאימה
 const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((r) => map.once('style.load', r)));
-const j = async (url) => { const r = await fetch(withToken(url)); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
+const j = async (url) => {
+  const r = await fetch(withToken(url));
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const d = await r.json();
+  // שגיאת שירות של ArcGIS (למשל 498/499 אסימון, או 403 אין הרשאה) מגיעה כ-200 עם error: מציגים אותה ולא מחזירים שכבה ריקה
+  if (d && d.error) throw new Error(`ArcGIS ${d.error.code}: ${d.error.message || ''}`);
+  return d;
+};
 const scaleToZoom = (s) => Math.log2(559082264.028 / s) - 1; // קנה מידה -> זום MapLibre
 
 // טוען פריט + נתונים. מחזיר { kind:'feature'|'raster', ... }
@@ -397,7 +404,7 @@ async function setLayerVisible(cfg, on) {
     }
     if (!active.has(key) || mounted.has(key)) return;
     await styleReady();
-    await mount(cfg);
+    try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
     mounted.add(key);
     await reapplyOptions(ctx, key);
     if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
@@ -602,7 +609,7 @@ window.__rh.ctx = ctx;
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
@@ -698,6 +705,20 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
     if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
   }
+};
+ctx.removeUserLayer = (cfg) => {
+  const key = layerKey(cfg);
+  setLayerVisible(cfg, false); sidebar.removeLayer(key);
+  allLayers.splice(allLayers.indexOf(allLayers.find((l) => layerKey(l) === key)), 1);
+  cfg.category.layers.splice(cfg.category.layers.indexOf(cfg), 1);
+  cache.delete(key); order.delete(key); saveHash();
+};
+// שינוי סדר שכבות של משתמש בגרירה: העליונה ברשימה מצוירת מעל (כמו ב-ArcGIS Online)
+ctx.reorderUserLayers = async (catId, keys) => {
+  keys.forEach((k, i) => order.set(k, 1000 + (keys.length - i)));
+  const mk = keys.filter((k) => mounted.has(k));
+  mk.forEach((k) => { unmount(k); mounted.delete(k); });
+  for (const k of mk.sort((a, b) => rank(a) - rank(b))) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); await reapplyOptions(ctx, k); }
 };
 ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
   allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });

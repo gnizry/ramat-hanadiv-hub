@@ -2,7 +2,7 @@ import { layerKey } from './config.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
-export function buildSidebar(root, categories, { onToggle, onOptions, initialOn = new Set() }) {
+export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, onReorder, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="sb-search">
       <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
@@ -48,6 +48,27 @@ export function buildSidebar(root, categories, { onToggle, onOptions, initialOn 
         optsBtn.setAttribute('aria-expanded', String(!opts.hidden));
         if (!opts.hidden && !opts.dataset.built) { opts.dataset.built = '1'; onOptions?.(layer, opts); }
       });
+      if (layer.user) { // שכבה שנוספה ע"י המשתמש: ידית גרירה (שינוי סדר) וכפתור הסרה
+        const grip = document.createElement('button');
+        grip.type = 'button'; grip.className = 'grip-btn'; grip.title = 'גרירה לשינוי סדר'; grip.setAttribute('aria-label', 'גרירה לשינוי סדר'); grip.textContent = '⋮⋮';
+        grip.addEventListener('pointerdown', (e) => {
+          e.preventDefault(); li.classList.add('is-dragging');
+          const move = (ev) => {
+            const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('li');
+            if (!over || over === li || over.parentNode !== ul || !over.querySelector('.grip-btn')) return;
+            const r = over.getBoundingClientRect();
+            ul.insertBefore(li, ev.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+          };
+          const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); li.classList.remove('is-dragging'); onReorder?.(cat.id, [...ul.querySelectorAll('li')].map((x) => x.dataset.key)); };
+          addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+        });
+        li.prepend(grip);
+        const rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'rm-btn'; rm.title = 'הסרת השכבה מהרשימה'; rm.setAttribute('aria-label', 'הסרת השכבה'); rm.textContent = '×';
+        rm.addEventListener('click', () => { onRemove?.(layer); });
+        optsBtn.after(rm);
+      }
+      li.dataset.key = key;
       li.querySelector('.switch__label').textContent = layer.title;
       const input = li.querySelector('input');
       input.checked = initialOn.has(key);
@@ -96,6 +117,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, initialOn 
     // הוספת קטגוריה/שכבה בזמן ריצה (שכבות הארגון והשכבות שהמשתמש מוסיף אחרי כניסה)
     addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) addCat({ ...cat, layers: [] }); },
     addLayer(catId, layer) { list.querySelector(`details[data-cat="${catId}"]`)?._addLi(layer); },
+    removeLayer(key) { const e = inputs.get(key); if (!e) return; e.li.remove(); updateCount(e.cat); inputs.delete(key); },
     removeCategory(id) { list.querySelector(`details[data-cat="${id}"]`)?.remove(); },
     // עדכון מתג מבחוץ, למשל שכבות שבהן מתג אחד מכבה את האחרים בקטגוריה
     setChecked(key, on) {
