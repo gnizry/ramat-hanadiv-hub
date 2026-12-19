@@ -174,7 +174,20 @@ async function ensurePin(color, glyph) {
   return id;
 }
 
-const bboxZ = (z) => z; // placeholder לקריאות עתידיות
+// אייקונים מספריית הסמלים של OpenFreeMap (עיגול עם אייקון צבעוני, כמו במפת הרקע): assets/sprite
+const SPRITE_OF = { tree: 'park', flower: 'garden', landmark: 'mountain', drop: 'water', camera: 'attraction', eye: 'attraction', info: 'information', bench: 'picnic_site', picnic: 'picnic_site', trash: 'waste_basket', playground: 'playground', shed: 'shelter', sign: 'information', toilet: 'toilets', hydrant: 'fire_station', tap: 'drinking_water', fish: 'aquarium', paw: 'dog_park', deer: 'zoo', dam: 'dam', fuel: 'fuel', pin: 'marker', binoculars: 'attraction', leaf: 'wetland', sprout: 'wetland', pine: 'park', acorn: 'park', olive: 'park', house: 'lodging', column: 'monument', image: 'attraction', warning: 'danger', star: 'star', clipboard: 'information', flask: 'pharmacy' };
+let spritePromise;
+const loadSprite = () => (spritePromise ||= Promise.all([j('assets/sprite/ofm@2x.json'), new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/sprite/ofm@2x.png'; })]));
+async function ensureSprite(name) {
+  const id = `spr|${name}`;
+  if (map.hasImage(id)) return id;
+  const [meta, sheet] = await loadSprite();
+  const m = meta[name]; if (!m) return null;
+  const c = document.createElement('canvas'); c.width = m.width; c.height = m.height;
+  c.getContext('2d').drawImage(sheet, m.x, m.y, m.width, m.height, 0, 0, m.width, m.height);
+  if (!map.hasImage(id)) map.addImage(id, c.getContext('2d').getImageData(0, 0, m.width, m.height), { pixelRatio: m.pixelRatio || 2 });
+  return id;
+}
 const beforeIdFor = (key) => {
   // שכבות בעלות סדר גבוה יותר מצוירות מעל; מחפשים את הנמוכה שבהן שכבר מוצגת
   const my = rank(key);
@@ -218,7 +231,8 @@ async function mount(cfg) {
     const E = ['to-number', ['get', 'Elevation'], 0];
     const m = (d) => ['==', ['%', E, d], 0];
     const w = ['case', m(100), 1.7, m(50), 1.25, m(10), 0.85, 0.45];
-    const col = cfg.color || '#8d5a35';
+    const onImg = !!BASEMAPS.find((b) => b.id === basemapId)?.raster;
+    const col = onImg ? '#ffe9bf' : (cfg.color || '#8d5a35');
     const lv = [
       ['c50', m(50), undefined, undefined],
       ['c10', ['all', m(10), ['!', m(50)]], 12.5],
@@ -226,10 +240,10 @@ async function mount(cfg) {
     ];
     lv.forEach(([nm, filter, mz]) => {
       // קו בהיר רחב מתחת, כדי שיראו גם על תצלום אוויר
-      add({ id: `${sid}-${nm}-case`, type: 'line', filter, ...(mz ? { minzoom: mz } : {}), layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.35, 'line-width': ['+', w, 1.6] } });
+      add({ id: `${sid}-${nm}-case`, type: 'line', filter, ...(mz ? { minzoom: mz } : {}), layout: { 'line-join': 'round' }, paint: { 'line-color': onImg ? '#000' : '#fff', 'line-opacity': onImg ? 0.4 : 0.35, 'line-width': ['+', w, 1.6] } });
       add({ id: `${sid}-${nm}`, type: 'line', filter, ...(mz ? { minzoom: mz } : {}), layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': w } });
     });
-    add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13, filter: m(50), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['round', E]], 'text-font': FONT, 'text-size': 11, 'symbol-spacing': 400 }, paint: { 'text-color': shade(col, 0.2), 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
+    add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13, filter: m(50), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['round', E]], 'text-font': FONT, 'text-size': 11, 'symbol-spacing': 400 }, paint: { 'text-color': onImg ? '#fff4d9' : shade(col, 0.2), 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
     return;
   }
   if (cfg.itemId === BORDER_ID && gt === 'esriGeometryPolygon') {
@@ -264,6 +278,8 @@ async function mount(cfg) {
       add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': shade(base, 0.15), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 100, 16, 1000, 21, 10000, 27] } });
       add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
       add({ id: `${sid}-pt`, type: 'circle', ...zr, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
+    } else if (cfg.icon && !cs.uv && SPRITE_OF[cfg.icon] && await ensureSprite(SPRITE_OF[cfg.icon])) {
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, layout: { 'icon-image': `spr|${SPRITE_OF[cfg.icon]}`, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.3, 19, 1.7] } });
     } else if (cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr;
@@ -369,15 +385,18 @@ demSource.setupMaplibre(maplibregl);
 // לכל זום: [מרווח דק, מרווח עבה] במטרים
 const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [20, 100], 13: [10, 50], 14: [5, 25], 15: [2, 10] };
 function applyDemContours() {
-  ['dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
+  ['dc-shadow', 'dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
   if (map.getSource('dc')) map.removeSource('dc');
   if (!demContours) return;
   map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: CONTOUR_STEPS, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })] });
   const before = firstCustomId();
-  const col = '#8d5a35';
-  map.addLayer({ id: 'dc-minor', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 0], paint: { 'line-color': col, 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.4, 16, 0.9] } }, before);
+  // על תצלום אוויר: קו בהיר עם צל כהה דק, כדי שיבלוט
+  const onImg = !!BASEMAPS.find((b) => b.id === basemapId)?.raster;
+  const col = onImg ? '#ffe9bf' : '#8d5a35';
+  if (onImg) map.addLayer({ id: 'dc-shadow', type: 'line', source: 'dc', 'source-layer': 'contours', paint: { 'line-color': '#000', 'line-opacity': 0.4, 'line-blur': 0.6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.4, 16, 3] } }, before);
+  map.addLayer({ id: 'dc-minor', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 0], paint: { 'line-color': col, 'line-opacity': onImg ? 0.8 : 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.5, 16, 1] } }, before);
   map.addLayer({ id: 'dc-major', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], paint: { 'line-color': col, 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.8, 16, 1.7] } }, before);
-  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': '#5e3a1f', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } }, before);
+  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': onImg ? '#fff4d9' : '#5e3a1f', 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.5 } }, before);
 }
 $('#contours-btn').addEventListener('click', () => {
   demContours = !demContours;

@@ -1,5 +1,7 @@
 // הדפסה וייצוא של המפה (דף MapLibre): כותרת, מקרא, חץ צפון, קנה מידה, גודל דף, כיוון, רזולוציה וסוג קובץ.
 // המפה מצולמת ברזולוציה גבוהה (pixelRatio) מתוך אותו אזור שנראה במסגרת, והעמוד מורכב על קנבס.
+import { CRS, toGrid, fromGrid } from './geo-grid.js';
+
 const PAPER = { A5: [148, 210], A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // מ"מ (לאורך)
 const ATTR = {
   esri: 'Esri, HERE, Garmin, © OpenStreetMap contributors',
@@ -28,7 +30,13 @@ export function initPrint(ctx) {
         <label>רזולוציה<select id="pr-dpi"><option value="96">96 (מסך)</option><option value="150" selected>150</option><option value="300">300 (הדפסה)</option></select></label>
         <label>סוג קובץ<select id="pr-fmt"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="pdf">PDF</option><option value="print">הדפסה ישירה</option></select></label>
       </div>
+      <div class="pr-grid">
+        <label>קנה מידה<select id="pr-scale-n"><option value="0">לפי המסך</option>${[500, 1000, 2000, 2500, 5000, 10000, 25000, 50000].map((n) => `<option value="${n}">1:${n.toLocaleString('en')}</option>`).join('')}</select></label>
+        <label>גריד קואורדינטות<select id="pr-grid"><option value="">ללא</option><option value="itm">ישראל החדשה (ITM)</option><option value="utm">UTM 36N</option><option value="geo">גיאוגרפי (WGS84)</option></select></label>
+        <label>מרווח גריד<select id="pr-grid-i"></select></label>
+      </div>
       <div class="pr-checks">
+        <label><input type="checkbox" id="pr-logo" checked> לוגו רמת הנדיב</label>
         <label><input type="checkbox" id="pr-legend" checked> מקרא</label>
         <label><input type="checkbox" id="pr-north" checked> חץ צפון</label>
         <label><input type="checkbox" id="pr-scale" checked> קנה מידה</label>
@@ -45,7 +53,15 @@ export function initPrint(ctx) {
   busy.className = 'pr-busy'; busy.hidden = true; busy.textContent = 'מכין קובץ…';
   $('.map-area').appendChild(busy);
 
+  const fillSteps = () => {
+    const k = $('#pr-grid').value, sel = $('#pr-grid-i');
+    sel.disabled = !k;
+    sel.innerHTML = '<option value="0">אוטומטי</option>' + (k ? CRS[k].steps.map((v) => `<option value="${v}">${k === 'geo' ? v + '°' : v >= 1000 ? v / 1000 + ' ק"מ' : v + ' מ\''}</option>`).join('') : '');
+  };
+  $('#pr-grid').addEventListener('change', fillSteps); fillSteps();
+  const logoImg = new Image(); logoImg.src = 'assets/logo-ramat-hanadiv.png';
   const opts = () => ({
+    scaleN: +$('#pr-scale-n').value, grid: $('#pr-grid').value, gridStep: +$('#pr-grid-i').value, logo: $('#pr-logo').checked,
     title: $('#pr-title').value.trim(), sub: $('#pr-sub').value.trim(), paper: $('#pr-paper').value, land: $('#pr-orient').value === 'l',
     dpi: +$('#pr-dpi').value, fmt: $('#pr-fmt').value, legend: $('#pr-legend').checked, north: $('#pr-north').checked, scale: $('#pr-scale').checked, date: $('#pr-date').checked,
   });
@@ -53,7 +69,7 @@ export function initPrint(ctx) {
   const layout = (o) => {
     const [a, b] = PAPER[o.paper];
     const W = o.land ? b : a, H = o.land ? a : b;
-    const m = 8, top = (o.title ? 12 : 0) + (o.sub ? 6 : 0) + m, bottom = o.date ? 9 : m;
+    const m = 8, top = (o.title || o.logo ? 12 : 0) + (o.sub ? 6 : 0) + m, bottom = o.date ? 9 : m;
     return { W, H, m, mapX: m, mapY: top, mapW: W - 2 * m, mapH: H - top - bottom };
   };
   const updateFrame = () => {
@@ -72,14 +88,20 @@ export function initPrint(ctx) {
   $('#pr-cancel').addEventListener('click', close);
 
   // --- צילום המפה ברזולוציה גבוהה מהאזור שבמסגרת -------------------------------------------
-  async function captureMap(fw, fh, targetPx) {
+  async function captureMap(fw, fh, targetPx, o, L) {
     const el = $('#gl');
     const saved = { cssText: el.style.cssText, pr: window.devicePixelRatio };
     const area = $('.map-area').getBoundingClientRect();
     busy.hidden = false;
     try {
+      const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+      saved.cam = cam;
       Object.assign(el.style, { inset: 'auto', width: `${fw}px`, height: `${fh}px`, left: `${(area.width - fw) / 2}px`, top: `${(area.height - fh) / 2}px` });
       map.resize();
+      if (o.scaleN) { // קנה מידה קבוע 1:N: זום מחושב לפי רוחב המפה בדף, מבט מלמעלה
+        const groundW = (L.mapW / 1000) * o.scaleN, mpp = groundW / fw;
+        map.jumpTo({ zoom: Math.log2((40075016.686 * Math.cos(cam.center.lat * Math.PI / 180)) / (512 * mpp)), pitch: 0 });
+      }
       const pr = Math.min(targetPx / fw, 6);
       map.setPixelRatio?.(pr);
       map.triggerRepaint();
@@ -89,13 +111,41 @@ export function initPrint(ctx) {
       const src = map.getCanvas();
       c.width = src.width; c.height = src.height;
       c.getContext('2d').drawImage(src, 0, 0);
+      c.view = { zoom: map.getZoom(), pitch: map.getPitch(), lat: map.getCenter().lat, bearing: map.getBearing() };
+      if (o.grid) c.grid = buildGrid(o.grid, o.gridStep, fw, fh);
       return c;
     } finally {
       el.style.cssText = saved.cssText;
       map.setPixelRatio?.(saved.pr);
+      if (saved.cam) map.jumpTo(saved.cam);
       map.resize();
       busy.hidden = true;
     }
+  }
+
+  // --- גריד קואורדינטות: קווים בפיקסלי מסך של המפה (ברגע הצילום), לפי הרשת שנבחרה ---
+  function buildGrid(key, step, fw, fh) {
+    const edge = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12; edge.push([t * fw, 0], [t * fw, fh], [0, t * fh], [fw, t * fh]); }
+    const ll = edge.map(([x, y]) => map.unproject([x, y]));
+    const geo = key === 'geo';
+    const xy = ll.map((p) => (geo ? [p.lng, p.lat] : toGrid(key, p.lng, p.lat)));
+    const minX = Math.min(...xy.map((p) => p[0])), maxX = Math.max(...xy.map((p) => p[0]));
+    const minY = Math.min(...xy.map((p) => p[1])), maxY = Math.max(...xy.map((p) => p[1]));
+    const auto = (span) => CRS[key].steps.find((v) => span / v <= 7) || CRS[key].steps.at(-1);
+    const st = step || auto(Math.max(maxX - minX, maxY - minY));
+    const proj = (x, y) => { const [lo, la] = geo ? [x, y] : fromGrid(key, x, y); const p = map.project([lo, la]); return [p.x, p.y]; };
+    const lines = [];
+    const N = 16;
+    for (let x = Math.ceil(minX / st) * st; x <= maxX; x += st) {
+      const pts = Array.from({ length: N + 1 }, (_, i) => proj(x, minY - (maxY - minY) * 0.1 + ((maxY - minY) * 1.2 * i) / N));
+      lines.push({ kind: 'v', val: x, pts });
+    }
+    for (let y = Math.ceil(minY / st) * st; y <= maxY; y += st) {
+      const pts = Array.from({ length: N + 1 }, (_, i) => proj(minX - (maxX - minX) * 0.1 + ((maxX - minX) * 1.2 * i) / N, y));
+      lines.push({ kind: 'h', val: y, pts });
+    }
+    return { lines, geo, step: st, key };
   }
 
   // --- הרכבת העמוד ---------------------------------------------------------------------------
@@ -112,10 +162,12 @@ export function initPrint(ctx) {
     let y = L.m;
     if (o.title) { g.fillStyle = '#0a3a4c'; g.font = font(7, 700); g.textAlign = 'right'; g.fillText(o.title, X(L.W - L.m), X(y + 6.5)); y += 12; }
     if (o.sub) { g.fillStyle = '#5b6b73'; g.font = font(3.8); g.textAlign = 'right'; g.fillText(o.sub, X(L.W - L.m), X(y - 1.5)); }
+    if (o.logo && logoImg.complete && logoImg.naturalWidth) { const h = 10; g.drawImage(logoImg, X(L.m), X(L.m), X((h * logoImg.naturalWidth) / logoImg.naturalHeight), X(h)); }
     // המפה
     g.drawImage(mapCanvas, X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
     g.strokeStyle = '#2b3a40'; g.lineWidth = X(0.3); g.strokeRect(X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
     const R = L.mapX + L.mapW, B = L.mapY + L.mapH;
+    if (mapCanvas.grid) drawGrid(g, mapCanvas.grid, X, L, fw, mapCanvas.height / (mapCanvas.width / fw), font);
     // חץ צפון (מסתובב עם כיוון המפה)
     if (o.north) {
       const cx = L.mapX + 10, cy = L.mapY + 14;
@@ -127,16 +179,18 @@ export function initPrint(ctx) {
       g.fillStyle = '#0a3a4c'; g.font = font(3.2, 700); g.textAlign = 'center'; g.fillText('צפון', X(cx), X(cy + 11.5));
     }
     // קנה מידה (רק בתצוגה מלמעלה)
-    if (o.scale && map.getPitch() < 10) {
-      const lat = map.getCenter().lat * Math.PI / 180;
-      const mpp = (40075016.686 * Math.cos(lat)) / (512 * 2 ** map.getZoom()); // מטר לפיקסל מסך
+    if (o.scale && mapCanvas.view.pitch < 10) {
+      const lat = mapCanvas.view.lat * Math.PI / 180;
+      const mpp = (40075016.686 * Math.cos(lat)) / (512 * 2 ** mapCanvas.view.zoom); // מטר לפיקסל מסך
       const metersPerMm = (mpp * fw) / L.mapW;
       const target = metersPerMm * 40; // בערך 40 מ"מ
       const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
       const len = nice / metersPerMm, x0 = L.mapX + 6, y0 = B - 7;
-      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(X(x0 - 3), X(y0 - 6), X(len + 6), X(11));
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(X(x0 - 3), X(y0 - 6), X(Math.max(len, 38) + 6), X(13));
       g.fillStyle = '#14262e'; g.fillRect(X(x0), X(y0), X(len), X(1.2)); g.fillRect(X(x0), X(y0 - 2), X(0.4), X(3.2)); g.fillRect(X(x0 + len - 0.4), X(y0 - 2), X(0.4), X(3.2));
       g.font = font(3); g.textAlign = 'left'; g.fillText(nice >= 1000 ? `${nice / 1000} ק"מ` : `${nice} מ'`, X(x0), X(y0 - 2.8));
+      const ratio = o.scaleN || Math.round((metersPerMm * 1000) / 100) * 100 || Math.round(metersPerMm * 1000);
+      g.textAlign = 'left'; g.fillText(`קנ"מ ${o.scaleN ? '' : '≈ '}1:${ratio.toLocaleString('en')}`, X(x0), X(y0 + 4.2));
     }
     // מקרא
     if (o.legend) drawLegend(g, px, L, R, B);
@@ -149,6 +203,24 @@ export function initPrint(ctx) {
       g.textAlign = 'left'; g.fillText(`${src} · MapLibre`, X(L.m), X(L.H - 4));
     }
     return c;
+  }
+
+  function drawGrid(g, G, X, L, fw, fh, font) {
+    const sc = X(L.mapW) / fw, ox = X(L.mapX), oy = X(L.mapY);
+    g.save();
+    g.beginPath(); g.rect(ox, oy, X(L.mapW), X(L.mapH)); g.clip();
+    g.strokeStyle = 'rgba(10,30,38,.65)'; g.lineWidth = X(0.18);
+    const P = (p) => [ox + p[0] * sc, oy + p[1] * sc];
+    G.lines.forEach((ln) => { g.beginPath(); ln.pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); });
+    g.font = font(2.6, 600); g.lineJoin = 'round'; g.lineWidth = X(0.7); g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = '#0a1e26';
+    const inside = (p) => p[0] >= 0 && p[0] <= fw && p[1] >= 0 && p[1] <= fh;
+    const txt = (v) => (G.geo ? `${v.toFixed(G.step < 0.01 ? 4 : 3)}°` : String(Math.round(v)));
+    G.lines.forEach((ln) => {
+      const ins = ln.pts.filter(inside); if (!ins.length) return;
+      if (ln.kind === 'v') { const p = ins.reduce((a, b) => (b[1] > a[1] ? b : a)); const [x, y] = P(p); g.textAlign = 'center'; g.strokeText(txt(ln.val), x, y - X(1.2)); g.fillText(txt(ln.val), x, y - X(1.2)); }
+      else { const p = ins.reduce((a, b) => (b[0] < a[0] ? b : a)); const [x, y] = P(p); g.textAlign = 'left'; g.strokeText(txt(ln.val), x + X(1), y - X(0.8)); g.fillText(txt(ln.val), x + X(1), y - X(0.8)); }
+    });
+    g.restore();
   }
 
   function drawLegend(g, px, L, R, B) {
@@ -222,7 +294,8 @@ export function initPrint(ctx) {
     frame.hidden = true; dlg.hidden = true;
     try {
       const px = o.dpi / 25.4;
-      const mapC = await captureMap(f.w, f.h, L.mapW * px);
+      const mapC = await captureMap(f.w, f.h, L.mapW * px, o, L);
+      await logoImg.decode?.().catch(() => {});
       const page = compose(mapC, o, L, f.w);
       const base = 'ramat-hanadiv-map';
       if (o.fmt === 'png') download(await toBlob(page, 'image/png'), `${base}.png`);
