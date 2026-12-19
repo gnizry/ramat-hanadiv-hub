@@ -61,7 +61,8 @@ export function initMeasure(ctx) {
     pts.push([e.lngLat.lng, e.lngLat.lat]); refresh();
   });
   map.on('dblclick', (e) => { if (!kind) return; e.preventDefault(); done = true; refresh(); });
-  btn.addEventListener('click', (e) => { e.stopPropagation(); const o = menu.hidden; document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); menu.hidden = !o; });
+  btn.addEventListener('click', (e) => { e.stopPropagation(); const o = menu.hidden; if (o) document.querySelector('.map-shell')?.classList.contains('sidebar-open') && document.querySelector('#sidebar-toggle').click(); // סוגרים את רשימת השכבות כדי שהתפריט לא יוסתר
+     document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); menu.hidden = !o; });
   menu.addEventListener('click', (e) => e.stopPropagation());
   menu.addEventListener('click', (e) => {
     const m = e.target.dataset?.m; if (!m) return;
