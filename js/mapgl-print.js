@@ -69,8 +69,9 @@ export function initPrint(ctx) {
   const layout = (o) => {
     const [a, b] = PAPER[o.paper];
     const W = o.land ? b : a, H = o.land ? a : b;
-    const m = 8, top = (o.title || o.logo ? 12 : 0) + (o.sub ? 6 : 0) + m, bottom = o.date ? 9 : m;
-    return { W, H, m, mapX: m, mapY: top, mapW: W - 2 * m, mapH: H - top - bottom };
+    const m = 8, g = o.grid ? 4.5 : 0; // עם גריד: שוליים לתוויות הקואורדינטות סביב המסגרת
+    const top = (o.title || o.logo ? 12 : 0) + (o.sub ? 6 : 0) + m + (g ? 3 : 0), bottom = (o.date ? 9 : m) + (g ? 3 : 0);
+    return { W, H, m, mapX: m + g, mapY: top, mapW: W - 2 * (m + g), mapH: H - top - bottom };
   };
   const updateFrame = () => {
     if (dlg.hidden) return;
@@ -207,20 +208,42 @@ export function initPrint(ctx) {
 
   function drawGrid(g, G, X, L, fw, fh, font) {
     const sc = X(L.mapW) / fw, ox = X(L.mapX), oy = X(L.mapY);
+    const P = (p) => [ox + p[0] * sc, oy + p[1] * sc];
+    // קווי הגריד: הילה לבנה רחבה ושקופה מתחת לקו כהה, כך שהם נראים גם על רקע בהיר וגם על צילום אוויר
     g.save();
     g.beginPath(); g.rect(ox, oy, X(L.mapW), X(L.mapH)); g.clip();
-    g.strokeStyle = 'rgba(10,30,38,.65)'; g.lineWidth = X(0.18);
-    const P = (p) => [ox + p[0] * sc, oy + p[1] * sc];
-    G.lines.forEach((ln) => { g.beginPath(); ln.pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); });
-    g.font = font(2.6, 600); g.lineJoin = 'round'; g.lineWidth = X(0.7); g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = '#0a1e26';
-    const inside = (p) => p[0] >= 0 && p[0] <= fw && p[1] >= 0 && p[1] <= fh;
-    const txt = (v) => (G.geo ? `${v.toFixed(G.step < 0.01 ? 4 : 3)}°` : String(Math.round(v)));
-    G.lines.forEach((ln) => {
-      const ins = ln.pts.filter(inside); if (!ins.length) return;
-      if (ln.kind === 'v') { const p = ins.reduce((a, b) => (b[1] > a[1] ? b : a)); const [x, y] = P(p); g.textAlign = 'center'; g.strokeText(txt(ln.val), x, y - X(1.2)); g.fillText(txt(ln.val), x, y - X(1.2)); }
-      else { const p = ins.reduce((a, b) => (b[0] < a[0] ? b : a)); const [x, y] = P(p); g.textAlign = 'left'; g.strokeText(txt(ln.val), x + X(1), y - X(0.8)); g.fillText(txt(ln.val), x + X(1), y - X(0.8)); }
-    });
+    const path = (ln) => { g.beginPath(); ln.pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); };
+    g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = X(0.55); G.lines.forEach((ln) => { path(ln); g.stroke(); });
+    g.strokeStyle = 'rgba(8,28,36,.85)'; g.lineWidth = X(0.17); G.lines.forEach((ln) => { path(ln); g.stroke(); });
     g.restore();
+    // תוויות בהיקף המסגרת (מחוץ למפה): למעלה ולמטה אופקיות, בצדדים מסובבות
+    const txt = (v) => (G.geo ? `${v.toFixed(G.step < 0.01 ? 4 : 3)}°` : String(Math.round(v)));
+    g.font = font(2.4, 600); g.fillStyle = '#0a1e26'; g.textBaseline = 'middle';
+    const cross = (a, b, edge) => { // נקודת חיתוך של קטע עם קצה המסגרת
+      const [x1, y1] = a, [x2, y2] = b;
+      if (edge === 'top' && (y1 - 0) * (y2 - 0) <= 0 && y1 !== y2) return [x1 + ((x2 - x1) * (0 - y1)) / (y2 - y1), 0];
+      if (edge === 'bottom' && (y1 - fh) * (y2 - fh) <= 0 && y1 !== y2) return [x1 + ((x2 - x1) * (fh - y1)) / (y2 - y1), fh];
+      if (edge === 'left' && (x1 - 0) * (x2 - 0) <= 0 && x1 !== x2) return [0, y1 + ((y2 - y1) * (0 - x1)) / (x2 - x1)];
+      if (edge === 'right' && (x1 - fw) * (x2 - fw) <= 0 && x1 !== x2) return [fw, y1 + ((y2 - y1) * (fw - x1)) / (x2 - x1)];
+      return null;
+    };
+    G.lines.forEach((ln) => {
+      const edges = ln.kind === 'v' ? ['top', 'bottom'] : ['left', 'right'];
+      edges.forEach((edge) => {
+        let hit = null;
+        for (let i = 0; i < ln.pts.length - 1 && !hit; i++) hit = cross(ln.pts[i], ln.pts[i + 1], edge);
+        if (!hit) return;
+        const [x, y] = P(hit), t = txt(ln.val), gap = X(1.6);
+        g.save(); g.translate(x, y);
+        if (edge === 'top') { g.textAlign = 'center'; g.fillText(t, 0, -gap); }
+        else if (edge === 'bottom') { g.textAlign = 'center'; g.fillText(t, 0, gap); }
+        else if (edge === 'left') { g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText(t, 0, -gap); }
+        else { g.rotate(Math.PI / 2); g.textAlign = 'center'; g.fillText(t, 0, -gap); }
+        g.restore();
+      });
+    });
+    g.textBaseline = 'alphabetic';
   }
 
   function drawLegend(g, px, L, R, B) {
