@@ -109,11 +109,13 @@ const active = new Set(state.layers.length ? state.layers : allLayers.filter((l)
 
 // מחכה שהסגנון (לא האריחים) ייטען; isStyleLoaded() כוללת גם אריחים ולכן אינה מתאימה
 const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((r) => map.once('style.load', r)));
+// קריאה ל-ArcGIS: קודם בלי אסימון (שכבות ציבוריות לא צריכות אותו, ואסימון של ארגון אחר עלול להידחות), ורק אם הוחזרה שגיאת הרשאה חוזרים עם אסימון המשתמש
+const AUTH_ERR = [498, 499, 403, 401];
 const j = async (url) => {
-  const r = await fetch(withToken(url));
-  if (!r.ok) throw new Error(url + ' ' + r.status);
-  const d = await r.json();
-  // שגיאת שירות של ArcGIS (למשל 498/499 אסימון, או 403 אין הרשאה) מגיעה כ-200 עם error: מציגים אותה ולא מחזירים שכבה ריקה
+  const get = async (u) => { const r = await fetch(u); const d = r.ok ? await r.json() : { error: { code: r.status, message: 'HTTP ' + r.status } }; return d; };
+  let d = await get(url);
+  if (d?.error && AUTH_ERR.includes(+d.error.code) && withToken(url) !== url) d = await get(withToken(url));
+  // שגיאת שירות של ArcGIS מגיעה לפעמים כ-200 עם error: מציגים אותה ולא מחזירים שכבה ריקה
   if (d && d.error) throw new Error(`ArcGIS ${d.error.code}: ${d.error.message || ''}`);
   return d;
 };
@@ -159,7 +161,7 @@ async function loadLayer(cfg) {
     const fe = m.fullExtent;
     const bounds = fe && [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)];
     // שירות אריחים (cache): כתובות /tile/z/y/x; שירות דינמי: export
-    return { kind: 'raster', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? m.tileInfo.lods.length - 1 : undefined };
+    return { kind: 'raster', priv: item.access && item.access !== 'public', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? m.tileInfo.lods.length - 1 : undefined };
   }
   let lid = cfg.layerId;
   const m = url.match(/\/(FeatureServer|MapServer)\/(\d+)$/);
@@ -275,7 +277,7 @@ async function mount(cfg) {
 
   if (L.kind === 'raster') {
     map.addSource(sid, { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
-      tiles: [withToken(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
+      tiles: [(L.priv ? withToken : (u) => u)(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
     add({ id: `${sid}-r`, type: 'raster', paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
