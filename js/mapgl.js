@@ -430,8 +430,30 @@ map.on('click', (e) => {
   if (!hit) return;
   const key = live.find((k) => cache.get(k).ids.includes(hit.layer.id));
   const cfg = allLayers.find((l) => layerKey(l) === key);
-  new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, cache.get(key), hit.properties)).addTo(map);
+  const Lh = cache.get(key);
+  const popup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, Lh, hit.properties)).addTo(map);
+  addAttachments(popup, Lh, hit.properties);
 });
+// קבצים מצורפים לישות (attachments): תמונות כתמונות ממוזערות, שאר הקבצים כקישורים
+async function addAttachments(popup, L, props) {
+  if (!L.meta.hasAttachments) return;
+  const oidName = L.meta.objectIdField || 'OBJECTID';
+  const oid = props[oidName] ?? props.OBJECTID ?? props.FID;
+  if (oid == null) return;
+  try {
+    const r = await j(`${L.url}/${L.lid}/${oid}/attachments?f=json`);
+    const list = r.attachmentInfos || [];
+    if (!list.length || !popup.isOpen()) return;
+    const html = list.map((a) => {
+      const href = `${L.url}/${L.lid}/${oid}/attachments/${a.id}`;
+      return /^image\//.test(a.contentType || '')
+        ? `<a href="${href}" target="_blank" rel="noopener"><img class="rh-att" src="${href}" alt="${esc(a.name || '')}" loading="lazy"></a>`
+        : `<a class="rh-attf" href="${href}" target="_blank" rel="noopener">${esc(a.name || 'קובץ מצורף')}</a>`;
+    }).join('');
+    const box = document.createElement('div'); box.className = 'rh-atts'; box.innerHTML = html;
+    popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
+  } catch { /* אין הרשאה או אין קבצים */ }
+}
 map.on('mousemove', (e) => {
   const ids = [...mounted].flatMap((k) => (cache.get(k).ids || []).filter((id) => !/-(case|lbl)$/.test(id)));
   map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? 'pointer' : '';
