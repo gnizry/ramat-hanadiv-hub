@@ -399,3 +399,13 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 .sidebar__clear { margin-inline-start: auto; margin-inline-end: 8px; border: 1px solid var(--line); background: #fff; color: var(--green-800); font-weight: 600; font-size: .82rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
 .sidebar__clear:hover { background: var(--green-50); }
 .opts-dl { display: inline-block; margin-top: 8px; font-size: .85rem; font-weight: 700; color: #0e6b87; }
+/* חץ קבוצות השכבות: שברון (chevron) מעוגל וברור במקום תו טקסט */
+.cat > summary::after {
+  content: ""; flex: none; margin-inline-start: auto; width: 26px; height: 26px; border-radius: 50%;
+  background-color: var(--green-700);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 22px no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 22px no-repeat;
+  transition: transform .22s ease;
+}
+.cat > summary:hover::after { background-color: var(--green-900, #0a3a4c); }
+.cat[open] > summary::after { transform: rotate(180deg); }
