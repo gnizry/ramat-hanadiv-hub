@@ -85,7 +85,9 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
 // --- שכבות ------------------------------------------------------------------------
 const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, category: c, idxInCat: i })));
-const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -1000 + i : l.style === 'contours' ? -500 : i]));
+// גבול רמת הנדיב (אזור העניין): מודגש, והסביבה מוחשכת קלות. מצויר מתחת לשאר השכבות
+const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -1000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : i]));
 const cache = new Map();   // key -> { cfg, meta, data, ... } אחרי טעינה
 window.__rh.cache = cache;
 const mounted = window.__rh.mounted; // מפתחות של שכבות שמצוירות כרגע
@@ -210,6 +212,20 @@ async function mount(cfg) {
     add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13, filter: m(50), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['round', E]], 'text-font': FONT, 'text-size': 11, 'symbol-spacing': 400 }, paint: { 'text-color': shade(col, 0.2), 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
     return;
   }
+  if (cfg.itemId === BORDER_ID && gt === 'esriGeometryPolygon') {
+    // מסכה כהה סביב הפארק (פוליגון עולמי עם "חור" בצורת הגבול), הילה רכה וקו עבה בצבע המותג
+    const holes = [];
+    L.geojson.features.forEach((f) => {
+      const g = f.geometry; if (!g) return;
+      (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).forEach((poly) => holes.push(poly[0]));
+    });
+    const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+    map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
+    map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 } }, before); ids.push(`${sid}-mask`);
+    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.35, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 16, 16], 'line-blur': 6 } });
+    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0e7c86', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 3.5] } });
+    return;
+  }
   if (gt === 'esriGeometryPolygon') {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? 0.4 } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25), 'line-width': 1.2, 'line-opacity': 0.9 } });
@@ -247,7 +263,7 @@ function unmount(key) {
   const L = cache.get(key);
   if (!L?.ids) return;
   L.ids.forEach((id) => map.getLayer(id) && map.removeLayer(id));
-  if (map.getSource(`src-${key}`)) map.removeSource(`src-${key}`);
+  [`src-${key}`, `src-${key}-mask`].forEach((sid) => map.getSource(sid) && map.removeSource(sid));
   L.ids = null;
 }
 
@@ -304,7 +320,7 @@ function popupHtml(cfg, L, props) {
 }
 map.on('click', (e) => {
   const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids);
-  const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn)$/.test(id)));
+  const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn|mask|glow)$/.test(id)));
   const pad = 6;
   const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });
   // נקודות לפני קווים לפני שטחים, ובתוך כל סוג שכבה שמצוירת מעל קודמת (כדי שגבול הפארק לא יחסום את שאר השכבות)
