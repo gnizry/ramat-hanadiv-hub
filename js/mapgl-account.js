@@ -1,5 +1,5 @@
 // הוספת שכבות מ-ArcGIS Online: חיפוש בשכבות ציבוריות (גם לאורח), וכניסת משתמש (OAuth) לשכבות הארגון והשכבות המשותפות איתו.
-import { getSession, signIn, signOut } from './auth.js';
+import { getSession, signIn, signInPassword, signOut } from './auth.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
 const TYPES = '(type:"Feature Service" OR type:"Map Service")';
@@ -40,7 +40,8 @@ export function initAccount(ctx, site) {
     const s = sess();
     panel.innerHTML = `
       <div class="acct-head"><b>הוספת שכבות מ-ArcGIS Online</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      ${clientId ? `<div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b> <button type="button" data-out>יציאה</button>` : `אורח: מוצגות שכבות ציבוריות בלבד. <button type="button" data-in>התחברות עם משתמש רמת הנדיב</button>`}</div>` : ''}
+      <div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b> <button type="button" data-out>יציאה</button>` : `אורח: מוצגות שכבות ציבוריות בלבד. ${clientId ? '<button type="button" data-in>התחברות עם משתמש רמת הנדיב</button>' : ''}`}</div>
+      ${!s && !clientId ? `<form class="acct-login" data-login><input name="u" placeholder="שם משתמש ArcGIS Online" autocomplete="username" required style="direction:ltr"><input name="p" type="password" placeholder="סיסמה" autocomplete="current-password" required style="direction:ltr"><button type="submit" class="acct-more">כניסה</button><small>הסיסמה נשלחת ישירות ל-ArcGIS Online ואינה נשמרת באתר. אין תמיכה באימות דו-שלבי.</small></form>` : ''}
       <div class="acct-row">
         <select data-scope aria-label="היקף חיפוש"><option value="org">${s ? 'הארגון שלי (כולל לא ציבוריות)' : 'שכבות ציבוריות של רמת הנדיב'}</option><option value="all">${s ? 'כל ArcGIS Online (ציבורי ומשותף איתי)' : 'כל ArcGIS Online (ציבורי)'}</option></select>
         <input type="search" data-q placeholder="חיפוש שכבה…" aria-label="חיפוש שכבה" value="${esc(query)}">
@@ -52,6 +53,10 @@ export function initAccount(ctx, site) {
     q('.tbl-x').addEventListener('click', () => { panel.hidden = true; });
     q('[data-in]')?.addEventListener('click', async () => {
       try { await signIn(clientId); await afterSignIn(); } catch (e) { q('[data-msg]').textContent = e.message; }
+    });
+    q('[data-login]')?.addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; q('[data-msg]').textContent = 'מתחבר…';
+      try { await signInPassword(f.u.value.trim(), f.p.value); f.p.value = ''; await afterSignIn(); } catch (err) { f.p.value = ''; b.disabled = false; q('[data-msg]').textContent = err.message; }
     });
     q('[data-out]')?.addEventListener('click', () => { signOut(); afterSignOut(); });
     q('[data-scope]').addEventListener('change', (e) => { scope = e.target.value; run(true); });

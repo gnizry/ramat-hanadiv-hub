@@ -123,3 +123,5 @@
 .cmp-bar span { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .cmp-bar span::before { content: "⇄"; position: absolute; inset: 0; display: grid; place-items: center; color: #0e6b87; font-size: 18px; }
 .cmp-lbl { position: absolute; bottom: 70px; right: 90px; background: rgba(255,255,255,.92); padding: 3px 10px; border-radius: 8px; font-size: 13px; }
+
+.acct-login { display: grid; gap: 6px; } .acct-login input { font: inherit; padding: 7px 10px; border: 1px solid #cfdde2; border-radius: 10px; } .acct-login small { color: #5b6b73; font-size: 12px; }

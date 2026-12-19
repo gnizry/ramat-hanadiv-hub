@@ -46,3 +46,15 @@ export async function signIn(clientId) {
   sessionStorage.setItem(KEY, JSON.stringify(session));
   return session;
 }
+
+// כניסה ישירה בשם משתמש וסיסמה (בלי Client ID): הסיסמה נשלחת ל-ArcGIS Online בלבד ואינה נשמרת.
+// האסימון קשור לכתובת ה-IP של המשתמש. לא עובד עם חשבון שמוגדר לו אימות דו-שלבי.
+export async function signInPassword(username, password) {
+  const r = await fetch(`${PORTAL}/sharing/rest/generateToken`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ username, password, client: 'requestip', expiration: '120', f: 'json' }) });
+  const t = await r.json();
+  if (!t.token) throw new Error(t.error?.code === 400 || t.error?.message ? 'שם משתמש או סיסמה שגויים (או שהחשבון מוגדר עם אימות דו-שלבי)' : 'ההתחברות נכשלה');
+  const self = await (await fetch(`${PORTAL}/sharing/rest/community/self?f=json&token=${encodeURIComponent(t.token)}`)).json();
+  const session = { token: t.token, username: self.username || username, fullName: self.fullName, orgId: self.orgId, expires: Math.min(t.expires || Infinity, Date.now() + 7200000) - 60000 };
+  sessionStorage.setItem(KEY, JSON.stringify(session));
+  return session;
+}
