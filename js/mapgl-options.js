@@ -2,6 +2,7 @@
 // הצגת פופאפ, ותוויות לפי שדה לבחירה. ההגדרות נשמרות על השכבה ומוחלות מחדש אחרי החלפת מפת רקע.
 import { PALETTES, tint, shade, mix } from './style.js';
 import { GLYPH_NAMES } from './icons.js';
+import { showTable } from './mapgl-table.js';
 
 const NEUTRAL = '#9aa7ab';
 const FONT = ['Noto Sans Regular'];
@@ -160,7 +161,7 @@ export function buildOptions(ctx, cfg, root) {
       <div class="opts-row"><label>תווית</label><select data-lbl><option value="">ללא</option>${fopts}</select></div>
       <div class="opts-row"><label>גודל טקסט</label><input type="range" data-lsize min="9" max="20" step="1" value="${o.labelSize || 12}"></div>
       <div class="opts-row"><label><input type="checkbox" data-popup ${L.popup !== false ? 'checked' : ''}> הצג פופאפ בלחיצה</label></div>
-      <div class="opts-row"><button type="button" data-reset>איפוס</button><button type="button" data-zoom>התמקד בשכבה</button></div>
+      <div class="opts-row"><button type="button" data-reset>איפוס</button><button type="button" data-zoom>התמקד בשכבה</button><button type="button" data-table>הצג כטבלה</button></div>
       ${cfg.download === false ? '' : `<div class="opts-row"><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת הנתונים (דף ההורדות)</a></div>`}`;
     const q = (s) => box.querySelector(s);
     if (o.mode) q('[data-mode]').value = o.mode;
@@ -199,6 +200,7 @@ export function buildOptions(ctx, cfg, root) {
     q('[data-lsize]').addEventListener('input', (e) => { const L2 = need(); L2.opts.labelSize = +e.target.value; applyLabels(ctx, key); });
     q('[data-popup]').addEventListener('change', (e) => { get().popup = e.target.checked; });
     q('[data-reset]').addEventListener('click', async () => { const L2 = get(); L2.opts = {}; L2.popup = true; await applyStyle(ctx, key); applyLabels(ctx, key); build(); });
+    q('[data-table]').addEventListener('click', () => showTable(ctx, cfg, get()));
     q('[data-zoom]').addEventListener('click', () => {
       const b = new maplibregl.LngLatBounds();
       const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));

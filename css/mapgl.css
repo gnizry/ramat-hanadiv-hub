@@ -56,3 +56,15 @@
 .rh-atts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .rh-att { display: block; max-width: 100%; max-height: 180px; border-radius: 8px; object-fit: cover; }
 .rh-attf { font-size: 13px; }
+
+/* טבלת נתונים */
+.tbl-dock { position: absolute; z-index: 6; inset-inline: 84px 12px; bottom: 12px; height: 38%; background: #fff; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.28); display: flex; flex-direction: column; overflow: hidden; }
+.tbl-head { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid #e3ebee; }
+.tbl-head input { margin-inline-start: auto; padding: 6px 12px; border: 1px solid #cfdde2; border-radius: 999px; font: inherit; }
+.tbl-count { color: #5b6b73; font-size: 13px; }
+.tbl-x { border: 0; background: #eef5f6; width: 28px; height: 28px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.tbl-scroll { overflow: auto; flex: 1; }
+.tbl-dock table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tbl-dock th { position: sticky; top: 0; background: #f2f7f8; text-align: right; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.tbl-dock td { padding: 5px 10px; border-top: 1px solid #edf2f4; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbl-dock tbody tr:hover { background: #eef7f8; cursor: pointer; }
