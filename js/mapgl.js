@@ -268,7 +268,7 @@ async function mount(cfg) {
 
   if (L.kind === 'raster') {
     map.addSource(sid, { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
-      tiles: [L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`] });
+      tiles: [withToken(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
     add({ id: `${sid}-r`, type: 'raster', paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
@@ -687,7 +687,17 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
   const cfg = { title: item.title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true };
   cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
-  if (turnOn) { sidebar.setChecked(layerKey(cfg), true); sidebar.openCategory(catId); await setLayerVisible(cfg, true); }
+  if (turnOn) {
+    const key = layerKey(cfg);
+    sidebar.setChecked(key, true); sidebar.openCategory(catId); await setLayerVisible(cfg, true);
+    // קפיצה לשכבה שנוספה (היא עלולה להיות מחוץ לתצוגה הנוכחית); שכבה בלי ישויות מסומנת
+    const L = cache.get(key); if (!L) return;
+    if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
+    const b = new maplibregl.LngLatBounds();
+    const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
+    L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
+    if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
+  }
 };
 ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
   allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });
