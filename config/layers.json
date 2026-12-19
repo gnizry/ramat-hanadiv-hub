@@ -39,7 +39,8 @@
         },
         {
           "title": "עמודי סימון שבילים",
-          "itemId": "2c16168aa8194a94a9fcbda9f597458e"
+          "itemId": "2c16168aa8194a94a9fcbda9f597458e",
+          "icon": "post"
         },
         {
           "title": "שמות מקומות",
@@ -63,15 +64,18 @@
         {
           "title": "שערים בדרכי רכב",
           "itemId": "547a77ae38e7460aaa339e5440e44b1e",
-          "layerId": 49
+          "layerId": 49,
+          "icon": "gate"
         },
         {
           "title": "הידרנטים",
-          "itemId": "e7eb5d763dbc483f8b49a23025e331d2"
+          "itemId": "e7eb5d763dbc483f8b49a23025e331d2",
+          "icon": "hydrant"
         },
         {
           "title": "נקודות דיווח בפארק הטבע",
-          "itemId": "e7e5a74833ad4aa49e949b98ca9bf05e"
+          "itemId": "e7e5a74833ad4aa49e949b98ca9bf05e",
+          "icon": "pin"
         },
         {
           "title": "שבילי אופניים – שותפות",
@@ -110,7 +114,8 @@
             "6": "shed",
             "5": "sign",
             "7": "toilet"
-          }
+          },
+          "icon": "toilet"
         },
         {
           "title": "עצים בגן הקיימות",
@@ -120,7 +125,7 @@
         {
           "title": "אוסף הזיתים",
           "itemId": "c950e9fca67845fab58163e952931f06",
-          "icon": "tree"
+          "icon": "olive"
         },
         {
           "title": "גני הזיכרון – קווי מים",
@@ -129,7 +134,8 @@
         },
         {
           "title": "גני הזיכרון – מתקני מים",
-          "itemId": "75f32b9ac44f428e9804315e018bafd6"
+          "itemId": "75f32b9ac44f428e9804315e018bafd6",
+          "icon": "tap"
         },
         {
           "title": "גני הזיכרון – שבילים",
@@ -137,15 +143,18 @@
         },
         {
           "title": "עצי גני הזיכרון",
-          "itemId": "62d2e7f6cd7f486799fc728de48eb1d0"
+          "itemId": "62d2e7f6cd7f486799fc728de48eb1d0",
+          "icon": "tree"
         },
         {
           "title": "אורנים בגני הזיכרון",
-          "itemId": "f421de80ca224e8f9b8450732ba7e8d6"
+          "itemId": "f421de80ca224e8f9b8450732ba7e8d6",
+          "icon": "pine"
         },
         {
           "title": "תמונות מהגן",
-          "itemId": "54ce8e3fff404386929b7449332f1263"
+          "itemId": "54ce8e3fff404386929b7449332f1263",
+          "icon": "image"
         },
         {
           "title": "אזורי השקיה",
@@ -154,7 +163,8 @@
         {
           "title": "אוסף הזיתים – עצי אם",
           "itemId": "3759be57a4be4e06a957cbff6d3a7791",
-          "layerId": 1
+          "layerId": 1,
+          "icon": "tree"
         },
         {
           "title": "סיור חדש בפארק הטבע",
@@ -162,11 +172,13 @@
         },
         {
           "title": "סיור עצים בגני הזיכרון",
-          "itemId": "41130436e54e4ad09e1e066c88a0c0d4"
+          "itemId": "41130436e54e4ad09e1e066c88a0c0d4",
+          "icon": "leaf"
         },
         {
           "title": "סיור עצים בגני הזיכרון (אנגלית)",
-          "itemId": "c955310b069044f0bc3763f22af60f96"
+          "itemId": "c955310b069044f0bc3763f22af60f96",
+          "icon": "leaf"
         }
       ],
       "color": "#3f8f50"
@@ -180,7 +192,7 @@
         {
           "title": "אתרי טבע ונוף",
           "itemId": "0b44126297134442801948cc31a397ee",
-          "icon": "landmark"
+          "icon": "binoculars"
         },
         {
           "title": "מחצבות עתיקות ואתרי מים",
@@ -190,7 +202,7 @@
         {
           "title": "עצים ייחודיים לשימור",
           "itemId": "4e8d7ade752f4670acb6c99b6479cde4",
-          "icon": "tree"
+          "icon": "star"
         },
         {
           "title": "מיני צומח ראווה",
@@ -210,15 +222,18 @@
         },
         {
           "title": "פרחי בר",
-          "itemId": "2237eb980279492d82c1860928909df5"
+          "itemId": "2237eb980279492d82c1860928909df5",
+          "icon": "flower"
         },
         {
           "title": "ערוגות פרחי בר",
-          "itemId": "43099556bbd244c09d12693ae0de56e9"
+          "itemId": "43099556bbd244c09d12693ae0de56e9",
+          "icon": "sprout"
         },
         {
           "title": "תצפיות שום הגלגל",
-          "itemId": "c48e0c384202412a91f8e63ed968c8cd"
+          "itemId": "c48e0c384202412a91f8e63ed968c8cd",
+          "icon": "eye"
         },
         {
           "title": "חתכי ניטור שום הגלגל",
@@ -232,7 +247,8 @@
         {
           "title": "התפשטות אורן ירושלים",
           "itemId": "b2dd0d097d60465cb04230c4f0eca023",
-          "layerId": 10
+          "layerId": 10,
+          "icon": "pine"
         },
         {
           "title": "נקודות חמות לדריסת חיות בכביש 652",
@@ -267,7 +283,7 @@
           "title": "ניטור אלונים",
           "itemId": "cc2251eb963d424fbbd39fb13229cfee",
           "layerId": 0,
-          "icon": "tree",
+          "icon": "acorn",
           "colors": {
             "חי": "#2e9e47",
             "לא נמצא": "#8a959b",
@@ -277,7 +293,7 @@
         {
           "title": "סקר עופות מקננים",
           "itemId": "02f6248c65b64b16bf63a103b30716eb",
-          "icon": "eye"
+          "icon": "bird"
         },
         {
           "title": "ספירת הפרפרים הגדולה",
@@ -293,18 +309,18 @@
           "title": "ניטור פנולוגי",
           "itemId": "8afeab90e29c44c08b854022a7177e24",
           "layerId": 0,
-          "icon": "flower"
+          "icon": "leaf"
         },
         {
           "title": "ניטור דבורים",
           "itemId": "7ebf7e7b8a174ac2a2b95352cc4923f3",
           "layerId": 0,
-          "icon": "hex"
+          "icon": "bee"
         },
         {
           "title": "תצפיות לילה",
           "itemId": "5e824da6625d4d229622925d73f39015",
-          "icon": "eye"
+          "icon": "moon"
         },
         {
           "title": "דריסות בעלי חיים",
@@ -319,7 +335,7 @@
         {
           "title": "סקר עטלפים",
           "itemId": "0f566d9d53cb49a4bf915ad4edfb9771",
-          "icon": "paw"
+          "icon": "bat"
         },
         {
           "title": "חתכי ניטור עופות",
@@ -328,11 +344,13 @@
         {
           "title": "תחנת טבעת עופות",
           "itemId": "58d3d414e5ec4561bd362729c786e1e3",
-          "layerId": 13
+          "layerId": 13,
+          "icon": "ring"
         },
         {
           "title": "ניטור אלונים – עצים",
-          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e"
+          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e",
+          "icon": "tree"
         },
         {
           "title": "ניטור אלונים – חלקות",
@@ -341,26 +359,31 @@
         },
         {
           "title": "סקר צבאים וחוגלות",
-          "itemId": "0df7306b615048ad8fdca655afd26f6f"
+          "itemId": "0df7306b615048ad8fdca655afd26f6f",
+          "icon": "deer"
         },
         {
           "title": "תצפיות צבי יבשה",
           "itemId": "77689687e4164c6ab2f865246bf893e0",
-          "layerId": 5
+          "layerId": 5,
+          "icon": "tortoise"
         },
         {
           "title": "תצפיות חוזרות בחיות בר משוחררות",
-          "itemId": "d270935bbd534a6182a025035c5fbaca"
+          "itemId": "d270935bbd534a6182a025035c5fbaca",
+          "icon": "paw"
         },
         {
           "title": "מפגשים עם חיות בר ממלכודות מצלמה",
           "itemId": "2a84ca9785624c1f9b9b752b5e30f192",
-          "layerId": 3
+          "layerId": 3,
+          "icon": "star"
         },
         {
           "title": "תצפיות סקר לילה",
           "itemId": "4f5215bcd5114f1c9a108dc8c0bc18a6",
-          "layerId": 12
+          "layerId": 12,
+          "icon": "moon"
         },
         {
           "title": "חתך סקר לילה",
@@ -374,7 +397,8 @@
         },
         {
           "title": "חתכי LTER",
-          "itemId": "d97e01c5b76e4b58b65b2b94710aa581"
+          "itemId": "d97e01c5b76e4b58b65b2b94710aa581",
+          "icon": "clipboard"
         },
         {
           "title": "חלקות ברוש LTER",
@@ -382,11 +406,13 @@
         },
         {
           "title": "ניטור נמלת האש הקטנה בגן",
-          "itemId": "07385b1ab0a245ba9a6fea724aac7f28"
+          "itemId": "07385b1ab0a245ba9a6fea724aac7f28",
+          "icon": "ant"
         },
         {
           "title": "ניטור נמלת האש 2017–2021",
-          "itemId": "c79a99c5edfa448f88cba27f049d777d"
+          "itemId": "c79a99c5edfa448f88cba27f049d777d",
+          "icon": "ant"
         },
         {
           "title": "אזורי הדברת נמלת אש 2019",
@@ -394,20 +420,24 @@
         },
         {
           "title": "זריעי אלונים",
-          "itemId": "f986265ced9b437b91b32f0c9c45a5bd"
+          "itemId": "f986265ced9b437b91b32f0c9c45a5bd",
+          "icon": "sprout"
         },
         {
           "title": "נקודות דיגום דגים בנחל תנינים",
-          "itemId": "3aebb11e89514382b7b2f31b4b1c64c4"
+          "itemId": "3aebb11e89514382b7b2f31b4b1c64c4",
+          "icon": "fish"
         },
         {
           "title": "ניטור גן ילדים",
-          "itemId": "a013ff766e584c6a9c6a480fd361cd1a"
+          "itemId": "a013ff766e584c6a9c6a480fd361cd1a",
+          "icon": "house"
         },
         {
           "title": "השפעת אורנים על הקרקע",
           "itemId": "3855f21a0db24c04915f31403e7d5541",
-          "layerId": 12
+          "layerId": 12,
+          "icon": "flask"
         }
       ],
       "color": "#7b61a8"
@@ -458,7 +488,8 @@
         {
           "title": "אתרי מינים פולשים",
           "itemId": "835284bf200b47c79d2ccf614c1a73ce",
-          "layerId": 14
+          "layerId": 14,
+          "icon": "warning"
         },
         {
           "title": "מיני צומח מתפרץ",
@@ -483,7 +514,8 @@
         },
         {
           "title": "משימות צוות אחזקה",
-          "itemId": "27e10157b9aa4b1ba1b22cccd5ffbbb6"
+          "itemId": "27e10157b9aa4b1ba1b22cccd5ffbbb6",
+          "icon": "wrench"
         }
       ],
       "color": "#d08a2e"
@@ -497,12 +529,12 @@
         {
           "title": "אתרים היסטוריים וארכיאולוגיים",
           "itemId": "576662b6911542649e98cc6d50c7257b",
-          "icon": "landmark"
+          "icon": "column"
         },
         {
           "title": "סקר ארכיאולוגי",
           "itemId": "9df4e6ffd8464598b95d78b8406dc3cb",
-          "icon": "landmark"
+          "icon": "pickaxe"
         },
         {
           "title": "מפת ה-PEF (1880)",
@@ -727,15 +759,18 @@
         },
         {
           "title": "סכרים באגן",
-          "itemId": "c873fed3f18a45f88bd44e14af833fb4"
+          "itemId": "c873fed3f18a45f88bd44e14af833fb4",
+          "icon": "dam"
         },
         {
           "title": "תחנות סניקה",
-          "itemId": "770019414e8d42e1ab84412733af25d8"
+          "itemId": "770019414e8d42e1ab84412733af25d8",
+          "icon": "pump"
         },
         {
           "title": "תחנות דלק באגן",
-          "itemId": "5f62c545a3ce44899ef752c445f4575d"
+          "itemId": "5f62c545a3ce44899ef752c445f4575d",
+          "icon": "fuel"
         },
         {
           "title": "שטחים בנויים באגן",

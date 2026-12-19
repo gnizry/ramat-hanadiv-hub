@@ -233,7 +233,7 @@ async function mount(cfg) {
     const bw = cfg.lineWidth || 2.5;
     const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
     const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
-    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.85, 'line-width': ['+', width, 2] } });
+    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['+', width, 3] } });
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
   } else {
     // נקודות
@@ -249,7 +249,7 @@ async function mount(cfg) {
         for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await ensurePin(cs.uvColors[i], cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot'));
         imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await ensurePin(NEUTRAL, cfg.icon || 'dot')];
       } else imageExpr = await ensurePin(typeof cs.color === 'string' ? cs.color : base, cfg.icon || 'dot');
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, layout: { 'icon-image': imageExpr, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 16, 1] } });
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, layout: { 'icon-image': imageExpr, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 16, 1.2, 19, 1.5] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }
