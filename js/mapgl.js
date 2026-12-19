@@ -33,8 +33,8 @@ const BASEMAPS = [
   { id: 'ofm-bright', title: 'OpenStreetMap וקטורית (Bright)', style: 'https://tiles.openfreemap.org/styles/bright' },
   { id: 'ofm-positron', title: 'OpenStreetMap בהירה (Positron)', style: 'https://tiles.openfreemap.org/styles/positron' },
   // אריחי גוגל (כמו במפה לעם). שימו לב: כתובות האריחים הישירות אינן שירות רשמי של גוגל ושימוש בהן עלול לחרוג מתנאי השימוש.
-  { id: 'google', title: 'גוגל – מפה (ניסוי)', raster: 'https://mt1.google.com/vt/lyrs=m&hl=iw&x={x}&y={y}&z={z}', attr: 'Map data © Google' },
-  { id: 'google-sat', title: 'גוגל – לווין והיברידי (ניסוי)', raster: 'https://mt1.google.com/vt/lyrs=y&hl=iw&x={x}&y={y}&z={z}', attr: 'Imagery © Google' },
+  { id: 'google', title: 'גוגל – מפה', raster: 'https://mt1.google.com/vt/lyrs=m&hl=iw&x={x}&y={y}&z={z}', attr: 'Map data © Google' },
+  { id: 'google-sat', title: 'גוגל – לווין והיברידי', raster: 'https://mt1.google.com/vt/lyrs=y&hl=iw&x={x}&y={y}&z={z}', attr: 'Imagery © Google' },
   { id: 'imagery', title: 'תצלום אוויר', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
 ];
 // אריחי הווקטור של Esri מגיעים דחוסים (gzip) בלי כותרת Content-Encoding, ו-MapLibre לא פותח אותם לבד.
@@ -622,6 +622,28 @@ applyTerrain();
 active.forEach((k) => sidebar.setChecked(k, true));
 for (const k of [...active]) { const cfg = allLayers.find((l) => layerKey(l) === k); if (cfg) await setLayerVisible(cfg, true); }
 sidebar.openCategoryOf?.();
+
+// --- איפוס המפה למצב ההתחלתי: שכבות, מפת רקע, תצוגה, מצלמה וכלים ---------------------------------
+const initialActive = new Set(allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey));
+$('#reset-btn').addEventListener('click', async () => {
+  closeMenus();
+  document.querySelector('.tbl-x')?.click();
+  document.querySelector('#measure-menu [data-m=off]')?.click();
+  for (const l of allLayers) {
+    const k = layerKey(l), L = cache.get(k);
+    if (L) { L.opts = {}; L.popup = true; }
+    const want = initialActive.has(k);
+    if (active.has(k) !== want || (want && L)) { sidebar.setChecked(k, want); await setLayerVisible(l, false); if (want) await setLayerVisible(l, true); }
+  }
+  map.jumpTo({ center: site.map.center, zoom: toGl(site.map.zoom), bearing: 0 });
+  if (basemapId !== DEFAULT_BASE) { await setBasemap(DEFAULT_BASE); await new Promise((r) => setTimeout(r, 300)); await styleReady(); }
+  exag = 1.5; $('#exag-range').value = exag; $('#exag-value').textContent = `×${exag}`;
+  demContours = true; $('#contours-btn').classList.add('is-on'); $('#contours-btn').setAttribute('aria-pressed', 'true');
+  mode = defaultMode; setMode(mode);
+  map.jumpTo({ center: site.map.center, zoom: toGl(site.map.zoom), bearing: 0 });
+  document.querySelectorAll('.maplibregl-popup').forEach((e) => e.remove());
+  saveHash();
+});
 
 // --- חיפוש מקום: לפי שכבת "שמות מקומות" (נטענת בפעם הראשונה שמקלידים) -------------------------------
 const PLACES = allLayers.find((l) => l.itemId === '5202092f95ba4466ac26e88a54dd196c');
