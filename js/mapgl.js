@@ -94,7 +94,7 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, category: c, idxInCat: i })));
 // גבול רמת הנדיב (אזור העניין): מודגש, והסביבה מוחשכת קלות. מצויר מתחת לשאר השכבות
 const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
-const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : i]));
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : l.top ? 5000 + i : i]));
 // סדר ציור: שטחים הכי למטה, מעליהם קווים ומעליהם נקודות (בתוך כל סוג לפי הסדר ברשימה). תצלומי אוויר, גבול וקווי גובה תמיד למטה.
 const TIER = { esriGeometryPolygon: 0, esriGeometryPolyline: 1, esriGeometryPoint: 2, esriGeometryMultipoint: 2 };
 const rank = (k) => { const b = order.get(k); return b < 0 ? b : (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
@@ -339,6 +339,8 @@ async function mount(cfg) {
     const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
     if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5 + 3, 16, bw * 1.1 + 3, 19, bw * 1.8 + 3] } });
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
+    // שם הקו (למשל שביל מסומן) לאורך הקו; שדה השם נקבע ב-config (lineLabels)
+    if (cfg.lineLabels) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 12.5), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['coalesce', ['get', cfg.lineLabels], '']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10.5, 17, 13], 'symbol-spacing': 380, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.02, 'text-max-angle': 35 }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 } });
   } else {
     // נקודות
     if (dense) {
