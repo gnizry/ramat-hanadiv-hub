@@ -297,6 +297,16 @@ async function mount(cfg) {
     add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13, filter: m(50), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['round', E]], 'text-font': FONT, 'text-size': 11, 'symbol-spacing': 400 }, paint: { 'text-color': onImg ? '#fff4d9' : shade(col, 0.2), 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
     return;
   }
+  if (cfg.style === 'places' && gt === 'esriGeometryPoint') {
+    // שמות מקומות: טקסט בלבד, מופיע לפי גודל התווית והזום (הגדולים קודם), בלי חפיפות; צבע והילה לפי הרקע
+    const tiers = { 'הכי ענק': [10, 17], 'ענק': [11, 15.5], 'גדול': [12, 14], 'בינוני': [13.5, 12.5], 'נחל': [13, 12], 'קטן': [15, 11] };
+    const T = (i) => ['match', ['get', 'LabelSize'], ...Object.entries(tiers).flatMap(([k, v]) => [k, v[i]]), tiers['קטן'][i]];
+    const prio = ['match', ['get', 'LabelSize'], 'הכי ענק', 0, 'ענק', 1, 'גדול', 2, 'בינוני', 3, 'נחל', 3, 4];
+    add({ id: `${sid}-lbl`, type: 'symbol', filter: ['all', ['has', 'LabelHeb'], ['!=', ['to-string', ['get', 'LabelHeb']], ''], ['>=', ['zoom'], T(0)]],
+      layout: { 'text-field': ['to-string', ['get', 'LabelHeb']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, ['*', T(1), 0.8], 17, ['*', T(1), 1.15]], 'text-max-width': 7, 'text-padding': 8, 'text-letter-spacing': 0.03, 'symbol-sort-key': prio, 'text-optional': true },
+      paint: placePaint(onImagery()) });
+    return;
+  }
   if (cfg.itemId === BORDER_ID && gt === 'esriGeometryPolygon') {
     // מסכה כהה סביב הפארק (פוליגון עולמי עם "חור" בצורת הגבול), הילה רכה וקו עבה בצבע המותג
     const holes = [];
@@ -467,7 +477,14 @@ demSource.setupMaplibre(maplibregl);
 const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [20, 100], 13: [10, 50], 14: [5, 25], 15: [2, 10] };
 // רקע של תצלום אוויר, או שכבת צילום אוויר דולקת: קווי הגובה בצבע בהיר
 const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
+// צבע תוויות שמות המקומות: בהיר עם הילה כהה על תצלום אוויר, כהה עם הילה בהירה על רקע בהיר
+const placePaint = (img) => ({ 'text-color': img ? '#fff8e6' : '#2b2118', 'text-halo-color': img ? 'rgba(10,18,22,.85)' : 'rgba(255,255,255,.95)', 'text-halo-width': 1.7, 'text-halo-blur': 0.4 });
+function restylePlaces() {
+  const p = placePaint(onImagery());
+  mounted.forEach((k) => { const L = cache.get(k); if (L?.cfg?.style !== 'places') return; L.ids.forEach((id) => { if (map.getLayer(id)) Object.entries(p).forEach(([a, v]) => map.setPaintProperty(id, a, v)); }); });
+}
 function applyDemContours() {
+  restylePlaces();
   ['dc-shadow', 'dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
   if (map.getSource('dc')) map.removeSource('dc');
   if (!demContours) return;

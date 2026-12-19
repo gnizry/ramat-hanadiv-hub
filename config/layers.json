@@ -45,7 +45,8 @@
         {
           "title": "שמות מקומות",
           "itemId": "5202092f95ba4466ac26e88a54dd196c",
-          "style": "keep"
+          "style": "places",
+          "visible": true
         },
         {
           "title": "גבול רמת הנדיב",
