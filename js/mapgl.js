@@ -25,6 +25,10 @@ const BASEMAPS = [
   { id: 'outdoor', title: 'שטח (Outdoor, עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/c021f70d5e1544acacb92ce1fcfa0274/resources/styles/root.json' },
   { id: 'nav', title: 'ניווט (עברית)', style: 'https://cdn.arcgis.com/sharing/rest/content/items/968e22d811fe4aa98518e51be8218f4f/resources/styles/root.json' },
   { id: 'community', title: 'קהילה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/8511ee24621c44ac9f4f33cd589bcdb3/resources/styles/root.json' },
+  // OpenFreeMap: מפת וקטורית חופשית מבוססת OpenStreetMap, בלי מפתח (זו מפת הרקע הווקטורית שבה משתמשת "מפה לעם")
+  { id: 'ofm-liberty', title: 'OpenStreetMap וקטורית (Liberty)', style: 'https://tiles.openfreemap.org/styles/liberty' },
+  { id: 'ofm-bright', title: 'OpenStreetMap וקטורית (Bright)', style: 'https://tiles.openfreemap.org/styles/bright' },
+  { id: 'ofm-positron', title: 'OpenStreetMap בהירה (Positron)', style: 'https://tiles.openfreemap.org/styles/positron' },
   // אריחי גוגל (כמו במפה לעם). שימו לב: כתובות האריחים הישירות אינן שירות רשמי של גוגל ושימוש בהן עלול לחרוג מתנאי השימוש.
   { id: 'google', title: 'גוגל – מפה (ניסוי)', raster: 'https://mt1.google.com/vt/lyrs=m&hl=iw&x={x}&y={y}&z={z}', attr: 'Map data © Google' },
   { id: 'google-sat', title: 'גוגל – לווין והיברידי (ניסוי)', raster: 'https://mt1.google.com/vt/lyrs=y&hl=iw&x={x}&y={y}&z={z}', attr: 'Imagery © Google' },
@@ -301,7 +305,10 @@ map.on('click', (e) => {
   const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn)$/.test(id)));
   const pad = 6;
   const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });
-  const hit = hits.find((h) => !h.properties?.cluster);
+  // נקודות לפני קווים לפני שטחים, ובתוך כל סוג שכבה שמצוירת מעל קודמת (כדי שגבול הפארק לא יחסום את שאר השכבות)
+  const rank = (h) => ({ Point: 0, MultiPoint: 0, LineString: 1, MultiLineString: 1 }[h.geometry.type] ?? 2) * 10000 - (order.get(layerOf(h.layer.id)) ?? 0);
+  const layerOf = (lid) => [...mounted].find((k) => cache.get(k).ids?.includes(lid));
+  const hit = hits.filter((h) => !h.properties?.cluster).sort((a, b) => rank(a) - rank(b))[0];
   if (hits[0]?.properties?.cluster) { map.easeTo({ center: hits[0].geometry.coordinates, zoom: map.getZoom() + 2 }); return; }
   if (!hit) return;
   const key = live.find((k) => cache.get(k).ids.includes(hit.layer.id));
