@@ -97,7 +97,7 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, category: c, idxInCat: i })));
 // גבול רמת הנדיב (אזור העניין): מודגש, והסביבה מוחשכת קלות. מצויר מתחת לשאר השכבות
 const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
-const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : l.top ? 5000 + i : i]));
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : l.style === 'places' ? 100000 : l.top ? 5000 + i : i]));
 // סדר ציור: שטחים הכי למטה, מעליהם קווים ומעליהם נקודות (בתוך כל סוג לפי הסדר ברשימה). תצלומי אוויר, גבול וקווי גובה תמיד למטה.
 const TIER = { esriGeometryPolygon: 0, esriGeometryPolyline: 1, esriGeometryPoint: 2, esriGeometryMultipoint: 2 };
 const rank = (k) => { const b = order.get(k); return b < 0 ? b : (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
