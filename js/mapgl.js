@@ -693,8 +693,10 @@ ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
   allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });
   USER_CATS[c].layers.length = 0; sidebar.removeCategory(c);
 });
-ctx.loadLayer = loadLayer; ctx.saveHash = saveHash;
+ctx.loadLayer = loadLayer;
+ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLACES).catch(() => null); return (await placesP)?.geojson.features || []; }; ctx.saveHash = saveHash;
 initAccount(ctx, site);
 initTools(ctx);
 initMeasure(ctx);
 initPrint(ctx);
+$('.toolbar').appendChild($('#reset-btn')); // איפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

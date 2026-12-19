@@ -60,8 +60,23 @@ export async function showProfile(ctx, pts) {
   const y = (h) => T + (1 - (h - lo) / (hi - lo)) * (H - T - B);
   const path = hs.map((h, i) => `${i ? 'L' : 'M'}${x(S[i].d).toFixed(1)},${y(h).toFixed(1)}`).join('');
   const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
-  body.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="prof-svg" direction="ltr">
-    ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3ebee"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5b6b73">${Math.round(t)}</text>`).join('')}
+  // שמות מקומות קרובים לקו (עד 250 מ'), לזיהוי קל של המקום על החתך: חיפוש הנקודה הקרובה ביותר על הקו
+  let marks = [];
+  try {
+    const pl = await ctx.getPlaces?.();
+    const PR = { 'הכי ענק': 0, 'ענק': 1, 'גדול': 2, 'בינוני': 3, 'נחל': 3 };
+    (pl || []).forEach((f) => {
+      const c = f.geometry?.coordinates; const nm = f.properties?.LabelHeb; if (!c || !nm) return;
+      let best = 1e9, bi = 0; S.forEach((o, i) => { const dd = dist(o.p, c); if (dd < best) { best = dd; bi = i; } });
+      if (best <= 250) marks.push({ nm, i: bi, d: S[bi].d, pr: PR[f.properties.LabelSize] ?? 4, dist: best });
+    });
+    marks.sort((a, b) => a.pr - b.pr || a.dist - b.dist);
+    const rows = [[], []]; const keep = [];
+    marks.forEach((m) => { const row = rows.findIndex((r) => r.every((x) => Math.abs(x - m.d) > total * 0.13)); if (row >= 0) { rows[row].push(m.d); m.row = row; keep.push(m); } });
+    marks = keep;
+  } catch { marks = []; }
+  body.innerHTML = `<div class="prof-places">${marks.map((m) => `<span style="left:${(L + (total ? m.d / total : 0) * (W - L - R)) / W * 100}%;top:${m.row * 16}px" title="${Math.round(m.dist)} מ' מהקו">${m.nm}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="prof-svg" direction="ltr">
+    ${marks.map((m) => `<line x1="${x(m.d)}" x2="${x(m.d)}" y1="${T}" y2="${H - B}" stroke="#8aa3ad" stroke-dasharray="2 3"/>`).join('')}${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3ebee"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5b6b73">${Math.round(t)}</text>`).join('')}
     <path d="${path}L${x(total)},${H - B}L${L},${H - B}Z" fill="#0e6b87" fill-opacity=".18"/><path d="${path}" fill="none" stroke="#0e6b87" stroke-width="2"/>
     <line class="prof-cur" y1="${T}" y2="${H - B}" stroke="#e8590c" stroke-width="1.5" visibility="hidden"/>
     <text x="${L}" y="${H - 8}" font-size="11" fill="#5b6b73">0</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="11" fill="#5b6b73">${total >= 1000 ? (total / 1000).toFixed(1) + ' ק"מ' : Math.round(total) + " מ'"}</text></svg><div class="prof-tip" hidden></div>`;

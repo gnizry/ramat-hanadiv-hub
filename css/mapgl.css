@@ -125,3 +125,6 @@
 .cmp-lbl { position: absolute; bottom: 70px; right: 90px; background: rgba(255,255,255,.92); padding: 3px 10px; border-radius: 8px; font-size: 13px; }
 
 .acct-login { display: grid; gap: 6px; } .acct-login input { font: inherit; padding: 7px 10px; border: 1px solid #cfdde2; border-radius: 10px; } .acct-login small { color: #5b6b73; font-size: 12px; }
+
+.prof-places { position: relative; height: 34px; direction: ltr; }
+.prof-places span { position: absolute; transform: translateX(-50%); font-size: 12px; background: rgba(255,255,255,.9); padding: 0 5px; border-radius: 6px; white-space: nowrap; color: #1c2b33; font-weight: 600; }

@@ -52,7 +52,11 @@ export function initMeasure(ctx) {
     box.hidden = !kind;
     if (!kind) return;
     const L = length(pts);
-    if (kind === 'profile') { box.innerHTML = `<b>חתך גובה</b><small>${done ? 'החתך מוצג למטה' : n > 1 ? 'לחיצה כפולה מסיימת ומציגה את החתך' : 'לחיצות מוסיפות נקודות לאורך הקו'}</small>`; return; }
+    if (kind === 'profile') {
+      box.innerHTML = `<b>חתך גובה</b><small>${done ? 'החתך מוצג למטה' : n > 1 ? 'לחיצה כפולה או הכפתור מציגים את החתך' : 'לחיצות מוסיפות נקודות לאורך הקו'}</small>${!done && n > 1 ? '<button type="button" class="acct-more" data-show>הצג חתך</button>' : ''}`;
+      box.querySelector('[data-show]')?.addEventListener('click', () => { done = true; refresh(); showProfile(ctx, pts); });
+      return;
+    }
     box.innerHTML = kind === 'area'
       ? `<b>מדידת שטח</b><div>שטח: ${n > 2 ? fmtArea(area(pts)) : '—'}</div><div>היקף: ${n > 1 ? fmtLen(L + (n > 2 ? dist(pts[n - 1], pts[0]) : 0)) : '—'}</div>`
       : `<b>מדידת מרחק</b><div>אורך: ${n > 1 ? fmtLen(L) : '—'}</div>`;
