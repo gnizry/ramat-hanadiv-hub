@@ -1,7 +1,7 @@
 // כותרת ותחתית משותפות לכל הדפים. כדי להוסיף דף לתפריט, מוסיפים שורה ל-PAGES.
 const PAGES = [
   { id: 'home', label: 'דף הבית', href: 'index.html' },
-  { id: 'map', label: 'המפה', href: 'map.html' },
+  { id: 'map', label: 'אטלס<span class="nav-long"> רמת הנדיב</span>', href: 'map.html' },
   { id: 'apps', label: 'אפליקציות', href: 'apps.html' },
   { id: 'data', label: 'נתונים', href: 'data.html' },
   { id: 'about', label: 'אודות', href: 'about.html' },

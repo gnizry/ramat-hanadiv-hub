@@ -415,3 +415,5 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 .brand__name { padding-inline-start: 12px; border-inline-start: 2px solid #cfdde2; color: var(--green-800); font-size: .95rem; }
 @media (max-width: 900px) { .brand__name { display: none; } }
 @media (max-width: 560px) { .brand__logo { height: 28px; } }
+
+@media (max-width: 760px) { .nav-long { display: none; } }
