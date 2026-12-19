@@ -1,0 +1,449 @@
+// דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
+// הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
+// ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { loadConfig, layerKey } from './config.js';
+import { renderLayout } from './layout.js';
+import { buildSidebar } from './sidebar.js';
+import { readHash, writeHash } from './urlstate.js';
+import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
+import { pinSymbol } from './icons.js';
+
+const { site, categories } = await loadConfig();
+renderLayout('map', site, { footer: false });
+const $ = (s) => document.querySelector(s);
+const PORTAL = 'https://www.arcgis.com/sharing/rest/content/items';
+const NEUTRAL = '#9aa7ab';
+const FONT = ['Noto Sans Regular'];
+const FONT_B = ['Noto Sans Bold'];
+const GLYPHS = 'https://basemaps.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer/resources/fonts/{fontstack}/{range}.pbf';
+const DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 15, encoding: 'terrarium', attribution: 'Terrain: Mapzen / AWS' };
+// זום של Esri (אריחי 256) = זום MapLibre (אריחי 512) + 1; הקישורים נשארים תואמים לדף המפה הרגיל
+const toGl = (z) => z - 1, toEsri = (z) => z + 1;
+
+// --- מפות רקע: סגנונות וקטוריים של Esri בעברית (פריטי הארגון), ותצלום אוויר ----------------
+const BASEMAPS = [
+  { id: 'outdoor', title: 'שטח (Outdoor, עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/c021f70d5e1544acacb92ce1fcfa0274/resources/styles/root.json' },
+  { id: 'nav', title: 'ניווט (עברית)', style: 'https://cdn.arcgis.com/sharing/rest/content/items/968e22d811fe4aa98518e51be8218f4f/resources/styles/root.json' },
+  { id: 'community', title: 'קהילה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/8511ee24621c44ac9f4f33cd589bcdb3/resources/styles/root.json' },
+  // אריחי גוגל (כמו במפה לעם). שימו לב: כתובות האריחים הישירות אינן שירות רשמי של גוגל ושימוש בהן עלול לחרוג מתנאי השימוש.
+  { id: 'google', title: 'גוגל – מפה (ניסוי)', raster: 'https://mt1.google.com/vt/lyrs=m&hl=iw&x={x}&y={y}&z={z}', attr: 'Map data © Google' },
+  { id: 'google-sat', title: 'גוגל – לווין והיברידי (ניסוי)', raster: 'https://mt1.google.com/vt/lyrs=y&hl=iw&x={x}&y={y}&z={z}', attr: 'Imagery © Google' },
+  { id: 'imagery', title: 'תצלום אוויר', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
+];
+// אריחי הווקטור של Esri מגיעים דחוסים (gzip) בלי כותרת Content-Encoding, ו-MapLibre לא פותח אותם לבד.
+// פרוטוקול "esrigz://" מוריד ומפענח את האריח בדפדפן.
+maplibregl.addProtocol('esrigz', async (params, abort) => {
+  const res = await fetch(params.url.replace(/^esrigz:\/\//, ''), { signal: abort?.signal });
+  if (!res.ok) throw new Error(`tile ${res.status}`);
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    const out = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    return { data: out };
+  }
+  return { data: buf.buffer };
+});
+const styleCache = new Map();
+async function basemapStyle(b) {
+  if (b.raster) {
+    return { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
+  }
+  if (!styleCache.has(b.id)) {
+    const s = await (await fetch(b.style)).json();
+    // המקורות של Esri מכילים גם url של שירות (לא TileJSON); משאירים רק את tiles
+    Object.values(s.sources).forEach((src) => { if (src.tiles) { delete src.url; if (src.type === 'vector') src.tiles = src.tiles.map((t) => 'esrigz://' + t); } });
+    styleCache.set(b.id, s);
+  }
+  return structuredClone(styleCache.get(b.id));
+}
+
+// --- מצב התחלתי מהכתובת --------------------------------------------------------------
+const state = readHash();
+const defaultMode = site.map.defaultMode || '2d';
+let mode = state.mode || defaultMode;
+let exag = 2;
+let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? state.basemap : 'outdoor';
+const map = new maplibregl.Map({
+  container: 'gl',
+  style: await basemapStyle(BASEMAPS.find((b) => b.id === basemapId)),
+  center: state.center || site.map.center,
+  zoom: toGl(state.zoom ?? site.map.zoom),
+  pitch: mode === '3d' ? 45 : 0,
+  maxPitch: 75,
+  attributionControl: { compact: true },
+});
+window.__rh = { map, mounted: new Set() };
+map.on('error', (e) => { if (!e.tile) console.warn('map error', e.error?.message); }); // שגיאות של אריחים ריקים מתעלמים
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), 'bottom-left');
+map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+
+// --- שכבות ------------------------------------------------------------------------
+const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, category: c, idxInCat: i })));
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -1000 + i : l.style === 'contours' ? -500 : i]));
+const cache = new Map();   // key -> { cfg, meta, data, ... } אחרי טעינה
+window.__rh.cache = cache;
+const mounted = window.__rh.mounted; // מפתחות של שכבות שמצוירות כרגע
+const active = new Set(state.layers.length ? state.layers : allLayers.filter((l) => l.alwaysOn || l.visible).map(layerKey));
+if (state.layers.length) allLayers.filter((l) => l.alwaysOn).forEach((l) => active.add(layerKey(l)));
+
+// מחכה שהסגנון (לא האריחים) ייטען; isStyleLoaded() כוללת גם אריחים ולכן אינה מתאימה
+const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((r) => map.once('style.load', r)));
+const j = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
+const scaleToZoom = (s) => Math.log2(559082264.028 / s) - 1; // קנה מידה -> זום MapLibre
+
+// טוען פריט + נתונים. מחזיר { kind:'feature'|'raster', ... }
+async function loadLayer(cfg) {
+  if (cfg.webMapId) throw new Error('שכבה ממפת רשת: עדיין לא נתמכת בדף הניסוי');
+  const item = await j(`${PORTAL}/${cfg.itemId}?f=json`);
+  let url = item.url.replace(/\/$/, '');
+  if (item.type === 'Map Service') return { kind: 'raster', url };
+  let lid = cfg.layerId;
+  const m = url.match(/\/(FeatureServer|MapServer)\/(\d+)$/);
+  if (m) { lid = +m[2]; url = url.replace(/\/\d+$/, ''); }
+  if (lid == null) lid = (await j(`${url}?f=json`)).layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
+  const meta = await j(`${url}/${lid}?f=json`);
+  // שליפה בדפים (עד 2000 ישויות בכל בקשה)
+  const features = [];
+  for (let off = 0; off < 200000; off += 2000) {
+    // קווי גובה (50 ס"מ, כבדים מאוד): רק כל 5 מטר, בפישוט קל של הגאומטריה
+    const where = cfg.style === 'contours' ? 'Elevation - 5 * FLOOR(Elevation / 5) = 0' : '1=1';
+    const q = new URLSearchParams({ where, outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
+    const g = await j(`${url}/${lid}/query?${q}`);
+    features.push(...(g.features || []));
+    if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
+    if (!g.features?.length) break;
+  }
+  return { kind: 'feature', url, lid, meta, geojson: { type: 'FeatureCollection', features } };
+}
+
+// --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------
+function colorSpec(L, cfg, base, n) {
+  const r = L.meta.drawingInfo?.renderer;
+  const dense = n > 1500;
+  if (r?.type === 'uniqueValue' && r.field1 && r.uniqueValueInfos?.length && !(dense && r.uniqueValueInfos.length > 12)) {
+    const f = r.field1;
+    const args = [];
+    r.uniqueValueInfos.forEach((u, i) => args.push(String(u.value), cfg.colors?.[u.value] || PALETTE[i % PALETTE.length]));
+    return { color: ['match', ['to-string', ['get', f]], ...args, NEUTRAL], field: f, uv: r.uniqueValueInfos.map((u) => String(u.value)), uvColors: args.filter((_, i) => i % 2) };
+  }
+  if (r?.type === 'classBreaks' && r.field && r.classBreakInfos?.length && !dense) {
+    const infos = r.classBreakInfos, k = infos.length;
+    const col = (i) => mix(tint(base, 0.7), shade(base, 0.25), k < 2 ? 1 : i / (k - 1));
+    const expr = ['step', ['to-number', ['get', r.field], 0], col(0)];
+    for (let i = 1; i < k; i++) expr.push(infos[i - 1].classMaxValue, col(i));
+    return { color: expr };
+  }
+  return { color: base };
+}
+
+// תמונת סיכה (עיגול לבן + אייקון צבעוני) כתמונת מפה
+async function ensurePin(color, glyph) {
+  const id = `pin|${color}|${glyph}`;
+  if (map.hasImage(id)) return id;
+  const sym = pinSymbol(color, glyph, 28);
+  const img = new Image(28, 28);
+  img.src = sym.url;
+  await img.decode();
+  const c = document.createElement('canvas'); c.width = c.height = 56;
+  c.getContext('2d').drawImage(img, 0, 0, 56, 56);
+  map.addImage(id, c.getContext('2d').getImageData(0, 0, 56, 56), { pixelRatio: 2 });
+  return id;
+}
+
+const bboxZ = (z) => z; // placeholder לקריאות עתידיות
+const beforeIdFor = (key) => {
+  // שכבות בעלות סדר גבוה יותר מצוירות מעל; מחפשים את הנמוכה שבהן שכבר מוצגת
+  const my = order.get(key);
+  let best = null;
+  mounted.forEach((k) => { if (k !== key && order.get(k) > my && (!best || order.get(k) < order.get(best))) best = k; });
+  return best ? cache.get(best).ids[0] : undefined;
+};
+
+// בונה את שכבות MapLibre של שכבת ArcGIS אחת ומוסיף אותן למפה
+async function mount(cfg) {
+  const key = layerKey(cfg);
+  const L = cache.get(key);
+  const sid = `src-${key}`;
+  const before = beforeIdFor(key);
+  const ids = [];
+  const add = (spec) => { map.addLayer({ ...spec, source: sid }, before); ids.push(spec.id); };
+  L.ids = ids;
+  const cat = cfg.category;
+  const base = cfg.color || (cat.color ? variant(cat.color, cfg.idxInCat) : '#0e6b87');
+  const minzoom = cfg.minScale ? Math.max(0, scaleToZoom(cfg.minScale)) : undefined;
+  const maxzoom = cfg.maxScale ? scaleToZoom(cfg.maxScale) : undefined;
+  const zr = { ...(minzoom != null ? { minzoom } : {}), ...(maxzoom != null ? { maxzoom } : {}) };
+
+  if (L.kind === 'raster') {
+    map.addSource(sid, { type: 'raster', tiles: [`${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`], tileSize: 256 });
+    add({ id: `${sid}-r`, type: 'raster', paint: { 'raster-opacity': L.opacity ?? 1 } });
+    return;
+  }
+  const gt = L.meta.geometryType;
+  const n = L.geojson.features.length;
+  const dense = gt === 'esriGeometryPoint' && n > 1500;
+  const cs = colorSpec(L, cfg, base, n);
+  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
+
+  if (cfg.style === 'contours') {
+    // קווי גובה: עובי לפי דרגה (100/50/10/5/שאר), רמות פירוט לפי זום, מספרי גובה על הקו
+    const E = ['to-number', ['get', 'Elevation'], 0];
+    const m = (d) => ['==', ['%', E, d], 0];
+    const w = ['case', m(100), 1.7, m(50), 1.25, m(10), 0.85, 0.45];
+    const col = cfg.color || '#8d5a35';
+    const lv = [
+      ['c50', m(50), undefined, undefined],
+      ['c10', ['all', m(10), ['!', m(50)]], 12.5],
+      ['c5', ['all', m(5), ['!', m(10)]], 14.5],
+    ];
+    lv.forEach(([nm, filter, mz]) => {
+      // קו בהיר רחב מתחת, כדי שיראו גם על תצלום אוויר
+      add({ id: `${sid}-${nm}-case`, type: 'line', filter, ...(mz ? { minzoom: mz } : {}), layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.35, 'line-width': ['+', w, 1.6] } });
+      add({ id: `${sid}-${nm}`, type: 'line', filter, ...(mz ? { minzoom: mz } : {}), layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': w } });
+    });
+    add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13, filter: m(50), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['round', E]], 'text-font': FONT, 'text-size': 11, 'symbol-spacing': 400 }, paint: { 'text-color': shade(col, 0.2), 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
+    return;
+  }
+  if (gt === 'esriGeometryPolygon') {
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? 0.4 } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25), 'line-width': 1.2, 'line-opacity': 0.9 } });
+  } else if (gt === 'esriGeometryPolyline') {
+    const bw = cfg.lineWidth || 2.5;
+    const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
+    const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
+    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.85, 'line-width': ['+', width, 2] } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
+  } else {
+    // נקודות
+    if (dense) {
+      add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': shade(base, 0.15), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 100, 16, 1000, 21, 10000, 27] } });
+      add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      add({ id: `${sid}-pt`, type: 'circle', ...zr, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
+    } else if (cfg.icon || cfg.icons) {
+      // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
+      let imageExpr;
+      if (cs.uv) {
+        const args = [];
+        for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await ensurePin(cs.uvColors[i], cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot'));
+        imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await ensurePin(NEUTRAL, cfg.icon || 'dot')];
+      } else imageExpr = await ensurePin(typeof cs.color === 'string' ? cs.color : base, cfg.icon || 'dot');
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, layout: { 'icon-image': imageExpr, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 16, 1] } });
+    } else {
+      add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    }
+  }
+  // תוויות: רק כשהוגדר ב-config (labels) ויש שדה שם
+  const nf = nameField(L.meta);
+  if (cfg.labels && nf) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, layout: { 'text-field': ['get', nf.name], 'text-font': FONT, 'text-size': 12, 'text-offset': gt === 'esriGeometryPoint' ? [0, 1.2] : [0, 0], 'text-anchor': gt === 'esriGeometryPoint' ? 'top' : 'center' }, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
+}
+
+function unmount(key) {
+  const L = cache.get(key);
+  if (!L?.ids) return;
+  L.ids.forEach((id) => map.getLayer(id) && map.removeLayer(id));
+  if (map.getSource(`src-${key}`)) map.removeSource(`src-${key}`);
+  L.ids = null;
+}
+
+function nameField(meta) {
+  const fields = meta.fields || [];
+  return fields.find((f) => f.name === meta.displayField) || fields.find((f) => f.type === 'esriFieldTypeString' && /name|title|label|שם|heb/i.test(f.name + f.alias)) || fields.find((f) => f.type === 'esriFieldTypeString');
+}
+
+async function setLayerVisible(cfg, on) {
+  const key = layerKey(cfg);
+  if (on) {
+    active.add(key);
+    // שכבות רקע (קטגוריית צילומי אוויר) הן בלעדיות
+    if (cfg.category.id === 'imagery') allLayers.filter((l) => l.category.id === 'imagery' && layerKey(l) !== key && active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
+    if (!cache.has(key)) {
+      sidebar.setStatus(key, 'טוען…');
+      try { cache.set(key, await loadLayer(cfg)); }
+      catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, e.message.includes('מפת רשת') ? 'לא נתמך בניסוי' : 'שגיאה בטעינה', true); sidebar.setChecked(key, false); active.delete(key); return; }
+      sidebar.setStatus(key, '');
+    }
+    if (!active.has(key) || mounted.has(key)) return;
+    await styleReady();
+    await mount(cfg);
+    mounted.add(key);
+  } else {
+    active.delete(key);
+    if (mounted.has(key)) { unmount(key); mounted.delete(key); }
+  }
+  saveHash();
+}
+
+// --- חלונית מידע ----------------------------------------------------------------------
+const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor|x|y)/i;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function popupHtml(cfg, L, props) {
+  const fields = L.meta.fields || [];
+  const nf = nameField(L.meta);
+  const title = nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
+  const rows = [];
+  fields.forEach((f) => {
+    if (HIDDEN.test(f.name) || f === nf) return;
+    let v = props[f.name];
+    if (v == null || v === '') return;
+    const label = fieldLabel({ name: f.name, alias: f.alias }, cfg);
+    if (!label) return;
+    const dom = f.domain?.codedValues?.find((c) => c.code === v);
+    if (dom) v = dom.name;
+    else if (f.type === 'esriFieldTypeDate') v = new Date(v).toLocaleDateString('he-IL');
+    else if (typeof v === 'number') v = Number.isInteger(v) ? String(v) : v.toLocaleString('he-IL', { maximumFractionDigits: 2 });
+    const s = esc(v);
+    rows.push(`<dt>${esc(label)}</dt><dd>${/^https?:\/\//.test(String(v)) ? `<a href="${s}" target="_blank" rel="noopener">קישור</a>` : s}</dd>`);
+  });
+  return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}</div>`;
+}
+map.on('click', (e) => {
+  const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids);
+  const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn)$/.test(id)));
+  const pad = 6;
+  const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });
+  const hit = hits.find((h) => !h.properties?.cluster);
+  if (hits[0]?.properties?.cluster) { map.easeTo({ center: hits[0].geometry.coordinates, zoom: map.getZoom() + 2 }); return; }
+  if (!hit) return;
+  const key = live.find((k) => cache.get(k).ids.includes(hit.layer.id));
+  const cfg = allLayers.find((l) => layerKey(l) === key);
+  new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, cache.get(key), hit.properties)).addTo(map);
+});
+map.on('mousemove', (e) => {
+  const ids = [...mounted].flatMap((k) => (cache.get(k).ids || []).filter((id) => !/-(case|lbl)$/.test(id)));
+  map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? 'pointer' : '';
+});
+
+// --- תלת-ממד: שטח (DEM) עם הגזמת גובה, והטיה 45° מדרום ---------------------------------------
+function applyTerrain() {
+  if (!map.getSource('dem')) { map.addSource('dem', DEM); map.addSource('dem-hs', DEM); }
+  if (!map.getLayer('hill')) map.addLayer({ id: 'hill', type: 'hillshade', source: 'dem-hs', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#40362a' } }, firstCustomId());
+  map.setLayoutProperty('hill', 'visibility', mode === '3d' ? 'visible' : 'none');
+  map.setTerrain(mode === '3d' ? { source: 'dem', exaggeration: exag } : null);
+}
+function firstCustomId() {
+  let best = null;
+  mounted.forEach((k) => { if (!best || order.get(k) < order.get(best)) best = k; });
+  return best ? cache.get(best).ids?.[0] : undefined;
+}
+function setMode(m) {
+  mode = m;
+  $('#mode-2d').classList.toggle('is-on', m === '2d'); $('#mode-2d').setAttribute('aria-pressed', m === '2d');
+  $('#mode-3d').classList.toggle('is-on', m === '3d'); $('#mode-3d').setAttribute('aria-pressed', m === '3d');
+  $('#exag').hidden = m !== '3d';
+  applyTerrain();
+  map.easeTo({ pitch: m === '3d' ? 45 : 0, bearing: 0, duration: 700 });
+  saveHash();
+}
+$('#mode-2d').addEventListener('click', () => setMode('2d'));
+$('#mode-3d').addEventListener('click', () => setMode('3d'));
+$('#exag-range').addEventListener('input', (e) => {
+  exag = +e.target.value; $('#exag-value').textContent = `×${exag}`;
+  if (mode === '3d') map.setTerrain({ source: 'dem', exaggeration: exag });
+});
+
+// --- החלפת רקע: אחרי setStyle משחזרים את כל השכבות והשטח ---------------------------------------
+async function remountAll() {
+  applyTerrain.pending = true;
+  const keys = [...mounted].sort((a, b) => order.get(a) - order.get(b));
+  mounted.clear();
+  keys.forEach((k) => { cache.get(k).ids = null; });
+  for (const k of keys) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); }
+  applyTerrain();
+}
+async function setBasemap(id) {
+  basemapId = id;
+  const style = await basemapStyle(BASEMAPS.find((b) => b.id === id));
+  map.setStyle(style, { diff: false });
+  map.once('style.load', remountAll);
+  buildBasemapMenu();
+  saveHash();
+}
+function buildBasemapMenu() {
+  const menu = $('#basemap-menu');
+  menu.innerHTML = '';
+  BASEMAPS.forEach((b) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = b.title;
+    btn.classList.toggle('is-on', b.id === basemapId);
+    btn.addEventListener('click', () => { setBasemap(b.id); closeMenus(); });
+    menu.appendChild(btn);
+  });
+}
+function closeMenus() { document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); document.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+function bindMenu(btn, menu) {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = menu.hidden;
+    closeMenus();
+    menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    if (open) { shell.classList.remove('sidebar-open'); syncToggle(); }
+  });
+  menu.addEventListener('click', (e) => e.stopPropagation());
+}
+document.addEventListener('click', closeMenus);
+buildBasemapMenu();
+bindMenu($('#basemap-btn'), $('#basemap-menu'));
+bindMenu($('#exag-btn'), $('#exag-menu'));
+
+// --- תפריט אפשרויות לשכבה (פשוט: שקיפות, צבע, התמקדות) ------------------------------------------
+function onOptions(cfg, root) {
+  const key = layerKey(cfg);
+  root.innerHTML = `
+    <div class="opts-row"><label>שקיפות</label><input type="range" min="0.1" max="1" step="0.05" value="1" data-op></div>
+    <div class="opts-row"><label>צבע</label><input type="color" data-col><button type="button" data-zoom>התמקד בשכבה</button></div>`;
+  const L = () => cache.get(key);
+  root.querySelector('[data-op]').addEventListener('input', (e) => {
+    const l = L(); if (!l?.ids) return;
+    l.opacity = +e.target.value;
+    l.ids.forEach((id) => {
+      const t = map.getLayer(id).type;
+      const p = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity', raster: 'raster-opacity', symbol: 'icon-opacity' }[t];
+      if (p && !/-case$/.test(id)) map.setPaintProperty(id, p, +e.target.value);
+    });
+  });
+  root.querySelector('[data-col]').addEventListener('input', (e) => {
+    const l = L(); if (!l?.ids) return;
+    l.ids.forEach((id) => {
+      const t = map.getLayer(id).type;
+      if (/-(case|lbl|cn)$/.test(id)) return;
+      const p = { fill: 'fill-color', line: 'line-color', circle: 'circle-color' }[t];
+      if (p) map.setPaintProperty(id, p, e.target.value);
+    });
+  });
+  root.querySelector('[data-zoom]').addEventListener('click', () => {
+    const l = L(); if (!l?.geojson) return;
+    const b = new maplibregl.LngLatBounds();
+    const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
+    l.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
+    if (!b.isEmpty()) map.fitBounds(b, { padding: 60, maxZoom: 17 });
+  });
+}
+
+// --- סרגל צד ------------------------------------------------------------------------------
+const shell = $('.map-shell');
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => onOptions(cfg, root), initialOn: active });
+const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
+$('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
+$('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
+if (innerWidth > 760) shell.classList.add('sidebar-open');
+syncToggle();
+$('#clear-layers').addEventListener('click', () => {
+  allLayers.filter((l) => active.has(layerKey(l)) && !l.alwaysOn).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
+});
+
+function saveHash() {
+  const c = map.getCenter();
+  writeHash({ zoom: toEsri(map.getZoom()), center: [c.lng, c.lat], layers: [...active].filter((k) => !allLayers.find((l) => layerKey(l) === k)?.alwaysOn), mode, basemap: basemapId === 'outdoor' ? null : basemapId, defaultMode });
+}
+map.on('moveend', saveHash);
+
+// --- פתיחה: שטח + שכבות התחלתיות ------------------------------------------------------------------
+// לא מחכים ל-'load': אריחים ריקים של Esri מדווחים שגיאה ועלולים למנוע אותו. מספיק שהסגנון נטען.
+await styleReady();
+$('#exag').hidden = mode !== '3d';
+$('#mode-2d').classList.toggle('is-on', mode === '2d'); $('#mode-3d').classList.toggle('is-on', mode === '3d');
+applyTerrain();
+active.forEach((k) => sidebar.setChecked(k, true));
+for (const k of [...active]) { const cfg = allLayers.find((l) => layerKey(l) === k); if (cfg) await setLayerVisible(cfg, true); }
+sidebar.openCategoryOf?.();
+

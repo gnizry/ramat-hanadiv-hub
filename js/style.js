@@ -21,14 +21,14 @@ export const PALETTES = {
 };
 
 function rgbToHex([r, g, b]) { return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); }
-function mix(hexA, hexB, t) {
+export function mix(hexA, hexB, t) {
   const a = hexToRgb(hexA), b = hexToRgb(hexB);
   return rgbToHex(a.map((v, i) => v + (b[i] - v) * t));
 }
-const tint = (hex, t) => mix(hex, '#ffffff', t);
-const shade = (hex, t) => mix(hex, '#000000', t);
+export const tint = (hex, t) => mix(hex, '#ffffff', t);
+export const shade = (hex, t) => mix(hex, '#000000', t);
 // גוון קרוב לצבע הקטגוריה (הזזת גוון ובהירות), כדי ששכבות באותה קטגוריה יובחנו זו מזו אך יישארו משפחה אחת
-function variant(hex, i) {
+export function variant(hex, i) {
   const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   let h = d === 0 ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
