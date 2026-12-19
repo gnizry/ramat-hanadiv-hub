@@ -9,6 +9,7 @@ import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
 import { pinSymbol } from './icons.js';
 import { buildOptions, reapplyOptions } from './mapgl-options.js';
 import { initPrint } from './mapgl-print.js';
+import { initMeasure } from './mapgl-measure.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
@@ -373,6 +374,7 @@ function popupHtml(cfg, L, props) {
   return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}</div>`;
 }
 map.on('click', (e) => {
+  if (window.__measuring) return; // במצב מדידה לא פותחים חלון מידע
   const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids && cache.get(k).popup !== false);
   const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn|mask|glow)$/.test(id)));
   const pad = 6;
@@ -566,4 +568,5 @@ placeInput.addEventListener('input', async () => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.gl-search')) placeList.hidden = true; });
 
+initMeasure(ctx);
 initPrint(ctx);
