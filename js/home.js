@@ -9,7 +9,7 @@ renderLayout('home', site);
 document.getElementById('hero-title').textContent = site.home.heroTitle;
 document.getElementById('hero-text').textContent = site.home.heroText;
 document.getElementById('hero-cta').textContent = site.home.ctaLabel;
-document.getElementById('hero').style.setProperty('--hero-image', `url("${site.home.heroImage}")`);
+document.getElementById('hero').style.setProperty('--hero-image', `url("${new URL(site.home.heroImage, location.href).href}")`);
 
 // כרטיס לכל קטגוריה. הקישור פותח את המפה כשהקטגוריה כבר דולקת.
 const cards = document.getElementById('cards');

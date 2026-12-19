@@ -13,8 +13,8 @@ export function renderLayout(current, site, { footer = true } = {}) {
     header.className = 'site-header';
     header.innerHTML = `
       <a class="brand" href="index.html">
-        <span class="brand__mark" aria-hidden="true">🌿</span>
-        <span class="brand__name">${site.title}</span>
+        <img class="brand__logo" src="assets/logo-ramat-hanadiv.png" alt="רמת הנדיב" width="212" height="38">
+        <span class="brand__name">${(site.title.split(/\s*[–-]\s*/)[1] || site.title)}</span>
       </a>
       <nav class="nav" aria-label="ראשי">
         ${PAGES.map((p) => `<a href="${p.href}" ${p.id === current ? 'aria-current="page"' : ''}>${p.label}</a>`).join('')}
