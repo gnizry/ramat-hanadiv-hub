@@ -70,5 +70,9 @@
     "displayField": "LabelHeb",
     "placeholder": "חיפוש מקום ברמת הנדיב…",
     "zoomScale": 3000
+  },
+  "auth": {
+    "_readme": "כניסה ל-ArcGIS Online. clientId = מזהה האפליקציה שנרשמה בפורטל (ציבורי, לא סוד). ריק = כפתור הכניסה מוסתר.",
+    "clientId": ""
   }
 }

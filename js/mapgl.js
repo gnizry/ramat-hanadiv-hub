@@ -10,6 +10,8 @@ import { pinSymbol } from './icons.js';
 import { buildOptions, reapplyOptions } from './mapgl-options.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure } from './mapgl-measure.js';
+import { initAccount } from './mapgl-account.js';
+import { withToken } from './auth.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
@@ -106,7 +108,7 @@ const active = new Set(state.layers.length ? state.layers : allLayers.filter((l)
 
 // מחכה שהסגנון (לא האריחים) ייטען; isStyleLoaded() כוללת גם אריחים ולכן אינה מתאימה
 const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((r) => map.once('style.load', r)));
-const j = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
+const j = async (url) => { const r = await fetch(withToken(url)); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
 const scaleToZoom = (s) => Math.log2(559082264.028 / s) - 1; // קנה מידה -> זום MapLibre
 
 // טוען פריט + נתונים. מחזיר { kind:'feature'|'raster', ... }
@@ -674,5 +676,22 @@ placeInput.addEventListener('input', async () => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.gl-search')) placeList.hidden = true; });
 
+// שכבות שנוספו בזמן ריצה (חיפוש ב-ArcGIS Online / שכבות הארגון אחרי כניסה)
+const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] } };
+ctx.sidebar = sidebar;
+ctx.addUserLayer = async (catId, item, turnOn) => {
+  const cat = USER_CATS[catId];
+  sidebar.addCategory(cat);
+  if (allLayers.some((l) => l.itemId === item.id)) return;
+  const cfg = { title: item.title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true };
+  cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), 1000 + allLayers.length);
+  sidebar.addLayer(catId, cfg);
+  if (turnOn) { sidebar.setChecked(layerKey(cfg), true); sidebar.openCategory(catId); await setLayerVisible(cfg, true); }
+};
+ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
+  allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });
+  USER_CATS[c].layers.length = 0; sidebar.removeCategory(c);
+});
+initAccount(ctx, site);
 initMeasure(ctx);
 initPrint(ctx);

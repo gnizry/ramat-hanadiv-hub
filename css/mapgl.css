@@ -95,3 +95,18 @@
 .prof-tip { position: absolute; top: 4px; inset-inline-end: 16px; background: #1c2b33; color: #fff; padding: 3px 10px; border-radius: 8px; font-size: 12px; }
 .prof-tip[hidden] { display: none; }
 .prof-marker { width: 14px; height: 14px; border-radius: 50%; background: #e8590c; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+
+/* הוספת שכבות מ-ArcGIS Online */
+.acct-panel { position: absolute; z-index: 7; top: 70px; inset-inline-end: 84px; width: min(420px, calc(100% - 100px)); max-height: calc(100% - 100px); overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.28); padding: 12px 14px; display: grid; gap: 8px; }
+.acct-panel[hidden] { display: none; }
+.acct-head { display: flex; justify-content: space-between; align-items: center; }
+.acct-user { font-size: 13px; color: #3a4a50; }
+.acct-user button, .acct-more, .acct-list button { font: inherit; border: 0; background: #0e6b87; color: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.acct-list button:disabled { background: #cfd8dc; color: #5b6b73; cursor: default; }
+.acct-row { display: grid; gap: 6px; }
+.acct-row select, .acct-row input { font: inherit; padding: 7px 10px; border: 1px solid #cfdde2; border-radius: 10px; }
+.acct-msg { font-size: 12px; color: #5b6b73; min-height: 1em; }
+.acct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.acct-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid #edf2f4; }
+.acct-list small { display: block; color: #5b6b73; font-size: 12px; }
+@media (max-width: 760px), (max-height: 520px) { .acct-panel { inset-inline: 8px 8px; top: 64px; width: auto; max-height: calc(100% - 160px); } }

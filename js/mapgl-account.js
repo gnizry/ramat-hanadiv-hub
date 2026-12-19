@@ -1,0 +1,105 @@
+// הוספת שכבות מ-ArcGIS Online: חיפוש בשכבות ציבוריות (גם לאורח), וכניסת משתמש (OAuth) לשכבות הארגון והשכבות המשותפות איתו.
+import { getSession, signIn, signOut } from './auth.js';
+
+const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
+const TYPES = '(type:"Feature Service" OR type:"Map Service")';
+const PUBLIC_ORG = '8lB32dT1LAPsoSlg'; // הארגון של רמת הנדיב
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function initAccount(ctx, site) {
+  const clientId = site.auth?.clientId || '';
+  const { sidebar } = ctx;
+  const bar = document.querySelector('.toolbar');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'tool__btn'; btn.id = 'add-layers-btn'; btn.title = 'הוספת שכבות מ-ArcGIS Online';
+  btn.innerHTML = '<calcite-icon icon="add-layer" scale="s"></calcite-icon><span>הוספת שכבות</span>';
+  bar.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'acct-panel'; panel.hidden = true;
+  document.querySelector('.map-area').appendChild(panel);
+  const added = new Set(); // מזהי פריטים שהוספו בחיפוש
+  let scope = 'org', start = 1, query = '', total = 0;
+
+  const sess = () => getSession();
+  const authed = () => !!sess()?.token;
+  const q = (s) => panel.querySelector(s);
+
+  async function search(text, from = 1) {
+    const s = sess();
+    const orgId = s?.orgId || PUBLIC_ORG;
+    const parts = [text ? `(${text})` : '', TYPES, scope === 'org' ? `orgid:${orgId}` : ''].filter(Boolean).join(' AND ');
+    const p = new URLSearchParams({ q: parts, num: '20', start: String(from), sortField: text ? '' : 'modified', sortOrder: 'desc', f: 'json' });
+    if (s?.token) p.set('token', s.token);
+    const r = await (await fetch(`${SEARCH}?${p}`)).json();
+    if (r.error) throw new Error(r.error.message || 'שגיאת חיפוש');
+    return r;
+  }
+
+  function render() {
+    const s = sess();
+    panel.innerHTML = `
+      <div class="acct-head"><b>הוספת שכבות מ-ArcGIS Online</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
+      ${clientId ? `<div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b> <button type="button" data-out>יציאה</button>` : `אורח: מוצגות שכבות ציבוריות בלבד. <button type="button" data-in>התחברות עם משתמש רמת הנדיב</button>`}</div>` : ''}
+      <div class="acct-row">
+        <select data-scope aria-label="היקף חיפוש"><option value="org">${s ? 'הארגון שלי (כולל לא ציבוריות)' : 'שכבות ציבוריות של רמת הנדיב'}</option><option value="all">${s ? 'כל ArcGIS Online (ציבורי ומשותף איתי)' : 'כל ArcGIS Online (ציבורי)'}</option></select>
+        <input type="search" data-q placeholder="חיפוש שכבה…" aria-label="חיפוש שכבה" value="${esc(query)}">
+      </div>
+      <div class="acct-msg" data-msg></div>
+      <ul class="acct-list" data-list></ul>
+      <button type="button" class="acct-more" data-more hidden>עוד תוצאות</button>`;
+    q('[data-scope]').value = scope;
+    q('.tbl-x').addEventListener('click', () => { panel.hidden = true; });
+    q('[data-in]')?.addEventListener('click', async () => {
+      try { await signIn(clientId); await afterSignIn(); } catch (e) { q('[data-msg]').textContent = e.message; }
+    });
+    q('[data-out]')?.addEventListener('click', () => { signOut(); afterSignOut(); });
+    q('[data-scope]').addEventListener('change', (e) => { scope = e.target.value; run(true); });
+    let t; q('[data-q]').addEventListener('input', (e) => { clearTimeout(t); query = e.target.value.trim(); t = setTimeout(() => run(true), 350); });
+    q('[data-more]').addEventListener('click', () => run(false));
+    run(true);
+  }
+
+  async function run(fresh) {
+    const list = q('[data-list]'), msg = q('[data-msg]');
+    if (fresh) { start = 1; list.innerHTML = ''; }
+    msg.textContent = 'מחפש…';
+    try {
+      const r = await search(query, start);
+      total = r.total;
+      r.results.forEach((it) => {
+        const li = document.createElement('li');
+        const on = ctx.allLayers.some((l) => l.itemId === it.id);
+        li.innerHTML = `<div><strong>${esc(it.title)}</strong><small>${esc(it.type === 'Map Service' ? 'שירות מפה' : 'שירות ישויות')} · ${esc(it.owner)} · ${it.access === 'public' ? 'ציבורי' : 'לא ציבורי'}</small></div><button type="button">${on ? 'נוספה' : 'הוסף'}</button>`;
+        const b = li.querySelector('button'); b.disabled = on;
+        b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'נוספה'; await ctx.addUserLayer('added', it, true); });
+        list.appendChild(li);
+      });
+      start = r.nextStart > 0 ? r.nextStart : -1;
+      q('[data-more]').hidden = start < 0;
+      msg.textContent = r.results.length || !fresh ? `${total} תוצאות` : 'לא נמצאו שכבות';
+    } catch (e) { msg.textContent = e.message; }
+  }
+
+  async function loadOrgLayers() { // שכבות הארגון שאינן ציבוריות: מתווספות לרשימת השכבות, כבויות
+    const s = sess(); if (!s?.orgId) return;
+    ctx.sidebar.addCategory({ id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0' });
+    try {
+      const p = new URLSearchParams({ q: `orgid:${s.orgId} AND ${TYPES} AND (access:org OR access:shared OR access:private)`, num: '100', sortField: 'title', sortOrder: 'asc', f: 'json', token: s.token });
+      const r = await (await fetch(`${SEARCH}?${p}`)).json();
+      (r.results || []).forEach((it) => ctx.addUserLayer('org-private', it, false));
+    } catch { /* ממשיכים בלי */ }
+  }
+  async function afterSignIn() { await loadOrgLayers(); if (!panel.hidden) render(); }
+  function afterSignOut() {
+    ctx.removeUserLayers(['org-private']);
+    if (!panel.hidden) render();
+  }
+
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; });
+    if (panel.hidden) { document.querySelector('.map-shell')?.classList.remove('sidebar-open'); render(); }
+    panel.hidden = !panel.hidden;
+  });
+  if (authed()) loadOrgLayers();
+}

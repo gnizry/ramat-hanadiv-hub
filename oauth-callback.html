@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><title>התחברות</title></head>
+<body>
+<p>מסיים התחברות…</p>
+<script>
+  // דף החזרה של OAuth: מעביר את הקוד לחלון שפתח אותו וסוגר את עצמו
+  const q = new URLSearchParams(location.search);
+  if (window.opener) window.opener.postMessage({ type: 'rh-oauth', code: q.get('code'), state: q.get('state'), error: q.get('error'), error_description: q.get('error_description') }, location.origin);
+  window.close();
+</script>
+</body>
+</html>

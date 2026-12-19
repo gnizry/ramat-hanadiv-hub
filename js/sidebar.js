@@ -12,7 +12,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, initialOn 
   const list = root.querySelector('#sb-list');
   const inputs = new Map(); // layerKey -> checkbox
 
-  categories.forEach((cat) => {
+  function addCat(cat) {
     const d = document.createElement('details');
     d.className = 'cat';
     d.dataset.cat = cat.id;
@@ -24,7 +24,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, initialOn 
       </summary>
       <ul class="cat__layers"></ul>`;
     const ul = d.querySelector('ul');
-    cat.layers.forEach((layer) => {
+    const addLi = (layer) => {
       const key = layerKey(layer);
       const li = document.createElement('li');
       li.dataset.title = layer.title;
@@ -57,10 +57,13 @@ export function buildSidebar(root, categories, { onToggle, onOptions, initialOn 
       });
       inputs.set(key, { input, li, cat: d });
       ul.appendChild(li);
-    });
+    };
+    d._addLi = addLi;
+    cat.layers.forEach(addLi);
     list.appendChild(d);
     updateCount(d);
-  });
+  }
+  categories.forEach(addCat);
 
   function updateCount(d) {
     const n = d.querySelectorAll('input:checked').length;
@@ -90,6 +93,10 @@ export function buildSidebar(root, categories, { onToggle, onOptions, initialOn 
   });
 
   return {
+    // הוספת קטגוריה/שכבה בזמן ריצה (שכבות הארגון והשכבות שהמשתמש מוסיף אחרי כניסה)
+    addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) addCat({ ...cat, layers: [] }); },
+    addLayer(catId, layer) { list.querySelector(`details[data-cat="${catId}"]`)?._addLi(layer); },
+    removeCategory(id) { list.querySelector(`details[data-cat="${id}"]`)?.remove(); },
     // עדכון מתג מבחוץ, למשל שכבות שבהן מתג אחד מכבה את האחרים בקטגוריה
     setChecked(key, on) {
       const e = inputs.get(key);
