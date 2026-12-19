@@ -76,3 +76,16 @@ export async function showProfile(ctx, pts) {
   });
   svg.addEventListener('pointerleave', () => { cur.setAttribute('visibility', 'hidden'); tip.hidden = true; marker?.remove(); marker = null; });
 }
+
+// שיפוע ומפנה בנקודה (שיטת Horn על 8 שכנים במרחק 30 מ', כמו רזולוציית מודל הגובה)
+const DIRS = ['צפון', 'צפון-מזרח', 'מזרח', 'דרום-מזרח', 'דרום', 'דרום-מערב', 'מערב', 'צפון-מערב'];
+export async function terrainAt(lon, lat, h = 30) {
+  const dLat = h / 111320, dLon = h / (111320 * Math.cos(rad(lat)));
+  const g = await Promise.all([[-1, 1], [0, 1], [1, 1], [-1, 0], [0, 0], [1, 0], [-1, -1], [0, -1], [1, -1]].map(([i, j]) => elev(lon + i * dLon, lat + j * dLat)));
+  const [a, b, c, d, e, f, g1, h1, i1] = g; // שורה עליונה = צפון
+  const dzdx = ((c + 2 * f + i1) - (a + 2 * d + g1)) / (8 * h), dzdy = ((a + 2 * b + c) - (g1 + 2 * h1 + i1)) / (8 * h);
+  const slope = Math.atan(Math.hypot(dzdx, dzdy)) * 180 / Math.PI;
+  let aspect = null, name = 'מישורי';
+  if (slope >= 1) { aspect = (Math.atan2(-dzdx, -dzdy) * 180 / Math.PI + 360) % 360; name = DIRS[Math.round(aspect / 45) % 8]; }
+  return { elev: e, slope, percent: Math.tan(slope * Math.PI / 180) * 100, aspect, aspectName: name };
+}

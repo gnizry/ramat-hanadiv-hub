@@ -1,7 +1,7 @@
 // כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, השוואת תצלומי אוויר (וילון), ומידע בנקודה (קליק ימני / לחיצה ארוכה)
 import qrcode from '../vendor/qrcode.mjs';
 import { CRS, toGrid, fromGrid } from './geo-grid.js';
-import { elev } from './mapgl-profile.js';
+import { elev, terrainAt } from './mapgl-profile.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (s, r = document) => r.querySelector(s);
@@ -99,9 +99,14 @@ export function initTools(ctx) {
     const itm = toGrid('itm', lng, lat), utm = toGrid('utm', lng, lat);
     const rows = [['גיאוגרפי', `${lat.toFixed(6)}, ${lng.toFixed(6)}`], ['ITM', `${Math.round(itm[0])}, ${Math.round(itm[1])}`], ['UTM 36N', `${Math.round(utm[0])}, ${Math.round(utm[1])}`]];
     ctxPopup?.remove();
-    ctxPopup = new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(lngLat).setHTML(`<div class="rh-pop"><h3>מידע בנקודה</h3><dl class="rh-rows">${rows.map(([k, v]) => `<dt>${k}</dt><dd dir="ltr" data-copy="${esc(v)}" style="cursor:copy" title="לחיצה מעתיקה">${v}</dd>`).join('')}<dt>גובה</dt><dd data-elev>…</dd></dl></div>`).addTo(map);
+    ctxPopup = new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(lngLat).setHTML(`<div class="rh-pop"><h3>מידע בנקודה</h3><dl class="rh-rows">${rows.map(([k, v]) => `<dt>${k}</dt><dd dir="ltr" data-copy="${esc(v)}" style="cursor:copy" title="לחיצה מעתיקה">${v}</dd>`).join('')}<dt>גובה</dt><dd data-elev>…</dd><dt>שיפוע</dt><dd data-slope>…</dd><dt>מפנה</dt><dd data-aspect>…</dd></dl><p class="acct-msg" style="margin:6px 0 0">מבוסס על מודל גובה גס (כ-30 מ')</p></div>`).addTo(map);
     ctxPopup.getElement().addEventListener('click', async (e) => { const v = e.target.closest('[data-copy]')?.dataset.copy; if (v && await copy(v)) e.target.closest('[data-copy]').style.color = '#2e9e47'; });
-    try { const h = await elev(lng, lat); const el = ctxPopup.getElement()?.querySelector('[data-elev]'); if (el) el.textContent = `${Math.round(h)} מ'`; } catch { /* ללא גובה */ }
+    try {
+      const T = await terrainAt(lng, lat); const root = ctxPopup.getElement(); if (!root) return;
+      root.querySelector('[data-elev]').textContent = `${Math.round(T.elev)} מ'`;
+      root.querySelector('[data-slope]').textContent = `${T.slope.toFixed(1)}° (${T.percent.toFixed(0)}%)`;
+      root.querySelector('[data-aspect]').textContent = T.aspect == null ? 'מישורי' : `${T.aspectName} (${Math.round(T.aspect)}°)`;
+    } catch { /* ללא נתוני קרקע */ }
   }
   map.on('contextmenu', (e) => { if (window.__measuring || window.__drawing) return; e.preventDefault?.(); pointInfo(e.lngLat); });
   let lp; // לחיצה ארוכה במגע
