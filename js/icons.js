@@ -54,6 +54,17 @@ const GLYPHS = {
 };
 export const GLYPH_NAMES = Object.keys(GLYPHS);
 
+// הידרנט מצויר בצורתו (כיפה, שני פתחים צדדיים, גוף ובסיס) עם קו לבן סביב, בלי עיגול
+function hydrantSvg(color, size) {
+  const shape = '<path d="M13.6 2.6h2.8v2.1c3.1.5 5 2.6 5.2 5.3h.9v2.6h-1.1v1.6h1.3v-.8h2.6v6h-2.6v-.8h-1.3v6h1.6v3.2H7v-3.2h1.6v-6H7.3v.8H4.7v-6h2.6v.8h1.3v-1.6H7.5V10h.9c.2-2.7 2.1-4.8 5.2-5.3z"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
+    <ellipse cx="15" cy="28" rx="10" ry="1.8" fill="#000" opacity=".22"/>
+    <g fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round">${shape}</g>
+    <g fill="${color}">${shape}</g>
+    <circle cx="15" cy="17.6" r="3.3" fill="#fff"/><circle cx="15" cy="17.6" r="1.7" fill="${color}"/>
+    <path d="M10.6 9.6c.5-1.9 2-3.1 3.9-3.3" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".75"/>
+    <path d="M9 12.6h12" stroke="#000" stroke-opacity=".22" stroke-width="1.1"/></svg>`;
+}
 const cache = new Map();
 // סמל נקודה (PictureMarkerSymbol) מ-SVG בצבע נתון
 export function pinSymbol(color, glyph = "dot", size = 26) {
@@ -61,7 +72,7 @@ export function pinSymbol(color, glyph = "dot", size = 26) {
   if (cache.has(key)) return cache.get(key);
   // אייקון בצבע הקטגוריה; "חורים" בצורה (שקופים בהגדרה) נצבעים בלבן
   const g = (GLYPHS[glyph] || GLYPHS.dot).replaceAll('#fff', color).replaceAll('#0000', '#fff');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
+  const svg = glyph === 'hydrant' ? hydrantSvg(color, size) : `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
     <circle cx="15" cy="16.2" r="12.5" fill="#000" opacity=".18"/>
     <circle cx="15" cy="15" r="12.5" fill="#fff" stroke="${color}" stroke-opacity=".85" stroke-width="1.6"/>
     <g transform="translate(15 15) scale(.8) translate(-12 -12)" fill="${color}" stroke="none">${g}</g></svg>`;

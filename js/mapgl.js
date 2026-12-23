@@ -280,7 +280,7 @@ async function ensurePin(color, glyph) {
 }
 
 // אייקונים מספריית הסמלים של OpenFreeMap (עיגול עם אייקון צבעוני, כמו במפת הרקע): assets/sprite
-const SPRITE_OF = { tree: 'park', flower: 'garden', landmark: 'mountain', drop: 'water', camera: 'attraction', eye: 'attraction', info: 'information', bench: 'picnic_site', picnic: 'picnic_site', trash: 'waste_basket', playground: 'playground', shed: 'shelter', sign: 'information', toilet: 'toilets', hydrant: 'fire_station', tap: 'drinking_water', fish: 'aquarium', paw: 'dog_park', deer: 'zoo', dam: 'dam', fuel: 'fuel', pin: 'marker', binoculars: 'attraction', leaf: 'wetland', sprout: 'wetland', pine: 'park', acorn: 'park', olive: 'park', house: 'lodging', column: 'monument', image: 'attraction', warning: 'danger', star: 'star', clipboard: 'information', flask: 'pharmacy' };
+const SPRITE_OF = { tree: 'park', flower: 'garden', landmark: 'mountain', drop: 'water', camera: 'attraction', eye: 'attraction', info: 'information', bench: 'picnic_site', picnic: 'picnic_site', trash: 'waste_basket', playground: 'playground', shed: 'shelter', sign: 'information', toilet: 'toilets', tap: 'drinking_water', fish: 'aquarium', paw: 'dog_park', deer: 'zoo', dam: 'dam', fuel: 'fuel', pin: 'marker', binoculars: 'attraction', leaf: 'wetland', sprout: 'wetland', pine: 'park', acorn: 'park', olive: 'park', house: 'lodging', column: 'monument', image: 'attraction', warning: 'danger', star: 'star', clipboard: 'information', flask: 'pharmacy' };
 let spritePromise;
 const loadSprite = () => (spritePromise ||= Promise.all([j('assets/sprite/ofm@2x.json'), new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/sprite/ofm@2x.png'; })]));
 async function ensureSprite(name) {
@@ -510,11 +510,11 @@ map.on('click', (e) => {
   addRelated(ctx, popup, Lh, props, (nfH && props[nfH.name]) || cfg.title);
 });
 // ידיות בארבע הפינות לשינוי גודל הפופאפ. הגודל חל על תיבת התוכן עצמה (כך שסרגל הגלילה בתוכה); הפופאפ מעוגן במרכז-תחתית ולכן
-// הרוחב גדל לשני הצדדים והגובה כלפי מעלה. הגודל נשמר לפעם הבאה
+// הרוחב גדל לשני הצדדים והגובה כלפי מעלה. הגודל אינו נשמר
 function addPopupResize(popup) {
   popup.setMaxWidth('none');
   const root = popup.getElement(), content = root?.querySelector('.maplibregl-popup-content'); if (!content) return;
-  let sz = {}; try { sz = JSON.parse(localStorage.getItem('rh.popsize2') || '{}'); } catch { /* אחסון חסום */ }
+  let sz = {}; // כל פופאפ נפתח בגודל הטבעי של התוכן שלו; גרירת ידית משנה רק את הפופאפ הנוכחי
   const apply = () => { requestAnimationFrame(() => fitGrids(content)); content.style.boxSizing = 'border-box'; if (sz.w || sz.h) { content.style.maxWidth = 'none'; content.style.maxHeight = 'none'; } if (sz.w) content.style.width = Math.min(sz.w, innerWidth - 24) + 'px'; if (sz.h) content.style.height = Math.min(sz.h, Math.round(innerHeight * 0.75)) + 'px'; }; // הגודל השמור לא יחרוג מהמסך
   apply();
   // הידיות יושבות בדיוק על פינות תיבת התוכן (הפופאפ כולל גם חץ, ולכן המיקום מחושב ולא קבוע)
@@ -538,7 +538,7 @@ function addPopupResize(popup) {
         sz = { w: Math.max(220, Math.min(innerWidth - 24, w0 + sx * (ev.clientX - x0) * 2)), h: Math.max(120, Math.min(Math.round(innerHeight * 0.75), h0 + sy * (ev.clientY - y0))) };
         apply();
       };
-      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); try { localStorage.setItem('rh.popsize2', JSON.stringify(sz)); } catch { /* אחסון חסום */ } };
+      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); };
       addEventListener('pointermove', move); addEventListener('pointerup', up);
     });
   });

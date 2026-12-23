@@ -72,52 +72,6 @@
       "color": "#0e7c86"
     },
     {
-      "id": "emergency",
-      "title": "חירום וביטחון",
-      "icon": "exclamation-mark-triangle",
-      "description": "דרכי רכב, שערים, הידרנטים ונקודות דיווח לכוחות ההצלה",
-      "preset": {
-        "title": "מפת חירום",
-        "layers": [
-          "46977411ceee4c25a68a4535a0fb3ac7",
-          "cd4c70fc9fc24c799cd8fd8cf7eb0e5d",
-          "b467e4f6b4814a56b374dc80f165a7cb"
-        ],
-        "pdf": "https://www.arcgis.com/sharing/rest/content/items/e11ae0effef649f0ba6b476f4a292fb1/data"
-      },
-      "layers": [
-        {
-          "title": "נקודות דיווח לחירום",
-          "itemId": "648a43a91d6b4a38972a5340f1841e1b",
-          "color": "#c4161c",
-          "labels": true
-        },
-        {
-          "title": "דרכי רכב",
-          "itemId": "9f88291c83c94cf691497f1fa4dfd0ed",
-          "layerId": 1,
-          "unitField": "Access",
-          "colors": {
-            "עבירות טובה": "#c6e03a",
-            "עבירות נמוכה": "#ff9500",
-            "ללא מוצא": "#e01b1b"
-          },
-          "lineWidth": 3.5
-        },
-        {
-          "title": "שערים בדרכי רכב",
-          "itemId": "547a77ae38e7460aaa339e5440e44b1e",
-          "layerId": 49,
-          "icon": "gate"
-        },
-        {
-          "title": "הידרנטים",
-          "itemId": "e7eb5d763dbc483f8b49a23025e331d2",
-          "icon": "hydrant"
-        }
-      ]
-    },
-    {
       "id": "gardens",
       "title": "גני הזיכרון",
       "icon": "tree",
@@ -997,6 +951,53 @@
           "title": "מפה היסטורית – אזור האמפי",
           "itemId": "1b8676fe23b245109f394b2f671550e5",
           "download": false
+        }
+      ]
+    },
+    {
+      "id": "emergency",
+      "title": "חירום וביטחון",
+      "icon": "exclamation-mark-triangle",
+      "description": "דרכי רכב, שערים, הידרנטים ונקודות דיווח לכוחות ההצלה",
+      "preset": {
+        "title": "מפת חירום",
+        "layers": [
+          "46977411ceee4c25a68a4535a0fb3ac7",
+          "cd4c70fc9fc24c799cd8fd8cf7eb0e5d",
+          "b467e4f6b4814a56b374dc80f165a7cb"
+        ],
+        "pdf": "https://www.arcgis.com/sharing/rest/content/items/e11ae0effef649f0ba6b476f4a292fb1/data"
+      },
+      "layers": [
+        {
+          "title": "נקודות דיווח לחירום",
+          "itemId": "648a43a91d6b4a38972a5340f1841e1b",
+          "color": "#c4161c",
+          "labels": true
+        },
+        {
+          "title": "דרכי רכב",
+          "itemId": "9f88291c83c94cf691497f1fa4dfd0ed",
+          "layerId": 1,
+          "unitField": "Access",
+          "colors": {
+            "עבירות טובה": "#c6e03a",
+            "עבירות נמוכה": "#ff9500",
+            "ללא מוצא": "#e01b1b"
+          },
+          "lineWidth": 3.5
+        },
+        {
+          "title": "שערים בדרכי רכב",
+          "itemId": "547a77ae38e7460aaa339e5440e44b1e",
+          "layerId": 49,
+          "icon": "gate"
+        },
+        {
+          "title": "הידרנטים",
+          "itemId": "e7eb5d763dbc483f8b49a23025e331d2",
+          "icon": "hydrant",
+          "color": "#d62828"
         }
       ]
     }
