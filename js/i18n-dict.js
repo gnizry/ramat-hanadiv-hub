@@ -700,4 +700,142 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 עצים ושיחים|Trees and shrubs|الأشجار والشجيرات
 פארק הטבע|Nature Park|متنزه الطبيعة
 אוסף הזיתים בפארק הטבע|The olive collection in the Nature Park|مجموعة الزيتون في متنزه الطبيعة
+מה יש כאן?|What's here?|ماذا يوجد هنا؟
+הקרוב ביותר|Nearest|الأقرب
+מפת צפיפות|Density map|خريطة الكثافة
+קו ראייה|Line of sight|خط الرؤية
+ניתוח נצפוּת|Viewshed analysis|تحليل مجال الرؤية
+חתך גובה לאורך שביל|Elevation profile along a trail|مقطع ارتفاع على طول مسار
+מזג אוויר ומשקעים|Weather and rainfall|الطقس والأمطار
+חקירה וניתוח|Explore and analyse|استكشاف وتحليل
+שטח ונוף|Terrain and views|التضاريس والمشهد
+לוויין ומזג אוויר|Satellite and weather|الأقمار الصناعية والطقس
+לחצו על נקודה במפה. יוצג מה יש סביבה בשכבות הדולקות.|Click a point. You will see what is around it in the visible layers.|انقر على نقطة لعرض ما حولها في الطبقات المعروضة.
+רדיוס|Radius|نصف القطر
+50 מטר|50 metres|50 مترًا
+100 מטר|100 metres|100 متر
+250 מטר|250 metres|250 مترًا
+500 מטר|500 metres|500 متر
+1 ק"מ|1 km|1 كم
+2 ק"מ|2 km|2 كم
+3 ק"מ|3 km|3 كم
+5 ק"מ|5 km|5 كم
+לחצו על נקודת המוצא במפה.|Click the starting point on the map.|انقر على نقطة الانطلاق.
+שכבת נקודות|Point layer|طبقة نقاط
+רוחב האזור|Spread|اتساع المنطقة
+אזורים חמים = ריכוז גבוה של נקודות.|Hot areas mean many points close together.|المناطق الساخنة تعني تركزًا عاليًا للنقاط.
+כל השכבות|All layers|كل الطبقات
+אין ישויות בסביבה הזו בשכבות הדולקות.|Nothing here in the visible layers.|لا يوجد شيء هنا في الطبقات المعروضة.
+לא נמצאו ישויות.|Nothing found.|لم يتم العثور على عناصر.
+מפת צפיפות אפשרית רק לשכבת נקודות.|A density map needs a point layer.|خريطة الكثافة تتطلب طبقة نقاط.
+לחצו על נקודת התצפית ואחר כך על היעד.|Click the observer, then the target.|انقر على نقطة المراقبة ثم على الهدف.
+לחצו על נקודת התצפית. השטח הנראה ממנה ייצבע בירוק.|Click the observer point. Visible ground turns green.|انقر على نقطة المراقبة. تظهر المساحة المرئية بالأخضر.
+גובה הצופה מעל הקרקע (מטרים)|Observer height above ground (m)|ارتفاع المراقب عن الأرض (م)
+גובה היעד מעל הקרקע (מטרים)|Target height above ground (m)|ارتفاع الهدف عن الأرض (م)
+החישוב לפי מודל גבהים של כ-10 מטר, בלי עצים ומבנים.|Based on a ~10 m elevation model, without trees or buildings.|الحساب وفق نموذج ارتفاعات بدقة 10 م تقريبًا، دون الأشجار والمباني.
+שגיאה בטעינת נתוני גובה|Could not load elevation data|تعذر تحميل بيانات الارتفاع
+המרחק גדול מדי (עד 30 ק"מ)|Too far (up to 30 km)|المسافة كبيرة جدًا (حتى 30 كم)
+היעד מוסתר|Target is hidden|الهدف محجوب
+היעד נראה|Target is visible|الهدف مرئي
+חסימה ראשונה במרחק|First obstruction at|أول حاجز على بعد
+מטר|m|م
+מהשטח נראה|of the area is visible|من المساحة مرئية
+נראה|Visible|مرئي
+מוסתר|Hidden|محجوب
+גובה נקודת התצפית|Observer elevation|ارتفاع نقطة المراقبة
+בחרו שכבה וקו, או לחצו על קו במפה.|Choose a layer and a line, or click a line on the map.|اختر طبقة وخطًا، أو انقر على خط في الخريطة.
+שכבה|Layer|طبقة
+בשכבה זו אין קווים.|This layer has no lines.|لا توجد خطوط في هذه الطبقة.
+קטע|Segment|مقطع
+בחרו קו…|Choose a line…|اختر خطًا…
+שימו לב: הקו מורכב מקטעים שאינם רציפים.|Note: this line has disconnected parts.|ملاحظة: الخط مكوّن من أجزاء غير متصلة.
+עכשיו|Now|الآن
+30 יום|30 days|30 يومًا
+שנה|Year|سنة
+עונות גשם|Rain seasons|مواسم الأمطار
+רמת הנדיב. אפשר ללחוץ על המפה לבחירת נקודה אחרת.|Ramat Hanadiv. Click the map to pick another point.|رمات هنديف. انقر على الخريطة لاختيار نقطة أخرى.
+לא ניתן לטעון נתוני מזג אוויר כרגע.|Weather data is unavailable right now.|بيانات الطقس غير متاحة حاليًا.
+הורדת הנתונים (CSV)|Download data (CSV)|تنزيل البيانات (CSV)
+לחות|Humidity|الرطوبة
+רוח|Wind|الرياح
+קמ״ש|km/h|كم/س
+בהיר|Clear|صافٍ
+מעונן חלקית|Partly cloudy|غائم جزئيًا
+מעונן|Cloudy|غائم
+ערפל|Fog|ضباب
+טפטוף|Drizzle|رذاذ
+גשם|Rain|مطر
+שלג|Snow|ثلج
+ממטרים|Showers|زخات
+סופת רעמים|Thunderstorm|عاصفة رعدية
+סה״כ גשם|Total rain|مجموع الأمطار
+ימי גשם|Rainy days|أيام ماطرة
+משקעים (מ״מ)|Rainfall (mm)|الأمطار (ملم)
+טמפרטורה: מקסימום ומינימום|Temperature: high and low|الحرارة: العظمى والصغرى
+גשם ב-12 החודשים האחרונים|Rain in the last 12 months|أمطار آخر 12 شهرًا
+משקעים לפי חודש (מ״מ)|Monthly rainfall (mm)|الأمطار الشهرية (ملم)
+טמפרטורה ממוצעת: מקסימום ומינימום|Average high and low|متوسط العظمى والصغرى
+העונה עד היום|This season so far|الموسم حتى اليوم
+ממוצע עד אותו תאריך|Average to this date|المتوسط حتى هذا التاريخ
+ממוצע עונה שלמה|Full-season average|متوسط الموسم الكامل
+משקעים לעונה (מ״מ), 20 שנה|Seasonal rainfall (mm), 20 years|الأمطار الموسمية (ملم)، 20 سنة
+מדדי צמחייה ושטח|Vegetation and ground indices|مؤشرات النبات والأرض
+מים ולחות|Water and moisture|الماء والرطوبة
+שריפה ובינוי|Fire and built-up|الحرائق والبناء
+תצלומים|Images|صور
+טופוגרפיה (ללא תאריך)|Topography (no date)|الطبوغرافيا (بدون تاريخ)
+צמחייה צפופה (EVI)|Dense vegetation (EVI)|نبات كثيف (EVI)
+צמחייה דלילה (SAVI)|Sparse vegetation (SAVI)|نبات متفرق (SAVI)
+מים פתוחים (NDWI)|Open water (NDWI)|مياه مكشوفة (NDWI)
+שטח בנוי (NDBI)|Built-up (NDBI)|مناطق مبنية (NDBI)
+קרקע חשופה (BSI)|Bare soil (BSI)|تربة مكشوفة (BSI)
+אינפרא-אדום קצר (שריפות וגאולוגיה)|Short-wave infrared (fire, geology)|أشعة تحت حمراء قصيرة (حرائق وجيولوجيا)
+חקלאות|Agriculture|الزراعة
+סיווג כיסוי השטח|Land cover classes|تصنيف غطاء الأرض
+כיוון המדרון|Aspect|اتجاه المنحدر
+כמו NDVI, רגיש יותר בצמחייה צפופה כמו חורש.|Like NDVI, but more sensitive in dense woodland.|مثل NDVI لكنه أدق في الأحراج الكثيفة.
+מפחית את השפעת צבע הקרקע, מתאים לבתה ולשטחים דלילים.|Reduces soil colour effects; good for scrub and sparse cover.|يقلل تأثير لون التربة، مناسب للمناطق قليلة الغطاء.
+מדגיש גופי מים: בריכות, שלוליות חורף ומאגרים.|Highlights water bodies: ponds, winter pools and reservoirs.|يبرز المسطحات المائية: البرك والخزانات.
+מדגיש בינוי, כבישים וקרקע חשופה.|Highlights buildings, roads and bare ground.|يبرز المباني والطرق والأرض المكشوفة.
+איתור קרקע חשופה וסיכון לסחף.|Finds bare soil and erosion risk.|يكشف التربة المكشوفة وخطر الانجراف.
+חודר עשן ואובך; שטחים שרופים נראים בחום-אדום.|Cuts through haze; burnt areas look red-brown.|يخترق الدخان؛ تظهر المناطق المحروقة بلون بني محمر.
+גידולים פעילים בירוק בוהק, קרקע מעובדת בחום.|Active crops in bright green, tilled soil in brown.|المحاصيل بالأخضر الساطع والتربة المحروثة بالبني.
+סיווג אוטומטי של הלוויין לכל פיקסל. אינו מדויק כמו סקר שטח.|Automatic per-pixel classification; less accurate than a field survey.|تصنيف آلي لكل بكسل، أقل دقة من المسح الميداني.
+גובה פני השטח מעל פני הים (מודל גבהים פתוח).|Ground height above sea level (open elevation model).|ارتفاع سطح الأرض عن البحر.
+שיפוע במעלות.|Slope in degrees.|الانحدار بالدرجات.
+לאן פונה המדרון, במעלות מהצפון. מדרונות צפוניים לחים יותר.|Which way the slope faces, in degrees from north. North slopes are moister.|اتجاه المنحدر بالدرجات من الشمال. المنحدرات الشمالية أكثر رطوبة.
+מעט צמחייה|Little vegetation|نبات قليل
+הרבה צמחייה|Much vegetation|نبات كثير
+צמחייה|Vegetation|نبات
+יבשה|Land|يابسة
+מים|Water|ماء
+מכוסה|Covered|مغطاة
+חשופה|Bare|مكشوفة
+בנוי או חשוף|Built or bare|مبني أو مكشوف
+מישור|Flat|مستوٍ
+תלול|Steep|شديد الانحدار
+קרקע חשופה ובינוי|Bare ground and buildings|أرض مكشوفة ومبانٍ
+לא מסווג|Unclassified|غير مصنف
+צל ענן|Cloud shadow|ظل غيوم
+עננים|Clouds|غيوم
+צל|Shadow|ظل
+איפה לנתח?|Where to analyse?|أين التحليل؟
+כל הפארק|Whole park|كل المتنزه
+סיום השרטוט|Finish drawing|إنهاء الرسم
+טוען מודל גבהים…|Loading elevation model…|جارٍ تحميل نموذج الارتفاعات…
+בתוך גבול הפארק|Inside the park boundary|داخل حدود المتنزه
+בשטח ששרטטת|In the area you drew|في المساحة المرسومة
+לאורך הקו|Along the line|على طول الخط
+בתצלום אין ערכים מספריים. בחרו מדד כדי לנתח.|This image has no numeric values. Choose an index to analyse.|لا توجد قيم رقمية في الصورة. اختر مؤشرًا للتحليل.
+האזור מחוץ לתחום התצלום.|That area is outside the image.|المنطقة خارج نطاق الصورة.
+ממוצע|Average|المتوسط
+מינימום|Min|الأدنى
+מקסימום|Max|الأقصى
+סטיית תקן|Std dev|الانحراف المعياري
+שימו לב: עננים מעל חלק מהאזור|Note: clouds cover part of the area|ملاحظة: الغيوم تغطي جزءًا من المنطقة
+חתך לאורך הקו|Profile along the line|مقطع على طول الخط
+הורדת החתך (CSV)|Download profile (CSV)|تنزيل المقطع (CSV)
+שרטטו קודם את האזור על המפה.|Draw the area on the map first.|ارسم المنطقة على الخريطة أولاً.
+הורדת המגמה (CSV)|Download trend (CSV)|تنزيل الاتجاه (CSV)
+לחצו במפה לאורך הקו, ולחיצה כפולה לסיום.|Click along the line; double-click to finish.|انقر على طول الخط، ونقرة مزدوجة للإنهاء.
 `;

@@ -340,7 +340,7 @@
           "icon": "bat"
         },
         {
-          "title": "חתכי ניטור עופות",
+          "title": "חתכי ניטור עופות", "color": "#e8590c", "lineWidth": 3.5,
           "itemId": "d8f5631f714b40a687e7cc65289fb4b7"
         },
         {

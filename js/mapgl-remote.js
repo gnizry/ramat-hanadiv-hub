@@ -3,6 +3,7 @@
 // הקריאה היא רק של החלון שמעל רמת הנדיב מתוך כל קובץ (Cloud Optimized GeoTIFF), והחישוב בדפדפן.
 import { toGrid, fromGrid } from './geo-grid.js';
 import { t, lang } from './i18n.js';
+import { setOverlay, removeOverlay } from './mapgl-overlay.js';
 
 const BUCKET = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/';
 const TILE = 'sentinel-s2-l2a-cogs/36/S/XB/';
@@ -262,33 +263,7 @@ export function initRemote(ctx) {
   const removeRoi = () => { ['rs-roi-case', 'rs-roi-line', 'rs-roi-pt'].forEach((l) => map.getLayer(l) && map.removeLayer(l)); if (map.getSource('rs-roi')) map.removeSource('rs-roi'); };
 
   // --- ציור על המפה -------------------------------------------------------------------------
-  // התצלום מוגש למפה כאריחים (ולא כמקור תמונה בודד, שנחתך בתצוגת תלת-ממד)
-  let picture = null, version = 0;
-  const merc = CORNERS.map((c) => maplibregl.MercatorCoordinate.fromLngLat(c));
-  maplibregl.addProtocol('rsimg', async ({ url }) => {
-    const [z, x, y] = url.split('/').slice(-3).map(Number);
-    const n = 256 * 2 ** z, tile = new OffscreenCanvas(256, 256), g = tile.getContext('2d');
-    const [tl, tr, , bl] = merc; // המרה אפינית מפיקסל בתצלום לפיקסל באריח
-    g.imageSmoothingEnabled = false;
-    g.setTransform(((tr.x - tl.x) * n) / W, ((tr.y - tl.y) * n) / W, ((bl.x - tl.x) * n) / H, ((bl.y - tl.y) * n) / H, tl.x * n - x * 256, tl.y * n - y * 256);
-    if (picture) g.drawImage(picture, 0, 0);
-    return { data: await createImageBitmap(tile) };
-  });
-  function show(canvas) {
-    picture = canvas;
-    const tiles = [`rsimg://${++version}/{z}/{x}/{y}`];
-    const opacity = +panel.querySelector('[data-op]').value / 100;
-    if (map.getSource('rs')) map.getSource('rs').setTiles(tiles);
-    else {
-      const lngs = CORNERS.map((c) => c[0]), lats = CORNERS.map((c) => c[1]);
-      map.addSource('rs', { type: 'raster', tiles, tileSize: 256, maxzoom: 16, bounds: [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)] });
-      // מתחת לשכבות האטלס (קווים, נקודות ושמות) ומעל מפת הרקע
-      const before = map.getStyle().layers.find((l) => l.source && /^(src|an-|draw)/i.test(l.source))?.id
-        || map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-      map.addLayer({ id: 'rs', type: 'raster', source: 'rs', paint: { 'raster-opacity': opacity, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, before);
-    }
-    map.setPaintProperty('rs', 'raster-opacity', opacity);
-  }
+  const show = (canvas) => setOverlay(map, 'rs', canvas, CORNERS, +panel.querySelector('[data-op]').value / 100);
   function paint(colorAt) {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), img = g.createImageData(W, H);
@@ -303,8 +278,7 @@ export function initRemote(ctx) {
   // --- החלונית --------------------------------------------------------------------------------
   function close() {
     run++; state = null; panel.hidden = true; drawing = null; pts = []; roi = { type: 'park' }; window.__drawing = false; map.getCanvas().style.cursor = ''; map.doubleClickZoom.enable(); removeRoi();
-    if (map.getLayer('rs')) map.removeLayer('rs');
-    if (map.getSource('rs')) map.removeSource('rs');
+    removeOverlay(map, 'rs');
   }
   menu.querySelector('[data-rs="open"]').addEventListener('click', () => {
     menu.hidden = true;

@@ -1,8 +1,8 @@
 // חתך גובה לאורך קו: דגימת גובה ממודל הגובה (אריחי Terrarium, כמו ב-3D), גרף SVG, עלייה/ירידה, וסמן על המפה בזמן מעבר על הגרף
 const TILE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const Z = 14; // רזולוציה של כ-10 מ' לפיקסל בקו הרוחב של רמת הנדיב
+export const Z = 14; // רזולוציה של כ-10 מ' לפיקסל בקו הרוחב של רמת הנדיב
 const tiles = new Map();
-function tile(x, y) {
+export function tile(x, y) {
   const k = `${x}/${y}`;
   if (!tiles.has(k)) tiles.set(k, new Promise((res, rej) => {
     const im = new Image(); im.crossOrigin = 'anonymous';
@@ -13,7 +13,7 @@ function tile(x, y) {
 }
 const rad = (d) => (d * Math.PI) / 180;
 const dist = (a, b) => { const h = Math.sin(rad(b[1] - a[1]) / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(rad(b[0] - a[0]) / 2) ** 2; return 2 * 6371008.8 * Math.asin(Math.sqrt(h)); };
-function px(lon, lat) { const n = 2 ** Z, s = Math.sin(rad(lat)); return [((lon + 180) / 360) * n * 256, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * 256]; }
+export function px(lon, lat) { const n = 2 ** Z, s = Math.sin(rad(lat)); return [((lon + 180) / 360) * n * 256, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * 256]; }
 export async function elev(lon, lat) { // גובה בינארי-ליניארי משני פיקסלים סמוכים
   const [X, Y] = px(lon, lat);
   const f = (xx, yy) => tile(Math.floor(xx / 256), Math.floor(yy / 256)).then((d) => { const i = ((Math.floor(yy) % 256) * 256 + (Math.floor(xx) % 256)) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; });

@@ -324,3 +324,20 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rs-panel em { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; }
 .rs-panel .an-g i { display: none; }
 .rs-panel [hidden] { display: none !important; }
+.an-hit { display: flex; flex-wrap: wrap; gap: 0 8px; justify-content: space-between; font-size: 13px; border-top: 1px solid #e3ecef; padding: 5px 0; }
+.an-hit small { width: 100%; color: #51686f; }
+.an-near { display: flex; justify-content: space-between; gap: 8px; width: 100%; font: inherit; font-size: 13px; background: #fff; border: 1px solid #cfdde2; border-radius: 9px; padding: 6px 10px; margin-bottom: 5px; cursor: pointer; text-align: start; }
+
+.wx-tabs { grid-template-columns: repeat(4, 1fr); }
+.wx-panel svg text { font-size: 9px; fill: #51686f; }
+.wx-now { display: flex; align-items: center; gap: 10px; }
+.wx-now > span { font-size: 34px; }
+.wx-now > b { font-size: 34px; }
+.wx-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 8px; text-align: center; }
+.wx-days > div { display: grid; gap: 1px; background: #f2f7f9; border-radius: 8px; padding: 5px 1px; font-size: 12px; }
+.wx-days em { font-size: 10px; font-style: normal; color: #2f7fc1; min-height: 12px; }
+#tools-menu:not([hidden]) { position: fixed; top: 70px; bottom: auto; inset-inline-start: auto; inset-inline-end: 96px; left: 96px; right: auto; width: 340px; z-index: 60; max-height: calc(100vh - 90px); overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; align-content: start; }
+[dir="ltr"] #tools-menu:not([hidden]) { left: auto; right: 96px; }
+#tools-menu .menu__head { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: #6b7f86; padding: 6px 6px 0; }
+#tools-menu button { white-space: normal; text-align: start; }
+.toolbar:has(#tools-menu:not([hidden])) { z-index: 9; overflow: visible; }
