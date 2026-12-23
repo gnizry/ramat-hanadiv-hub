@@ -17,7 +17,7 @@ export function initTools(ctx) {
   wrap.innerHTML = `<button type="button" class="tool__btn" id="tools-btn" aria-haspopup="true" title="כלים נוספים"><calcite-icon icon="wrench" scale="s"></calcite-icon><span>כלים</span></button>
     <div class="menu" id="tools-menu" hidden>
       <button data-t="share">שיתוף וקישור (QR)</button><button data-t="goto">קפיצה לקואורדינטות</button><button data-t="draw">ציור והערות</button>
-      <button data-t="swipe">השוואת תצלומי אוויר</button><button data-t="legend">מקרא</button><button data-t="export">ייצוא השכבות הגלויות</button>
+      <button data-t="swipe">השוואת תצלומי אוויר</button><button data-t="export">ייצוא השכבות הגלויות</button>
     </div>`;
   bar.appendChild(wrap);
   const btn = $('#tools-btn', wrap), menu = $('#tools-menu', wrap);
@@ -29,7 +29,7 @@ export function initTools(ctx) {
   const open = (title, html) => { panel.innerHTML = `<div class="acct-head"><b>${title}</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>${html}`; panel.hidden = false; $('.tbl-x', panel).addEventListener('click', closePanel); };
   let onClose = null;
   function closePanel() { panel.hidden = true; onClose?.(); onClose = null; }
-  menu.addEventListener('click', (e) => { const t = e.target.dataset?.t; if (!t) return; menu.hidden = true; onClose?.(); onClose = null; ({ share, goto: gotoCoords, draw: drawTool, swipe: swipeTool, legend, export: exportLayers })[t](); });
+  menu.addEventListener('click', (e) => { const t = e.target.dataset?.t; if (!t) return; menu.hidden = true; onClose?.(); onClose = null; ({ share, goto: gotoCoords, draw: drawTool, swipe: swipeTool, export: exportLayers })[t](); });
 
   // --- שיתוף ----------------------------------------------------------------------------
   function share() {
@@ -71,11 +71,25 @@ export function initTools(ctx) {
     });
   }
 
-  // --- מקרא -----------------------------------------------------------------------------
+  // --- מקרא: כפתור קבוע על המפה, עם חלונית שמתעדכנת כשמדליקים ומכבים שכבות -------------
+  const lgBtn = document.createElement('button');
+  lgBtn.type = 'button'; lgBtn.className = 'lg-btn'; lgBtn.setAttribute('aria-expanded', 'false');
+  lgBtn.innerHTML = '<calcite-icon icon="legend" scale="s"></calcite-icon>מקרא';
+  const lgPanel = document.createElement('div'); lgPanel.className = 'lg-panel'; lgPanel.hidden = true;
+  area.append(lgBtn, lgPanel);
+  let lgShown = '';
   function legend() {
-    const items = [...ctx.mounted].map((k) => ({ L: ctx.cache.get(k), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === k) })).filter((x) => x.L?.kind === 'feature' && x.L.legend && x.cfg);
-    open('מקרא', items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => `<div class="lg-layer"><b>${esc(cfg.title)}</b>${L.legend.map((r) => `<div class="lg-row"><i style="background:${esc(r.color)}"></i>${esc(r.label || '')}</div>`).join('')}</div>`).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>');
+    if (lgPanel.hidden) return;
+    const items = [...ctx.mounted].map((k) => ({ L: ctx.cache.get(k), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === k) })).filter((x) => x.L?.kind === 'feature' && x.L.legend?.length && x.cfg && x.cfg.style !== 'places' && x.cfg.style !== 'contours');
+    const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => `<div class="lg-layer"><b>${esc(cfg.title)}</b>${L.legend.map((r) => `<div class="lg-row"><i style="background:${esc(r.color)}"></i>${esc(r.label || '')}</div>`).join('')}</div>`).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
+    if (html !== lgShown) { lgShown = html; lgPanel.innerHTML = html; }
   }
+  lgBtn.addEventListener('click', () => {
+    lgPanel.hidden = !lgPanel.hidden;
+    lgBtn.setAttribute('aria-expanded', String(!lgPanel.hidden));
+    legend();
+  });
+  map.on('idle', legend);
 
   // --- ייצוא השכבות הגלויות -------------------------------------------------------------
   function exportLayers() {

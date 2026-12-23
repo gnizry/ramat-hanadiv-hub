@@ -92,6 +92,8 @@ async function basemapStyle(b) {
     const s = await (await fetch(b.style)).json();
     // המקורות של Esri מכילים גם url של שירות (לא TileJSON); משאירים רק את tiles
     Object.values(s.sources).forEach((src) => { if (src.tiles) { delete src.url; if (src.type === 'vector') src.tiles = src.tiles.map((t) => 'esrigz://' + t); } });
+    // חלק מסגנונות Esri (למשל נשיונל ג׳יאוגרפיק) מכילים line-offset כמערך, ערך ש-MapLibre דוחה ואז המפה לא נטענת
+    s.layers.forEach((l) => { const v = l.paint?.['line-offset']; if (Array.isArray(v) && typeof v[0] === 'number') delete l.paint['line-offset']; });
     styleCache.set(b.id, s);
   }
   return structuredClone(styleCache.get(b.id));
@@ -101,6 +103,15 @@ async function basemapStyle(b) {
 const state = readHash();
 const defaultMode = site.map.defaultMode || '2d';
 let mode = state.mode || defaultMode;
+// מבט הפתיחה: הזום בהגדרות מתאים לאזור מפה של 1500×850 פיקסלים, ומותאם לגודל המסך כדי שהפארק כולו ייראה
+const PITCH_3D = site.map.pitch ?? 45;
+// כשחלונית השכבות פתוחה מעל המפה (מחשב), מזיזים את המבט כך שהפארק יופיע בחלק הגלוי
+const goHome = () => {
+  map.jumpTo({ center: site.map.center, zoom: toGl(homeZoom()), bearing: 0 });
+  const area = document.querySelector('.map-area').getBoundingClientRect(), side = document.querySelector('#sidebar').getBoundingClientRect();
+  if (side.width && side.width < area.width / 2 && side.left > area.left + area.width / 2) map.panBy([(area.right - side.left) / 2, 0], { duration: 0 });
+};
+const homeZoom = () => { const el = document.querySelector('.map-area'); return site.map.zoom + Math.max(-2, Math.min(0.5, Math.log2(Math.min(el.clientWidth / 1100, el.clientHeight / 850) || 1))); };
 let exag = 1.5; // הגזמת גובה ברירת מחדל (מתון)
 // ברירת מחדל: אותה מפת רקע שמפה לעם נפתחת איתה (OpenFreeMap Liberty)
 const DEFAULT_BASE = 'ofm-liberty';
@@ -112,8 +123,8 @@ const map = new maplibregl.Map({
   transformRequest: ownGlyphs,
   style: await basemapStyle(BASEMAPS.find((b) => b.id === basemapId)),
   center: state.center || site.map.center,
-  zoom: toGl(state.zoom ?? site.map.zoom),
-  pitch: mode === '3d' ? 45 : 0,
+  zoom: toGl(state.zoom ?? homeZoom()),
+  pitch: mode === '3d' ? PITCH_3D : 0,
   maxPitch: 75,
   attributionControl: { compact: true },
   preserveDrawingBuffer: true, // נדרש לייצוא תמונה של המפה
@@ -371,10 +382,10 @@ async function mount(cfg) {
     const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
     map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
     map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: maskPaint() }, before); ids.push(`${sid}-mask`);
-    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.3, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 16, 14], 'line-blur': 6 } });
+    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.3, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 10], 'line-blur': 5 } });
     // קו נקודה-מקף (סימן גבול מקובל) על קו לבן דק, ותווית לאורך הגבול כשמתקרבים
-    add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 16, 6] } });
-    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b6572', 'line-dasharray': [5, 1.6, 1, 1.6], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.8, 16, 3.2] } });
+    add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.6, 16, 4.4] } });
+    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b6572', 'line-dasharray': [5, 1.6, 1, 1.6], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.3, 16, 2.4] } });
     add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': 'גבול רמת הנדיב', 'text-font': FONT_B, 'text-size': 12, 'symbol-spacing': 450, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#0b6572', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
     return;
   }
@@ -388,10 +399,10 @@ async function mount(cfg) {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25)), 'line-width': cfg.outlineWidth ?? cs.outlineWidth ?? 1.2, 'line-opacity': 0.9 } });
   } else if (gt === 'esriGeometryPolyline') {
-    const bw = cfg.lineWidth || 2.5;
+    const bw = cfg.lineWidth || 2.5, edge = cfg.casingExtra ?? 3; // edge: כמה ההילה הלבנה רחבה מהקו
     const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
     const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
-    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5 + 3, 16, bw * 1.1 + 3, 19, bw * 1.8 + 3] } });
+    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5 + edge, 16, bw * 1.1 + edge, 19, bw * 1.8 + edge] } });
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
     // שם הקו (למשל שביל מסומן) לאורך הקו; שדה השם נקבע ב-config (lineLabels)
     if (cfg.lineLabels) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 12.5), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['coalesce', ['get', cfg.lineLabels], '']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10.5, 17, 13], 'symbol-spacing': 380, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.02, 'text-max-angle': 35 }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 } });
@@ -406,7 +417,12 @@ async function mount(cfg) {
     } else if (cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr;
-      if (cs.uv) {
+      if (cfg.iconField) {
+        // אייקון וצבע לפי ערך בשדה (למשל: מחצבה מול אתר מים)
+        const args = [];
+        for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await ensurePin(cfg.iconColors?.[icon] || base, icon));
+        imageExpr = ['match', ['to-string', ['get', cfg.iconField]], ...args, await ensurePin(cfg.iconColors?.[cfg.icon] || base, cfg.icon || 'dot')];
+      } else if (cs.uv) {
         const args = [];
         for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await ensurePin(cs.uvColors[i], cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot'));
         imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await ensurePin(NEUTRAL, cfg.icon || 'dot')];
@@ -583,10 +599,11 @@ map.on('mousemove', (e) => {
 
 // --- קווי גובה כלליים מתוך מודל הגובה (DEM), כמו במפה לעם: נוצרים בדפדפן עם maplibre-contour ---------
 let demContours = true;
-const demSource = new mlcontour.DemSource({ url: DEM.tiles[0], encoding: 'terrarium', maxzoom: 15, worker: true });
+// מודל הגובה לקווים נלקח עד זום 12 בלבד (כ-30 מ' לפיקסל): ברזולוציה עדינה יותר יש "רעש" שיוצר סלסולים במישור
+const demSource = new mlcontour.DemSource({ url: DEM.tiles[0], encoding: 'terrarium', maxzoom: 12, worker: true });
 demSource.setupMaplibre(maplibregl);
-// לכל זום: [מרווח דק, מרווח עבה] במטרים
-const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [20, 100], 13: [10, 50], 14: [5, 25], 15: [2, 10] };
+// לכל זום: [מרווח דק, מרווח עבה] במטרים. לא יורדים מתחת ל-10 מ': במישור מרווח צפוף מייצר הרבה "רעש" ממודל הגובה
+const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [25, 100], 13: [10, 50] };
 // רקע של תצלום אוויר, או שכבת צילום אוויר דולקת: קווי הגובה בצבע בהיר
 const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
 // צבע תוויות שמות המקומות: בהיר עם הילה כהה על תצלום אוויר, כהה עם הילה בהירה על רקע בהיר
@@ -604,15 +621,17 @@ function applyDemContours() {
   ['dc-shadow', 'dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
   if (map.getSource('dc')) map.removeSource('dc');
   if (!demContours) return;
-  map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: CONTOUR_STEPS, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' })] });
+  map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: CONTOUR_STEPS, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', overzoom: 2 })] });
   const before = firstCustomId();
   // על תצלום אוויר: קו בהיר עם צל כהה דק, כדי שיבלוט
   const onImg = onImagery();
-  const col = onImg ? '#ffe9bf' : '#8d5a35';
-  if (onImg) map.addLayer({ id: 'dc-shadow', type: 'line', source: 'dc', 'source-layer': 'contours', paint: { 'line-color': '#000', 'line-opacity': 0.4, 'line-blur': 0.6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.4, 16, 3] } }, before);
-  map.addLayer({ id: 'dc-minor', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 0], paint: { 'line-color': col, 'line-opacity': onImg ? 0.8 : 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.5, 16, 1] } }, before);
-  map.addLayer({ id: 'dc-major', type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], paint: { 'line-color': col, 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.8, 16, 1.7] } }, before);
-  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': onImg ? '#fff4d9' : '#5e3a1f', 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.5 } }, before);
+  const col = onImg ? '#f6e4c0' : '#a9835f';
+  const above = ['>', ['get', 'ele'], 0]; // בלי קווים בגובה פני הים ומתחתיו
+  const line = (id, level, opacity, w10, w16) => map.addLayer({ id, type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], level]], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': col, 'line-opacity': opacity, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, w10, 16, w16] } }, before);
+  if (onImg) map.addLayer({ id: 'dc-shadow', type: 'line', source: 'dc', 'source-layer': 'contours', filter: above, paint: { 'line-color': '#000', 'line-opacity': 0.22, 'line-blur': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2] } }, before);
+  line('dc-minor', 0, onImg ? 0.6 : 0.5, 0.4, 0.8);
+  line('dc-major', 1, onImg ? 0.8 : 0.7, 0.7, 1.3);
+  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], 1]], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': onImg ? '#fff4d9' : '#7a5637', 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.5 } }, before);
 }
 $('#contours-btn').addEventListener('click', () => {
   demContours = !demContours;
@@ -646,7 +665,7 @@ function setMode(m) {
   $('#exag').hidden = m !== '3d';
   applyTerrain();
   syncTrees();
-  map.easeTo({ pitch: m === '3d' ? 45 : 0, bearing: 0, duration: 700 });
+  map.easeTo({ pitch: m === '3d' ? PITCH_3D : 0, bearing: 0, duration: 700 });
   saveHash();
 }
 $('#mode-2d').addEventListener('click', () => setMode('2d'));
@@ -674,27 +693,28 @@ async function setBasemap(id) {
   buildBasemapMenu();
   saveHash();
 }
-// מפות רקע: כפתור על המפה מחליף בין מפת ברירת המחדל ללוויין של גוגל; כל שאר הרקעים נמצאים בתחתית רשימת השכבות
-const SAT_BASE = 'google-sat';
+// מפות רקע: כפתור "רקע" בפינה העליונה (כמו כפתור השכבות בגוגל) פותח חלונית עם תמונות ממוזערות
+const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['google-sat', 'לוויין', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
 function buildBasemapMenu() {
-  const sw = $('#bm-switch'), toSat = basemapId !== SAT_BASE, label = toSat ? 'לוויין' : 'מפה';
-  sw.classList.toggle('bm-switch--sat', toSat); // התמונה הקטנה מראה לאן עוברים
-  sw.querySelector('span').textContent = label;
-  sw.title = toSat ? 'מעבר לתצלום לוויין' : 'מעבר למפת OpenStreetMap'; sw.setAttribute('aria-label', sw.title);
-  const list = $('#sb-list');
-  let sec = list.querySelector('.cat--base');
-  if (!sec) {
-    sec = document.createElement('details'); sec.className = 'cat cat--base';
-    sec.innerHTML = '<summary><calcite-icon icon="layer-basemap" scale="s" aria-hidden="true"></calcite-icon><span class="cat__title">מפות רקע נוספות</span></summary><ul class="cat__layers"></ul>';
-    BASEMAPS.forEach((b) => {
-      const li = document.createElement('li'); li.dataset.title = b.title; li.dataset.base = b.id;
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bm-item'; btn.textContent = b.title;
-      btn.addEventListener('click', () => setBasemap(b.id));
-      li.appendChild(btn); sec.querySelector('ul').appendChild(li);
-    });
-    list.appendChild(sec);
+  const btn = $('#bm-btn'), menu = $('#bm-menu');
+  // התמונה על הכפתור מראה את הרקע המשלים: לוויין כשהמפה מוצגת, ומפה כשהלוויין מוצג
+  btn.style.backgroundImage = `url(assets/bm/${['google-sat', 'imagery'].includes(basemapId) ? 'map' : 'sat'}.jpg)`;
+  if (!menu.childElementCount) {
+    const item = (id, title, img) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.base = id; b.className = img ? 'bm-tile' : 'bm-item';
+      if (img) b.innerHTML = `<img src="assets/bm/${img}.jpg" alt="">`;
+      b.append(title);
+      b.addEventListener('click', () => setBasemap(id));
+      return b;
+    };
+    const tiles = document.createElement('div'); tiles.className = 'bm-tiles';
+    tiles.append(...BASE_TILES.map((t) => item(...t)));
+    const more = document.createElement('details'); more.className = 'bm-more';
+    more.innerHTML = '<summary>עוד מפות רקע</summary>';
+    more.append(...BASEMAPS.filter((b) => !BASE_TILES.some(([id]) => id === b.id)).map((b) => item(b.id, b.title)));
+    menu.append(tiles, more);
   }
-  sec.querySelectorAll('li').forEach((li) => li.firstChild.setAttribute('aria-pressed', String(li.dataset.base === basemapId)));
+  menu.querySelectorAll('[data-base]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.base === basemapId)));
 }
 function closeMenus() { document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); document.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
 function bindMenu(btn, menu) {
@@ -708,7 +728,7 @@ function bindMenu(btn, menu) {
   menu.addEventListener('click', (e) => e.stopPropagation());
 }
 document.addEventListener('click', closeMenus);
-$('#bm-switch').addEventListener('click', () => setBasemap(basemapId === SAT_BASE ? DEFAULT_BASE : SAT_BASE));
+bindMenu($('#bm-btn'), $('#bm-menu'));
 bindMenu($('#exag-btn'), $('#exag-menu'));
 
 // הקשר משותף למודולים של אפשרויות שכבה והדפסה
@@ -738,6 +758,7 @@ const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.cl
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
 if (innerWidth > 760) shell.classList.add('sidebar-open');
+if (!state.center) goHome();
 syncToggle();
 $('#clear-layers').addEventListener('click', () => {
   setPreset(null);
@@ -756,7 +777,7 @@ let preset = null; // { cat, sub } של המפה שנבחרה
 async function showLayers(list, view) {
   const keys = new Set(list.map(layerKey));
   if (innerWidth <= 760) { shell.classList.remove('sidebar-open'); syncToggle(); } // בטלפון: שרואים את המפה
-  map.easeTo({ center: view?.center || site.map.center, zoom: toGl(view?.zoom || site.map.zoom), bearing: 0 });
+  map.easeTo({ center: view?.center || site.map.center, zoom: toGl(view?.zoom || homeZoom()), bearing: 0 });
   allLayers.filter((l) => active.has(layerKey(l)) && !keys.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   list.forEach((l) => sidebar.setChecked(layerKey(l), true));
   await Promise.all(list.map((l) => setLayerVisible(l, true)));
@@ -805,12 +826,12 @@ $('#reset-btn').addEventListener('click', async () => {
     const want = initialActive.has(k);
     if (active.has(k) !== want || (want && L)) { sidebar.setChecked(k, want); await setLayerVisible(l, false); if (want) await setLayerVisible(l, true); }
   }
-  map.jumpTo({ center: site.map.center, zoom: toGl(site.map.zoom), bearing: 0 });
+  goHome();
   if (basemapId !== DEFAULT_BASE) { await setBasemap(DEFAULT_BASE); await new Promise((r) => setTimeout(r, 300)); await styleReady(); }
   exag = 1.5; $('#exag-range').value = exag; $('#exag-value').textContent = `×${exag}`;
   demContours = true; $('#contours-btn').classList.add('is-on'); $('#contours-btn').setAttribute('aria-pressed', 'true');
   mode = defaultMode; setMode(mode);
-  map.jumpTo({ center: site.map.center, zoom: toGl(site.map.zoom), bearing: 0 });
+  goHome();
   document.querySelectorAll('.maplibregl-popup').forEach((e) => e.remove());
   saveHash();
 });

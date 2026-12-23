@@ -26,7 +26,12 @@
     <main class="map-area">
       <div id="gl" aria-label="מפה"></div>
       <div class="gl-search"><input type="search" id="place-search" placeholder="חיפוש מקום…" autocomplete="off" aria-label="חיפוש מקום"><ul id="place-results" hidden></ul></div>
-      <button type="button" class="bm-switch" id="bm-switch"><span></span></button>
+      <div class="bm">
+        <button type="button" class="bm__btn" id="bm-btn" aria-haspopup="true" aria-expanded="false" title="מפות רקע">
+          <span><calcite-icon icon="layers" scale="s"></calcite-icon>רקע</span>
+        </button>
+        <div class="menu bm__menu" id="bm-menu" hidden></div>
+      </div>
       <div class="toolbar" role="toolbar" aria-label="כלי מפה">
         <button type="button" class="tool__btn is-on" id="sidebar-toggle" aria-label="שכבות" title="שכבות">
           <calcite-icon icon="layers" scale="s"></calcite-icon><span>שכבות</span>

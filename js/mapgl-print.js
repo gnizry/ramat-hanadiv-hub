@@ -26,12 +26,13 @@ export function initPrint(ctx) {
       <label>כותרת משנה<input id="pr-sub" placeholder="לא חובה"></label>
       <div class="pr-grid">
         <label>גודל דף<select id="pr-paper"><option>A4</option><option>A3</option><option>A5</option><option>A2</option></select></label>
-        <label>פריסה<select id="pr-orient"><option value="l">לרוחב</option><option value="p">לאורך</option></select></label>
-        <label>רזולוציה<select id="pr-dpi"><option value="96">96 (מסך)</option><option value="150" selected>150</option><option value="300">300 (הדפסה)</option></select></label>
+        <label>פריסה<select id="pr-orient"><option value="p">לאורך</option><option value="l">לרוחב</option></select></label>
+        <label>רזולוציה<select id="pr-dpi"><option value="96">96 (מסך)</option><option value="150">150</option><option value="300" selected>300 (הדפסה)</option></select></label>
         <label>סוג קובץ<select id="pr-fmt"><option value="pdf" selected>PDF</option><option value="png">PNG</option><option value="jpg">JPEG</option><option value="print">הדפסה ישירה</option></select></label>
       </div>
       <div class="pr-grid">
-        <label>קנה מידה<select id="pr-scale-n"><option value="0">לפי המסך</option>${[500, 1000, 2000, 2500, 5000, 10000, 25000, 50000].map((n) => `<option value="${n}">1:${n.toLocaleString('en')}</option>`).join('')}</select></label>
+        <label>קנה מידה<select id="pr-scale-n"><option value="0">לפי המסך</option>${[500, 1000, 2000, 2500, 5000, 10000, 25000, 50000].map((n) => `<option value="${n}">1:${n.toLocaleString('en')}</option>`).join('')}<option value="custom">מותאם אישית…</option></select></label>
+        <label id="pr-scale-box" hidden>קנה מידה 1:<input type="number" id="pr-scale-custom" min="100" max="2000000" step="100" inputmode="numeric" placeholder="למשל 7500"></label>
         <label>גריד קואורדינטות<select id="pr-grid"><option value="">ללא</option><option value="itm">ישראל החדשה (ITM)</option><option value="utm">UTM 36N</option><option value="geo">גיאוגרפי (WGS84)</option></select></label>
         <label>מרווח גריד<select id="pr-grid-i"></select></label>
       </div>
@@ -68,9 +69,21 @@ export function initPrint(ctx) {
     sel.innerHTML = '<option value="0">אוטומטי</option>' + (k ? CRS[k].steps.map((v) => `<option value="${v}">${k === 'geo' ? v + '°' : v >= 1000 ? v / 1000 + ' ק"מ' : v + ' מ\''}</option>`).join('') : '');
   };
   $('#pr-grid').addEventListener('change', fillSteps); fillSteps();
+  // קנה מידה מותאם: שדה המספר מוצג רק כשבוחרים "מותאם אישית"
+  $('#pr-scale-n').addEventListener('change', () => {
+    const custom = $('#pr-scale-n').value === 'custom';
+    $('#pr-scale-box').hidden = !custom;
+    if (custom) $('#pr-scale-custom').focus();
+  });
+  const scaleValue = () => {
+    const v = $('#pr-scale-n').value;
+    if (v !== 'custom') return +v;
+    const n = Math.round(+$('#pr-scale-custom').value);
+    return n > 0 ? Math.min(2000000, Math.max(100, n)) : 0; // ריק: לפי המסך
+  };
   const logoImg = new Image(); logoImg.src = 'assets/logo-ramat-hanadiv.png';
   const opts = () => ({
-    scaleN: +$('#pr-scale-n').value, grid: $('#pr-grid').value, gridStep: +$('#pr-grid-i').value, logo: $('#pr-logo').checked,
+    scaleN: scaleValue(), grid: $('#pr-grid').value, gridStep: +$('#pr-grid-i').value, logo: $('#pr-logo').checked,
     title: $('#pr-title').value.trim(), sub: $('#pr-sub').value.trim(), paper: $('#pr-paper').value, land: $('#pr-orient').value === 'l',
     dpi: +$('#pr-dpi').value, fmt: $('#pr-fmt').value, legend: $('#pr-legend').checked, north: $('#pr-north').checked, scale: $('#pr-scale').checked, date: $('#pr-date').checked,
   });
@@ -79,7 +92,7 @@ export function initPrint(ctx) {
     const [a, b] = PAPER[o.paper];
     const W = o.land ? b : a, H = o.land ? a : b;
     const m = 8, g = o.grid ? 4.5 : 0; // עם גריד: שוליים לתוויות הקואורדינטות סביב המסגרת
-    const top = (o.title || o.logo ? 12 : 0) + (o.sub ? 6 : 0) + m + (g ? 3 : 0), bottom = (o.date ? 9 : m) + (g ? 3 : 0);
+    const top = (o.title || o.logo ? 12 : 0) + (o.sub ? 6 : 0) + m + (g ? 3 : 0), bottom = (o.date ? 13 : m) + (g ? 3 : 0); // מקום לשורת המקור בתוך המסגרת החיצונית
     return { W, H, m, mapX: m + g, mapY: top, mapW: W - 2 * (m + g), mapH: H - top - bottom };
   };
   const updateFrame = () => {
@@ -176,6 +189,10 @@ export function initPrint(ctx) {
     // המפה
     g.drawImage(mapCanvas, X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
     g.strokeStyle = '#2b3a40'; g.lineWidth = X(0.3); g.strokeRect(X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
+    // מסגרת סביב מספרי הגריד, ומסגרת חיצונית סביב כל הדף (כולל כותרת, לוגו ומקור)
+    g.strokeStyle = '#2b3a40';
+    if (mapCanvas.grid) { g.lineWidth = X(0.25); g.strokeRect(X(L.mapX - 4), X(L.mapY - 4), X(L.mapW + 8), X(L.mapH + 8)); }
+    g.lineWidth = X(0.5); g.strokeRect(X(5), X(5), X(L.W - 10), X(L.H - 10));
     const R = L.mapX + L.mapW, B = L.mapY + L.mapH;
     if (mapCanvas.grid) drawGrid(g, mapCanvas.grid, X, L, fw, mapCanvas.height / (mapCanvas.width / fw), font, mapCanvas.view.dark);
     // חץ צפון (מסתובב עם כיוון המפה)
@@ -210,8 +227,8 @@ export function initPrint(ctx) {
       g.fillStyle = '#5b6b73'; g.font = font(2.8); g.textAlign = 'right';
       const b = ctx.getBasemap();
       const src = b.id.startsWith('google') ? ATTR.google : b.id.startsWith('ofm') ? ATTR.ofm : b.raster ? 'Esri, Maxar' : ATTR.esri;
-      g.fillText(`הופק: ${new Date().toLocaleDateString('he-IL')} · רמת הנדיב – מפות ומידע גיאוגרפי`, X(L.W - L.m), X(L.H - 4));
-      g.textAlign = 'left'; g.fillText(`${src} · MapLibre`, X(L.m), X(L.H - 4));
+      g.fillText(`הופק: ${new Date().toLocaleDateString('he-IL')} · רמת הנדיב – מפות ומידע גיאוגרפי`, X(L.W - L.m), X(L.H - 7));
+      g.textAlign = 'left'; g.fillText(`${src} · MapLibre`, X(L.m), X(L.H - 7));
     }
     return c;
   }
@@ -259,7 +276,7 @@ export function initPrint(ctx) {
 
   function drawLegend(g, px, L, R, B) {
     const X = (mm) => mm * px;
-    const items = [...ctx.mounted].map((k) => ctx.cache.get(k)).filter((l) => l?.kind === 'feature' && l.legend?.length && l.cfg?.style !== 'contours' && l.cfg?.itemId !== 'abbaafda33bc457998158d8bf818107f');
+    const items = [...ctx.mounted].map((k) => ctx.cache.get(k)).filter((l) => l?.kind === 'feature' && l.legend?.length && !['contours', 'places'].includes(l.cfg?.style) && l.cfg?.itemId !== 'abbaafda33bc457998158d8bf818107f');
     if (!items.length) return;
     const lh = 4.4, boxW = 56, pad = 2.5;
     // גובה: לכל שכבה כותרת ושורה לכל ערך

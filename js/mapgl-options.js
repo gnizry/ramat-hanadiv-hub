@@ -7,7 +7,7 @@ import { SHAPES_HE, symbolOf } from './mapgl-trees.js';
 
 const NEUTRAL = '#9aa7ab';
 const FONT = ['Noto Sans Regular'];
-const GLYPH_HE = { dot: 'נקודה', tree: 'עץ', flower: 'פרח', paw: 'עקבות', landmark: 'אתר', drop: 'טיפה', camera: 'מצלמה', eye: 'עין', info: 'מידע', star: 'כוכב', bench: 'ספסל', trash: 'פח', picnic: 'שולחן', playground: 'משחקים', shed: 'מבנה', sign: 'שלט', toilet: 'שירותים', hex: 'משושה', gate: 'שער', hydrant: 'הידרנט', tap: 'ברז', bird: 'ציפור', ring: 'טבעת', bee: 'דבורה', butterfly: 'פרפר', bat: 'עטלף', fish: 'דג', deer: 'צבי', ant: 'נמלה', flask: 'מבחנה', wrench: 'מפתח ברגים', pump: 'משאבה', dam: 'סכר', fuel: 'דלק', post: 'עמוד', pin: 'סיכה', binoculars: 'משקפת', moon: 'ירח', tortoise: 'צב', leaf: 'עלה', sprout: 'נבט', pine: 'אורן', acorn: 'בלוט', olive: 'זית', clipboard: 'לוח', house: 'בית', column: 'עמוד עתיק', pickaxe: 'מעדר', image: 'תמונה', warning: 'אזהרה' };
+const GLYPH_HE = { dot: 'נקודה', tree: 'עץ', flower: 'פרח', paw: 'עקבות', landmark: 'אתר', drop: 'טיפה', camera: 'מצלמה', eye: 'עין', info: 'מידע', star: 'כוכב', bench: 'ספסל', trash: 'פח', picnic: 'שולחן', playground: 'משחקים', shed: 'מבנה', sign: 'שלט', toilet: 'שירותים', hex: 'משושה', gate: 'שער', hydrant: 'הידרנט', tap: 'ברז', bird: 'ציפור', ring: 'טבעת', bee: 'דבורה', butterfly: 'פרפר', bat: 'עטלף', fish: 'דג', deer: 'צבי', ant: 'נמלה', flask: 'מבחנה', wrench: 'מפתח ברגים', pump: 'משאבה', dam: 'סכר', fuel: 'דלק', post: 'עמוד', pin: 'סיכה', binoculars: 'משקפת', moon: 'ירח', tortoise: 'צב', leaf: 'עלה', sprout: 'נבט', pine: 'אורן', acorn: 'בלוט', olive: 'זית', clipboard: 'לוח', house: 'בית', column: 'עמוד עתיק', pickaxe: 'מעדר', scenery: 'נוף', quarry: 'מחצבה', image: 'תמונה', warning: 'אזהרה' };
 
 const geomOf = (L) => ({ esriGeometryPolygon: 'polygon', esriGeometryPolyline: 'line' }[L.meta?.geometryType] || 'point');
 const isNum = (f) => /Integer|Double|Single|SmallInteger/.test(f.type);
@@ -26,9 +26,10 @@ function colorPlan(L, o) {
         const mn = Math.min(...vals), mx = Math.max(...vals), k = 5, step = (mx - mn) / k || 1;
         const base = o.color || L.base;
         const cols = Array.from({ length: k }, (_, i) => mix(tint(base, 0.7), shade(base, 0.25), i / (k - 1)));
+        (o.catColors ? cols : []).forEach((c, i) => { cols[i] = o.catColors[`#${i}`] || c; }); // צבע שנבחר ידנית לטווח
         const breaks = Array.from({ length: k - 1 }, (_, i) => mn + step * (i + 1));
         const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
-        return { kind: 'num', field: o.field, cols, breaks, legend: cols.map((c, i) => ({ color: c, label: `${fmt(mn + step * i)} – ${fmt(mn + step * (i + 1))}` })) };
+        return { kind: 'num', field: o.field, cols, breaks, keys: cols.map((_, i) => `#${i}`), legend: cols.map((c, i) => ({ color: c, label: `${fmt(mn + step * i)} – ${fmt(mn + step * (i + 1))}` })) };
       }
     }
     const counts = new Map();
@@ -36,14 +37,16 @@ function colorPlan(L, o) {
     const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map((e) => e[0]);
     const dom = f?.domain?.codedValues || [];
     const nm = (v) => dom.find((c) => String(c.code) === v)?.name || v;
-    const cols = top.map((_, i) => pal[i % pal.length]);
-    return { kind: 'cat', field: o.field, values: top, cols, legend: top.map((v, i) => ({ color: cols[i], label: nm(v) })).concat(counts.size > 12 ? [{ color: NEUTRAL, label: 'אחר' }] : []) };
+    const cols = top.map((v, i) => o.catColors?.[v] || pal[i % pal.length]);
+    const other = o.catColors?.__other || NEUTRAL;
+    const hasOther = counts.size > 12;
+    return { kind: 'cat', field: o.field, values: top, cols, other, keys: top.concat(hasOther ? ['__other'] : []), legend: top.map((v, i) => ({ color: cols[i], label: nm(v) })).concat(hasOther ? [{ color: other, label: 'אחר' }] : []) };
   }
   return { kind: 'single', cols: [o.color || L.base], legend: [{ color: o.color || L.base, label: '' }] };
 }
 const colorExpr = (plan) => {
   if (plan.kind === 'single') return plan.cols[0];
-  if (plan.kind === 'cat') return ['match', ['to-string', ['get', plan.field]], ...plan.values.flatMap((v, i) => [v, plan.cols[i]]), NEUTRAL];
+  if (plan.kind === 'cat') return ['match', ['to-string', ['get', plan.field]], ...plan.values.flatMap((v, i) => [v, plan.cols[i]]), plan.other];
   const e = ['step', ['to-number', ['get', plan.field], 0], plan.cols[0]];
   plan.breaks.forEach((b, i) => e.push(b, plan.cols[i + 1]));
   return e;
@@ -52,7 +55,7 @@ const colorExpr = (plan) => {
 // צבע של רשומה בודדת לפי הסימבולוגיה שנבחרה (לדגמים התלת-ממדיים)
 export function colorFor(L, props) {
   const plan = colorPlan(L, L.opts || {}), v = props?.[plan.field];
-  if (plan.kind === 'cat') return plan.cols[plan.values.indexOf(String(v))] || NEUTRAL;
+  if (plan.kind === 'cat') return plan.cols[plan.values.indexOf(String(v))] || plan.other;
   if (plan.kind === 'num') return plan.cols[plan.breaks.filter((b) => +v >= b).length];
   return plan.cols[0];
 }
@@ -77,7 +80,7 @@ async function applyStyle(ctx, key) {
       if (o.width) {
         const w = ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5, 16, o.width * 1.1, 19, o.width * 1.8];
         map.setPaintProperty(`${sid}-line`, 'line-width', w);
-        if (has(`${sid}-case`)) map.setPaintProperty(`${sid}-case`, 'line-width', ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5 + 3, 16, o.width * 1.1 + 3, 19, o.width * 1.8 + 3]);
+        if (has(`${sid}-case`)) map.setPaintProperty(`${sid}-case`, 'line-width', ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5 + (L.cfg?.casingExtra ?? 3), 16, o.width * 1.1 + (L.cfg?.casingExtra ?? 3), 19, o.width * 1.8 + (L.cfg?.casingExtra ?? 3)]);
       }
     }
   } else if (has(`${sid}-pt`)) {
@@ -92,7 +95,7 @@ async function applyStyle(ctx, key) {
       const g0 = glyph || 'dot';
       let img;
       if (plan.kind === 'single') img = await ctx.ensurePin(plan.cols[0], g0);
-      else if (plan.kind === 'cat') img = ['match', ['to-string', ['get', plan.field]], ...(await Promise.all(plan.values.map(async (v, i) => [v, await ctx.ensurePin(plan.cols[i], g0)]))).flat(), await ctx.ensurePin(NEUTRAL, g0)];
+      else if (plan.kind === 'cat') img = ['match', ['to-string', ['get', plan.field]], ...(await Promise.all(plan.values.map(async (v, i) => [v, await ctx.ensurePin(plan.cols[i], g0)]))).flat(), await ctx.ensurePin(plan.other, g0)];
       else { img = ['step', ['to-number', ['get', plan.field], 0], await ctx.ensurePin(plan.cols[0], g0)]; for (let i = 0; i < plan.breaks.length; i++) img.push(plan.breaks[i], await ctx.ensurePin(plan.cols[i + 1], g0)); }
       map.setLayoutProperty(`${sid}-pt`, 'icon-image', img);
       if (o.size) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.7 * o.size, 16, 1.2 * o.size, 19, 1.5 * o.size]);
@@ -166,6 +169,7 @@ export function buildOptions(ctx, cfg, root) {
       <div class="opts-row" data-r-field hidden><label>שדה</label><select data-field>${fopts}</select></div>
       <div class="opts-row" data-r-num hidden><label>סוג</label><select data-numeric><option value="">קטגוריות</option><option value="1">טווחים מספריים</option></select></div>
       <div class="opts-row" data-r-pal hidden><label>פלטה</label><select data-pal>${Object.keys(PALETTES).map((p) => `<option>${p}</option>`).join('')}</select></div>
+      <div class="opts-cats" data-cats hidden></div>
       <div class="opts-row" data-r-col><label>צבע</label><input type="color" data-col value="${o.color || L.base}"></div>
       ${g === 'point' ? `<div class="opts-row"><label>בתלת-ממד</label><select data-3d>${Object.entries(SHAPES_HE).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
       <div class="opts-row" data-r-icon><label>אייקון</label><select data-icon>${glyphOpts}</select></div>` : ''}
@@ -195,6 +199,19 @@ export function buildOptions(ctx, cfg, root) {
       q('[data-r-num]').hidden = !(f && fld && isNum(fld));
       q('[data-r-col]').hidden = f && !q('[data-r-num]').hidden && q('[data-numeric]').value ? false : f;
     };
+    // שורה לכל קטגוריה (או טווח): לחיצה על הריבוע משנה את הצבע שלה בלבד
+    const renderCats = () => {
+      const L2 = get(), wrap = q('[data-cats]'), plan = colorPlan(L2, L2.opts || {});
+      wrap.hidden = plan.kind === 'single';
+      wrap.replaceChildren(...(plan.keys || []).map((k, i) => {
+        const row = document.createElement('label'); row.className = 'opts-cat';
+        const inp = document.createElement('input'); inp.type = 'color'; inp.value = plan.legend[i].color;
+        inp.addEventListener('change', async () => { L2.opts.catColors = { ...L2.opts.catColors, [k]: inp.value }; await applyStyle(ctx, key); renderCats(); });
+        const name = document.createElement('span'); name.textContent = plan.legend[i].label;
+        row.append(inp, name);
+        return row;
+      }));
+    };
     const collect = async () => {
       const L2 = need(); if (!L2) return;
       const f = q('[data-mode]').value === 'field';
@@ -204,8 +221,10 @@ export function buildOptions(ctx, cfg, root) {
         ...(g === 'line' ? { width: sz } : g === 'point' ? { size: sz } : { fillAlpha: sz }) };
       sync();
       await applyStyle(ctx, key);
+      renderCats();
     };
-    ['[data-mode]', '[data-field]', '[data-numeric]', '[data-pal]'].forEach((s) => q(s).addEventListener('change', collect));
+    // החלפת שדה, סוג או פלטה מאפסת את הצבעים שנבחרו ידנית
+    ['[data-mode]', '[data-field]', '[data-numeric]', '[data-pal]'].forEach((s) => q(s).addEventListener('change', () => { const L2 = need(); if (L2) delete L2.opts.catColors; collect(); }));
     ['[data-col]', '[data-size]'].forEach((s) => q(s).addEventListener('input', () => { if (q('[data-col]') === document.activeElement) q('[data-mode]').value = q('[data-mode]').value; collect(); }));
     q('[data-icon]')?.addEventListener('change', async () => {
       // שכבה שמוצגת כעיגולים (ללא אייקון) מקבלת סיכות: הטעינה מחדש של השכבה
@@ -226,6 +245,7 @@ export function buildOptions(ctx, cfg, root) {
       if (!b.isEmpty()) ctx.map.fitBounds(b, { padding: 60, maxZoom: 17 });
     });
     sync();
+    renderCats();
   };
   // התפריט נבנה כשהשכבה נטענה; אם עוד לא, מנסים שוב בכל פתיחה/שינוי מתג
   build();

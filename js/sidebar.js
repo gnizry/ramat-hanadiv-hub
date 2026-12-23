@@ -120,7 +120,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
     };
     d._addLi = addLi;
     cat.layers.forEach(addLi);
-    list.insertBefore(d, list.querySelector('.cat--base')); // "מפות רקע" תמיד בסוף
+    list.appendChild(d);
     updateCount(d);
   }
   categories.forEach(addCat);

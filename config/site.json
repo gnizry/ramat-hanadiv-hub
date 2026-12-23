@@ -5,10 +5,11 @@
   "portalUrl": "https://www.arcgis.com",
   "map": {
     "center": [
-      34.9455,
-      32.5535
+      34.9441,
+      32.5475
     ],
-    "zoom": 14.3,
+    "zoom": 15.2,
+    "pitch": 52,
     "basemap": "a94819382e76456fa14bb428f4a65800",
     "basemaps": [
       {

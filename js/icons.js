@@ -50,6 +50,8 @@ const GLYPHS = {
   pickaxe: '<path d="M3 10C6 5 14 4 21 7c-3 0-5 1-6.5 3L13 9l-1 1 8 9-2 1.5-8-9-1 1C8 10 6 9.5 3 10z"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M5 17l4.5-5.5 3 3.5 2.5-3 4 5z" fill="#0000" stroke="none"/>',
   warning: '<path d="M12 3.5l9.5 16.5h-19z"/><rect x="11" y="9.5" width="2" height="5.5" fill="#0000" stroke="none"/><circle cx="12" cy="17.5" r="1.1" fill="#0000" stroke="none"/>',
+  scenery: '<circle cx="9.5" cy="8.5" r="5"/><rect x="8.6" y="12" width="1.8" height="6"/><path d="M2.5 20.5c4-4 9-4 12.5-1.5 2-2.5 4.5-3 6.5-2v3.5z"/><circle cx="18" cy="6.5" r="2.4"/>',
+  quarry: '<path d="M3 20.5V6h5.5v4.8H14v4.8h6.5v4.9z"/><path d="M13 4.5h6.5V10H13z"/>',
   hex: '<path d="M12 4l6.5 3.7v7.6L12 19l-6.5-3.7V7.7z"/>',
 };
 export const GLYPH_NAMES = Object.keys(GLYPHS);
