@@ -730,7 +730,7 @@ window.__rh.ctx = ctx;
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat) => runPreset(cat), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
@@ -747,6 +747,15 @@ function saveHash() {
 }
 map.on('moveend', saveHash);
 
+// --- מפה מוכנה (למשל חירום): מדליקה את כל שכבות הקטגוריה והשכבות הנלוות, ומתמקדת בפארק --------
+async function runPreset(cat) {
+  const list = [...cat.layers, ...allLayers.filter((l) => cat.preset.layers.includes(l.itemId))];
+  map.easeTo({ center: site.map.center, zoom: toGl(site.map.zoom), bearing: 0 });
+  list.forEach((l) => sidebar.setChecked(layerKey(l), true));
+  await Promise.all(list.map((l) => setLayerVisible(allLayers.find((a) => layerKey(a) === layerKey(l)), true)));
+  sidebar.openCategory(cat.id);
+}
+
 // --- פתיחה: שטח + שכבות התחלתיות ------------------------------------------------------------------
 // לא מחכים ל-'load': אריחים ריקים של Esri מדווחים שגיאה ועלולים למנוע אותו. מספיק שהסגנון נטען.
 await styleReady();
@@ -754,8 +763,8 @@ $('#exag').hidden = mode !== '3d';
 $('#mode-2d').classList.toggle('is-on', mode === '2d'); $('#mode-3d').classList.toggle('is-on', mode === '3d');
 applyTerrain();
 active.forEach((k) => sidebar.setChecked(k, true));
-for (const k of [...active]) { const cfg = allLayers.find((l) => layerKey(l) === k); if (cfg) await setLayerVisible(cfg, true); }
-sidebar.openCategoryOf?.();
+sidebar.openCategoryOf(); // הקטגוריות של השכבות שנבחרו נפתחות מיד, והשכבות נטענות במקביל
+await Promise.all([...active].map((k) => { const cfg = allLayers.find((l) => layerKey(l) === k); return cfg && setLayerVisible(cfg, true); }));
 
 // --- איפוס המפה למצב ההתחלתי: שכבות, מפת רקע, תצוגה, מצלמה וכלים ---------------------------------
 const initialActive = new Set(allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey));

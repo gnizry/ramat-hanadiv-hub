@@ -3,7 +3,7 @@ import { altQuery } from './keyboard.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
-export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, onReorder, initialOn = new Set() }) {
+export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, onReorder, onPreset, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="sb-search">
       <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
@@ -25,6 +25,14 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
       </summary>
       <ul class="cat__layers"></ul>`;
     const ul = d.querySelector('ul');
+    if (cat.preset) { // כפתור שמדליק מפה מוכנה, וקישור לגרסת ההדפסה
+      const bar = document.createElement('div'); bar.className = 'preset';
+      bar.innerHTML = '<button type="button" class="preset__go"></button>';
+      bar.firstChild.textContent = `הדלקת ${cat.preset.title}`;
+      bar.firstChild.addEventListener('click', () => onPreset?.(cat));
+      if (cat.preset.pdf) bar.insertAdjacentHTML('beforeend', `<a class="preset__pdf" href="${cat.preset.pdf}" target="_blank" rel="noopener">מפה להדפסה (PDF)</a>`);
+      ul.before(bar);
+    }
     const addLi = (layer) => {
       const key = layerKey(layer);
       const li = document.createElement('li');

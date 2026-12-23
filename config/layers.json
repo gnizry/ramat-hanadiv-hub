@@ -65,6 +65,46 @@
           "layerId": 1
         },
         {
+          "title": "שבילי אופניים – שותפות",
+          "itemId": "9c916357093043d5bfbacd00211f6a0b"
+        }
+      ],
+      "color": "#0e7c86"
+    },
+    {
+      "id": "emergency",
+      "title": "חירום וביטחון",
+      "icon": "exclamation-mark-triangle",
+      "description": "דרכי רכב, שערים, הידרנטים ונקודות דיווח לכוחות ההצלה",
+      "preset": {
+        "title": "מפת חירום",
+        "layers": [
+          "46977411ceee4c25a68a4535a0fb3ac7",
+          "cd4c70fc9fc24c799cd8fd8cf7eb0e5d",
+          "b467e4f6b4814a56b374dc80f165a7cb"
+        ],
+        "pdf": "https://www.arcgis.com/sharing/rest/content/items/e11ae0effef649f0ba6b476f4a292fb1/data"
+      },
+      "layers": [
+        {
+          "title": "נקודות דיווח לחירום",
+          "itemId": "648a43a91d6b4a38972a5340f1841e1b",
+          "color": "#c4161c",
+          "labels": true
+        },
+        {
+          "title": "דרכי רכב",
+          "itemId": "9f88291c83c94cf691497f1fa4dfd0ed",
+          "layerId": 1,
+          "unitField": "Access",
+          "colors": {
+            "עבירות טובה": "#c6e03a",
+            "עבירות נמוכה": "#ff9500",
+            "ללא מוצא": "#e01b1b"
+          },
+          "lineWidth": 3.5
+        },
+        {
           "title": "שערים בדרכי רכב",
           "itemId": "547a77ae38e7460aaa339e5440e44b1e",
           "layerId": 49,
@@ -74,18 +114,8 @@
           "title": "הידרנטים",
           "itemId": "e7eb5d763dbc483f8b49a23025e331d2",
           "icon": "hydrant"
-        },
-        {
-          "title": "נקודות דיווח בפארק הטבע",
-          "itemId": "e7e5a74833ad4aa49e949b98ca9bf05e",
-          "icon": "pin"
-        },
-        {
-          "title": "שבילי אופניים – שותפות",
-          "itemId": "9c916357093043d5bfbacd00211f6a0b"
         }
-      ],
-      "color": "#0e7c86"
+      ]
     },
     {
       "id": "gardens",
@@ -95,7 +125,8 @@
       "layers": [
         {
           "title": "מרכז הצמחים – כל הצמחים בגן",
-          "itemId": "9562973d62234416b77d45a25a46a821", "model3d": "auto",
+          "itemId": "9562973d62234416b77d45a25a46a821",
+          "model3d": "auto",
           "icon": "flower"
         },
         {
@@ -166,7 +197,8 @@
         },
         {
           "title": "אוסף הזיתים – עצי אם",
-          "itemId": "3759be57a4be4e06a957cbff6d3a7791", "model3d": "olive",
+          "itemId": "3759be57a4be4e06a957cbff6d3a7791",
+          "model3d": "olive",
           "layerId": 1,
           "icon": "tree"
         },
@@ -353,7 +385,8 @@
         },
         {
           "title": "ניטור אלונים – עצים",
-          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e", "model3d": "oak",
+          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e",
+          "model3d": "oak",
           "icon": "tree"
         },
         {
@@ -483,11 +516,6 @@
         {
           "title": "דירים וגדרות מחקר",
           "itemId": "fe413867e25f4929a4a7891fd4192955"
-        },
-        {
-          "title": "דרכי רכב",
-          "itemId": "9f88291c83c94cf691497f1fa4dfd0ed",
-          "layerId": 1
         },
         {
           "title": "אתרי מינים פולשים",

@@ -13,11 +13,17 @@ document.getElementById('hero').style.setProperty('--hero-image', `url("${new UR
 
 // כרטיס לכל קטגוריה. הקישור פותח את המפה כשהקטגוריה כבר דולקת.
 const cards = document.getElementById('cards');
+// שכבות הבסיס (שמות מקומות, גבול) שדולקות תמיד בפתיחה רגילה – מצרפים אותן לכל קישור קטגוריה
+const baseLayers = categories.flatMap((c) => c.layers).filter((l) => l.visible && !l.alwaysOn).map(layerKey);
 categories.forEach((cat) => {
   const a = document.createElement('a');
   a.className = 'card';
-  const first = cat.layers.slice(0, 3).map(layerKey).join(',');
-  a.href = `map.html#layers=${first}`;
+  // תצלומי אוויר הם בלעדיים, לכן רק הראשון
+  // קטגוריה עם preset (חירום): כל השכבות שלה ועוד שכבות נלוות; אחרת שלוש הראשונות
+  const first = cat.preset
+    ? [...cat.layers, ...categories.flatMap((c) => c.layers).filter((l) => cat.preset.layers.includes(l.itemId))].map(layerKey)
+    : cat.layers.slice(0, cat.id === 'imagery' ? 1 : 3).map(layerKey);
+  a.href = `map.html#layers=${[...new Set([...baseLayers, ...first])].join(',')}`;
   a.innerHTML = `
     <span class="card__icon"><calcite-icon icon="${cat.icon}" scale="m"></calcite-icon></span>
     <h3></h3><p></p><span class="card__count"></span>`;
