@@ -1420,4 +1420,19 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 חלק מהשכבות נקראות דרך|Some layers are read through|تُقرأ بعض الطبقات عبر
 , בהשראת|, inspired by|، بإلهام من
 . תודה!|. Thank you!|. شكرًا!
+מקורות, רישיונות וקרדיטים|Sources, licences and credits|المصادر والتراخيص والشكر
+שכבות ממקורות אחרים שייכות לבעליהן ומוצגות לפי תנאיהם. אין בהצגתן חסות או אישור של אותם גופים.|Layers from other sources belong to their owners and are shown under their terms. Showing them implies no sponsorship or endorsement.|الطبقات من مصادر أخرى ملك لأصحابها وتُعرض وفق شروطهم. عرضها لا يعني رعاية أو مصادقة.
+שכבות תכנון, קדסטר וגבולות הן להמחשה בלבד ואינן תחליף למסמכים הרשמיים.|Planning, cadastre and boundary layers are for illustration only and do not replace official documents.|طبقات التخطيط والمساحة والحدود للتوضيح فقط ولا تغني عن الوثائق الرسمية.
+מפות רקע ונתונים © תורמי OpenStreetMap, ברישיון ODbL; אריחים: OpenFreeMap.|Basemaps and data © OpenStreetMap contributors, ODbL; tiles: OpenFreeMap.|خرائط الأساس والبيانات © مساهمو OpenStreetMap برخصة ODbL؛ البلاطات: OpenFreeMap.
+מאגרי ממשלה, לפי תנאי השימוש של המאגרים הממשלתיים: מינהל התכנון, המרכז למיפוי ישראל, המשרד להגנת הסביבה, משרד התקשורת, רשות העתיקות ואחרים.|Government datasets under the government open data terms: Planning Administration, Survey of Israel, Ministry of Environmental Protection, Ministry of Communications, Antiquities Authority and others.|مجموعات بيانات حكومية وفق شروط البيانات الحكومية المفتوحة: إدارة التخطيط، مركز مسح إسرائيل، وزارة حماية البيئة، وزارة الاتصالات، سلطة الآثار وغيرها.
+גרסאות לעם: הגישה לשכבות ממשלתיות, בהשראת מפה לעם.|OVER: access to government layers, inspired by omap.|OVER: الوصول إلى الطبقات الحكومية، بإلهام من omap.
+שכבות © רשות הטבע והגנים. לשימוש לא מסחרי, אינן לצורכי רישום.|Layers © Israel Nature and Parks Authority. Non-commercial use; not for registration.|طبقات © سلطة الطبيعة والحدائق. للاستخدام غير التجاري وليست لأغراض التسجيل.
+שכבות © קק״ל. המידע אינו אסמכתה.|Layers © KKL-JNF. Not an authoritative record.|طبقات © الصندوق القومي اليهودي. ليست مستندًا رسميًا.
+מפות רקע ותצלומי לוויין: Esri וספקיה.|Basemaps and imagery: Esri and its providers.|خرائط الأساس والصور: Esri ومزوّدوها.
+נתוני מזג אוויר, ברישיון CC BY 4.0.|Weather data, CC BY 4.0.|بيانات الطقس برخصة CC BY 4.0.
+מכ״ם גשם.|Rain radar.|رادار المطر.
+תצלומי לוויין. Contains modified Copernicus Sentinel data.|Satellite imagery. Contains modified Copernicus Sentinel data.|صور الأقمار الصناعية. Contains modified Copernicus Sentinel data.
+מודל גבהים (AWS Open Data).|Elevation model (AWS Open Data).|نموذج الارتفاعات (AWS Open Data).
+תצפיות טבע של הציבור; תמונות ברישיון Creative Commons עם שם הצלם.|Public nature observations; photos under Creative Commons with the photographer credited.|مشاهدات الجمهور للطبيعة؛ صور برخصة المشاع الإبداعي مع اسم المصوّر.
+חלק מהסמלים, מאת Lorc, Delapouite ותורמים, ברישיון CC BY 3.0. שאר הסמלים: Material Design Icons.|Some icons by Lorc, Delapouite and contributors, CC BY 3.0. Other icons: Material Design Icons.|بعض الرموز من Lorc وDelapouite والمساهمين برخصة CC BY 3.0. باقي الرموز: Material Design Icons.
 `;
