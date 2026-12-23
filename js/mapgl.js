@@ -369,7 +369,7 @@ async function mount(cfg) {
     });
     const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
     map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
-    map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 } }, before); ids.push(`${sid}-mask`);
+    map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: maskPaint() }, before); ids.push(`${sid}-mask`);
     add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.3, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6, 16, 14], 'line-blur': 6 } });
     // קו נקודה-מקף (סימן גבול מקובל) על קו לבן דק, ותווית לאורך הגבול כשמתקרבים
     add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 16, 6] } });
@@ -585,7 +585,11 @@ const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [20, 100], 13: [10, 5
 const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
 // צבע תוויות שמות המקומות: בהיר עם הילה כהה על תצלום אוויר, כהה עם הילה בהירה על רקע בהיר
 const placePaint = (img) => ({ 'text-color': img ? '#fff8e6' : '#2b2118', 'text-halo-color': img ? 'rgba(10,18,22,.85)' : 'rgba(255,255,255,.95)', 'text-halo-width': 1.7, 'text-halo-blur': 0.4 });
+// ההחשכה סביב הפארק: על תצלום אוויר (כהה מטבעו) צריך מסכה חזקה יותר כדי שתיראה כמו במפת ברירת המחדל
+const maskPaint = () => (['google-sat', 'imagery'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000)
+  ? { 'fill-color': '#000d12', 'fill-opacity': 0.5 } : { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 });
 function restylePlaces() {
+  mounted.forEach((k) => (cache.get(k).ids || []).filter((id) => id.endsWith('-mask')).forEach((id) => { if (map.getLayer(id)) Object.entries(maskPaint()).forEach(([a, v]) => map.setPaintProperty(id, a, v)); }));
   const p = placePaint(onImagery());
   mounted.forEach((k) => { const L = cache.get(k); if (L?.cfg?.style !== 'places') return; L.ids.forEach((id) => { if (map.getLayer(id)) Object.entries(p).forEach(([a, v]) => map.setPaintProperty(id, a, v)); }); });
 }
