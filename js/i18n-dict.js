@@ -1440,4 +1440,28 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 עשבוניים – חלקות ניטור|Herbaceous – monitoring plots|عشبيات – قطع الرصد
 עשבוניים – חתכי ניטור|Herbaceous – monitoring transects|عشبيات – مقاطع الرصد
 עשבוניים – ריבועי דגימה|Herbaceous – sampling quadrats|عشبيات – مربعات العينات
+⚙ הגדרות|⚙ Settings|⚙ إعدادات
+הגדרות הטבלה|Table settings|إعدادات الجدول
+שם הטבלה|Table name|اسم الجدول
+כיוון המיון|Sort direction|اتجاه الترتيب
+עולה ▲|Ascending ▲|تصاعدي ▲
+יורד ▼|Descending ▼|تنازلي ▼
+סיום|Done|تم
+למעלה|Up|أعلى
+למטה|Down|أسفل
+חיפוש ברשומות…|Search records…|بحث في السجلات…
+חיפוש ברשומות|Search records|بحث في السجلات
+מיון לפי העמודה|Sort by this column|ترتيب حسب العمود
+חלקות ניטור|Monitoring plots|قطع الرصد
+חתכי ניטור|Monitoring transects|مقاطع الرصد
+ריבועי דגימה|Sampling quadrats|مربعات العينات
+מיני צומח בריבוע|Plant species in quadrat|أنواع النبات في المربع
+אלונים בניטור|Monitored oaks|بلوط تحت الرصد
+דגימות|Samplings|عينات
+נקודות ניטור דבורים|Bee monitoring points|نقاط رصد النحل
+ביקורי דבורים לפי מין צמח|Bee visits by plant species|زيارات النحل حسب نوع النبات
+נקודות ניטור פנולוגי|Phenology points|نقاط رصد الفينولوجيا
+מועדי ניטור|Monitoring dates|مواعيد الرصد
+מינים שנצפו|Observed species|الأنواع المشاهدة
+מינים|Species|الأنواع
 `;

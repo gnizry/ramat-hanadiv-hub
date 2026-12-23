@@ -7,9 +7,18 @@ const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creat
 // שמות שהמשתמש נתן לטבלאות מקושרות (נשמרים בדפדפן)
 const NAMES = 'rh.tblnames';
 const nameKey = (L, rel) => `${L.url}/${rel.tableId}`;
-export const relName = (L, rel) => { try { return JSON.parse(localStorage.getItem(NAMES) || '{}')[nameKey(L, rel)] || rel.name; } catch { return rel.name; } };
-const setRelName = (L, rel, v) => { try { const o = JSON.parse(localStorage.getItem(NAMES) || '{}'); o[nameKey(L, rel)] = v; localStorage.setItem(NAMES, JSON.stringify(o)); } catch { /* אחסון חסום */ }
-  document.querySelectorAll('[data-nk]').forEach((el) => { if (el.dataset.nk === nameKey(L, rel)) el.textContent = v; });
+// שמות בעברית לטבלאות שבשירות נקראות באנגלית (שם שהמשתמש נתן גובר)
+const HEB_NAMES = {
+  HerbationMonitoringPlots: 'חלקות ניטור', HerbationMonitoringTransects: 'חתכי ניטור', HerbationMonitoringQuadrants: 'ריבועי דגימה',
+  HerbationMonitoringQuadrantVegSpecies: 'מיני צומח בריבוע', RHOaksMonitoring: 'אלונים בניטור', Sampling: 'דגימות',
+  BeeMonitoringCypersses2019Points: 'נקודות ניטור דבורים', BeesLandingsVegSpecies: 'ביקורי דבורים לפי מין צמח',
+  RHPhenologicalMonitoring: 'נקודות ניטור פנולוגי', PhenologyMonitoring: 'מועדי ניטור', MonitoringSpecies: 'מינים שנצפו', Species: 'מינים',
+};
+const readNames = () => { try { return JSON.parse(localStorage.getItem(NAMES) || '{}'); } catch { return {}; } };
+export const relName = (L, rel) => readNames()[nameKey(L, rel)] || HEB_NAMES[rel.name] || rel.name;
+const setRelName = (L, rel, v) => {
+  try { const o = readNames(); if (v.trim()) o[nameKey(L, rel)] = v.trim(); else delete o[nameKey(L, rel)]; localStorage.setItem(NAMES, JSON.stringify(o)); } catch { /* אחסון חסום */ }
+  document.querySelectorAll('[data-nk]').forEach((el) => { if (el.dataset.nk === nameKey(L, rel)) el.textContent = relName(L, rel); });
 };
 
 // מוסיף לרשימת השכבות פריט לכל טבלה מקושרת של השכבה
@@ -68,7 +77,10 @@ async function fetchRecords(ctx, L, rel, oid) {
 const fmt = (f, v) => {
   if (v == null || v === '') return '';
   const dom = f.domain?.codedValues?.find((c) => c.code === v); if (dom) return dom.name;
-  if (f.type === 'esriFieldTypeDate') return new Date(v).toLocaleString('he-IL');
+  if (f.type === 'esriFieldTypeDate') { // תאריך קצר; שעה רק כשיש, ובלי שניות
+    const d = new Date(v), day = d.toLocaleDateString('he-IL');
+    return d.getHours() || d.getMinutes() ? `${day} ${d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : day;
+  }
   return typeof v === 'number' && !Number.isInteger(v) ? v.toLocaleString('he-IL', { maximumFractionDigits: 2 }) : String(v);
 };
 
@@ -106,12 +118,28 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
 
 // הגדרות תצוגה של טבלה מקושרת (נשמרות בדפדפן): מצב (אקורדיון/גריד), שדות כותרת, שדות פרטים ושדות הגריד
 const VIEWS = 'rh.relview';
-const visFields = (rel) => (rel.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
+const visFields = (rel) => (rel.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && !/Geometry|GUID|GlobalID/.test(f.type));
 function getView(L, rel) {
   let o = {}; try { o = JSON.parse(localStorage.getItem(VIEWS) || '{}')[nameKey(L, rel)] || {}; } catch { /* אחסון חסום */ }
   const fs = visFields(rel).map((f) => f.name);
-  const first = visFields(rel).find((f) => f.type === 'esriFieldTypeString')?.name || fs[0];
-  return { mode: o.mode || 'acc', title: o.title || [first], details: o.details || fs.filter((n) => n !== first), grid: o.grid || fs };
+  // כותרת ברירת מחדל: שדה שם/מין, ואם אין - התאריך, ואם אין - שדה הטקסט הראשון
+  const vf = visFields(rel);
+  const first = (vf.find((f) => f.type === 'esriFieldTypeString' && /species|taxon|מין|שם צמח/i.test(`${f.name} ${f.alias}`))
+    || vf.find((f) => f.type === 'esriFieldTypeDate') || vf.find((f) => f.type === 'esriFieldTypeString'))?.name || fs[0];
+  // סדר השדות שנבחר; שדות חדשים בשירות נוספים בסוף
+  const order = [...(o.order || []).filter((n) => fs.includes(n)), ...fs.filter((n) => !(o.order || []).includes(n))];
+  const inOrder = (list) => order.filter((n) => list.includes(n));
+  return { mode: o.mode || 'acc', order, title: inOrder(o.title || [first]), details: inOrder(o.details || fs.filter((n) => n !== first)), grid: inOrder(o.grid || fs), sort: fs.includes(o.sort?.f) ? o.sort : null };
+}
+// מספר הרשומות לפי הסדר שנבחר (המספרים המקוריים נשמרים כדי שענפים פתוחים יישארו במקומם)
+function sortedIndexes(recs, sort) {
+  const ix = [...recs.keys()];
+  if (!sort) return ix;
+  const cmp = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'he', { numeric: true }));
+  return ix.sort((i, j) => {
+    const a = recs[i][sort.f], b = recs[j][sort.f], na = a == null || a === '', nb = b == null || b === '';
+    return na || nb ? na - nb : cmp(a, b) * sort.dir; // ריקים תמיד בסוף
+  });
 }
 function saveView(L, rel, v) { try { const all = JSON.parse(localStorage.getItem(VIEWS) || '{}'); all[nameKey(L, rel)] = v; localStorage.setItem(VIEWS, JSON.stringify(all)); } catch { /* אחסון חסום */ } }
 
@@ -149,31 +177,44 @@ function renderNode(ctx, box, node, popup, depth = 0) {
   const val = (x, n) => { const f = fs.find((y) => y.name === n); return f ? fmt(f, x[n]) : ''; };
   const headOf = (x, i) => v.title.map((n) => val(x, n)).filter(Boolean).join(' · ') || `רשומה ${i + 1}`;
   const wrap = box.querySelector(':scope > .rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
-  const cfgLabel = v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות';
-  // רמה עליונה: בחירת מצב לכל העץ. ברמות שמתחת: רק ⚙ קטן לבחירת השדות של אותה טבלה
+  // רמה עליונה: בחירת מצב לכל העץ. ברמות שמתחת: רק ⚙ קטן להגדרות אותה טבלה
   const bar = depth === 0
-    ? `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button>${hasKids ? '<button type="button" data-fold title="סגירת כל הרמות הפתוחות">⊟ כווץ הכול</button>' : ''}<button type="button" data-cfg title="בחירת שדות">⚙ ${cfgLabel}</button></div>`
-    : `<div class="rh-vbar rh-vbar--sub"><button type="button" data-cfg title="${cfgLabel}" aria-label="${cfgLabel}">⚙</button></div>`;
+    ? `<div class="rh-vbar"><span class="rh-seg"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">טבלה</button></span>${hasKids ? '<button type="button" data-fold title="סגירת כל הרמות הפתוחות">⊟ כווץ הכול</button>' : ''}<button type="button" data-cfg title="הגדרות הטבלה">⚙ הגדרות</button></div>`
+    : `<div class="rh-vbar rh-vbar--sub"><button type="button" data-cfg title="הגדרות הטבלה" aria-label="הגדרות הטבלה">⚙</button></div>`;
+  const find = recs.length > 8 ? `<input type="search" class="rh-find" placeholder="חיפוש ברשומות…" aria-label="חיפוש ברשומות" value="${esc(node.q || '')}">` : '';
+  const ix = sortedIndexes(recs, v.sort);
   let body;
   if (v.mode === 'grid') {
-    const cols = v.grid.filter((n) => fs.some((f) => f.name === n));
-    body = `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${cols.map((n) => `<th>${esc(lab(n))}</th>`).join('')}</tr></thead><tbody>${recs.map((x, i) => `<tr data-i="${i}">${hasKids ? `<td><div class="rh-kids" data-i="${i}"></div></td>` : ''}${cols.map((n) => `<td>${esc(val(x, n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const cols = v.grid;
+    const arrow = (n) => (v.sort?.f === n ? (v.sort.dir > 0 ? ' ▲' : ' ▼') : '');
+    body = `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${cols.map((n) => `<th><button type="button" data-sort="${esc(n)}" title="מיון לפי העמודה">${esc(lab(n))}${arrow(n)}</button></th>`).join('')}</tr></thead><tbody>${ix.map((i) => `<tr data-i="${i}">${hasKids ? `<td><div class="rh-kids" data-i="${i}"></div></td>` : ''}${cols.map((n) => `<td>${esc(val(recs[i], n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   } else {
-    body = recs.map((x, i) => {
+    body = ix.map((i) => {
+      const x = recs[i];
       const det = v.details.map((n) => (val(x, n) === '' ? '' : `<dt>${esc(lab(n))}</dt><dd>${esc(val(x, n))}</dd>`)).join('');
-      return `<div class="rh-card" data-i="${i}"><details class="rh-acc" ${node.det.has(i) ? 'open' : ''}><summary>${esc(headOf(x, i))}</summary>${det ? `<dl class="rh-rec">${det}</dl>` : '<p class="rh-none">אין פרטים נוספים</p>'}</details>${hasKids ? `<div class="rh-kids" data-i="${i}"></div>` : ''}</div>`;
+      // השדה הראשון בכותרת מודגש, והשאר בשורה שנייה
+      const [head, ...sub] = v.title.map((n) => val(x, n)).filter(Boolean);
+      return `<div class="rh-card" data-i="${i}"><details class="rh-acc" ${node.det.has(i) ? 'open' : ''}><summary><span class="rh-ttl"><b>${esc(head || `רשומה ${i + 1}`)}</b>${sub.length ? `<small>${esc(sub.join(' · '))}</small>` : ''}</span></summary>${det ? `<dl class="rh-rec">${det}</dl>` : '<p class="rh-none">אין פרטים נוספים</p>'}</details>${hasKids ? `<div class="rh-kids" data-i="${i}"></div>` : ''}</div>`;
     }).join('');
   }
-  // בוחר שדות: במצב אקורדיון לכל שדה כותרת/פרטים/הסתר; במצב גריד תיבת סימון לכל שדה
-  const picker = `<div class="rh-pick" hidden>${v.mode === 'grid' ? '' : '<small>לכל שדה בוחרים היכן יופיע. אפשר כמה שדות בכותרת.</small>'}${v.mode === 'grid'
-    ? fs.map((f) => `<label><input type="checkbox" data-g="${esc(f.name)}" ${v.grid.includes(f.name) ? 'checked' : ''}> ${esc(f.alias || f.name)}</label>`).join('')
-    : fs.map((f) => { const cur = v.title.includes(f.name) ? 't' : v.details.includes(f.name) ? 'd' : 'h'; return `<label>${esc(f.alias || f.name)} <select data-a="${esc(f.name)}"><option value="t" ${cur === 't' ? 'selected' : ''}>כותרת</option><option value="d" ${cur === 'd' ? 'selected' : ''}>פרטים</option><option value="h" ${cur === 'h' ? 'selected' : ''}>הסתר</option></select></label>`; }).join('')}</div>`;
+  // הגדרות: שם הטבלה, מיון, ולכל שדה מיקום (כותרת/פרטים/מוסתר) או הצגה בטבלה, וסדר
+  const names = v.order, grid = v.mode === 'grid';
+  const where = (n) => (v.title.includes(n) ? 't' : v.details.includes(n) ? 'd' : 'h');
+  const choice = (n) => (grid
+    ? `<input type="checkbox" data-g="${esc(n)}" ${v.grid.includes(n) ? 'checked' : ''} aria-label="${esc(lab(n))}">`
+    : `<span class="rh-seg" data-a="${esc(n)}">${[['t', 'כותרת'], ['d', 'פרטים'], ['h', 'מוסתר']].map(([k, t]) => `<button type="button" data-v="${k}" class="${where(n) === k ? 'on' : ''}">${t}</button>`).join('')}</span>`);
+  const picker = `<div class="rh-pick" hidden>
+    <label class="rh-prow"><span>שם הטבלה</span><input type="text" data-name value="${esc(relName(L, r))}" placeholder="${esc(r.name)}"></label>
+    <div class="rh-prow"><span>מיון לפי</span><select data-sortf><option value="">ללא</option>${names.map((n) => `<option value="${esc(n)}" ${v.sort?.f === n ? 'selected' : ''}>${esc(lab(n))}</option>`).join('')}</select><button type="button" data-dir title="כיוון המיון" ${v.sort ? '' : 'disabled'}>${v.sort?.dir === -1 ? 'יורד ▼' : 'עולה ▲'}</button></div>
+    <div class="rh-flds">${names.map((n, k) => `<div class="rh-fld" data-f="${esc(n)}"><span class="rh-ord"><button type="button" data-mv="-1" aria-label="למעלה" ${k ? '' : 'disabled'}>▲</button><button type="button" data-mv="1" aria-label="למטה" ${k < names.length - 1 ? '' : 'disabled'}>▼</button></span><span class="rh-fname">${esc(lab(n))}</span>${choice(n)}</div>`).join('')}</div>
+    <div class="rh-pfoot"><button type="button" data-reset>איפוס</button><button type="button" data-done class="on">סיום</button></div>
+  </div>`;
   const keepOpen = wrap.querySelector(':scope > .rh-pick:not([hidden])');
-  wrap.innerHTML = `${bar}${picker}${body}`;
+  const content = wrap.closest('.maplibregl-popup-content'), top = content?.scrollTop;
+  wrap.innerHTML = `${bar}${picker}${find}${body}`;
   const $ = (q) => wrap.querySelector(`:scope > ${q}`);
   if (keepOpen) $('.rh-pick').hidden = false;
-  const content = wrap.closest('.maplibregl-popup-content');
-  if (content) requestAnimationFrame(() => fitGrids(content));
+  if (content) { content.scrollTop = top; requestAnimationFrame(() => fitGrids(content)); }
   // רק האלמנטים של הצומת הזה (לא של ענפים מקוננים)
   const own = v.mode === 'grid' ? ':scope > .rh-gridw > .rh-grid > tbody > tr' : ':scope > .rh-card';
   wrap.querySelectorAll(own).forEach((row) => {
@@ -189,13 +230,39 @@ function renderNode(ctx, box, node, popup, depth = 0) {
     if (b.dataset.m === 'grid' && content && depth === 0) requestAnimationFrame(() => { fitGrids(content); const g = $('.rh-gridw'); const d = g.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom + 8; if (d > 0) content.scrollTop += d; });
   }));
   $('.rh-vbar').querySelector('[data-fold]')?.addEventListener('click', () => { node.kids.clear(); redraw(); });
-  $('.rh-vbar').querySelector('[data-cfg]').addEventListener('click', () => { const pk = $('.rh-pick'); pk.hidden = !pk.hidden; });
-  $('.rh-pick').querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => { saveView(L, r, { ...v, grid: [...$('.rh-pick').querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g) }); redraw(); }));
-  $('.rh-pick').querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => {
-    const sel = [...$('.rh-pick').querySelectorAll('[data-a]')];
-    saveView(L, r, { ...v, title: sel.filter((x) => x.value === 't').map((x) => x.dataset.a), details: sel.filter((x) => x.value === 'd').map((x) => x.dataset.a) });
-    redraw();
+  const pick = $('.rh-pick');
+  const save = (patch) => { saveView(L, r, { ...v, ...patch }); redraw(); };
+  const toggle = () => { pick.hidden = !pick.hidden; fitPopup(ctx, popup); };
+  $('.rh-vbar').querySelector('[data-cfg]').addEventListener('click', toggle);
+  pick.querySelector('[data-done]').addEventListener('click', toggle);
+  pick.querySelector('[data-reset]').addEventListener('click', () => { setRelName(L, r, ''); saveView(L, r, {}); redraw(); });
+  pick.querySelector('[data-name]').addEventListener('change', (e) => setRelName(L, r, e.target.value));
+  pick.querySelector('[data-sortf]').addEventListener('change', (e) => save({ sort: e.target.value ? { f: e.target.value, dir: v.sort?.dir || 1 } : null }));
+  pick.querySelector('[data-dir]').addEventListener('click', () => save({ sort: { ...v.sort, dir: -v.sort.dir } }));
+  pick.querySelectorAll('[data-mv]').forEach((b) => b.addEventListener('click', () => {
+    const order = [...v.order], k = order.indexOf(b.closest('.rh-fld').dataset.f), j = k + +b.dataset.mv;
+    [order[k], order[j]] = [order[j], order[k]];
+    save({ order });
   }));
+  pick.querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => save({ grid: [...pick.querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g) })));
+  pick.querySelectorAll('[data-a] button').forEach((b) => b.addEventListener('click', () => {
+    const name = b.parentElement.dataset.a, at = (list, k) => (b.dataset.v === k ? [...list.filter((n) => n !== name), name] : list.filter((n) => n !== name));
+    save({ title: at(v.title, 't'), details: at(v.details, 'd') });
+  }));
+  wrap.querySelectorAll(':scope > .rh-gridw > .rh-grid > thead [data-sort]').forEach((b) => b.addEventListener('click', () => save({ sort: { f: b.dataset.sort, dir: v.sort?.f === b.dataset.sort ? -v.sort.dir : 1 } })));
+  // חיפוש: מסתיר רשומות שלא מכילות את הטקסט (באחד השדות המוצגים)
+  const shown = v.mode === 'grid' ? v.grid : [...v.title, ...v.details];
+  const filter = () => {
+    const q = (node.q || '').trim().toLowerCase();
+    wrap.querySelectorAll(own).forEach((row) => {
+      if (row.dataset.i == null) return; // שורת ענף פתוח בטבלה: מוסתרת יחד עם השורה שמעליה
+      const x = recs[+row.dataset.i], hide = !!q && !shown.some((n) => val(x, n).toLowerCase().includes(q));
+      row.hidden = hide;
+      for (let k = row.nextElementSibling; k?.classList.contains('rh-kidrow'); k = k.nextElementSibling) k.hidden = hide;
+    });
+  };
+  $('.rh-find')?.addEventListener('input', (e) => { node.q = e.target.value; filter(); });
+  if (node.q) filter();
 }
 
 // כפתורי פתיחה/סגירה של טבלאות הבן ליד כל רשומה, והענפים שכבר פתוחים

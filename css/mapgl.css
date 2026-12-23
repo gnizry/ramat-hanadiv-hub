@@ -156,9 +156,8 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-acc summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 7px 10px; font-size: 13px; font-weight: 600; list-style: none; overflow-wrap: anywhere; }
 .rh-acc summary::-webkit-details-marker { display: none; }
 /* כפתור פתיחה/סגירה */
-.rh-acc summary::after { content: 'פתיחה'; flex: 0 0 auto; padding: 2px 12px; border-radius: 999px; background: #e7f2f5; color: #0e6b87; font-size: 12px; transition: background .15s, color .15s; }
-.rh-acc summary:hover::after { background: #d3e8ee; }
-.rh-acc[open] summary::after { content: 'סגירה'; background: #0e6b87; color: #fff; }
+.rh-acc summary::after { content: ''; flex: 0 0 auto; width: 7px; height: 7px; margin: 0 4px 3px; border: solid #0e6b87; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.rh-acc[open] summary::after { transform: rotate(225deg); margin-bottom: -3px; }
 .rh-acc .rh-rec { margin: 0 6px 6px; }
 .rh-none { margin: 0 8px 6px; font-size: 12px; color: #5b6b73; }
 .rh-gridw { overflow: auto; max-height: 45vh; } /* גלילה פנימית כדי שכותרת הגריד (sticky) תישאר קפואה */
@@ -641,3 +640,29 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .pr-pv-hint { flex: 1 1 100%; color: #66777e; }
 .pr-preview.is-busy .pr-preview__page { opacity: .4; }
 .pr-ghost { position: fixed; z-index: 5000; border: 2px dashed #0b566f; background: rgba(11,86,111,.12); pointer-events: none; }
+
+/* טבלאות קשורות: כותרת בשתי שורות, חיפוש וחלונית הגדרות */
+.rh-ttl { display: grid; min-width: 0; }
+.rh-ttl small { font-size: 12px; font-weight: 400; color: #5b6b73; }
+.rh-vbar .rh-seg button, .rh-seg button { border: 0; border-radius: 0; background: #fff; font: inherit; font-size: 12px; padding: 3px 10px; cursor: pointer; color: #14262e; }
+.rh-seg { display: inline-flex; flex: 0 0 auto; border: 1px solid #cfdde2; border-radius: 999px; overflow: hidden; }
+.rh-seg button + button { border-inline-start: 1px solid #cfdde2; }
+.rh-vbar .rh-seg button.on, .rh-seg button.on { background: #0e6b87; color: #fff; }
+.rh-find { box-sizing: border-box; width: 100%; margin-bottom: 6px; padding: 5px 12px; border: 1px solid #cfdde2; border-radius: 999px; font: inherit; font-size: 12px; }
+.rh-pick { max-height: none; overflow: visible; gap: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid #d5e3e8; }
+.rh-pick .rh-prow { display: flex; justify-content: flex-start; align-items: center; gap: 8px; }
+.rh-prow > span { flex: 0 0 68px; color: #5b6b73; }
+.rh-pick input[type="text"], .rh-pick select { flex: 1 1 auto; min-width: 0; padding: 4px 8px; border: 1px solid #cfdde2; border-radius: 8px; background: #fff; font: inherit; font-size: 12px; }
+.rh-pick > .rh-prow > button, .rh-pfoot button { border: 1px solid #cfdde2; background: #fff; border-radius: 999px; font: inherit; font-size: 12px; padding: 3px 12px; cursor: pointer; }
+.rh-pfoot { display: flex; justify-content: space-between; }
+.rh-pfoot button.on { background: #0e6b87; border-color: #0e6b87; color: #fff; }
+.rh-flds { display: grid; background: #fff; border-radius: 8px; border: 1px solid #e3ebee; }
+.rh-fld { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.rh-fld + .rh-fld { border-top: 1px solid #edf2f4; }
+.rh-fname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.rh-ord { display: inline-flex; flex: 0 0 auto; }
+.rh-ord button { border: 0; background: none; padding: 1px 3px; font-size: 9px; color: #0e6b87; cursor: pointer; }
+.rh-ord button:disabled { opacity: .25; cursor: default; }
+.rh-fld .rh-seg button { padding: 2px 8px; font-size: 11px; }
+.rh-grid th button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.rh-card[hidden], .rh-kidrow[hidden], .rh-grid tr[hidden] { display: none; }
