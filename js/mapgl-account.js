@@ -1,4 +1,5 @@
 // הוספת שכבות מ-ArcGIS Online: חיפוש בשכבות ציבוריות (גם לאורח), וכניסת משתמש (OAuth) לשכבות הארגון והשכבות המשותפות איתו.
+import { altQuery } from './keyboard.js';
 import { getSession, signIn, signInPassword, signOut } from './auth.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
@@ -65,12 +66,19 @@ export function initAccount(ctx, site) {
     run(true);
   }
 
+  let shown = ''; // הטקסט שלפיו מוצגות התוצאות (אולי אחרי המרת פריסה)
   async function run(fresh) {
     const list = q('[data-list]'), msg = q('[data-msg]');
     if (fresh) { start = 1; list.innerHTML = ''; }
     msg.textContent = 'מחפש…';
     try {
-      const r = await search(query, start);
+      let r;
+      if (fresh) { // אם אין תוצאות, מנסים גם את אותן הקשות בפריסת המקלדת השנייה
+        shown = query;
+        const alt = altQuery(query);
+        r = await search(query, start).catch((e) => { if (!alt) throw e; return { total: 0, results: [] }; });
+        if (!r.total && alt) { const r2 = await search(alt, start); if (r2.total) { r = r2; shown = alt; } }
+      } else r = await search(shown, start);
       total = r.total;
       r.results.forEach((it) => {
         const li = document.createElement('li');
@@ -82,7 +90,7 @@ export function initAccount(ctx, site) {
       });
       start = r.nextStart > 0 ? r.nextStart : -1;
       q('[data-more]').hidden = start < 0;
-      msg.textContent = r.results.length || !fresh ? `${total} תוצאות` : 'לא נמצאו שכבות';
+      msg.textContent = r.results.length || !fresh ? `${total} תוצאות${shown !== query ? ` עבור „${shown}”` : ''}` : 'לא נמצאו שכבות';
     } catch (e) { msg.textContent = e.message; }
   }
 

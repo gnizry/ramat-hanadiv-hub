@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { altQuery } from './keyboard.js';
 import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
 import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
@@ -767,7 +768,9 @@ placeInput.addEventListener('input', async () => {
   placesP ||= loadLayer(PLACES).catch(() => null);
   const L = await placesP; if (!L) return;
   const nf = nameField(L.meta);
-  const hits = L.geojson.features.filter((f) => f.geometry && String(f.properties?.[nf.name] ?? '').toLowerCase().includes(q)).slice(0, 8);
+  const find = (t) => L.geojson.features.filter((f) => f.geometry && String(f.properties?.[nf.name] ?? '').toLowerCase().includes(t)).slice(0, 8);
+  let hits = find(q);
+  if (!hits.length && altQuery(q)) hits = find(altQuery(q)); // הוקלד בפריסה הלא נכונה
   hits.forEach((f) => {
     const li = document.createElement('li');
     li.textContent = f.properties[nf.name];

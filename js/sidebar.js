@@ -1,4 +1,5 @@
 import { layerKey } from './config.js';
+import { altQuery } from './keyboard.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
@@ -97,7 +98,10 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
   const search = root.querySelector('#layer-search');
   const empty = root.querySelector('#sb-empty');
   search.addEventListener('input', () => {
-    const q = search.value.trim().toLowerCase();
+    let q = search.value.trim().toLowerCase();
+    // אם אין שום התאמה, מחפשים לפי אותן הקשות בפריסת המקלדת השנייה
+    const has = (t) => [...list.querySelectorAll('li')].some((li) => li.dataset.title.toLowerCase().includes(t));
+    if (q && !has(q) && altQuery(q) && has(altQuery(q))) q = altQuery(q);
     let any = false;
     list.querySelectorAll('details.cat').forEach((d) => {
       let shown = 0;
