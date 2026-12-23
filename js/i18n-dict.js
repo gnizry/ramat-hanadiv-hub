@@ -697,4 +697,7 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 הערך בנקודה|Value at point|القيمة في النقطة
 אין נתון (ענן או מים)|no data (cloud or water)|لا توجد بيانات (غيوم أو ماء)
 מחפש תצלומים…|Searching for images…|جارٍ البحث عن صور…
+עצים ושיחים|Trees and shrubs|الأشجار والشجيرات
+פארק הטבע|Nature Park|متنزه الطبيعة
+אוסף הזיתים בפארק הטבע|The olive collection in the Nature Park|مجموعة الزيتون في متنزه الطبيعة
 `;

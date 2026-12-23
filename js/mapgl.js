@@ -223,7 +223,7 @@ async function loadLayer(cfg) {
   const features = [];
   for (let off = 0; off < 200000; off += 2000) {
     // קווי גובה (50 ס"מ, כבדים מאוד): רק כל 5 מטר, בפישוט קל של הגאומטריה
-    const where = cfg.style === 'contours' ? 'Elevation - 5 * FLOOR(Elevation / 5) = 0' : '1=1';
+    const where = cfg.style === 'contours' ? 'Elevation - 5 * FLOOR(Elevation / 5) = 0' : cfg.where || '1=1'; // cfg.where: סינון קבוע לשכבה
     const q = new URLSearchParams({ where, outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
     const g = await j(`${url}/${lid}/query?${q}`);
     features.push(...(g.features || []));

@@ -86,7 +86,7 @@
       "description": "הצמחים, השבילים והשירותים בגנים",
       "layers": [
         {
-          "title": "מרכז הצמחים – כל הצמחים בגן",
+          "title": "עצים ושיחים", "where": "Life_Form LIKE '%ree%' OR Life_Form LIKE '%hrub%' OR Life_Form LIKE '%alm%'",
           "itemId": "9562973d62234416b77d45a25a46a821",
           "model3d": "auto",
           "icon": "flower"
@@ -121,11 +121,6 @@
           "icon": "tree"
         },
         {
-          "title": "אוסף הזיתים",
-          "itemId": "c950e9fca67845fab58163e952931f06",
-          "icon": "olive"
-        },
-        {
           "title": "גני הזיכרון – קווי מים",
           "itemId": "7b039ab9c45343bf83f0fb8703a76b0d",
           "layerId": 5,
@@ -151,33 +146,12 @@
           "icon": "pine"
         },
         {
-          "title": "תמונות מהגן",
-          "itemId": "54ce8e3fff404386929b7449332f1263",
-          "icon": "image"
-        },
-        {
           "title": "אזורי השקיה",
           "itemId": "b1ec3ce831ee4270995efaadbe7ad465"
         },
         {
-          "title": "אוסף הזיתים – עצי אם",
-          "itemId": "3759be57a4be4e06a957cbff6d3a7791",
-          "model3d": "olive",
-          "layerId": 1,
-          "icon": "tree"
-        },
-        {
-          "title": "סיור חדש בפארק הטבע",
-          "itemId": "3f0564d88c7648ff8a1ef7aaec67d57c"
-        },
-        {
           "title": "סיור עצים בגני הזיכרון",
           "itemId": "41130436e54e4ad09e1e066c88a0c0d4",
-          "icon": "leaf"
-        },
-        {
-          "title": "סיור עצים בגני הזיכרון (אנגלית)",
-          "itemId": "c955310b069044f0bc3763f22af60f96",
           "icon": "leaf"
         }
       ],
@@ -192,7 +166,26 @@
       },
       "map": [
         "אזורי הגנים",
+        "עצים ושיחים",
         "סיור עצים בגני הזיכרון"
+      ]
+    },
+    {
+      "id": "park", "title": "פארק הטבע", "icon": "globe", "description": "אוסף הזיתים בפארק הטבע", "color": "#6b8e23", "quick": true,
+      "map": ["אוסף הזיתים"],
+      "layers": [
+        {
+          "title": "אוסף הזיתים", "cluster": true,
+          "itemId": "c950e9fca67845fab58163e952931f06",
+          "icon": "olive"
+        },
+        {
+          "title": "אוסף הזיתים – עצי אם",
+          "itemId": "3759be57a4be4e06a957cbff6d3a7791",
+          "model3d": "olive",
+          "layerId": 1,
+          "icon": "tree"
+        }
       ]
     },
     {
