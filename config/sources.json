@@ -180,29 +180,6 @@
    ]
   },
   {
-   "title": "תמ״מ 6 (מחוז חיפה)",
-   "layers": [
-    {
-     "title": "תמ״מ 6: יעודי קרקע",
-     "url": "https://services9.arcgis.com/gsyQPDlBNelBBwRE/arcgis/rest/services/תממ_6_חיפה/FeatureServer/6",
-     "layer": "תמ״מ 6: יעודי קרקע",
-     "note": "עותק שפרסם גורם פרטי, לא רשמי"
-    },
-    {
-     "title": "תמ״מ 6: קווים",
-     "url": "https://services9.arcgis.com/gsyQPDlBNelBBwRE/arcgis/rest/services/תממ_6_חיפה/FeatureServer/3",
-     "layer": "תמ״מ 6: קווים",
-     "note": "עותק שפרסם גורם פרטי, לא רשמי"
-    },
-    {
-     "title": "תמ״מ 6: מגבלות",
-     "url": "https://services9.arcgis.com/gsyQPDlBNelBBwRE/arcgis/rest/services/תממ_6_חיפה/FeatureServer/5",
-     "layer": "תמ״מ 6: מגבלות",
-     "note": "עותק שפרסם גורם פרטי, לא רשמי"
-    }
-   ]
-  },
-  {
    "title": "תמ״א 1",
    "layers": [
     {
@@ -2722,10 +2699,6 @@
     {
      "title": "נחלים בתמ\"א 1",
      "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/StreamsTMA1_2020/FeatureServer/0"
-    },
-    {
-     "title": "שביל ישראל",
-     "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/שכבות_תצוגה_שביל_ישראל_2/FeatureServer/1"
     },
     {
      "title": "אתרי מורשת עולמית מוכרזים",

@@ -45,8 +45,6 @@ export const DICT = `
 לוויין|Satellite|قمر صناعي
 טופוגרפית|Topographic|طبوغرافية
 שטח|Terrain|تضاريس
-גוגל – מפה|Google – Map|جوجل – خريطة
-גוגל – לווין והיברידי|Google – Satellite hybrid|جوجل – قمر صناعي
 תצלום אוויר|Aerial imagery|صورة جوية
 OpenStreetMap וקטורית (Liberty)|OpenStreetMap vector (Liberty)|OpenStreetMap (Liberty)
 OpenStreetMap וקטורית (Bright)|OpenStreetMap vector (Bright)|OpenStreetMap (Bright)
@@ -900,10 +898,8 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 חיפוש סמל|Search symbol|ابحث عن رمز
 לא נמצא סמל מתאים.|No matching symbol.|لا يوجد رمز مطابق.
 מפת מזג אוויר|Weather map|خريطة الطقس
-מפה מונפשת: תחזית, היסטוריה ומכ"ם|Animated: forecast, history, radar|متحركة: توقعات وتاريخ ورادار
 תחזית|Forecast|التوقعات
 היסטוריה|History|التاريخ
-מכ"ם|Radar|رادار
 נתון|Data|البيانات
 טווח|Range|المدى
 48 שעות, לפי שעה|48 hours, hourly|48 ساعة بالساعة
@@ -918,7 +914,6 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 סה״כ בתקופה|Period total|المجموع للفترة
 מתי מעל|When above|متى فوق
 אין תקופות כאלה.|No such times.|لا توجد فترات كهذه.
-מדידות מכ"ם של השעתיים האחרונות. כשאין גשם המפה ריקה.|Radar measurements of the last two hours. No rain means an empty map.|قياسات الرادار لآخر ساعتين. دون مطر تكون الخريطة فارغة.
 תצלומי לוויין יומיים של NASA, ברזולוציה אזורית.|Daily NASA satellite images at regional resolution.|صور يومية من ناسا بدقة إقليمية.
 בחרו טווח תאריכים תקין.|Choose a valid date range.|اختر نطاق تواريخ صحيحًا.
 שרת מזג האוויר הגיע למכסה היומית. נסו שוב מחר.|The weather server hit its daily quota. Try again tomorrow.|بلغ خادم الطقس الحصة اليومية.
@@ -1430,9 +1425,10 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 שכבות © קק״ל. המידע אינו אסמכתה.|Layers © KKL-JNF. Not an authoritative record.|طبقات © الصندوق القومي اليهودي. ليست مستندًا رسميًا.
 מפות רקע ותצלומי לוויין: Esri וספקיה.|Basemaps and imagery: Esri and its providers.|خرائط الأساس والصور: Esri ومزوّدوها.
 נתוני מזג אוויר, ברישיון CC BY 4.0.|Weather data, CC BY 4.0.|بيانات الطقس برخصة CC BY 4.0.
-מכ״ם גשם.|Rain radar.|رادار المطر.
 תצלומי לוויין. Contains modified Copernicus Sentinel data.|Satellite imagery. Contains modified Copernicus Sentinel data.|صور الأقمار الصناعية. Contains modified Copernicus Sentinel data.
 מודל גבהים (AWS Open Data).|Elevation model (AWS Open Data).|نموذج الارتفاعات (AWS Open Data).
 תצפיות טבע של הציבור; תמונות ברישיון Creative Commons עם שם הצלם.|Public nature observations; photos under Creative Commons with the photographer credited.|مشاهدات الجمهور للطبيعة؛ صور برخصة المشاع الإبداعي مع اسم المصوّر.
 חלק מהסמלים, מאת Lorc, Delapouite ותורמים, ברישיון CC BY 3.0. שאר הסמלים: Material Design Icons.|Some icons by Lorc, Delapouite and contributors, CC BY 3.0. Other icons: Material Design Icons.|بعض الرموز من Lorc وDelapouite والمساهمين برخصة CC BY 3.0. باقي الرموز: Material Design Icons.
+לוויין עם שמות מקומות|Satellite with place names|قمر صناعي مع أسماء الأماكن
+מפה מונפשת: תחזית, היסטוריה ולוויין|Animated: forecast, history, satellite|متحركة: توقعات وتاريخ وقمر صناعي
 `;

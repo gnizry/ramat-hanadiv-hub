@@ -59,9 +59,8 @@ const BASEMAPS = [
   { id: 'ofm-liberty', title: 'OpenStreetMap וקטורית (Liberty)', style: 'https://tiles.openfreemap.org/styles/liberty' },
   { id: 'ofm-bright', title: 'OpenStreetMap וקטורית (Bright)', style: 'https://tiles.openfreemap.org/styles/bright' },
   { id: 'ofm-positron', title: 'OpenStreetMap בהירה (Positron)', style: 'https://tiles.openfreemap.org/styles/positron' },
-  // אריחי גוגל (כמו במפה לעם). שימו לב: כתובות האריחים הישירות אינן שירות רשמי של גוגל ושימוש בהן עלול לחרוג מתנאי השימוש.
-  { id: 'google', title: 'גוגל – מפה', raster: 'https://mt1.google.com/vt/lyrs=m&hl=iw&x={x}&y={y}&z={z}', attr: 'Map data © Google' },
-  { id: 'google-sat', title: 'גוגל – לווין והיברידי', raster: 'https://mt1.google.com/vt/lyrs=y&hl=iw&x={x}&y={y}&z={z}', attr: 'Imagery © Google' },
+  // לוויין היברידי: תצלום של Esri עם שמות מקומות ודרכים מ-OpenStreetMap (במקום אריחי גוגל, שאסור למשוך ישירות)
+  { id: 'esri-sat', title: 'לוויין עם שמות מקומות', hybrid: 'https://tiles.openfreemap.org/styles/liberty', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
   { id: 'imagery', title: 'תצלום אוויר', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
   // מפות רקע של Esri בעברית (סגנונות וקטוריים ציבוריים, בלי מפתח) ומפות אריחים של Esri
   { id: 'he-nav', title: 'Esri ניווט (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/20aa6023c1a441b78f8d3f795f8a6293/resources/styles/root.json' },
@@ -100,7 +99,22 @@ maplibregl.addProtocol('esrigz', async (params, abort) => {
   return { data: buf.buffer };
 });
 const styleCache = new Map();
+// מפת לוויין היברידית: תצלום אוויר ומעליו רק תוויות השמות מהסגנון הווקטורי, בלבן עם הילה כהה
+async function hybridStyle(b) {
+  if (!styleCache.has(b.id)) {
+    const s = await (await fetch(b.hybrid)).json();
+    const labels = s.layers.filter((l) => l.type === 'symbol' && ['place', 'transportation_name', 'water_name'].includes(l['source-layer']) && !/shield/.test(l.id));
+    labels.forEach((l) => {
+      delete l.layout['icon-image'];
+      l.paint = { ...l.paint, 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.4 };
+    });
+    s.sources.base = { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics' };
+    styleCache.set(b.id, { version: 8, glyphs: s.glyphs, sources: { base: s.sources.base, openmaptiles: s.sources.openmaptiles }, layers: [{ id: 'base', type: 'raster', source: 'base' }, ...labels] });
+  }
+  return structuredClone(styleCache.get(b.id));
+}
 async function basemapStyle(b) {
+  if (b.hybrid) return hybridStyle(b);
   if (b.raster) {
     return { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
   }
@@ -131,6 +145,8 @@ const homeZoom = () => { const el = document.querySelector('.map-area'); return 
 let exag = 1.5; // הגזמת גובה ברירת מחדל (מתון)
 // ברירת מחדל: אותה מפת רקע שמפה לעם נפתחת איתה (OpenFreeMap Liberty)
 const DEFAULT_BASE = 'ofm-liberty';
+// קישורים ישנים עם לוויין גוגל נפתחים בלוויין של Esri
+if (state.basemap === 'google-sat') state.basemap = 'esri-sat';
 let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? state.basemap : DEFAULT_BASE;
 // תוויות בעברית: בלי תוסף כתיבה מימין לשמאל הטקסט מוצג הפוך. כתובת מלאה כי התוסף נטען בתוך worker.
 maplibregl.setRTLTextPlugin(new URL('vendor/maplibre-gl/mapbox-gl-rtl-text.js', location.href).href, false);
@@ -852,7 +868,7 @@ function setShade(on) {
   mounted.forEach((k) => (cache.get(k).ids || []).filter((id) => id.endsWith('-mask')).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')));
 }
 // ההחשכה סביב הפארק: על תצלום אוויר (כהה מטבעו) צריך מסכה חזקה יותר כדי שתיראה כמו במפת ברירת המחדל
-const maskPaint = () => (['google-sat', 'imagery'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000)
+const maskPaint = () => (['esri-sat', 'imagery'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000)
   ? { 'fill-color': '#000d12', 'fill-opacity': 0.5 } : { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 });
 function restylePlaces() {
   mounted.forEach((k) => (cache.get(k).ids || []).filter((id) => id.endsWith('-mask')).forEach((id) => { if (map.getLayer(id)) Object.entries(maskPaint()).forEach(([a, v]) => map.setPaintProperty(id, a, v)); }));
@@ -970,11 +986,11 @@ async function setBasemap(id) {
   saveHash();
 }
 // מפות רקע: כפתור "רקע" בפינה העליונה (כמו כפתור השכבות בגוגל) פותח חלונית עם תמונות ממוזערות
-const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['google-sat', 'לוויין', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
+const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['esri-sat', 'לוויין', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
 function buildBasemapMenu() {
   const btn = $('#bm-btn'), menu = $('#bm-menu');
   // התמונה על הכפתור מראה את הרקע המשלים: לוויין כשהמפה מוצגת, ומפה כשהלוויין מוצג
-  btn.style.backgroundImage = `url(assets/bm/${['google-sat', 'imagery'].includes(basemapId) ? 'map' : 'sat'}.jpg)`;
+  btn.style.backgroundImage = `url(assets/bm/${['esri-sat', 'imagery'].includes(basemapId) ? 'map' : 'sat'}.jpg)`;
   if (!menu.childElementCount) {
     const item = (id, title, img) => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.base = id; b.className = img ? 'bm-tile' : 'bm-item';
@@ -1025,7 +1041,7 @@ ctx.restack = restack;
 ctx.turnOn = async (cfg) => { const key = layerKey(cfg); if (mounted.has(key)) return; sidebar.setChecked(key, true); await setLayerVisible(cfg, true); };
 ctx.load = async (cfg) => { const key = layerKey(cfg); if (!cache.has(key)) cache.set(key, await loadLayer(cfg)); return cache.get(key); };
 // רקע כהה (תצלום לוויין/אוויר או מפת לילה): משמש את ההדפסה לבחירת צבע קווי הגריד
-ctx.isDarkBackground = () => ['google-sat', 'imagery', 'he-dark', 'he-night', 'esri-dgray'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000);
+ctx.isDarkBackground = () => ['esri-sat', 'imagery', 'he-dark', 'he-night', 'esri-dgray'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000);
 ctx.colorFor = (key, props) => colorFor(cache.get(key), props);
 initTrees(ctx);
 window.__rh.debugTree = debugTree;

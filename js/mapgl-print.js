@@ -10,7 +10,6 @@ const PAPER = { A5: [148, 210], A4: [210, 297], A3: [297, 420], A2: [420, 594] }
 const ATTR = {
   esri: 'Esri, HERE, Garmin, © OpenStreetMap contributors',
   ofm: '© OpenMapTiles, © OpenStreetMap contributors (OpenFreeMap)',
-  google: 'Map data © Google',
 };
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -284,7 +283,7 @@ export function initPrint(ctx) {
     if (o.date) {
       g.fillStyle = '#5b6b73'; g.font = font(2.8);
       const b = ctx.getBasemap();
-      const src = b.id.startsWith('google') ? ATTR.google : b.id.startsWith('ofm') ? ATTR.ofm : b.raster ? 'Esri, Maxar' : ATTR.esri;
+      const src = b.hybrid ? 'Esri, Maxar · © OpenStreetMap' : b.id.startsWith('ofm') ? ATTR.ofm : b.raster ? 'Esri, Maxar' : ATTR.esri;
       g.textAlign = startAlign; g.fillText(`${t('הופק:')} ${new Date().toLocaleDateString(LOCALE)} · ${t('רמת הנדיב – מפות ומידע גיאוגרפי')}`, X(startX), X(L.H - 7), X((L.W - 2 * L.m) * 0.48));
       g.direction = 'ltr'; g.textAlign = RTL ? 'left' : 'right'; g.fillText(`${src} · MapLibre`, X(RTL ? L.m : L.W - L.m), X(L.H - 7), X((L.W - 2 * L.m) * 0.5));
       g.direction = RTL ? 'rtl' : 'ltr';

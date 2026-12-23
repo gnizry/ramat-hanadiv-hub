@@ -1,10 +1,9 @@
-// מפת מזג אוויר מונפשת: תחזית והיסטוריה (מודל Open-Meteo על רשת נקודות), מכ"ם גשם (RainViewer) ותצלומי לוויין יומיים (NASA GIBS).
+// מפת מזג אוויר מונפשת: תחזית והיסטוריה (מודל Open-Meteo על רשת נקודות), תצלומי לוויין יומיים (NASA GIBS).
 import { t, lang } from './i18n.js';
 import { setOverlay, removeOverlay } from './mapgl-overlay.js';
 
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const ARCHIVE = 'https://archive-api.open-meteo.com/v1/archive';
-const RADAR = 'https://api.rainviewer.com/public/weather-maps.json';
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
 
 // רשת הנקודות סביב הפארק (כ-45×40 ק"מ, מרווח של כ-5 ק"מ)
@@ -144,10 +143,6 @@ export function initWxMap(ctx) {
       if ((new Date(to) - new Date(from)) / 86400000 > 366) { from = iso(new Date(new Date(to) - 366 * 86400000)); q('[data-from]').value = from; }
       return grid(ARCHIVE, { start_date: from, end_date: to }, false);
     },
-    async radar() {
-      const d = await getJson(`${RADAR}?_=${Math.floor(Date.now() / 300000)}`);
-      return d.radar.past.concat(d.radar.nowcast || []).map((f) => ({ label: new Date(f.time * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }), tiles: `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, maxzoom: 7 }));
-    },
     async satellite() {
       const s = SAT[sat], end = q('[data-to]').value || back(s.lag), n = +q('[data-days]').value;
       return Array.from({ length: n }, (_, i) => iso(new Date(new Date(`${end}T12:00:00Z`) - (n - 1 - i) * 86400000))).filter((d) => d >= s.first)
@@ -166,7 +161,7 @@ export function initWxMap(ctx) {
       if (!list.length) throw new Error('empty');
       frames = list; player.hidden = false; out.innerHTML = '';
       q('[data-slider]').max = list.length - 1;
-      // נפתחים בפריים המעניין: בתחזית הראשון, במכ"ם ובהיסטוריה האחרון
+      // נפתחים בפריים המעניין: בתחזית הראשון, בהיסטוריה ובלוויין האחרון
       show(mode === 'forecast' ? 0 : list.length - 1);
       info();
     } catch (e) {
@@ -183,7 +178,6 @@ export function initWxMap(ctx) {
   };
   function info() {
     const out = q('[data-out]');
-    if (mode === 'radar') { out.innerHTML = `<div class="acct-msg">${t('מדידות מכ"ם של השעתיים האחרונות. כשאין גשם המפה ריקה.')}</div>`; return; }
     if (mode === 'satellite') { out.innerHTML = `<div class="acct-msg">${t('תצלומי לוויין יומיים של NASA, ברזולוציה אזורית.')}</div>`; return; }
     const spec = VARS[key], hourly = frames[0].hourly, ramp = hourly ? spec.hourRamp || spec.ramp : spec.ramp;
     const vals = series(), unit = t(spec.unit), fmt = (v) => (Math.abs(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
@@ -220,7 +214,6 @@ export function initWxMap(ctx) {
     box.innerHTML = {
       forecast: () => `${varsSel()}<label class="wm-row"><span>טווח</span>${sel('span', { '48h': '48 שעות, לפי שעה', 7: '7 ימים', 16: '16 ימים' }, '48h')}</label>`,
       history: () => `${varsSel()}<label class="wm-row"><span>מתאריך</span>${day('from', back(35))}</label><label class="wm-row"><span>עד תאריך</span>${day('to', back(6))}</label><button type="button" class="acct-more" data-show>הצגה</button>`,
-      radar: () => '',
       satellite: () => `<label class="wm-row"><span>שכבה</span>${sel('sat', Object.fromEntries(Object.entries(SAT).map(([k, v]) => [k, v.he])), sat)}</label><label class="wm-row"><span>עד תאריך</span>${day('to', back(SAT[sat].lag))}</label><label class="wm-row"><span>מספר ימים</span>${sel('days', { 7: '7', 14: '14', 30: '30' }, '7')}</label>`,
     }[mode]();
     box.querySelector('[data-var]')?.addEventListener('change', (e) => { key = e.target.value; load(); });
@@ -238,12 +231,12 @@ export function initWxMap(ctx) {
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
     mode = 'forecast';
     panel.innerHTML = `<div class="acct-head"><b>מפת מזג אוויר</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <div class="rs-roi wx-tabs"><button type="button" data-m="forecast" class="is-on">תחזית</button><button type="button" data-m="history">היסטוריה</button><button type="button" data-m="radar">מכ"ם</button><button type="button" data-m="satellite">לוויין</button></div>
+      <div class="rs-roi wx-tabs"><button type="button" data-m="forecast" class="is-on">תחזית</button><button type="button" data-m="history">היסטוריה</button><button type="button" data-m="satellite">לוויין</button></div>
       <div class="wm-controls" data-controls></div>
       <div class="wm-player" data-player hidden><button type="button" data-play aria-label="הפעלה">▶</button><input type="range" data-slider min="0" value="0" aria-label="זמן"><b data-time></b>
         <label class="wm-row"><span>שקיפות</span><input type="range" data-opacity min="0.2" max="1" step="0.05" value="0.7"></label></div>
       <div data-out></div>
-      <div class="rs-src" dir="ltr">Open-Meteo.com (CC BY 4.0) · RainViewer · NASA GIBS</div>`;
+      <div class="rs-src" dir="ltr">Open-Meteo.com (CC BY 4.0) · NASA GIBS</div>`;
     panel.hidden = false; window.__drawing = true;
     q('.tbl-x').addEventListener('click', close);
     q('[data-play]').addEventListener('click', play);
