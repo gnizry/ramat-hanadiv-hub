@@ -135,6 +135,24 @@
    ]
   },
   {
+   "title": "מנהל התכנון (iplan)",
+   "folder": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic",
+   "layers": [
+    {
+     "title": "תוכניות – קווים כחולים (XPlan)",
+     "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer",
+     "clip": false,
+     "minzoom": 11
+    },
+    {
+     "title": "תוכניות ללא הודעות 77-78",
+     "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/xplan_without_77_78/MapServer",
+     "clip": false,
+     "minzoom": 11
+    }
+   ]
+  },
+  {
    "title": "govmap – המרכז למיפוי ישראל",
    "layers": [
     {

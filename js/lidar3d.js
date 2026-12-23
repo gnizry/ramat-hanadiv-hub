@@ -1,4 +1,5 @@
-// צפייה בענן הנקודות (LiDAR) בתלת-ממד: סיבוב, הזזה וזום; צביעה לפי תצלום אוויר, גובה צומח, גובה טופוגרפי או סוג הנקודה.
+// ענן הנקודות (LiDAR) בתלת-ממד ישירות על המפה (שכבה מותאמת של MapLibre מעל פני השטח).
+// צביעה לפי תצלום אוויר, גובה צומח, גובה טופוגרפי או סוג הנקודה.
 import * as THREE from '../vendor/three.module.min.js';
 import { readPoints, fillGround } from './lidar.js';
 import { t, lang } from './i18n.js';
@@ -37,83 +38,122 @@ async function photoColours(bbox, spacing, lonlat, out, fallback) {
   }
 }
 
-export async function openViewer(ring, title) {
-  document.querySelector('.l3d')?.remove();
-  const box = document.createElement('div'); box.className = 'l3d';
-  box.innerHTML = `<canvas></canvas>
-    <div class="l3d-bar"><b>${title}</b>
+const LAYER = 'lidar-cloud';
+const VERT = `
+attribute float aGround; attribute float aHeight;
+uniform float uExag, uBoost, uSize, uRef;
+varying vec3 vColor;
+void main() {
+  vColor = color;
+  // גובה: פני הקרקע לפי הגזמת השטח של המפה, ומעליהם גובה הנקודה מעל הקרקע
+  vec4 p = projectionMatrix * vec4(position.xy, (aGround + aHeight * uBoost) * uExag + 0.8, 1.0);
+  gl_Position = p;
+  gl_PointSize = clamp(uSize * uRef / p.w, 1.0, 24.0);
+}`;
+const FRAG = `varying vec3 vColor; void main() { gl_FragColor = vec4(vColor, 1.0); }`;
+
+let current = null;
+export const closeViewer = () => current?.close();
+
+export async function openViewer(map, ring, title) {
+  closeViewer();
+  const box = document.createElement('div'); box.className = 'l3m';
+  box.innerHTML = `<div class="l3m-bar"><b>${title}</b><button type="button" class="tbl-x" data-x aria-label="סגירה">×</button>
       <label>צביעה<select data-mode><option value="photo">תצלום אוויר</option><option value="height">גובה צומח ומבנים</option><option value="elev">גובה טופוגרפי</option><option value="class">סוג הנקודה</option></select></label>
-      <label>הגזמת גובה<input type="range" data-exag min="1" max="5" step="0.5" value="1.5"></label>
+      <label>הדגשת גובה הצומח<input type="range" data-boost min="1" max="4" step="0.5" value="1"></label>
       <label>גודל נקודה<input type="range" data-size min="0.5" max="3" step="0.1" value="1.3"></label>
-      <button type="button" data-spin>סיבוב אוטומטי</button><button type="button" data-png>שמירת תמונה</button><button type="button" data-x>סגירה</button></div>
-    <div class="l3d-msg">טוען…</div>`;
-  document.body.append(box);
-  const q = (s) => box.querySelector(s), say = (s) => { q('.l3d-msg').textContent = s; };
-  let closed = false, raf = 0, renderer = null;
-  const close = () => { closed = true; cancelAnimationFrame(raf); renderer?.dispose(); renderer?.forceContextLoss(); box.remove(); document.removeEventListener('keydown', esc); };
-  const esc = (e) => { if (e.key === 'Escape') close(); };
-  q('[data-x]').addEventListener('click', close);
-  document.addEventListener('keydown', esc);
+      <button type="button" data-spin>סיבוב אוטומטי</button><button type="button" data-png>שמירת תמונה</button></div>
+    <div class="l3m-msg">טוען…</div>`;
+  document.querySelector('.map-area').append(box);
+  const q = (s) => box.querySelector(s), say = (s) => { q('.l3m-msg').textContent = s; };
+  const me = { closed: false, raf: 0, onStyle: null };
+  me.close = () => {
+    me.closed = true; current = null; cancelAnimationFrame(me.raf);
+    if (me.onStyle) map.off('styledata', me.onStyle);
+    if (map.getLayer(LAYER)) map.removeLayer(LAYER);
+    box.remove();
+  };
+  current = me;
+  q('[data-x]').addEventListener('click', me.close);
 
   try {
     const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
     const bbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    const kx = 111320 * Math.cos((bbox[1] * Math.PI) / 180), ky = 110940;
+    const centre = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
+    const kx = 111320 * Math.cos((centre[1] * Math.PI) / 180), ky = 110940;
     const wm = (bbox[2] - bbox[0]) * kx, hm = (bbox[3] - bbox[1]) * ky;
     const spacing = Math.max(0.6, Math.sqrt((wm * hm) / (innerWidth < 800 ? 6e5 : 1.5e6)));
     const G = 4, gw = Math.ceil(wm / G) + 1, gh = Math.ceil(hm / G) + 1;
     const ground = new Float32Array(gw * gh).fill(Infinity);
+    const cell = (lon, lat) => Math.floor(((lat - bbox[1]) * ky) / G) * gw + Math.floor(((lon - bbox[0]) * kx) / G);
+
+    // עוברים לתלת-ממד ומתמקדים בשטח בזמן שהנקודות נטענות
+    const to3d = document.querySelector('#mode-3d');
+    if (to3d && !to3d.classList.contains('is-on')) to3d.click();
+    map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { pitch: 60, bearing: -20, padding: innerWidth < 800 ? 20 : 80, maxZoom: 18, duration: 1500 });
+
     const ll = [], el = [], kl = [];
     say(t('קורא את ענן הנקודות…'));
-    await readPoints(bbox, spacing, (lon, lat, z, cls) => {
-      if (cls === 7 || closed) return;
-      if (cls === 2 || cls === 8) { const i = Math.floor(((lat - bbox[1]) * ky) / G) * gw + Math.floor(((lon - bbox[0]) * kx) / G); if (z < ground[i]) ground[i] = z; }
+    const [THREE] = await Promise.all([import('../vendor/three.module.min.js'), readPoints(bbox, spacing, (lon, lat, z, cls) => {
+      if (cls === 7 || me.closed) return;
+      if (cls === 2 || cls === 8) { const i = cell(lon, lat); if (z < ground[i]) ground[i] = z; }
       if (inRing(lon, lat, ring)) { ll.push(lon, lat); el.push(z); kl.push(cls); }
-    }, (d, n) => say(`${t('קורא את ענן הנקודות…')} ${Math.round((d / n) * 100)}%`));
-    if (closed) return;
+    }, (d, n) => say(`${t('קורא את ענן הנקודות…')} ${Math.round((d / n) * 100)}%`))]);
+    if (me.closed) return;
     if (!el.length) return say(t('אין נקודות ליידר בשטח הזה.'));
     fillGround(ground, gw, gh);
     let z0 = Infinity, z1 = -Infinity; for (const z of el) { if (z < z0) z0 = z; if (z > z1) z1 = z; }
-    const n = el.length, pos = new Float32Array(n * 3);
+    const g0 = Number.isFinite(ground[cell(...centre)]) ? ground[cell(...centre)] : z0;
+    const n = el.length, pos = new Float32Array(n * 3), aGround = new Float32Array(n), aHeight = new Float32Array(n);
     const colours = { height: new Uint8Array(n * 3), elev: new Uint8Array(n * 3), class: new Uint8Array(n * 3), photo: null };
     for (let k = 0; k < n; k++) {
-      const x = (ll[k * 2] - bbox[0]) * kx, y = (ll[k * 2 + 1] - bbox[1]) * ky;
-      const h = el[k] - ground[Math.floor(y / G) * gw + Math.floor(x / G)];
-      pos.set([x - wm / 2, y - hm / 2, h > 30 ? z1 - z0 : el[k] - z0], k * 3);
+      const lon = ll[k * 2], lat = ll[k * 2 + 1], g = ground[cell(lon, lat)], h = el[k] - g;
+      pos.set([(lon - centre[0]) * kx, (lat - centre[1]) * ky, 0], k * 3);
+      aGround[k] = g - g0;
+      aHeight[k] = h > 30 ? 0 : h; // נקודות חריגות (רעש) נצמדות לקרקע
       colours.height.set(ramp(HEIGHT, h), k * 3);
       colours.elev.set(ramp(ELEV, (el[k] - z0) / Math.max(1, z1 - z0)), k * 3);
       colours.class.set(CLASS[kl[k]] || [190, 195, 200], k * 3);
     }
 
-    const canvas = q('canvas');
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-    const scene = new THREE.Scene(); scene.background = new THREE.Color('#0f1c24');
-    const camera = new THREE.PerspectiveCamera(45, 1, 1, 60000); camera.up.set(0, 0, 1);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const material = new THREE.PointsMaterial({ size: 1, vertexColors: true, sizeAttenuation: true });
-    const cloud = new THREE.Points(geometry, material); scene.add(cloud);
-
-    // מצלמה סביב נקודת מוקד: כיוון (azimuth), גובה (polar) ומרחק
-    const span = Math.max(wm, hm);
-    const view = { az: -Math.PI / 2, pol: 0.95, dist: span * 1.15, target: new THREE.Vector3(0, 0, 0), spin: false };
-    let dirty = true;
-    const frame = () => {
-      if (closed) return;
-      if (view.spin) { view.az += 0.0035; dirty = true; }
-      if (dirty) {
-        dirty = false;
-        const w = canvas.clientWidth, h = canvas.clientHeight;
-        if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-        const s = Math.sin(view.pol);
-        camera.position.set(view.target.x + view.dist * s * Math.cos(view.az), view.target.y + view.dist * s * Math.sin(view.az), view.target.z + view.dist * Math.cos(view.pol));
-        camera.lookAt(view.target);
+    geometry.setAttribute('aGround', new THREE.BufferAttribute(aGround, 1));
+    geometry.setAttribute('aHeight', new THREE.BufferAttribute(aHeight, 1));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colours.height, 3, true));
+    const uniforms = { uExag: { value: 1 }, uBoost: { value: 1 }, uSize: { value: 2 }, uRef: { value: 1 } };
+    const material = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true });
+    const points = new THREE.Points(geometry, material); points.frustumCulled = false;
+    const scene = new THREE.Scene(); scene.add(points);
+    const camera = new THREE.Camera();
+    const origin = maplibregl.MercatorCoordinate.fromLngLat(centre), u = origin.meterInMercatorCoordinateUnits();
+    let renderer = null;
+    const layer = {
+      id: LAYER, type: 'custom', renderingMode: '3d',
+      onAdd(m, gl) { renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl }); renderer.autoClear = false; },
+      render(gl, matrix) {
+        const z = (map.queryTerrainElevation(centre) || 0) * u;
+        const mvp = new THREE.Matrix4().fromArray(matrix).multiply(new THREE.Matrix4().makeTranslation(origin.x, origin.y, z)).multiply(new THREE.Matrix4().makeScale(u, -u, u));
+        camera.projectionMatrix = mvp;
+        // גודל הנקודה: מטרים לפיקסל בזום הנוכחי, עם התאמה למרחק מהמצלמה
+        const mpp = (40075016 * Math.cos((centre[1] * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+        const c = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter());
+        uniforms.uRef.value = new THREE.Vector4((c.x - origin.x) / u, (origin.y - c.y) / u, 0, 1).applyMatrix4(mvp).w;
+        uniforms.uSize.value = ((spacing * +q('[data-size]').value) / mpp) * devicePixelRatio;
+        uniforms.uExag.value = map.getTerrain()?.exaggeration ?? 1;
+        renderer.resetState();
         renderer.render(scene, camera);
-      }
-      raf = requestAnimationFrame(frame);
+      },
     };
-    const draw = () => { dirty = true; };
+    map.addLayer(layer);
+    // פני השטח מוגבהים מעל גובה המצלמה: מזיזים את המפה כך שמרכז השטח יהיה במרכז המסך
+    const recentre = () => { const p = map.project(centre), c = map.getCanvas(); map.panBy([p.x - c.clientWidth / 2, p.y - c.clientHeight / 2], { duration: 600 }); };
+    if (map.isMoving()) map.once('moveend', recentre); else recentre();
+    // אחרי החלפת מפת רקע השכבה נמחקת: מחזירים אותה
+    me.onStyle = () => { if (!me.closed && !map.getLayer(LAYER)) try { map.addLayer(layer); } catch { /* הסגנון עדיין נטען */ } };
+    map.on('styledata', me.onStyle);
+
+    const help = `${num(n)} ${t('נקודות')} · ${t('גרירה בכפתור ימני או שתי אצבעות לסיבוב והטיה')}`;
     const setMode = async (mode) => {
       if (mode === 'photo' && !colours.photo) {
         say(t('טוען את תצלום האוויר…'));
@@ -122,48 +162,22 @@ export async function openViewer(ring, title) {
         colours.photo = c;
         say(help);
       }
-      if (q('[data-mode]').value !== mode) return;
+      if (me.closed || q('[data-mode]').value !== mode) return;
       geometry.setAttribute('color', new THREE.BufferAttribute(colours[mode], 3, true));
-      draw();
+      map.triggerRepaint();
     };
-    const setSize = () => { material.size = spacing * +q('[data-size]').value; draw(); };
-    const setExag = () => { cloud.scale.z = +q('[data-exag]').value; view.target.z = ((z1 - z0) / 3) * cloud.scale.z; draw(); };
-    const help = `${num(n)} ${t('נקודות')} · ${t('גרירה לסיבוב, כפתור ימני או שתי אצבעות להזזה, גלגלת לזום')}`;
-
-    // עכבר ומגע
-    const fingers = new Map();
-    let pinch = 0;
-    const pan = (dx, dy) => {
-      const k = view.dist / canvas.clientHeight, ax = Math.cos(view.az), ay = Math.sin(view.az);
-      view.target.x += (ay * dx - ax * dy) * k; view.target.y += (-ax * dx - ay * dy) * k;
-    };
-    const zoom = (f) => { view.dist = Math.min(span * 4, Math.max(15, view.dist * f)); draw(); };
-    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY, e.button === 2 || e.shiftKey]); pinch = 0; });
-    canvas.addEventListener('pointermove', (e) => {
-      const f = fingers.get(e.pointerId); if (!f) return;
-      const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY;
-      if (fingers.size === 2) {
-        const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (pinch) zoom(pinch / d);
-        pinch = d; pan(dx / 2, dy / 2);
-      } else if (f[2]) pan(dx, dy);
-      else { view.az -= dx * 0.006; view.pol = Math.min(1.5, Math.max(0.05, view.pol - dy * 0.006)); }
-      draw();
-    });
-    ['pointerup', 'pointercancel'].forEach((ev) => canvas.addEventListener(ev, (e) => { fingers.delete(e.pointerId); pinch = 0; }));
-    canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); }, { passive: false });
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    new ResizeObserver(draw).observe(canvas);
-
     q('[data-mode]').addEventListener('change', (e) => setMode(e.target.value));
-    q('[data-exag]').addEventListener('input', setExag);
-    q('[data-size]').addEventListener('input', setSize);
-    q('[data-spin]').addEventListener('click', (e) => { view.spin = !view.spin; e.target.classList.toggle('is-on', view.spin); });
-    q('[data-png]').addEventListener('click', () => { const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'ramat-hanadiv-3d.png'; a.click(); });
-    setSize(); setExag(); say(help);
-    geometry.setAttribute('color', new THREE.BufferAttribute(colours.height, 3, true)); // תמונה ראשונה מיד
-    frame();
-    await setMode(q('[data-mode]').value); // ואחריה תצלום האוויר
+    q('[data-boost]').addEventListener('input', (e) => { uniforms.uBoost.value = +e.target.value; map.triggerRepaint(); });
+    q('[data-size]').addEventListener('input', () => map.triggerRepaint());
+    let spinning = false;
+    const spin = () => { if (me.closed || !spinning) return; map.setBearing(map.getBearing() + 0.25); me.raf = requestAnimationFrame(spin); };
+    q('[data-spin]').addEventListener('click', (e) => { spinning = !spinning; e.target.classList.toggle('is-on', spinning); cancelAnimationFrame(me.raf); spin(); });
+    q('[data-png]').addEventListener('click', () => {
+      map.once('render', () => { const a = document.createElement('a'); a.href = map.getCanvas().toDataURL('image/png'); a.download = 'ramat-hanadiv-3d.png'; a.click(); });
+      map.triggerRepaint();
+    });
+    say(help);
+    await setMode(q('[data-mode]').value);
     box.dataset.ready = '1';
   } catch (e) {
     console.warn(e);

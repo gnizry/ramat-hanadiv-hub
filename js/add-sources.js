@@ -20,14 +20,32 @@ export async function renderCatalog(ctx, box) {
   for (const g of cfg.groups) {
     const el = document.createElement('details'); el.className = 'src-group';
     el.innerHTML = `<summary>${esc(g.title)} <small>${g.layers.length}</small></summary><ul class="acct-list"></ul>`;
-    for (const l of g.layers) {
+    const addRow = (l) => {
       const ext = { type: l.type || 'arcgis', url: l.url, layer: l.layer, minzoom: l.minzoom };
       const li = document.createElement('li');
       li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button">${has(ctx, ext) ? 'נוספה' : 'הוסף'}</button>`;
       const b = li.querySelector('button'); b.disabled = has(ctx, ext);
       b.addEventListener('click', () => { b.disabled = true; b.textContent = t('נוספה'); addExternal(ctx, `${l.title} (${g.title})`, ext, l.clip === false ? undefined : cfg.clip); });
       el.querySelector('ul').append(li);
-    }
+    };
+    g.layers.forEach(addRow);
+    // תיקיית שירותים שלמה: הרשימה נקראת מהשרת בדפדפן בפתיחה הראשונה
+    if (g.folder) el.addEventListener('toggle', async () => {
+      if (!el.open || el.dataset.listed) return;
+      el.dataset.listed = '1';
+      try {
+        const r = await (await fetch(`${g.folder}?f=json`, { signal: AbortSignal.timeout(20000) })).json();
+        if (!r.services) throw new Error(r.messages?.[0] || 'no services');
+        const root = g.folder.slice(0, g.folder.lastIndexOf('/'));
+        r.services.filter((x) => x.type === 'MapServer').forEach((x) => {
+          const url = `${root}/${x.name}/MapServer`;
+          if (!g.layers.some((l) => l.url.toLowerCase() === url.toLowerCase())) addRow({ title: x.name.split('/').pop().replace(/_/g, ' '), url, clip: false, minzoom: 11 });
+        });
+      } catch (e) {
+        console.warn(e); delete el.dataset.listed;
+        el.querySelector('ul').insertAdjacentHTML('beforeend', `<li><small>${esc(t('השרת לא מחזיר כרגע את רשימת השירותים. נסו שוב מאוחר יותר.'))}</small></li>`);
+      }
+    });
     box.append(el);
   }
   box.insertAdjacentHTML('beforeend', '<div class="acct-msg">המידע באחריות הגוף המפרסם. שכבות ארציות מוצגות באזור רמת הנדיב וסביבתו.</div>');

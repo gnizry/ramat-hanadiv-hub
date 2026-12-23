@@ -1343,4 +1343,8 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 מוקדי אמברוסיה|Ambrosia (ragweed) sites|مواقع الأمبروزيا
 התקרבו כדי לראות|Zoom in to see|قرّب للعرض
 מוצג חלק, התקרבו|Partly shown, zoom in|يعرض جزئيًا، قرّب
+הדגשת גובה הצומח|Vegetation height boost|إبراز ارتفاع الغطاء النباتي
+גרירה בכפתור ימני או שתי אצבעות לסיבוב והטיה|Right-drag or two fingers to rotate and tilt|اسحب بالزر الأيمن أو بإصبعين للتدوير والإمالة
+השרת לא מחזיר כרגע את רשימת השירותים. נסו שוב מאוחר יותר.|The server is not returning its service list right now. Try again later.|الخادم لا يعرض قائمة الخدمات حاليًا. حاولوا لاحقًا.
+השרת אינו זמין|Server unavailable|الخادم غير متاح
 `;

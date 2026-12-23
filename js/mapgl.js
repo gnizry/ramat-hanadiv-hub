@@ -281,6 +281,7 @@ async function loadLayer(cfg) {
   let url = item.url.replace(/\/$/, '');
   if (item.type === 'Map Service') {
     const m = await j(`${url}?f=json`).catch(() => ({}));
+    if (m.status === 'error') throw new Error('השרת אינו זמין');
     const merc = (x, y) => [(x * 180) / 20037508.34, (Math.atan(Math.exp((y * Math.PI) / 20037508.34)) * 360) / Math.PI - 90];
     const fe = m.fullExtent;
     const bounds = fe && [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)];

@@ -1,7 +1,7 @@
 // ליידר: ניתוח ענן הנקודות (2012) בדפדפן. מסמנים שטח ומקבלים סיווג מבנה צומח, מפת גובה צומח, אחוז כיסוי,
 // חתך נקודות לאורך קו, וטבלת שטחים. הנתונים נקראים ישירות משירות הסצנה של ArcGIS Online (js/lidar.js).
 import { readPoints, fillGround } from './lidar.js';
-import { openViewer } from './lidar3d.js';
+import { openViewer, closeViewer } from './lidar3d.js';
 import { setOverlay, removeOverlay } from './mapgl-overlay.js';
 import { toGrid } from './geo-grid.js';
 import { t, lang } from './i18n.js';
@@ -58,7 +58,7 @@ export function initLidar(ctx) {
   function finish() {
     if (drawing !== 'area' || pts.length < 3) return;
     stop(); q('[data-finish]').hidden = true; shape(pts, true); lastRing = pts;
-    if (then3d) { then3d = false; say(''); openViewer(lastRing, t('השטח שסימנתי')); } else analyse(pts);
+    if (then3d) { then3d = false; say(''); show3d(lastRing, t('השטח שסימנתי')); } else analyse(pts);
   }
   map.on('click', (e) => {
     const p = [e.lngLat.lng, e.lngLat.lat];
@@ -221,6 +221,8 @@ export function initLidar(ctx) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  // ענן הנקודות על המפה; בטלפון סוגרים את הלוח כדי לראות את המפה
+  function show3d(ring, title) { if (innerWidth < 800) panel.hidden = true; openViewer(map, ring, title); }
   async function park3d() {
     try {
       const cfg = ctx.allLayers.find((l) => l.itemId === BOUNDARY);
@@ -228,7 +230,7 @@ export function initLidar(ctx) {
       // הטבעת הגדולה ביותר של גבול הפארק
       const rings = L.geojson.features.flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map((p) => p[0]));
       const size = (r) => Math.abs(r.reduce((s, p, i) => { const n = r[(i + 1) % r.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0));
-      openViewer(rings.sort((a, b) => size(b) - size(a))[0], t('כל הפארק'));
+      show3d(rings.sort((a, b) => size(b) - size(a))[0], t('כל הפארק'));
     } catch (e) { console.warn(e); say(t('לא ניתן לקרוא את נתוני הליידר.')); }
   }
   function open() {
@@ -250,10 +252,10 @@ export function initLidar(ctx) {
       <label class="an-check"><input type="checkbox" data-change> שינוי בגובה הצומח 2005–2012</label>
       <div class="acct-msg">הסיווג הוא הערכה אוטומטית לפי צפיפות הנקודות בכל שכבת גובה, ואינו מחליף סקר שדה. מבנים נספרים כאובייקטים גבוהים.</div>`;
     panel.hidden = false;
-    q('.tbl-x').addEventListener('click', () => { stop(); clear(); toggleChange(false); panel.hidden = true; });
+    q('.tbl-x').addEventListener('click', () => { closeViewer(); stop(); clear(); toggleChange(false); panel.hidden = true; });
     q('[data-draw]').addEventListener('click', () => start('area'));
     q('[data-3d-park]').addEventListener('click', park3d);
-    q('[data-3d-area]').addEventListener('click', () => { if (lastRing) return openViewer(lastRing, t('השטח שסימנתי')); start('area'); then3d = true; });
+    q('[data-3d-area]').addEventListener('click', () => { if (lastRing) return show3d(lastRing, t('השטח שסימנתי')); start('area'); then3d = true; });
     q('[data-line]').addEventListener('click', () => start('line'));
     q('[data-finish]').addEventListener('click', finish);
     q('[data-view]').value = view;
