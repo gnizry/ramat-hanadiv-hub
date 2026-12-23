@@ -159,7 +159,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-acc summary { cursor: pointer; padding: 5px 8px; font-size: 13px; font-weight: 600; }
 .rh-acc .rh-rec { margin: 0 6px 6px; }
 .rh-none { margin: 0 8px 6px; font-size: 12px; color: #5b6b73; }
-.rh-gridw { overflow: auto; }
+.rh-gridw { overflow: auto; max-height: 45vh; } /* גלילה פנימית כדי שכותרת הגריד (sticky) תישאר קפואה */
 .rh-grid { border-collapse: collapse; font-size: 12px; }
 .rh-grid th { background: #f2f7f8; padding: 3px 8px; text-align: start; white-space: nowrap; position: sticky; top: 0; }
 .rh-grid td { padding: 3px 8px; border-top: 1px solid #edf2f4; white-space: nowrap; }
