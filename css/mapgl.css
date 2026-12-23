@@ -165,9 +165,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-grid td { padding: 3px 8px; border-top: 1px solid #edf2f4; white-space: nowrap; }
 .rh-pick[hidden] { display: none; }
 .maplibregl-popup-content { position: relative; }
-.rh-resize { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; cursor: nesw-resize; touch-action: none; z-index: 3; border-top: 3px solid #9bb3bb; border-right: 3px solid #9bb3bb; border-top-right-radius: 5px; }
+.rh-resize { pointer-events: auto; position: absolute; width: 16px; height: 16px; z-index: 4; touch-action: none; border: 0 solid #9bb3bb; }
+.rh-resize[data-c=tr] { top: 3px; right: 3px; cursor: nesw-resize; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 6px; }
+.rh-resize[data-c=tl] { top: 3px; left: 3px; cursor: nwse-resize; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; display: none; }
+.rh-resize[data-c=br] { bottom: 13px; right: 3px; cursor: nwse-resize; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
+.rh-resize[data-c=bl] { bottom: 13px; left: 3px; cursor: nesw-resize; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
 .rh-recs { max-height: none; }
-.rh-pop { max-height: 60vh; overflow: auto; }
+.maplibregl-popup-content { max-height: 70vh; overflow: auto; }
 
 /* טבלאות בלשוניות באותו חלון */
 .tbl-tabs { display: flex; gap: 2px; padding: 6px 8px 0; background: #f2f7f8; overflow-x: auto; flex: 0 0 auto; }
