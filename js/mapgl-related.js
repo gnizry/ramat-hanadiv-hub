@@ -73,7 +73,8 @@ const fmt = (f, v) => {
 const docks = [];
 export async function showRelatedTable(ctx, L, rel, oid, label) {
   const T = tableSource(L, rel);
-  const fields = (rel.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
+  const gv = getView(L, rel).grid;
+  const fields = visFields(rel).filter((f) => gv.includes(f.name));
   const dock = document.createElement('div'); dock.className = 'tbl-dock rel-dock';
   dock.style.zIndex = 7 + docks.length; dock.style.bottom = `${12 + docks.length * 22}px`;
   dock.innerHTML = `<div class="tbl-head"><b>${esc(relName(L, rel))}</b><span class="tbl-count">${esc(label || '')} · טוען…</span><button type="button" class="tbl-x" aria-label="סגירה" style="margin-inline-start:auto">×</button></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
@@ -103,7 +104,53 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
   } catch (e) { cnt.textContent = 'שגיאה בטעינת רשומות קשורות'; }
 }
 
-// בחלונית הישות: שורה לכל קשר עם מספר הרשומות
+// הגדרות תצוגה של טבלה מקושרת (נשמרות בדפדפן): מצב (אקורדיון/גריד), שדות כותרת, שדות פרטים ושדות הגריד
+const VIEWS = 'rh.relview';
+const visFields = (rel) => (rel.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
+function getView(L, rel) {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(VIEWS) || '{}')[nameKey(L, rel)] || {}; } catch { /* אחסון חסום */ }
+  const fs = visFields(rel).map((f) => f.name);
+  const first = visFields(rel).find((f) => f.type === 'esriFieldTypeString')?.name || fs[0];
+  return { mode: o.mode || 'acc', title: o.title || [first], details: o.details || fs.filter((n) => n !== first), grid: o.grid || fs };
+}
+function saveView(L, rel, v) { try { const all = JSON.parse(localStorage.getItem(VIEWS) || '{}'); all[nameKey(L, rel)] = v; localStorage.setItem(VIEWS, JSON.stringify(all)); } catch { /* אחסון חסום */ } }
+
+// מצייר את הרשומות בתוך הפופאפ: אקורדיון (כותרת + פרטים בלחיצה) או גריד לרוחב, עם בוחר שדות
+function renderRecs(ctx, box, L, r, recs, oid, title) {
+  const v = getView(L, r), fs = visFields(r);
+  const lab = (n) => { const f = fs.find((x) => x.name === n); return f?.alias || n; };
+  const val = (x, n) => { const f = fs.find((y) => y.name === n); return f ? fmt(f, x[n]) : ''; };
+  const wrap = box.querySelector('.rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
+  const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button><button type="button" data-cfg title="בחירת שדות">⚙ שדות</button></div>`;
+  let body;
+  if (v.mode === 'grid') {
+    const cols = v.grid.filter((n) => fs.some((f) => f.name === n));
+    body = `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${cols.map((n) => `<th>${esc(lab(n))}</th>`).join('')}</tr></thead><tbody>${recs.map((x) => `<tr>${cols.map((n) => `<td>${esc(val(x, n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  } else {
+    body = recs.map((x, i) => {
+      const head = v.title.map((n) => val(x, n)).filter(Boolean).join(' · ') || `רשומה ${i + 1}`;
+      const det = v.details.map((n) => (val(x, n) === '' ? '' : `<dt>${esc(lab(n))}</dt><dd>${esc(val(x, n))}</dd>`)).join('');
+      return `<details class="rh-acc"><summary>${esc(head)}</summary>${det ? `<dl class="rh-rec">${det}</dl>` : '<p class="rh-none">אין פרטים נוספים</p>'}</details>`;
+    }).join('');
+  }
+  // בוחר שדות: במצב אקורדיון לכל שדה כותרת/פרטים/הסתר; במצב גריד תיבת סימון לכל שדה
+  const picker = `<div class="rh-pick" hidden>${v.mode === 'grid'
+    ? fs.map((f) => `<label><input type="checkbox" data-g="${esc(f.name)}" ${v.grid.includes(f.name) ? 'checked' : ''}> ${esc(f.alias || f.name)}</label>`).join('')
+    : fs.map((f) => { const cur = v.title.includes(f.name) ? 't' : v.details.includes(f.name) ? 'd' : 'h'; return `<label>${esc(f.alias || f.name)} <select data-a="${esc(f.name)}"><option value="t" ${cur === 't' ? 'selected' : ''}>כותרת</option><option value="d" ${cur === 'd' ? 'selected' : ''}>פרטים</option><option value="h" ${cur === 'h' ? 'selected' : ''}>הסתר</option></select></label>`; }).join('')}</div>`;
+  const keepOpen = wrap.querySelector('.rh-pick:not([hidden])');
+  wrap.innerHTML = `${bar}${picker}${body}`;
+  if (keepOpen) wrap.querySelector('.rh-pick').hidden = false;
+  wrap.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { saveView(L, r, { ...v, mode: b.dataset.m }); renderRecs(ctx, box, L, r, recs, oid, title); }));
+  wrap.querySelector('[data-cfg]').addEventListener('click', () => { const pk = wrap.querySelector('.rh-pick'); pk.hidden = !pk.hidden; });
+  wrap.querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => { saveView(L, r, { ...v, grid: [...wrap.querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g) }); renderRecs(ctx, box, L, r, recs, oid, title); }));
+  wrap.querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => {
+    const sel = [...wrap.querySelectorAll('[data-a]')];
+    saveView(L, r, { ...v, title: sel.filter((x) => x.value === 't').map((x) => x.dataset.a), details: sel.filter((x) => x.value === 'd').map((x) => x.dataset.a) });
+    renderRecs(ctx, box, L, r, recs, oid, title);
+  }));
+}
+
+// בחלונית הישות: לכל קשר שם הטבלה, מספר הרשומות והרשומות עצמן
 export async function addRelated(ctx, popup, L, props, title) {
   const oid = oidOf(L, props);
   if (oid == null || !(L.meta.relationships || []).length) return;
@@ -111,22 +158,15 @@ export async function addRelated(ctx, popup, L, props, title) {
     const rels = await getRelations(ctx, L);
     if (!rels.length || !popup.isOpen()) return;
     const box = document.createElement('div'); box.className = 'rh-rel';
-    box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<a href="#" data-r="${r.id}">${esc(relName(L, r))}: <span>…</span></a>`).join('');
+    box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<div class="rh-relitem" data-r="${r.id}"><a href="#" class="rh-relhead">${esc(relName(L, r))}: <span>…</span></a></div>`).join('');
     popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
     rels.forEach(async (r) => {
-      const a = box.querySelector(`[data-r="${r.id}"]`);
+      const item = box.querySelector(`[data-r="${r.id}"]`), a = item.querySelector('a');
       let recs;
       try { recs = await fetchRecords(ctx, L, r, oid); } catch (e) { a.querySelector('span').textContent = `שגיאה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 50)})`; return; }
-      const n = recs.length;
-      a.querySelector('span').textContent = `${n} רשומות`;
-      a.addEventListener('click', (e) => { e.preventDefault(); if (n) showRelatedTable(ctx, L, r, oid, title); });
-      if (!n || !popup.isOpen()) return;
-      // הרשומות עצמן בתוך הפופאפ (עד 5; השאר בטבלה)
-      const fs = (r.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
-      const wrap = document.createElement('div'); wrap.className = 'rh-recs';
-      wrap.innerHTML = recs.slice(0, 5).map((x) => '<dl class="rh-rec">' + fs.map((f) => (x[f.name] == null || x[f.name] === '' ? '' : `<dt>${esc(f.alias || f.name)}</dt><dd>${esc(fmt(f, x[f.name]))}</dd>`)).join('') + '</dl>').join('') + (recs.length > 5 ? `<a href="#" class="rh-more">עוד ${recs.length - 5} בטבלה…</a>` : '');
-      wrap.querySelector('.rh-more')?.addEventListener('click', (e) => { e.preventDefault(); showRelatedTable(ctx, L, r, oid, title); });
-      a.after(wrap);
+      a.querySelector('span').textContent = `${recs.length} רשומות`;
+      a.title = 'פתיחה בטבלה'; a.addEventListener('click', (e) => { e.preventDefault(); if (recs.length) showRelatedTable(ctx, L, r, oid, title); });
+      if (recs.length && popup.isOpen()) renderRecs(ctx, item, L, r, recs, oid, title);
     });
   } catch { /* אין הרשאה או אין קשרים */ }
 }

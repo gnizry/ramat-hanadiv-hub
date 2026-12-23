@@ -502,9 +502,19 @@ async function addAttachments(popup, L, props) {
         : `<a class="rh-attf" href="${href}" target="_blank" rel="noopener">${esc(a.name || 'קובץ מצורף')}</a>`;
     }).join('');
     const box = document.createElement('div'); box.className = 'rh-atts'; box.innerHTML = html;
-    // קבצים של שכבה פרטית דורשים אסימון: אם התמונה לא נטענה, או בלחיצה על קישור, מוסיפים אותו
+    // קבצים של שכבה פרטית דורשים אסימון: קישורים נפתחים עם אסימון, ותמונות נטענות ב-fetch (עם אסימון אם צריך) ומוצגות מ-blob, כדי שתהיה גם שגיאה ברורה אם נכשל
     box.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { a.href = withToken(a.href); }));
-    box.querySelectorAll('img').forEach((im) => im.addEventListener('error', () => { const t = withToken(im.dataset.src); if (im.src !== t) im.src = t; }, { once: true }));
+    box.querySelectorAll('img').forEach(async (im) => {
+      const src = im.dataset.src; im.removeAttribute('src');
+      try {
+        let r = await fetch(src);
+        if (!r.ok || /json|html/.test(r.headers.get('content-type') || '')) r = await fetch(withToken(src));
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const blob = await r.blob();
+        if (!/^image\//.test(blob.type)) throw new Error(blob.type || 'לא תמונה');
+        im.src = URL.createObjectURL(blob);
+      } catch (e) { im.replaceWith(Object.assign(document.createElement('small'), { textContent: `התמונה לא נטענה (${e.message})`, className: 'rh-none' })); }
+    });
     popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
   } catch { /* אין הרשאה או אין קבצים */ }
 }
