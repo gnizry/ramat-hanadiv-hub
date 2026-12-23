@@ -134,3 +134,10 @@
 .grip-btn, .rm-btn { border: 0; background: transparent; color: #7a8c94; cursor: grab; font-size: 16px; line-height: 1; padding: 6px 4px; touch-action: none; }
 .rm-btn { cursor: pointer; font-size: 20px; touch-action: auto; } .rm-btn:hover { color: #d63a2f; }
 li.is-dragging { background: #eef7f8; border-radius: 8px; }
+
+/* רשומות קשורות: חלונית הישות וטבלת הרשומות מעל טבלת השכבה */
+.rh-rel { margin-top: 10px; border-top: 1px solid #e3ebee; padding-top: 6px; }
+.rh-rel h4 { margin: 0 0 4px; font-size: 13px; color: #44545b; }
+.rh-rel a { display: block; font-size: 13px; padding: 2px 0; color: #0e6b87; }
+.rel-n { color: #0e6b87; font-weight: 600; text-decoration: underline; }
+.tbl-dock.rel-dock { z-index: 7; height: 30%; box-shadow: 0 4px 24px rgba(0,0,0,.4); }

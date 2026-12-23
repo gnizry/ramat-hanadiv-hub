@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { addRelated } from './mapgl-related.js';
 import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
@@ -480,6 +481,8 @@ map.on('click', (e) => {
   const Lh = cache.get(key);
   const popup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, Lh, hit.properties)).addTo(map);
   addAttachments(popup, Lh, hit.properties);
+  const nfH = nameField(Lh.meta);
+  addRelated(ctx, popup, Lh, hit.properties, (nfH && hit.properties[nfH.name]) || cfg.title);
 });
 // קבצים מצורפים לישות (attachments): תמונות כתמונות ממוזערות, שאר הקבצים כקישורים
 async function addAttachments(popup, L, props) {
@@ -633,7 +636,7 @@ bindMenu($('#basemap-btn'), $('#basemap-menu'));
 bindMenu($('#exag-btn'), $('#exag-menu'));
 
 // הקשר משותף למודולים של אפשרויות שכבה והדפסה
-const ctx = { map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
+const ctx = { j, map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
 // מצייר מחדש שכבה (למשל אחרי החלפת אייקון)
 ctx.remount = async (key) => {
   const cfg = allLayers.find((l) => layerKey(l) === key);
