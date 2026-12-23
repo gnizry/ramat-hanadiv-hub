@@ -115,6 +115,8 @@ function getView(L, rel) {
 }
 function saveView(L, rel, v) { try { const all = JSON.parse(localStorage.getItem(VIEWS) || '{}'); all[nameKey(L, rel)] = v; localStorage.setItem(VIEWS, JSON.stringify(all)); } catch { /* אחסון חסום */ } }
 
+// חץ "קדימה" (שמאלה בעברית) כ-SVG: תווים כמו ‹ מתהפכים אוטומטית בטקסט מימין לשמאל ומצביעים לכיוון ההפוך
+const FORWARD = '<svg class="rh-fwd" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // כפתורי "ירידה" לרשומות הקשורות של כל רשומה (הבן, הנכד וכן הלאה): גלויים מיד, ולחיצה אחת מוסיפה רמה לניווט
 async function addKidButtons(ctx, box, path, popup, wrap, headOf) {
   const top = path[path.length - 1], T = tableSource(top.L, top.r);
@@ -127,7 +129,7 @@ async function addKidButtons(ctx, box, path, popup, wrap, headOf) {
     wrap.querySelectorAll('.rh-kids').forEach((el) => {
       const i = +el.dataset.i, n = counts ? (counts.get(oids[i]) ?? 0) : null;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'rh-kid';
-      b.innerHTML = `<span data-nk="${esc(nameKey(T, c))}">${esc(relName(T, c))}</span> <i>${n == null ? '?' : n}</i><em aria-hidden="true">‹</em>`;
+      b.innerHTML = `<bdi data-nk="${esc(nameKey(T, c))}">${esc(relName(T, c))}</bdi><i>${n == null ? '?' : n}</i>${FORWARD}`;
       b.disabled = n === 0;
       b.addEventListener('click', async () => {
         b.disabled = true;
