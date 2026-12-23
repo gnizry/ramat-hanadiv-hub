@@ -223,7 +223,7 @@ async function loadExternal(cfg) {
     if (!features.length) throw new Error('אין ישויות בשכבה');
     const t = features[0].geometry.type;
     const geometryType = /Polygon/.test(t) ? 'esriGeometryPolygon' : /Line/.test(t) ? 'esriGeometryPolyline' : 'esriGeometryPoint';
-    const ALIAS = type === 'inat' ? { name: 'שם', scientific: 'שם מדעי', date: 'תאריך', accuracy: 'דיוק המיקום', link: 'קישור לתצפית' } : {};
+    const ALIAS = type === 'inat' ? { name: 'שם', scientific: 'שם מדעי', date: 'תאריך', accuracy: 'דיוק המיקום', link: 'קישור לתצפית', photo: 'תמונה', credit: 'קרדיט לתמונה', hasPhoto: 'צולמה' } : {};
     const fields = Object.keys(features[0].properties || {}).map((name) => ({ name, alias: ALIAS[name] || name, type: typeof features[0].properties[name] === 'number' ? 'esriFieldTypeDouble' : 'esriFieldTypeString' }));
     features.forEach((f, i) => { f.properties = { ...f.properties }; f.properties.OBJECTID ??= i + 1; });
     return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID' }, siblings: [], geojson: { type: 'FeatureCollection', features } };
@@ -232,13 +232,15 @@ async function loadExternal(cfg) {
 }
 // תצפיות טבע של הציבור מ-iNaturalist (ברמת מחקר) באזור רמת הנדיב. layer = קבוצה (למשל Aves). ללא שמות צופים
 async function inatFeatures(url, group) {
+  // מציגים רק תמונות ברישיון פתוח (Creative Commons), עם הקרדיט של הצלם כנדרש ברישיון
+  const openPhoto = (o) => { const ph = o.photos?.find((x) => x.license_code); return { photo: ph ? ph.url.replace('square', 'medium') : '', credit: ph?.attribution || '' }; };
   const features = [];
   for (let page = 1; page <= 5; page++) {
     const q = new URLSearchParams({ swlat: 32.525, swlng: 34.915, nelat: 32.575, nelng: 34.975, quality_grade: 'research', geo: 'true', per_page: 200, page, order_by: 'observed_on', locale: lang === 'en' ? 'en' : lang === 'ar' ? 'ar' : 'he', ...(group ? { iconic_taxa: group } : {}) });
     const r = await (await fetch(`${url}?${q}`)).json();
     for (const o of r.results || []) {
       if (!o.geojson) continue;
-      features.push({ type: 'Feature', geometry: o.geojson, properties: { name: o.taxon?.preferred_common_name || o.taxon?.name || '', scientific: o.taxon?.name || '', date: o.observed_on || '', accuracy: o.obscured ? 'מיקום מעורפל להגנה על המין' : '', link: o.uri } });
+      features.push({ type: 'Feature', geometry: o.geojson, properties: { name: o.taxon?.preferred_common_name || o.taxon?.name || '', scientific: o.taxon?.name || '', date: o.observed_on || '', accuracy: o.obscured ? 'מיקום מעורפל להגנה על המין' : '', link: o.uri, hasPhoto: !!o.photos?.length, ...openPhoto(o) } });
     }
     if (page * 200 >= (r.total_results || 0)) break;
   }
@@ -613,7 +615,16 @@ async function setLayerVisible(cfg, on) {
 // --- חלונית מידע ----------------------------------------------------------------------
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor|x|y)/i;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// כרטיס תצפית טבע: תמונה (כשצולמה ברישיון פתוח), שם המין, תאריך וקישור
+function inatCard(cfg, p) {
+  const link = /^https:\/\//.test(p.link) ? esc(p.link) : '';
+  const img = /^https:\/\//.test(p.photo) ? `<a class="in-photo" href="${link}" target="_blank" rel="noopener"><img src="${esc(p.photo)}" alt="${esc(p.name)}"></a>` : `<div class="in-nophoto">${p.hasPhoto ? 'התמונה זמינה באתר iNaturalist' : 'ללא תמונה'}</div>`;
+  return `<div class="rh-pop rh-inat">${img}<div class="in-body"><h3>${esc(p.name)}</h3>${p.scientific && p.scientific !== p.name ? `<i dir="ltr">${esc(p.scientific)}</i>` : ''}
+    <div class="in-tags"><span style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span>${p.date ? `<span>${esc(p.date.split('-').reverse().join('.'))}</span>` : ''}</div>
+    ${p.accuracy ? `<p>⚠ ${esc(p.accuracy)}</p>` : ''}${link ? `<a class="in-link" href="${link}" target="_blank" rel="noopener">לתצפית ב-iNaturalist</a>` : ''}${p.credit ? `<small dir="ltr">${esc(p.credit)}</small>` : ''}</div></div>`;
+}
 function popupHtml(cfg, L, props) {
+  if (cfg.ext?.type === 'inat') return inatCard(cfg, props);
   const fields = L.meta.fields || [];
   const nf = nameField(L.meta);
   const title = nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
@@ -633,6 +644,44 @@ function popupHtml(cfg, L, props) {
   });
   return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}</div>`;
 }
+// הדגשת הישות שמוצגת בפופאפ
+function highlight(geometry) {
+  const data = { type: 'FeatureCollection', features: geometry ? [{ type: 'Feature', properties: {}, geometry }] : [] };
+  if (map.getSource('rh-hl')) map.getSource('rh-hl').setData(data);
+  else {
+    if (!geometry) return;
+    map.addSource('rh-hl', { type: 'geojson', data });
+    map.addLayer({ id: 'rh-hl-l', type: 'line', source: 'rh-hl', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#00e5ff', 'line-width': 3.5 } });
+    map.addLayer({ id: 'rh-hl-p', type: 'circle', source: 'rh-hl', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 17, 'circle-color': 'rgba(0,229,255,.15)', 'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 3 } });
+  }
+  ['rh-hl-l', 'rh-hl-p'].forEach((id) => map.getLayer(id) && map.moveLayer(id));
+}
+// פופאפ אחד לכל הישויות שנמצאות בנקודת הלחיצה, עם דפדוף ביניהן (כמו ב-Map Viewer)
+let infoPopup = null;
+function showPopup(lngLat, items) {
+  infoPopup?.remove();
+  const popup = (infoPopup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(lngLat));
+  let at = 0;
+  const show = () => {
+    const { key, props, geometry } = items[at], cfg = allLayers.find((l) => layerKey(l) === key), L = cache.get(key);
+    popup.rhRoots = [];
+    popup.setHTML(popupHtml(cfg, L, props));
+    if (items.length > 1) {
+      const nav = document.createElement('div'); nav.className = 'rh-pager';
+      nav.innerHTML = `<button type="button" data-d="-1" aria-label="הקודם">›</button><span>${at + 1} / ${items.length}</span><button type="button" data-d="1" aria-label="הבא">‹</button>`;
+      nav.querySelectorAll('button').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); at = (at + +b.dataset.d + items.length) % items.length; show(); }));
+      popup.getElement()?.querySelector('.rh-pop')?.prepend(nav);
+    }
+    highlight(geometry);
+    addAttachments(popup, L, props);
+    const nf = nameField(L.meta);
+    addRelated(ctx, popup, L, props, (nf && props[nf.name]) || cfg.title);
+  };
+  popup.addTo(map);
+  popup.on('close', () => { if (infoPopup === popup) { infoPopup = null; highlight(null); } });
+  show();
+  addPopupResize(popup);
+}
 map.on('click', (e) => {
   if (window.__measuring || window.__drawing) return; // במצב מדידה לא פותחים חלון מידע
   const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids && cache.get(k).popup !== false);
@@ -640,22 +689,24 @@ map.on('click', (e) => {
   const pad = 6;
   const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });
   // נקודות לפני קווים לפני שטחים, ובתוך כל סוג שכבה שמצוירת מעל קודמת (כדי שגבול הפארק לא יחסום את שאר השכבות)
+  const layerOf = (lid) => live.find((k) => cache.get(k).ids.includes(lid));
   const rank = (h) => ({ Point: 0, MultiPoint: 0, LineString: 1, MultiLineString: 1 }[h.geometry.type] ?? 2) * 10000 - (order.get(layerOf(h.layer.id)) ?? 0);
-  const layerOf = (lid) => [...mounted].find((k) => cache.get(k).ids?.includes(lid));
-  const hit = hits.filter((h) => !h.properties?.cluster).sort((a, b) => rank(a) - rank(b))[0];
   const tree = pickTree(e.point);
   if (!tree && hits[0]?.properties?.cluster) { map.easeTo({ center: hits[0].geometry.coordinates, zoom: map.getZoom() + 2 }); return; }
+  const items = [], seen = new Set();
+  const add = (key, props, shape) => {
+    const L = cache.get(key), oid = L.meta.objectIdField || 'OBJECTID';
+    const id = `${key}|${props[oid] ?? props.OBJECTID ?? JSON.stringify(props)}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    // הגאומטריה המלאה מהשכבה (בתוצאות הלחיצה היא חתוכה לאריחים)
+    const full = props[oid] == null ? null : L.geojson.features.find((f) => f.properties?.[oid] === props[oid]);
+    items.push({ key, props, geometry: full?.geometry || shape });
+  };
   // דגם תלת-ממדי שנלחץ קודם לקווים ולשטחים שמתחתיו
-  if (!hit && !tree) return;
-  const key = tree ? tree.key : live.find((k) => cache.get(k).ids.includes(hit.layer.id));
-  const props = tree ? tree.feature.properties : hit.properties;
-  const cfg = allLayers.find((l) => layerKey(l) === key);
-  const Lh = cache.get(key);
-  const popup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, Lh, props)).addTo(map);
-  addPopupResize(popup);
-  addAttachments(popup, Lh, props);
-  const nfH = nameField(Lh.meta);
-  addRelated(ctx, popup, Lh, props, (nfH && props[nfH.name]) || cfg.title);
+  if (tree) add(tree.key, tree.feature.properties, tree.feature.geometry);
+  hits.filter((h) => !h.properties?.cluster).sort((a, b) => rank(a) - rank(b)).forEach((h) => { const k = layerOf(h.layer.id); if (k) add(k, h.properties, h.geometry); });
+  if (items.length) showPopup(e.lngLat, items);
 });
 // ידיות בארבע הפינות לשינוי גודל הפופאפ. הגודל חל על תיבת התוכן עצמה (כך שסרגל הגלילה בתוכה); הפופאפ מעוגן במרכז-תחתית ולכן
 // הרוחב גדל לשני הצדדים והגובה כלפי מעלה. הגודל אינו נשמר
@@ -697,6 +748,7 @@ async function addAttachments(popup, L, props) {
   const oidName = L.meta.objectIdField || 'OBJECTID';
   const oid = props[oidName] ?? props.OBJECTID ?? props.FID;
   if (oid == null) return;
+  const host = popup.getElement()?.querySelector('.rh-pop');
   try {
     const r = await j(`${L.url}/${L.lid}/${oid}/attachments?f=json`);
     const list = r.attachmentInfos || [];
@@ -721,7 +773,7 @@ async function addAttachments(popup, L, props) {
         im.src = URL.createObjectURL(blob);
       } catch (e) { im.replaceWith(Object.assign(document.createElement('small'), { textContent: `התמונה לא נטענה (${e.message})`, className: 'rh-none' })); }
     });
-    popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
+    host?.appendChild(box);
   } catch { /* אין הרשאה או אין קבצים */ }
 }
 map.on('mousemove', (e) => {

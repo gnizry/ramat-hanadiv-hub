@@ -283,12 +283,13 @@ export function fitGrids(content) {
 export async function addRelated(ctx, popup, L, props, title) {
   const oid = oidOf(L, props);
   if (oid == null || !(L.meta.relationships || []).length) return;
+  const host = popup.getElement()?.querySelector('.rh-pop'); // הדף שהיה פתוח כשהתחילה הטעינה
   try {
     const rels = await getRelations(ctx, L);
-    if (!rels.length || !popup.isOpen()) return;
+    if (!rels.length || !popup.isOpen() || !host?.isConnected) return;
     const box = document.createElement('div'); box.className = 'rh-rel';
     box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<div class="rh-relitem" data-r="${r.id}"><a href="#" class="rh-relhead"><b data-nk="${esc(nameKey(L, r))}">${esc(relName(L, r))}</b>: <span>…</span></a></div>`).join('');
-    popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
+    host.appendChild(box);
     rels.forEach(async (r) => {
       const item = box.querySelector(`[data-r="${r.id}"]`), a = item.querySelector('a');
       let recs;

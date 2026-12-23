@@ -1347,4 +1347,9 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 גרירה בכפתור ימני או שתי אצבעות לסיבוב והטיה|Right-drag or two fingers to rotate and tilt|اسحب بالزر الأيمن أو بإصبعين للتدوير والإمالة
 השרת לא מחזיר כרגע את רשימת השירותים. נסו שוב מאוחר יותר.|The server is not returning its service list right now. Try again later.|الخادم لا يعرض قائمة الخدمات حاليًا. حاولوا لاحقًا.
 השרת אינו זמין|Server unavailable|الخادم غير متاح
+התמונה זמינה באתר iNaturalist|Photo available on iNaturalist|الصورة متاحة في iNaturalist
+ללא תמונה|No photo|بدون صورة
+לתצפית ב-iNaturalist|View on iNaturalist|عرض في iNaturalist
+הקודם|Previous|السابق
+הבא|Next|التالي
 `;
