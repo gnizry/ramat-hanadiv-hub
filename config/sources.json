@@ -1481,6 +1481,777 @@
    ]
   },
   {
+   "title": "שריפות וחירום (מפה לעם)",
+   "layers": [
+    {
+     "title": "אזורי חיץ למניעת שריפות",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_226227_ec56b7c4_9c5a405c",
+     "layer": "אזורי חיץ למניעת שריפות",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#e8590c",
+      "legend": [
+       [
+        "#e8590c",
+        "אזורי חיץ למניעת שריפות"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "semel_yish": "סמל ישוב",
+       "shem_yishu": "שם ישוב",
+       "manag_org": "קוד ארגון",
+       "org_name": "שם ארגון",
+       "fd_mean_in": "רמת סיכון",
+       "dunam_size": "שטח בדונם"
+      }
+     }
+    },
+    {
+     "title": "ברז כיבוי אש",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_210765_e8c73822_b85661dc",
+     "layer": "ברז כיבוי אש",
+     "note": "מועצה מקומית בנימינה גבעת עדה",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#d6336c",
+      "legend": [
+       [
+        "#d6336c",
+        "ברז כיבוי אש"
+       ]
+      ],
+      "credit": "מועצה מקומית בנימינה גבעת עדה, דרך over.org.il",
+      "fields": {
+       "rotation": "סיבוב",
+       "dim": "קוטר",
+       "year": "שנה",
+       "street": "שם_רחוב",
+       "angle": "זווית"
+      }
+     }
+    },
+    {
+     "title": "תחנות כיבוי אש",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_139_27086c69_9734e8b2",
+     "layer": "תחנות כיבוי אש",
+     "note": "הרשות הארצית לכבאות והצלה",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#c92a2a",
+      "legend": [
+       [
+        "#c92a2a",
+        "תחנות כיבוי אש"
+       ]
+      ],
+      "credit": "הרשות הארצית לכבאות והצלה, דרך over.org.il",
+      "fields": {
+       "staname": "שם התחנה",
+       "fire_area": "שם אזור",
+       "mahoznam": "שם מחוז",
+       "address": "כתובת",
+       "primary_su": "סוג תחנה"
+      }
+     }
+    },
+    {
+     "title": "מקלטים",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_417_bbd1243d_ece1cf3b",
+     "layer": "מקלטים",
+     "note": "GovMap",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#1c7ed6",
+      "legend": [
+       [
+        "#1c7ed6",
+        "מקלטים"
+       ]
+      ],
+      "credit": "GovMap, דרך over.org.il",
+      "fields": {
+       "type_of_shelter_text": "סוג המרחב המוגן"
+      }
+     }
+    },
+    {
+     "title": "תחנות מגן דוד אדום",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_268649_aa3958c7_06b3f682",
+     "layer": "תחנות מגן דוד אדום",
+     "note": "מגן דוד אדום",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#e03131",
+      "legend": [
+       [
+        "#e03131",
+        "תחנות מגן דוד אדום"
+       ]
+      ],
+      "credit": "מגן דוד אדום, דרך over.org.il",
+      "fields": {
+       "name": "שם תחנה"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "טבע ושמורות (מפה לעם)",
+   "layers": [
+    {
+     "title": "עצי מורשת",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_227290_879039d3_e44a173d",
+     "layer": "עצי מורשת",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#2b8a3e",
+      "legend": [
+       [
+        "#2b8a3e",
+        "עצי מורשת"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "OBJECTID_1": "OBJECTID_1",
+       "IDNumber": "מספר כרטיס",
+       "City": "ישוב",
+       "StreetName": "רחוב",
+       "HouseNumber": "בית",
+       "PlantYear": "שנת נטיעה",
+       "UpdateDate": "מועד העדכון",
+       "StemPerimeter": "היקף הגזע במטרים בגובה 1.3 מטר"
+      }
+     }
+    },
+    {
+     "title": "מסדרון אקולוגי",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_248566_ac883ca6_9ae3ea21",
+     "layer": "מסדרון אקולוגי",
+     "note": "GovMap",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#0ca678",
+      "legend": [
+       [
+        "#0ca678",
+        "מסדרון אקולוגי"
+       ]
+      ],
+      "credit": "GovMap, דרך over.org.il",
+      "fields": {}
+     }
+    },
+    {
+     "title": "שמורות טבע וגנים לאומיים",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_249303_e677dfcc_ba2597cc",
+     "layer": "שמורות טבע וגנים לאומיים",
+     "note": "GovMap",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#37b24d",
+      "legend": [
+       [
+        "#37b24d",
+        "שמורות טבע וגנים לאומיים"
+       ]
+      ],
+      "credit": "GovMap, דרך over.org.il",
+      "fields": {
+       "pl_name": "שם תוכנית",
+       "pl_number": "מס' תוכנית",
+       "stage": "חטיבה",
+       "type_name": "פרק",
+       "layer_name": "שם שכבה",
+       "mavat_name": "שם סיווג",
+       "mavat_code": "קוד סיווג",
+       "name": "שם מקום/אתר"
+      }
+     }
+    },
+    {
+     "title": "שמורות וגנים מוצעים",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_216478_298b844f_6aaa2164",
+     "layer": "שמורות וגנים מוצעים",
+     "note": "רשות הטבע והגנים",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#74b816",
+      "legend": [
+       [
+        "#74b816",
+        "שמורות וגנים מוצעים"
+       ]
+      ],
+      "credit": "רשות הטבע והגנים, דרך over.org.il",
+      "fields": {
+       "park_heb_n": "שם שמורה/גן",
+       "park_eng_n": "שם שמורה/גן באנגלית",
+       "plan_numbe": "תוכנית",
+       "park_type_": "סוג",
+       "status_des": "מעמד סטטוטורי",
+       "dunam": "שטח בדונם"
+      }
+     }
+    },
+    {
+     "title": "שמורות יער",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_226187_3c2ed9ab_fff865eb",
+     "layer": "שמורות יער",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#2f9e44",
+      "legend": [
+       [
+        "#2f9e44",
+        "שמורות יער"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "shmura_no": "מספר שמורה",
+       "off_paper": "ניר",
+       "decla_date": "תאריך הצהרה",
+       "shmura_nam": "שם שמורה",
+       "dunam": "דונם",
+       "dectypename": "סוג הכרזה"
+      }
+     }
+    },
+    {
+     "title": "רצועת נחל",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_248573_80960ec7_30517720",
+     "layer": "רצועת נחל",
+     "note": "GovMap",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#1c7ed6",
+      "legend": [
+       [
+        "#1c7ed6",
+        "רצועת נחל"
+       ]
+      ],
+      "credit": "GovMap, דרך over.org.il",
+      "fields": {
+       "name": "שם"
+      }
+     }
+    },
+    {
+     "title": "משבצות מרעה של קק\"ל",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239189_91306133_e597ca89",
+     "layer": "משבצות מרעה של קק\"ל",
+     "note": "קרן קיימת לישראל",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#a9731f",
+      "legend": [
+       [
+        "#a9731f",
+        "משבצות מרעה של קק\"ל"
+       ]
+      ],
+      "credit": "קרן קיימת לישראל, דרך over.org.il",
+      "fields": {
+       "OBJECTID_1": "OBJECTID_1",
+       "key_": "מספר משבצת",
+       "grazing_patterns": "דפוסי רעייה",
+       "contract_type": "סוג חוזה",
+       "MERHAV_NAME": "מרחב",
+       "GUSH_NAME": "גוש",
+       "EZOR_NAME": "אזור",
+       "DUNAM": "דונם"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "מים, ניקוז והצפות (מפה לעם)",
+   "layers": [
+    {
+     "title": "אגני ניקוז",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_142_68a2def4_c8307a26",
+     "layer": "אגני ניקוז",
+     "note": "משרד האנרגיה והמים",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#1864ab",
+      "legend": [
+       [
+        "#1864ab",
+        "אגני ניקוז"
+       ]
+      ],
+      "credit": "משרד האנרגיה והמים, דרך over.org.il",
+      "fields": {
+       "uniq_id": "מזמר",
+       "parent": "מזמר הורה",
+       "fcode": "קוד פרט",
+       "basin_code": "קוד אגן היקוות",
+       "fname": "שם אגן היקוות",
+       "latin_name": "שם אגן היקוות בלטינית",
+       "drain_to": "יעד ניקוז",
+       "to_basin": "ניקוז לאגן"
+      }
+     }
+    },
+    {
+     "title": "מפעלי ניקוז",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_227309_91e3c33f_b1d4f746",
+     "layer": "מפעלי ניקוז",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#1c7ed6",
+      "legend": [
+       [
+        "#1c7ed6",
+        "מפעלי ניקוז"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "drainage_authority": "שם רשות ניקוז",
+       "year": "שנה",
+       "plan_name": "שם תוכנית",
+       "publishdate": "תאריך פרסום בילקוט פרסומים",
+       "program_number": "מספר תוכנית",
+       "publicationsnumber": "מספר ילקוט פרסומים",
+       "streamname": "שם נחל"
+      }
+     }
+    },
+    {
+     "title": "פשט הצפה",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_227582_3c2d1c10_6ef95211",
+     "layer": "פשט הצפה",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#4dabf7",
+      "legend": [
+       [
+        "#4dabf7",
+        "פשט הצפה"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "scenario": "תשריט",
+       "data_date": "תאריך",
+       "mavat_code": "קוד סיווג",
+       "mavat_name": "שם סיווג",
+       "name": "שם מקום/אתר",
+       "label": "תווית",
+       "num": "מספר",
+       "legal_area": "שטח רשום"
+      }
+     }
+    },
+    {
+     "title": "שטח הצפה",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_227583_b020636f_58dd2d8e",
+     "layer": "שטח הצפה",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#228be6",
+      "legend": [
+       [
+        "#228be6",
+        "שטח הצפה"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "name": "שם מקום/ אתר",
+       "stage": "חטיבה",
+       "scenario": "תשריט",
+       "data_date": "תאריך",
+       "mavat_code": "קוד סיווג",
+       "mavat_name": "שם סיווג",
+       "label": "תווית",
+       "num": "מספר"
+      }
+     }
+    },
+    {
+     "title": "אתרי ויסות נגר",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_227580_fe63af5b_ad0b1df8",
+     "layer": "אתרי ויסות נגר",
+     "note": "משרד החקלאות וביטחון המזון",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#0b7285",
+      "legend": [
+       [
+        "#0b7285",
+        "אתרי ויסות נגר"
+       ]
+      ],
+      "credit": "משרד החקלאות וביטחון המזון, דרך over.org.il",
+      "fields": {
+       "scenario": "scenario",
+       "plan_name": "plan_name",
+       "data_date": "data_date",
+       "mavat_code": "mavat_code",
+       "mavat_name": "mavat_name",
+       "name": "name",
+       "label": "label",
+       "num": "num"
+      }
+     }
+    },
+    {
+     "title": "תחנות הידרומטריות",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_227195_856296c8_0541b4a7",
+     "layer": "תחנות הידרומטריות",
+     "note": "רשות המים",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#15aabf",
+      "legend": [
+       [
+        "#15aabf",
+        "תחנות הידרומטריות"
+       ]
+      ],
+      "credit": "רשות המים, דרך over.org.il",
+      "fields": {
+       "value0": "זיהוי תחנה",
+       "value1": "שם עברית",
+       "value2": "שם אנגלית",
+       "value3": "תאריך הקמה",
+       "value4": "שטח היקוות (קמ\"ר)",
+       "value9": "תחום התנקזות של נחל ראשי",
+       "value10": "סטטוס תחנה נוכחי"
+      }
+     }
+    },
+    {
+     "title": "קרקעות מזוהמות",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243000_2f6029da_b9b601fd",
+     "layer": "קרקעות מזוהמות",
+     "note": "המשרד להגנת הסביבה",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#862e9c",
+      "legend": [
+       [
+        "#862e9c",
+        "קרקעות מזוהמות"
+       ]
+      ],
+      "credit": "המשרד להגנת הסביבה, דרך over.org.il",
+      "fields": {
+       "details": "פרטי האתר",
+       "name": "שם אתר ראשי",
+       "address": "כתובת",
+       "gush": "גוש",
+       "helka": "חלקה",
+       "org_id": "מספר סידורי",
+       "status": "סטטוס האתר",
+       "legend": "מקרא"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "עתיקות ומורשת (מפה לעם)",
+   "layers": [
+    {
+     "title": "סקר ארכיאולוגי: אתרים לפי תקופה",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_iaa_survey_periods_43a177b7_976f4c1d",
+     "layer": "סקר ארכיאולוגי: אתרים לפי תקופה",
+     "note": "רשות העתיקות",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8d5524",
+      "legend": [
+       [
+        "#8d5524",
+        "סקר ארכיאולוגי: אתרים לפי תקופה"
+       ]
+      ],
+      "credit": "רשות העתיקות, דרך over.org.il",
+      "fields": {
+       "תקופה": "תקופה",
+       "סדר ברשימה": "סדר ברשימה",
+       "מזהה אתר": "מזהה אתר",
+       "סוג אתר": "סוג אתר",
+       "מזהה מפה או סקר": "מזהה מפה או סקר",
+       "מספר מפה": "מספר מפה",
+       "שם אתר": "שם אתר",
+       "מספר אתר": "מספר אתר"
+      }
+     }
+    },
+    {
+     "title": "אתרי עתיקות מוכרזים",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_246737_2abb23b9_ca51b60f",
+     "layer": "אתרי עתיקות מוכרזים",
+     "note": "רשות העתיקות",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#a0522d",
+      "legend": [
+       [
+        "#a0522d",
+        "אתרי עתיקות מוכרזים"
+       ]
+      ],
+      "credit": "רשות העתיקות, דרך over.org.il",
+      "fields": {
+       "site_name": "שם אתר",
+       "site_no": "מספר אתר",
+       "gazette_no": "מספר פרסום בילקוט הפרסומים",
+       "page_no": "מספר עמוד בילקוט הפרסומים",
+       "district": "שם מחוז",
+       "desc_he": "תאור אתר בעברית",
+       "desc_en": "תאור אתר באנגלית",
+       "site_url": "קישור לדף האתר"
+      }
+     }
+    },
+    {
+     "title": "אתרי מורשת לאומית",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_442_7e4323a2_2c6b3fe1",
+     "layer": "אתרי מורשת לאומית",
+     "note": "משרד ירושלים ומורשת",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5c3c10",
+      "legend": [
+       [
+        "#5c3c10",
+        "אתרי מורשת לאומית"
+       ]
+      ],
+      "credit": "משרד ירושלים ומורשת, דרך over.org.il",
+      "fields": {
+       "name": "שם האתר"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "סביבה ותשתיות (מפה לעם)",
+   "layers": [
+    {
+     "title": "אנטנות סלולריות פעילות",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_233969_c7f06af6_dbd91d3f",
+     "layer": "אנטנות סלולריות פעילות",
+     "note": "המשרד להגנת הסביבה",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5f3dc4",
+      "legend": [
+       [
+        "#5f3dc4",
+        "אנטנות סלולריות פעילות"
+       ]
+      ],
+      "credit": "המשרד להגנת הסביבה, דרך over.org.il",
+      "fields": {
+       "company": "חברה",
+       "site_num": "מספר אתר",
+       "city": "יישוב",
+       "address": "כתובת",
+       "local_auth": "רשות מקומית",
+       "shiput": "תחום שיפוט",
+       "type": "סוג אתר",
+       "hakama_dat": "תאריך היתר הקמה"
+      }
+     }
+    },
+    {
+     "title": "תחנות ניטור אוויר",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_275_36982dde_1c3023ef",
+     "layer": "תחנות ניטור אוויר",
+     "note": "המשרד להגנת הסביבה",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#495057",
+      "legend": [
+       [
+        "#495057",
+        "תחנות ניטור אוויר"
+       ]
+      ],
+      "credit": "המשרד להגנת הסביבה, דרך over.org.il",
+      "fields": {}
+     }
+    },
+    {
+     "title": "רעידות אדמה",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_gsi_eq_events_24f3e299_37d071c9",
+     "layer": "רעידות אדמה",
+     "note": "המכון הגיאולוגי לישראל",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#c2255c",
+      "legend": [
+       [
+        "#c2255c",
+        "רעידות אדמה"
+       ]
+      ],
+      "credit": "המכון הגיאולוגי לישראל, דרך over.org.il",
+      "fields": {
+       "מזהה רעידה": "מזהה רעידה",
+       "זמן (UTC)": "זמן (UTC)",
+       "זמן (שעון ישראל)": "זמן (שעון ישראל)",
+       "מגניטודה": "מגניטודה",
+       "עומק (ק\"מ)": "עומק (ק\"מ)",
+       "אזור": "אזור",
+       "הורגשה": "הורגשה",
+       "סוג אירוע": "סוג אירוע"
+      }
+     }
+    },
+    {
+     "title": "מכרזי רמ״י: מגרשים",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_363_6486cb3f_d38f49ea",
+     "layer": "מכרזי רמ״י: מגרשים",
+     "note": "רשות מקרקעי ישראל",
+     "minzoom": 8,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#e67700",
+      "legend": [
+       [
+        "#e67700",
+        "מכרזי רמ״י: מגרשים"
+       ]
+      ],
+      "credit": "רשות מקרקעי ישראל, דרך over.org.il",
+      "fields": {
+       "shetach": "שטח מחושב",
+       "yehiddiur": "יחידות דיור",
+       "mismigrash": "מספר מגרש",
+       "michrazname": "מספר מכרז"
+      }
+     }
+    },
+    {
+     "title": "תיירות ומורשת (OpenStreetMap)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/osm_tourism",
+     "layer": "תיירות ומורשת (OpenStreetMap)",
+     "note": "© OpenStreetMap contributors",
+     "minzoom": 8,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#7048e8",
+      "legend": [
+       [
+        "#7048e8",
+        "תיירות ומורשת (OpenStreetMap)"
+       ]
+      ],
+      "credit": "© OpenStreetMap contributors, דרך over.org.il",
+      "fields": {
+       "osm_type": "סוג אובייקט ב-OSM",
+       "osm_id": "מזהה OSM",
+       "name": "שם",
+       "name_he": "שם בעברית",
+       "name_ar": "שם בערבית",
+       "name_en": "שם באנגלית",
+       "tag_key": "מפתח התגית",
+       "tag_value": "ערך התגית"
+      }
+     }
+    }
+   ]
+  },
+  {
    "title": "קליטה סלולרית (משרד התקשורת)",
    "layers": [
     {
