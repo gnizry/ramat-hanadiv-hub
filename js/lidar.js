@@ -116,3 +116,18 @@ export async function readPoints(bbox, spacing, onPoint, progress) {
   }));
   return total;
 }
+
+// השלמת רשת הקרקע: תאים בלי נקודת קרקע (מתחת לצמרות, מבנים) מקבלים את ממוצע השכנים, בסבבים
+export function fillGround(g, w, h) {
+  for (let pass = 0; pass < 200; pass++) {
+    const next = [];
+    for (let i = 0; i < g.length; i++) {
+      if (g[i] !== Infinity) continue;
+      const x = i % w; let s = 0, n = 0;
+      for (const j of [i - 1, i + 1, i - w, i + w]) if (j >= 0 && j < g.length && Math.abs((j % w) - x) <= 1 && g[j] !== Infinity) { s += g[j]; n++; }
+      if (n) next.push([i, s / n]);
+    }
+    if (!next.length) break;
+    next.forEach(([i, v]) => { g[i] = v; });
+  }
+}

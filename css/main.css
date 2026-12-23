@@ -493,3 +493,13 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 .dl-note { color: #60757d; font-size: .82rem; margin: 12px 0 0; }
 [hidden] { display: none !important; }
 @media (max-width: 700px) { .data-bar { position: static; } .data-hero .data-stats { display: none; } .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .chips .chip { flex: none; } }
+
+/* טבלת הנתונים: כותרות עמודות קפואות */
+.data-table th { background: #eaf3f5; border-bottom: 2px solid #c5dadf; position: sticky; z-index: 3; }
+.data-table .sort-mark { font-style: normal; font-size: .7em; margin-inline-start: 6px; opacity: .55; }
+.data-table th button.is-on { text-decoration: none; }
+.data-table th button.is-on .sort-mark { opacity: 1; }
+@media (min-width: 1000px) { .data-table-wrap { overflow: visible; } .data-table { border-collapse: separate; border-spacing: 0; } .data-table th { top: var(--bar-h, 0px); } .data-table th:first-child { border-start-start-radius: 13px; } .data-table th:last-child { border-start-end-radius: 13px; } }
+@media (max-width: 999px) { .data-table-wrap { overflow: auto; max-height: 75vh; } .data-table th { top: 0; } }
+.data-bar { z-index: 6; }
+.site-header { z-index: 10; }

@@ -1223,4 +1223,17 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 ימים מאז גשם משמעותי|Days since significant rain|أيام منذ آخر مطر
 השבוע הקרוב|Coming week|الأسبوع القادم
 הערכה בלבד, לפי מדד Fosberg ומספר הימים מאז גשם. אינה תחליף להנחיות כבאות והצלה ולשירות המטאורולוגי.|Estimate only (Fosberg index and days since rain). Not a substitute for Fire and Rescue or IMS guidance.|تقدير فقط. لا يغني عن تعليمات الإطفاء والأرصاد.
+תלת-ממד|3D|ثلاثي الأبعاد
+השטח שסימנתי|My area|المنطقة المحددة
+~מודל מצולם מרחפן (2019, אזור קטן) ←|Drone photo model (2019, small area) →|نموذج من طائرة مسيرة (2019) ←
+צביעה|Colour by|التلوين
+גובה צומח ומבנים|Vegetation and building height|ارتفاع النبات والمباني
+גובה טופוגרפי|Elevation|الارتفاع
+סוג הנקודה|Point class|نوع النقطة
+גודל נקודה|Point size|حجم النقطة
+סיבוב אוטומטי|Auto rotate|دوران تلقائي
+שמירת תמונה|Save image|حفظ الصورة
+טוען את תצלום האוויר…|Loading aerial photo…|جارٍ تحميل الصورة الجوية…
+גרירה לסיבוב, כפתור ימני או שתי אצבעות להזזה, גלגלת לזום|Drag to rotate, right button or two fingers to pan, wheel to zoom|اسحب للتدوير والعجلة للتكبير
+לא ניתן להציג את התלת-ממד במכשיר הזה.|Cannot show 3D on this device.|تعذر العرض ثلاثي الأبعاد.
 `;

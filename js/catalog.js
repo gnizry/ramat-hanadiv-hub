@@ -18,7 +18,7 @@ const TYPES = { point: ['נקודות', '●'], line: ['קווים', '〰'], pol
 const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* מצב פרטי */ } };
 
-const state = { view: load('rh.data.view', 'grid'), sort: load('rh.data.sort', 'cat'), cat: 'all', types: new Set() };
+const state = { view: load('rh.data.view', 'grid'), sort: load('rh.data.sort', 'cat'), rev: false, cat: 'all', types: new Set() };
 const entries = categories.flatMap((cat, ci) => cat.layers.filter((l) => l.download !== false || l.sourceItemId)
   .map((l, li) => ({ l, cat, order: ci * 1000 + li, title: l.title, type: null, item: null })));
 
@@ -105,12 +105,16 @@ function row(e) {
 }
 function table(items) {
   const wrap = el('div', 'data-table-wrap'), tb = el('table', 'data-table');
-  const cols = [['name', 'שם השכבה'], ['cat', 'קטגוריה'], ['type', 'סוג'], ['new', 'עדכון אחרון'], ['views', 'צפיות'], [null, '']];
+  const cols = [['name', 'שם השכבה'], ['category', 'קטגוריה'], ['type', 'סוג'], ['new', 'עדכון אחרון'], ['views', 'צפיות'], [null, '']];
   const head = tb.createTHead().insertRow();
   cols.forEach(([key, label]) => {
     const th = document.createElement('th'); head.append(th);
     if (!key) return;
-    const b = el('button', state.sort === key ? 'is-on' : '', label); b.type = 'button'; b.addEventListener('click', () => setSort(key)); th.append(b);
+    // לחיצה ממיינת לפי העמודה, לחיצה נוספת הופכת את הכיוון
+    const on = state.sort === key, down = (key === 'new' || key === 'views') !== state.rev;
+    const b = el('button', on ? 'is-on' : '', label); b.type = 'button'; b.addEventListener('click', () => setSort(key, on && !state.rev)); th.append(b);
+    b.append(el('i', 'sort-mark', on ? (down ? '▼' : '▲') : '↕'));
+    if (on) th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
   });
   const body = tb.createTBody();
   items.forEach((e) => {
@@ -128,6 +132,7 @@ const SORTS = {
   cat: (a, b) => a.order - b.order, name: byName,
   new: (a, b) => (b.item?.modified || 0) - (a.item?.modified || 0), views: (a, b) => (b.item?.numViews || 0) - (a.item?.numViews || 0),
   type: (a, b) => (a.type || 'z').localeCompare(b.type || 'z') || byName(a, b),
+  category: (a, b) => a.cat.title.localeCompare(b.cat.title, 'he') || byName(a, b),
 };
 function matches(q) {
   const text = (e) => `${e.title} ${e.cat.title} ${e.item?.snippet || ''} ${(e.item?.tags || []).join(' ')}`.toLowerCase();
@@ -155,16 +160,22 @@ function render() {
   $('data-types').replaceChildren(...Object.entries(TYPES).filter(([k]) => entries.some((e) => e.type === k)).map(([k, [label]]) =>
     chip(label, forType.filter((e) => e.type === k).length, state.types.has(k), () => { if (!state.types.delete(k)) state.types.add(k); render(); })));
   const shown = found.filter((e) => inCat(e) && inType(e)).sort(SORTS[state.sort] || SORTS.cat);
+  if (state.rev) shown.reverse();
   list.className = `data-list data-list--${state.view}`;
+  // כותרות הטבלה נצמדות מתחת לסרגל הסינון גם בגלילה
+  const bar = document.querySelector('.data-bar');
+  const head = document.querySelector('.site-header'), sticky = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
+  bar.style.top = `${sticky}px`; // סרגל הסינון נצמד מתחת לכותרת האתר
+  list.style.setProperty('--bar-h', `${getComputedStyle(bar).position === 'sticky' ? sticky + bar.offsetHeight : sticky}px`);
   if (state.view === 'table') list.replaceChildren(table(shown));
   else list.replaceChildren(...shown.map(state.view === 'grid' ? card : row));
   empty.hidden = shown.length > 0;
   $('data-count').textContent = shown.length;
   $('data-reset').hidden = !(search.value || state.cat !== 'all' || state.types.size);
 }
-function setSort(key) { state.sort = key; save('rh.data.sort', key); $('data-sort').value = key; render(); }
+function setSort(key, rev = false) { state.sort = key; state.rev = rev; save('rh.data.sort', key); $('data-sort').value = key === 'category' ? 'cat' : key; render(); }
 
-$('data-sort').value = state.sort;
+$('data-sort').value = state.sort === 'category' ? 'cat' : state.sort;
 $('data-sort').addEventListener('change', (e) => setSort(e.target.value));
 document.querySelectorAll('[data-view]').forEach((b) => {
   b.setAttribute('aria-pressed', b.dataset.view === state.view);
@@ -180,6 +191,7 @@ $('stat-cats').textContent = new Set(entries.map((e) => e.cat)).size;
 const hq = new URLSearchParams(location.hash.slice(1)).get('q');
 if (hq) search.value = hq;
 search.addEventListener('input', render);
+window.addEventListener('resize', render);
 render();
 
 // --- פרטים מ-ArcGIS Online (נטענים אחרי שהדף כבר מוצג) ------------------------------------
