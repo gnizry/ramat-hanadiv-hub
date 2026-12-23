@@ -3,9 +3,10 @@
 //   off – סמל דו-ממדי רגיל, auto – דגם לפי מין העץ, או צורה אחת לכל הנקודות.
 import { pinSymbol } from './icons.js';
 
-export const SHAPES_HE = { off: 'סמל דו-ממדי', auto: 'דגם לפי מין', broad: 'עץ רחב', oak: 'אלון', pine: 'אורן', cypress: 'ברוש', palm: 'דקל', olive: 'זית', shrub: 'שיח', ball: 'כדור על עמוד', column: 'עמודה',
+export const SHAPES_HE = { off: 'סמל דו-ממדי', auto: 'דגם לפי מין', broad: 'עץ רחב', oak: 'אלון', pine: 'אורן', cypress: 'ברוש', palm: 'דקל קנרי', datepalm: 'תמר', fanpalm: 'דקל מניפה', dwarfpalm: 'דקל ננסי', olive: 'זית', shrub: 'שיח', ball: 'כדור על עמוד', column: 'עמודה',
   icon: 'סמל השכבה על עמוד', pin: 'סיכת מפה', flag: 'דגל', sign: 'שלט', cone: 'קונוס', pyramid: 'פירמידה', cube: 'קובייה', diamond: 'יהלום', drop: 'טיפה', rock: 'סלע', house: 'בית', tent: 'אוהל' };
-export const PLANT_SHAPES = ['broad', 'oak', 'pine', 'cypress', 'palm', 'olive', 'shrub'];
+export const PLANT_SHAPES = ['broad', 'oak', 'pine', 'cypress', 'palm', 'datepalm', 'fanpalm', 'dwarfpalm', 'olive', 'shrub'];
+const PALMS = ['palm', 'datepalm', 'fanpalm', 'dwarfpalm'];
 // דגמים שאינם צמחים: צבועים בצבע השכבה, בגודל אחיד. FACING – פונים תמיד אל הצופה
 const MARKS = ['ball', 'column', 'icon', 'pin', 'flag', 'sign', 'cone', 'pyramid', 'cube', 'diamond', 'drop', 'rock', 'house', 'tent'];
 const FACING = ['icon', 'flag', 'sign'];
@@ -13,7 +14,8 @@ const FACING = ['icon', 'flag', 'sign'];
 // גובה וקוטר צמרת במטרים, צבע צמרת
 const SHAPE = {
   broad: { h: 6, d: 4.2, c: '#5f9a45' }, oak: { h: 6, d: 5.5, c: '#4c7a37' }, pine: { h: 9, d: 5, c: '#3d7d55' },
-  cypress: { h: 10, d: 1.8, c: '#2f6445' }, palm: { h: 9, d: 4.5, c: '#6fa23c' }, olive: { h: 4, d: 4, c: '#93a577' },
+  cypress: { h: 10, d: 1.8, c: '#4b7d55' },
+  palm: { h: 9, d: 6, c: '#5c8a3a' }, datepalm: { h: 11, d: 4.8, c: '#86996c' }, fanpalm: { h: 10, d: 3.4, c: '#86a544' }, dwarfpalm: { h: 2.6, d: 2.8, c: '#739457' }, olive: { h: 4, d: 4, c: '#93a577' },
   shrub: { h: 1.8, d: 2.1, c: '#72a356' }, ball: { h: 8, d: 4, c: '#0e7c86' }, column: { h: 10, d: 2.5, c: '#0e7c86' },
   icon: { h: 9, d: 4.5 }, pin: { h: 7, d: 3.6 }, flag: { h: 8, d: 4.5 }, sign: { h: 5, d: 4 }, cone: { h: 5, d: 3.5 }, pyramid: { h: 5, d: 4.5 },
   cube: { h: 3.5, d: 3.5 }, diamond: { h: 7, d: 3 }, drop: { h: 6, d: 3.4 }, rock: { h: 2.2, d: 4 }, house: { h: 5.5, d: 5 }, tent: { h: 3.5, d: 5 },
@@ -22,7 +24,10 @@ const SHAPE = {
 const BLOOM = [[/כליל|cercis/i, '#c0508f'], [/ז.?קרנדה|סיגלון|jacaranda/i, '#8a78c8'], [/שקד|amygdalus|prunus dulcis/i, '#d9a7b8'], [/צאלון|delonix|אדמונית|erythrina/i, '#c2502f']];
 // זיהוי צורה לפי שם המין (עברית / לטינית). הסדר חשוב
 const RULES = [
-  ['palm', /דקל|תמר מצוי|ושינגטוניה|וושינגטוניה|דרקונית|phoenix|washingtonia|palm|dracaena|chamaerops|brahea|sabal/i],
+  ['datepalm', /תמר מצוי|phoenix dactylifera/i],
+  ['dwarfpalm', /כמרופס|chamaerops/i],
+  ['fanpalm', /ושינגטוניה|וושינגטוניה|דרקונית|washingtonia|dracaena|brahea|sabal|livistona|trachycarpus/i],
+  ['palm', /דקל|(^|\s)תמר(\s|$)|phoenix|butia|palm/i],
   ['cypress', /ברוש|תוי?ה|ערער|cupressus|juniperus|thuja|calocedrus/i],
   ['pine', /אורן|ארז|ארוקריה|pinus|cedrus|araucaria|podocarpus|מחטני/i],
   ['olive', /(^|[\s,])זית|olea/i],
@@ -62,9 +67,16 @@ function treeOf(props, mode, cfg) {
   else if (num(th)) h = Math.min(30, num(th) > 40 ? num(th) / 100 : num(th)); // בניטור אלונים הגובה בס"מ
   const cd = String(props.TreeCanopyDiameter ?? '');
   if (/רחב מאוד/.test(cd)) d = 14; else if (/רחב/.test(cd)) d = 10; else if (/בינוני/.test(cd)) d = 6.5; else if (/צר/.test(cd)) d = shape === 'cypress' ? 2 : 4;
+  let color = s.c;
+  // זנים של ברוש: אריזוני רחב וכחלחל, ברוש הבכות בהיר, והברוש האופקי רחב
+  if (shape === 'cypress' && mode === 'auto') {
+    if (/arizonica|אריזוני/i.test(text)) { d = 3.6; h = 8; color = '#64817a'; }
+    else if (/funebris|בכות/i.test(text)) { d = 3.6; h = 8; color = '#557a48'; }
+    else if (/horizontalis|אופקי/i.test(text)) { d = 4.5; }
+  }
   const bloom = mode === 'auto' && BLOOM.find(([re]) => re.test(text));
   if (MARKS.includes(shape)) return { shape, h: s.h, d: s.d, color: s.c };
-  return { shape, h, d, color: bloom ? bloom[1] : s.c };
+  return { shape, h, d, color: bloom ? bloom[1] : color };
 }
 
 // --- ציור ------------------------------------------------------------------------------------
@@ -112,9 +124,25 @@ function buildShape(shape) {
   // גושי עלווה: [x, y, z, חצי-רוחב, חצי-גובה, מספר כרטיסים, גודל כרטיס]
   let clumps = [], trunk = [];
   const spread = (n, r, z, rr, hr, cards, size) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + rnd() * 0.7, k = r * (0.75 + rnd() * 0.4); return [Math.cos(a) * k, Math.sin(a) * k, z + (rnd() - 0.5) * 0.12, rr * (0.8 + rnd() * 0.4), hr * (0.8 + rnd() * 0.4), cards, size]; });
+  // רדיוס הברוש לפי הגובה: מתרחב מהבסיס ומתחדד לחוד
+  const spindle = (z) => 0.48 * Math.min(1, 0.55 + z * 3) * (1 - z ** 2.4) ** 0.85 + 0.015;
   if (shape === 'cypress') {
-    trunk = [limb([0, 0, 0], [0, 0, 0.2], 0.09, 0.07)];
-    for (let i = 0; i < 9; i++) { const k = i / 8, r = 0.46 * Math.sin(Math.PI * (0.18 + 0.78 * k)) + 0.04; clumps.push([(rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.1, 0.16 + 0.77 * k, r, 0.085, 16, 0.34]); }
+    trunk = [limb([0, 0, 0], [0, 0, 0.1], 0.08, 0.06)];
+  } else if (PALMS.includes(shape)) {
+    // גזע מטבעות-מטבעות: טבעות שמתרחבות כלפי מעלה (צלקות העלים), בסיבוב לסירוגין
+    const rings = (x, y, z0, z1, n, r0, r1, flare) => Array.from({ length: n }, (_, i) => {
+      const k = i / n, r = r0 + (r1 - r0) * k, hh = (z1 - z0) / n;
+      return up(new THREE.CylinderGeometry(r * (1 + flare), r * 0.9, hh * 1.08, 8, 1, true)).rotateZ((i % 2) * Math.PI / 8).translate(x, y, z0 + hh * (i + 0.5));
+    }).concat(limb([x, y, z0], [x, y, z1], r0 * 0.9, r1 * 0.9));
+    if (shape === 'palm') { // קנרי: גזע עבה ומתחתיו לצמרת "אננס" של בסיסי עלים
+      trunk = [...rings(0, 0, 0, 0.6, 18, 0.062, 0.052, 0.16), ...rings(0, 0, 0.6, 0.66, 2, 0.065, 0.1, 0.3), ...rings(0, 0, 0.66, 0.74, 3, 0.105, 0.062, 0.3)];
+    } else if (shape === 'datepalm') {
+      trunk = rings(0, 0, 0, 0.77, 24, 0.052, 0.045, 0.35);
+    } else if (shape === 'fanpalm') {
+      trunk = rings(0, 0, 0, 0.83, 22, 0.055, 0.042, 0.08);
+    } else {
+      trunk = [...rings(0, 0, 0, 0.5, 6, 0.07, 0.055, 0.25), ...rings(0.2, 0.08, 0, 0.28, 4, 0.06, 0.05, 0.25), ...rings(-0.16, -0.12, 0, 0.34, 4, 0.06, 0.05, 0.25)];
+    }
   } else if (shape === 'pine') {
     trunk = [limb([0, 0, 0], [0.03, 0, 0.55], 0.06, 0.04), limb([0.03, 0, 0.55], [0.2, 0.1, 0.77], 0.035, 0.015), limb([0.03, 0, 0.5], [-0.22, -0.1, 0.7], 0.035, 0.015), limb([0.03, 0, 0.55], [0, 0, 0.84], 0.035, 0.015)];
     clumps = [[0, 0, 0.86, 0.34, 0.1, 30, 0.26], ...spread(5, 0.3, 0.76, 0.22, 0.08, 18, 0.24), ...spread(3, 0.22, 0.65, 0.16, 0.06, 10, 0.2)];
@@ -190,16 +218,55 @@ function buildShape(shape) {
       quad(corners, [nrm, nrm, nrm, nrm], [k, k, k, k]);
     }
   }
-  if (shape === 'palm') { // כפות תמרים: רצועות מקומרות שיוצאות מראש הגזע ונשמטות
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2 + rnd() * 0.3, lift = i % 2 ? 0.1 : 0.045, c = Math.cos(a), s = Math.sin(a);
-      const pt = (t, side) => { const r = 0.52 * t, w = 0.085 * Math.sin(Math.PI * Math.min(0.92, t * 0.85 + 0.08)); return [c * r - s * w * side, s * r + c * w * side, 0.9 + lift * Math.sin(Math.PI * t * 0.8) * 1.4 - 0.11 * t * t - Math.abs(side) * 0.012]; };
-      for (let j = 0; j < 4; j++) {
-        const t0 = j / 4, t1 = (j + 1) / 4, k = 0.8 + rnd() * 0.3;
-        for (const side of [-1, 1]) quad([pt(t0, 0), pt(t1, 0), pt(t1, side), pt(t0, side)], Array(4).fill([c * 0.3, s * 0.3, 0.9]), [k, k, k * 0.9, k * 0.9]);
-      }
+  if (shape === 'cypress') { // ענפונים זקופים וצמודים, כמה שכבות מהבסיס ועד החוד
+    for (let i = 0; i < 330; i++) {
+      const z = 0.02 + 0.93 * ((i + rnd()) / 330), a = i * 2.39996 + rnd() * 0.5, c = Math.cos(a), sn = Math.sin(a);
+      const r = spindle(z) * (0.72 + rnd() * 0.36), w = 0.09 + spindle(z) * 0.22, hh = 0.05 + rnd() * 0.05, lean = r * (0.12 + rnd() * 0.2);
+      const at = (side, t) => [c * (r - lean * t) - sn * w * side, sn * (r - lean * t) + c * w * side, Math.max(0, z + hh * (t - 0.4))];
+      const k = 0.85 + 0.35 * z + (rnd() - 0.5) * 0.45;
+      quad([at(-1, 0), at(1, 0), at(1, 1.3), at(-1, 1.3)], Array(4).fill([c * 0.8, sn * 0.8, 0.6]), [k * 0.85, k * 0.85, k * 1.1, k * 1.1]);
     }
-    clumps = [[0, 0, 0.89, 0.07, 0.04]];
+    clumps = [0.1, 0.24, 0.38, 0.52, 0.66, 0.78, 0.87].map((z) => [0, 0, z, spindle(z) * 1.1, 0.11]);
+  }
+  // כפות דקלים נבנות ביחידות שוות בכל הכיוונים (קוטר הצמרת), ולכן הגובה מחולק ביחס הצורה
+  const P3 = (x, y, z, z0) => [x, y, z0 + z / aspect];
+  const tri = (a, b, c, n, k) => quad([a, b, c, c], Array(4).fill(n), Array(4).fill(k));
+  // כף נוצתית: שדרה מקושתת ועליה שני טורים של עלעלים צרים
+  const feather = (z0, az, el, len, droop, leaflet, k) => {
+    const c = Math.cos(az), sn = Math.sin(az);
+    const spine = (t) => { const r = len * t * Math.cos(el); return [c * r, sn * r, len * t * Math.sin(el) - droop * t * t]; };
+    for (let j = 1; j <= 15; j++) {
+      const t = j / 15.5, m = spine(t), prev = spine(t - 0.075), f = [m[0] - prev[0], m[1] - prev[1], m[2] - prev[2]], fl = Math.hypot(...f) || 1;
+      const l = leaflet * (0.45 + Math.sin(Math.PI * Math.min(0.95, t)) * 0.75), n = [c * 0.35, sn * 0.35, 0.95];
+      for (const side of [-1, 1]) {
+        const tip = [m[0] - sn * side * l * 0.8 + (f[0] / fl) * l * 0.65, m[1] + c * side * l * 0.8 + (f[1] / fl) * l * 0.65, m[2] + (f[2] / fl) * l * 0.65 - l * 0.22];
+        tri(P3(...prev, z0), P3(...m, z0), P3(...tip, z0), n, k * (side > 0 ? 1.08 : 0.9) * (0.75 + t * 0.35));
+      }
+      // השדרה עצמה
+      quad([P3(prev[0] + sn * 0.006, prev[1] - c * 0.006, prev[2], z0), P3(m[0] + sn * 0.004, m[1] - c * 0.004, m[2], z0), P3(m[0] - sn * 0.004, m[1] + c * 0.004, m[2], z0), P3(prev[0] - sn * 0.006, prev[1] + c * 0.006, prev[2], z0)], Array(4).fill(n), Array(4).fill(k * 1.25));
+    }
+  };
+  // כף מניפה: פטוטרת ובקצה עיגול חלקי של אונות מחודדות שקצותיהן נשמטים
+  const fan = (x, y, z0, az, el, stem, radius, k) => {
+    const c = Math.cos(az), sn = Math.sin(az), dir = [c * Math.cos(el), sn * Math.cos(el), Math.sin(el)], side = [-sn, c, 0], upv = [-c * Math.sin(el), -sn * Math.sin(el), Math.cos(el)];
+    const hub = [x + dir[0] * stem, y + dir[1] * stem, dir[2] * stem];
+    quad([P3(x - sn * 0.008, y + c * 0.008, 0, z0), P3(x + sn * 0.008, y - c * 0.008, 0, z0), P3(hub[0] + sn * 0.006, hub[1] - c * 0.006, hub[2], z0), P3(hub[0] - sn * 0.006, hub[1] + c * 0.006, hub[2], z0)], Array(4).fill(upv), Array(4).fill(k * 1.2));
+    const at = (a, r) => P3(...[0, 1, 2].map((i) => hub[i] + (dir[i] * Math.cos(a) + side[i] * Math.sin(a)) * r - (i === 2 ? r * r * 0.9 : 0) + upv[i] * r * 0.12), z0);
+    for (let j = 0; j < 16; j++) {
+      const a = -2.3 + (4.6 * j) / 15, r = radius * (0.85 + rnd() * 0.25);
+      tri(P3(...hub, z0), at(a - 0.17, r * 0.6), at(a, r), upv, k * (j % 2 ? 1.12 : 0.88));
+      tri(P3(...hub, z0), at(a, r), at(a + 0.17, r * 0.6), upv, k * (j % 2 ? 0.95 : 0.8));
+    }
+  };
+  const around = (n, make) => { for (let i = 0; i < n; i++) make(i * 2.39996 + rnd() * 0.3, i / (n - 1), 0.85 + rnd() * 0.3); };
+  if (shape === 'palm') { // צמרת קנרית: כדור צפוף של כפות ארוכות
+    around(46, (a, t, k) => feather(0.77, a, -0.3 + t * 1.65, 0.54 - t * 0.14, 0.26 - t * 0.14, 0.1, k * (0.8 + t * 0.35)));
+  } else if (shape === 'datepalm') { // תמר: פחות כפות, זקופות יותר
+    around(26, (a, t, k) => feather(0.79, a, -0.15 + t * 1.55, 0.55 - t * 0.1, 0.2 - t * 0.08, 0.085, k * (0.85 + t * 0.3)));
+  } else if (shape === 'fanpalm') {
+    around(30, (a, t, k) => fan(0, 0, 0.85, a, -0.75 + t * 2.05, 0.2, 0.3, k * (0.75 + t * 0.4)));
+  } else if (shape === 'dwarfpalm') {
+    for (const [x, y, z, n] of [[0, 0, 0.55, 18], [0.2, 0.08, 0.33, 11], [-0.16, -0.12, 0.39, 11]]) around(n, (a, t, k) => fan(x, y, z, a, -0.3 + t * 1.6, 0.14, 0.22, k * (0.8 + t * 0.35)));
   }
   const leaves = new THREE.BufferGeometry();
   leaves.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -208,7 +275,8 @@ function buildShape(shape) {
   leaves.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   // ליבה: גושים קטנים בתוך העלווה, שלא תיראה שקופה מרחוק
   const core = merge(clumps.map(([x, y, z, rx, rz]) => new THREE.IcosahedronGeometry(1, 1).scale(rx * 0.62, rx * 0.62, rz * 0.62).translate(x, y, z)));
-  return { trunk: merge(trunk), core: shade(core, zMin, zMax, 0.55, 0.85), leaves };
+  const [lo, hi] = PALMS.includes(shape) || shape === 'cypress' ? [0.85, 1.05] : [0.55, 0.85];
+  return { trunk: merge(trunk), core: shade(core, zMin, zMax, lo, hi), leaves };
 }
 
 // תמונת צביר עלים (גווני אפור, הצבע מגיע מהעץ) וצל עגול רך
@@ -352,8 +420,8 @@ async function rebuild() {
         const face = new THREE.MeshBasicMaterial({ map: await iconTexture(o2.icon || cfg.icon || 'dot'), transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: o2.opacity ?? 1 });
         meshes.push(mk(g.leaves, face));
       } else if (g.leaves) {
-        const material = lambert({ vertexColors: true, map: shape === 'pine' || shape === 'olive' || shape === 'cypress' ? tex().needle : tex().leaf, alphaTest: shape === 'palm' ? 0 : 0.4, side: THREE.DoubleSide });
-        if (shape === 'palm') material.map = null;
+        const material = lambert({ vertexColors: true, map: shape === 'pine' || shape === 'olive' || shape === 'cypress' ? tex().needle : tex().leaf, alphaTest: PALMS.includes(shape) ? 0 : 0.4, side: THREE.DoubleSide });
+        if (PALMS.includes(shape)) material.map = null;
         // גם הצד האחורי של עלה מואר לפי הנורמל של הצמרת (בלי להפוך אותו)
         material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
         meshes.push(mk(g.leaves, material));

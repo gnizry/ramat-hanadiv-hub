@@ -1431,4 +1431,9 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 חלק מהסמלים, מאת Lorc, Delapouite ותורמים, ברישיון CC BY 3.0. שאר הסמלים: Material Design Icons.|Some icons by Lorc, Delapouite and contributors, CC BY 3.0. Other icons: Material Design Icons.|بعض الرموز من Lorc وDelapouite والمساهمين برخصة CC BY 3.0. باقي الرموز: Material Design Icons.
 לוויין עם שמות מקומות|Satellite with place names|قمر صناعي مع أسماء الأماكن
 מפה מונפשת: תחזית, היסטוריה ולוויין|Animated: forecast, history, satellite|متحركة: توقعات وتاريخ وقمر صناعي
+דקל קנרי|Canary date palm|نخيل الكناري
+תמר|Date palm|نخيل التمر
+דקל מניפה|Fan palm|نخيل مروحي
+דקל ננסי|Dwarf fan palm|نخيل قزم
+מתקנים למבקרים|Visitor facilities|مرافق للزوار
 `;

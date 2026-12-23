@@ -98,11 +98,7 @@
           "style": "garden"
         },
         {
-          "title": "שבילי הגנים",
-          "itemId": "d207da728fa14017a893a3bb7de4f596"
-        },
-        {
-          "title": "שירותים למבקרים בגנים",
+          "title": "מתקנים למבקרים",
           "itemId": "c431bcbe0a764ed1b0adef30c0ce77b0",
           "icons": {
             "1": "bench",
@@ -130,24 +126,6 @@
           "title": "גני הזיכרון – מתקני מים",
           "itemId": "75f32b9ac44f428e9804315e018bafd6",
           "icon": "tap"
-        },
-        {
-          "title": "גני הזיכרון – שבילים",
-          "itemId": "de1bbb78151945bb985d4fe5f03a660f"
-        },
-        {
-          "title": "עצי גני הזיכרון",
-          "itemId": "62d2e7f6cd7f486799fc728de48eb1d0",
-          "icon": "tree"
-        },
-        {
-          "title": "אורנים בגני הזיכרון",
-          "itemId": "f421de80ca224e8f9b8450732ba7e8d6",
-          "icon": "pine"
-        },
-        {
-          "title": "אזורי השקיה",
-          "itemId": "b1ec3ce831ee4270995efaadbe7ad465"
         }
       ],
       "color": "#3f8f50",
