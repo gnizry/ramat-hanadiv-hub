@@ -627,3 +627,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-geo div { flex: 1 1 100%; }
 .rh-geo button { border: 0; border-radius: 8px; padding: 5px 12px; background: #0b566f; color: #fff; font: inherit; cursor: pointer; }
 .ms-box [data-stop] { float: left; margin-inline-end: -4px; }
+
+/* תצוגה מקדימה להדפסה: סידור המקרא */
+.pr-pv-opts { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; font-size: 12.5px; }
+.pr-pv-opts label { display: flex; align-items: center; gap: 5px; }
+.pr-pv-opts select { font: inherit; border: 1px solid #cfdbe0; border-radius: 8px; padding: 3px 8px; background: #fff; }
+.pr-pv-opts details { flex: 1 1 160px; }
+.pr-pv-layers { max-height: 110px; overflow: auto; }
+.pr-pv-hint { flex: 1 1 100%; color: #66777e; }
+.pr-preview.is-busy .pr-preview__page { opacity: .4; }
+.pr-ghost { position: fixed; z-index: 5000; border: 2px dashed #0b566f; background: rgba(11,86,111,.12); pointer-events: none; }

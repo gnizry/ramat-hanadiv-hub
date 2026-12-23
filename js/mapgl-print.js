@@ -47,6 +47,10 @@ export function initPrint(ctx) {
         <label><input type="checkbox" id="pr-scale" checked> קנה מידה</label>
         <label><input type="checkbox" id="pr-date" checked> תאריך ומקור</label>
       </div>
+      <div class="pr-grid">
+        <label>מיקום המקרא<select id="pr-lg-pos"><option value="auto">אוטומטי</option><option value="inside">בתוך המפה</option><option value="below">מתחת למפה</option><option value="side">לצד המפה</option></select></label>
+        <label>גודל המקרא<select id="pr-lg-size"><option value="0.8">קטן</option><option value="1" selected>רגיל</option><option value="1.25">גדול</option></select></label>
+      </div>
       <p class="pr-note">המסגרת על המפה מראה בדיוק מה ייכלל. הזיזו והגדילו את המפה כדי לבחור את האזור.</p>
       <div class="pr-actions"><button type="button" id="pr-view" class="pr-primary">תצוגה מקדימה</button><button type="button" id="pr-go">ייצוא</button><button type="button" id="pr-cancel">סגירה</button></div>
     </div>`;
@@ -57,6 +61,14 @@ export function initPrint(ctx) {
   pv.innerHTML = `
     <div class="pr-preview__box" role="dialog" aria-label="תצוגה מקדימה">
       <div class="pr-preview__page"></div>
+      <div class="pr-pv-opts">
+        <label>מקרא<select data-to="#pr-lg-pos"><option value="auto">אוטומטי</option><option value="inside">בתוך המפה</option><option value="below">מתחת למפה</option><option value="side">לצד המפה</option></select></label>
+        <label>גודל המקרא<select data-to="#pr-lg-size"><option value="0.8">קטן</option><option value="1">רגיל</option><option value="1.25">גדול</option></select></label>
+        <label>גודל דף<select data-to="#pr-paper"><option>A4</option><option>A3</option><option>A5</option><option>A2</option></select></label>
+        <label>פריסה<select data-to="#pr-orient"><option value="p">לאורך</option><option value="l">לרוחב</option></select></label>
+        <details><summary>שכבות במקרא</summary><div class="pr-pv-layers"></div></details>
+        <small class="pr-pv-hint">מקרא שבתוך המפה אפשר לגרור בעכבר או באצבע.</small>
+      </div>
       <div class="pr-actions"><button type="button" id="pr-pv-go" class="pr-primary"></button><button type="button" id="pr-pv-back">חזרה לעריכה</button></div>
     </div>`;
   document.body.appendChild(pv);
@@ -86,7 +98,10 @@ export function initPrint(ctx) {
     return n > 0 ? Math.min(2000000, Math.max(100, n)) : 0; // ריק: לפי המסך
   };
   const logoImg = new Image(); logoImg.src = 'assets/logo-ramat-hanadiv.png';
+  const legendOff = new Set(); // שכבות שהמשתמש הסיר מהמקרא
+  let legendAt = null; // מיקום מקרא שנגרר (חלק מגודל המפה)
   const opts = () => ({
+    lgPos: $('#pr-lg-pos').value, lgSize: +$('#pr-lg-size').value,
     scaleN: scaleValue(), grid: $('#pr-grid').value, gridStep: +$('#pr-grid-i').value, logo: $('#pr-logo').checked,
     title: $('#pr-title').value.trim(), sub: $('#pr-sub').value.trim(), paper: $('#pr-paper').value, land: $('#pr-orient').value === 'l',
     dpi: +$('#pr-dpi').value, fmt: $('#pr-fmt').value, legend: $('#pr-legend').checked, north: $('#pr-north').checked, scale: $('#pr-scale').checked, date: $('#pr-date').checked,
@@ -97,8 +112,46 @@ export function initPrint(ctx) {
     const W = o.land ? b : a, H = o.land ? a : b;
     const m = 8, g = o.grid ? 4.5 : 0; // עם גריד: שוליים לתוויות הקואורדינטות סביב המסגרת
     const top = (o.title || o.logo ? 12 : 0) + (o.sub ? 6 : 0) + m + (g ? 3 : 0), bottom = (o.date ? 13 : m) + (g ? 3 : 0); // מקום לשורת המקור בתוך המסגרת החיצונית
-    return { W, H, m, mapX: m + g, mapY: top, mapW: W - 2 * (m + g), mapH: H - top - bottom };
+    const L = { W, H, m, mapX: m + g, mapY: top, mapW: W - 2 * (m + g), mapH: H - top - bottom };
+    const items = o.legend ? legendItems().filter((x) => !legendOff.has(x.key)) : [];
+    if (!items.length) return L;
+    let pos = o.lgPos;
+    if (pos === 'auto') { // מקרא קצר בתוך המפה; ארוך עובר אל מחוץ לה, כדי שלא יכסה אותה
+      const one = legendPlan(items, 'inside', L, o.lgSize);
+      pos = one.cols.length === 1 && one.h <= L.mapH * 0.4 ? 'inside' : o.land ? 'side' : 'below';
+    }
+    const plan = legendPlan(items, pos, L, o.lgSize);
+    if (pos === 'below') L.mapH -= plan.h + 3 + g;
+    else if (pos === 'side') { L.mapW -= plan.w + 3 + g; if (RTL) L.mapX += plan.w + 3 + g; }
+    L.legend = { ...plan, pos };
+    return L;
   };
+  const legendItems = () => [...ctx.mounted].map((key) => ({ key, l: ctx.cache.get(key) })).filter(({ l }) => ['feature', 'vt'].includes(l?.kind) && l.legend?.length && !['contours', 'places'].includes(l.cfg?.style) && l.cfg?.itemId !== 'abbaafda33bc457998158d8bf818107f');
+  // חלוקת המקרא לעמודות לפי המקום הפנוי; אם הוא גדול מדי מקטינים את הכתב
+  function legendPlan(items, pos, L, size) {
+    const rows = items.flatMap(({ l }) => {
+      const labeled = l.legend.filter((e) => e.label);
+      return labeled.length ? [{ title: l.cfg.title }, ...labeled.map((e) => ({ l, color: e.color, label: String(e.label) }))] : [{ l, color: l.legend[0].color, single: l.cfg.title }];
+    });
+    for (let s = size; ; s *= 0.92) {
+      const lh = 4.4 * s, colW = 46 * s, pad = 2.5, head = 5 * s;
+      const fit = (h) => Math.max(3, Math.floor((h - 2 * pad - head) / lh));
+      let per;
+      if (pos === 'below') per = Math.ceil((rows.length + 2) / Math.max(1, Math.floor((L.mapW - 2 * pad) / colW)));
+      else per = fit(pos === 'side' ? L.mapH : L.mapH * 0.92);
+      const cols = [[]];
+      rows.forEach((r, i) => {
+        let col = cols.at(-1);
+        // כותרת שכבה לא נשארת לבד בתחתית עמודה
+        if (col.length >= per || (r.title && col.length >= per - 1 && i < rows.length - 1)) cols.push((col = []));
+        col.push(r);
+      });
+      const w = pos === 'below' ? L.mapW : cols.length * colW + 2 * pad;
+      const h = pos === 'side' ? L.mapH : Math.max(...cols.map((c) => c.length)) * lh + 2 * pad + head;
+      const tooBig = (pos === 'below' && h > L.mapH * 0.4) || (pos === 'side' && w > L.mapW * 0.42) || (pos === 'inside' && w > L.mapW * 0.6);
+      if (!tooBig || s < 0.55) return { cols, w, h, s, lh, colW, pad, head };
+    }
+  }
   const updateFrame = () => {
     if (dlg.hidden) return;
     const o = opts(), L = layout(o), area = $('.map-area').getBoundingClientRect();
@@ -107,7 +160,7 @@ export function initPrint(ctx) {
     Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, left: `${(area.width - w) / 2}px`, top: `${(area.height - h) / 2}px` });
     return { w, h };
   };
-  ['#pr-paper', '#pr-orient', '#pr-title', '#pr-sub', '#pr-date'].forEach((s) => $(s).addEventListener('input', updateFrame));
+  ['#pr-paper', '#pr-orient', '#pr-title', '#pr-sub', '#pr-date', '#pr-lg-pos', '#pr-lg-size', '#pr-legend', '#pr-grid'].forEach((s) => $(s).addEventListener('input', updateFrame));
   addEventListener('resize', updateFrame);
   const open = () => { dlg.hidden = false; frame.hidden = false; updateFrame(); };
   const close = () => { dlg.hidden = true; frame.hidden = true; };
@@ -226,7 +279,7 @@ export function initPrint(ctx) {
       g.direction = RTL ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(`${t('קנ"מ')} ${o.scaleN ? '' : '≈ '}\u2066${'1:'}${ratio.toLocaleString('en')}\u2069`, X(x0), X(y0 + 4.2));
     }
     // מקרא
-    if (o.legend) drawLegend(g, px, L, R, B);
+    if (L.legend) c.legendRect = drawLegend(g, px, L);
     // תחתית: תאריך ומקור
     if (o.date) {
       g.fillStyle = '#5b6b73'; g.font = font(2.8);
@@ -280,47 +333,43 @@ export function initPrint(ctx) {
     g.textBaseline = 'alphabetic';
   }
 
-  function drawLegend(g, px, L, R, B) {
+  function drawLegend(g, px, L) {
     const X = (mm) => mm * px;
-    const items = [...ctx.mounted].map((k) => ctx.cache.get(k)).filter((l) => ['feature', 'vt'].includes(l?.kind) && l.legend?.length && !['contours', 'places'].includes(l.cfg?.style) && l.cfg?.itemId !== 'abbaafda33bc457998158d8bf818107f');
-    if (!items.length) return;
-    const lh = 4.4, boxW = 56, pad = 2.5;
-    // גובה: לכל שכבה כותרת ושורה לכל ערך
-    const rows = items.reduce((n, l) => n + 1 + l.legend.filter((e) => e.label).length + (l.legend.some((e) => e.label) ? 0 : 0), 0);
-    let hmm = rows * lh + pad * 2 + 5;
-    const maxH = L.mapH - 6;
-    const scale = hmm > maxH ? maxH / hmm : 1; // מצמצם אם הרבה שכבות
-    hmm *= scale;
-    const x1 = R - 3, y1 = B - 3 - hmm;
+    const { cols, w, h, s, lh, colW, pad, head, pos } = L.legend;
+    const gap = L.mapX > L.m + 1 ? 4.5 : 0; // מקום לתוויות הגריד
+    let x, y;
+    if (pos === 'below') { x = L.mapX; y = L.mapY + L.mapH + 3 + gap; }
+    else if (pos === 'side') { x = RTL ? L.m : L.mapX + L.mapW + 3; y = L.mapY; }
+    else {
+      // בתוך המפה: ברירת מחדל בפינה התחתונה, או היכן שהמשתמש גרר
+      const at = legendAt || [1, 1], free = [Math.max(0, L.mapW - w - 6), Math.max(0, L.mapH - h - 6)];
+      x = L.mapX + 3 + free[0] * at[0]; y = L.mapY + 3 + free[1] * at[1];
+    }
     g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = '#9aa7ab'; g.lineWidth = X(0.25);
-    g.beginPath(); g.roundRect(X(x1 - boxW), X(y1), X(boxW), X(hmm), X(1.5)); g.fill(); g.stroke();
-    // צד ההתחלה של התיבה (ימין בעברית ובערבית, שמאל באנגלית); inset = מרחק ממנו במ"מ
-    const at = (inset) => (RTL ? x1 - inset : x1 - boxW + inset);
+    g.beginPath(); g.roundRect(X(x), X(y), X(w), X(h), X(1.5)); g.fill(); g.stroke();
     g.direction = RTL ? 'rtl' : 'ltr';
-    const align = RTL ? 'right' : 'left';
-    const text = (s, inset, yy) => { g.textAlign = align; g.fillText(s, X(at(inset)), X(yy), X(boxW - inset - pad)); };
-    g.fillStyle = '#0a3a4c'; g.font = `700 ${X(3.2 * scale)}px Heebo, Arial, sans-serif`;
-    let y = y1 + pad + 3 * scale;
-    text(t('מקרא'), pad, y); y += lh * scale;
-    items.forEach((l) => {
-      const geom = { esriGeometryPolygon: 'poly', esriGeometryPolyline: 'line' }[l.meta?.geometryType] || 'pt';
-      const sw = (color, yy) => {
-        const sx = at(pad + 2.5 * scale);
-        g.fillStyle = color; g.strokeStyle = color;
-        if (geom === 'pt') { g.beginPath(); g.arc(X(sx), X(yy - 1.1 * scale), X(1.5 * scale), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = X(0.3); g.stroke(); }
-        else if (geom === 'line') { g.lineWidth = X(0.9 * scale); g.beginPath(); g.moveTo(X(sx - 2.5 * scale), X(yy - 1.1 * scale)); g.lineTo(X(sx + 2.5 * scale), X(yy - 1.1 * scale)); g.stroke(); }
-        else { g.globalAlpha = 0.6; g.fillRect(X(sx - 2.2 * scale), X(yy - 2.8 * scale), X(4.4 * scale), X(3.2 * scale)); g.globalAlpha = 1; }
-      };
-      const labeled = l.legend.some((e) => e.label);
-      g.fillStyle = '#14262e'; g.font = `600 ${X(2.9 * scale)}px Heebo, Arial, sans-serif`;
-      if (!labeled) { sw(l.legend[0].color, y); g.fillStyle = '#14262e'; text(t(l.cfg.title), pad + 7 * scale, y); y += lh * scale; return; }
-      text(t(l.cfg.title), pad, y); y += lh * scale;
-      l.legend.filter((e) => e.label).forEach((e) => {
-        sw(e.color, y);
-        g.fillStyle = '#3a4a50'; g.font = `400 ${X(2.7 * scale)}px Heebo, Arial, sans-serif`;
-        text(t(String(e.label)), pad + 7 * scale, y); y += lh * scale;
+    g.textAlign = RTL ? 'right' : 'left';
+    const font = (mm, weight) => `${weight} ${X(mm * s)}px Heebo, Arial, sans-serif`;
+    g.fillStyle = '#0a3a4c'; g.font = font(3.2, 700);
+    g.fillText(t('מקרא'), X(RTL ? x + w - pad : x + pad), X(y + pad + 3 * s));
+    cols.forEach((col, ci) => {
+      const step = pos === 'below' ? (w - 2 * pad) / cols.length : colW;
+      const start = RTL ? x + w - pad - ci * step : x + pad + ci * step; // צד ההתחלה של העמודה
+      const at = (inset) => (RTL ? start - inset : start + inset);
+      const text = (str, inset, yy) => g.fillText(str, X(at(inset)), X(yy), X(Math.min(step, colW * 1.3) - inset - 1));
+      col.forEach((r, ri) => {
+        const yy = y + pad + head + 3 * s + ri * lh - s;
+        if (r.title) { g.fillStyle = '#14262e'; g.font = font(2.9, 600); text(t(r.title), 0, yy); return; }
+        const geom = { esriGeometryPolygon: 'poly', esriGeometryPolyline: 'line' }[r.l.meta?.geometryType] || 'pt', sx = at(2.5 * s);
+        g.fillStyle = r.color; g.strokeStyle = r.color;
+        if (geom === 'pt') { g.beginPath(); g.arc(X(sx), X(yy - 1.1 * s), X(1.5 * s), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = X(0.3); g.stroke(); }
+        else if (geom === 'line') { g.lineWidth = X(0.9 * s); g.beginPath(); g.moveTo(X(sx - 2.5 * s), X(yy - 1.1 * s)); g.lineTo(X(sx + 2.5 * s), X(yy - 1.1 * s)); g.stroke(); }
+        else { g.globalAlpha = 0.6; g.fillRect(X(sx - 2.2 * s), X(yy - 2.8 * s), X(4.4 * s), X(3.2 * s)); g.globalAlpha = 1; }
+        g.fillStyle = r.single ? '#14262e' : '#3a4a50'; g.font = font(r.single ? 2.9 : 2.7, r.single ? 600 : 400);
+        text(t(r.single || r.label), 7 * s, yy);
       });
     });
+    return { x, y, w, h };
   }
 
   // --- קבצי פלט -------------------------------------------------------------------------------------
@@ -355,7 +404,7 @@ export function initPrint(ctx) {
     frame.hidden = true; dlg.hidden = true;
     const mapC = await captureMap(f.w, f.h, L.mapW * (o.dpi / 25.4), o, L);
     await logoImg.decode?.().catch(() => {});
-    return { page: compose(mapC, o, L, f.w), o, L };
+    return { page: compose(mapC, o, L, f.w), o, L, mapC, fw: f.w };
   }
   // חלון ההדפסה נפתח מיד עם הלחיצה, כדי שחוסם החלונות לא יפריע
   const openPrintWin = (o) => (o.fmt === 'print' ? window.open('', '_blank') : null);
@@ -393,16 +442,61 @@ export function initPrint(ctx) {
     pv.hidden = true; ready = null; $('.pr-preview__page', pv).replaceChildren();
     if (back) open(); else close();
   };
-  $('#pr-view').addEventListener('click', async () => {
+  function show() {
+    $('.pr-preview__page', pv).replaceChildren(ready.page);
+    $('#pr-pv-go').textContent = ready.o.fmt === 'print' ? 'הדפסה' : `הורדת ${{ pdf: 'PDF', png: 'PNG', jpg: 'JPEG' }[ready.o.fmt]}`;
+    pv.querySelectorAll('[data-to]').forEach((sel) => { sel.value = $(sel.dataset.to).value; });
+    const items = legendItems(), box = $('.pr-pv-layers', pv);
+    box.replaceChildren(...items.map(({ key, l }) => {
+      const label = document.createElement('label'); label.innerHTML = '<input type="checkbox"> <span></span>';
+      label.querySelector('span').textContent = t(l.cfg.title);
+      const c = label.querySelector('input'); c.checked = !legendOff.has(key);
+      c.addEventListener('change', () => { if (c.checked) legendOff.delete(key); else legendOff.add(key); refresh(); });
+      return label;
+    }));
+    $('details', pv).hidden = !items.length;
+    $('.pr-pv-hint', pv).hidden = ready.L.legend?.pos !== 'inside';
+    ready.page.style.touchAction = ready.L.legend?.pos === 'inside' ? 'none' : '';
+    drag(ready);
+  }
+  async function refresh() {
     setBusy(true);
+    pv.classList.add('is-busy');
     try {
-      ready = await renderPage();
-      $('.pr-preview__page', pv).replaceChildren(ready.page);
-      $('#pr-pv-go').textContent = ready.o.fmt === 'print' ? 'הדפסה' : `הורדת ${{ pdf: 'PDF', png: 'PNG', jpg: 'JPEG' }[ready.o.fmt]}`;
-      pv.hidden = false;
-    } catch (e) { fail(e); open(); }
-    finally { setBusy(false); }
-  });
+      dlg.hidden = false; // המסגרת מחושבת לפי ההגדרות שבחלון
+      ready = await renderPage(); show(); pv.hidden = false;
+    } catch (e) { fail(e); closePreview(true); }
+    finally { setBusy(false); pv.classList.remove('is-busy'); }
+  }
+  // גרירת המקרא בתוך המפה: מסגרת מקווקוות עוקבת אחרי הגרירה, ובסיום העמוד מורכב מחדש
+  function drag(r) {
+    const page = r.page, rect = page.legendRect;
+    if (!rect || r.L.legend.pos !== 'inside') return;
+    page.addEventListener('pointerdown', (e) => {
+      const box = page.getBoundingClientRect(), k = box.width / r.L.W;
+      const mmX = (e.clientX - box.left) / k, mmY = (e.clientY - box.top) / k;
+      if (mmX < rect.x || mmX > rect.x + rect.w || mmY < rect.y || mmY > rect.y + rect.h) return;
+      e.preventDefault(); page.setPointerCapture(e.pointerId);
+      const ghost = document.createElement('div'); ghost.className = 'pr-ghost'; document.body.append(ghost);
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      let nx = rect.x, ny = rect.y;
+      const move = (ev) => {
+        nx = clamp(rect.x + (ev.clientX - e.clientX) / k, r.L.mapX + 3, r.L.mapX + r.L.mapW - rect.w - 3);
+        ny = clamp(rect.y + (ev.clientY - e.clientY) / k, r.L.mapY + 3, r.L.mapY + r.L.mapH - rect.h - 3);
+        Object.assign(ghost.style, { left: `${box.left + nx * k}px`, top: `${box.top + ny * k}px`, width: `${rect.w * k}px`, height: `${rect.h * k}px` });
+      };
+      move(e);
+      const up = () => {
+        page.removeEventListener('pointermove', move); page.removeEventListener('pointerup', up); page.removeEventListener('pointercancel', up);
+        ghost.remove();
+        legendAt = [clamp((nx - r.L.mapX - 3) / Math.max(1, r.L.mapW - rect.w - 6), 0, 1), clamp((ny - r.L.mapY - 3) / Math.max(1, r.L.mapH - rect.h - 6), 0, 1)];
+        ready = { ...r, page: compose(r.mapC, r.o, r.L, r.fw) }; show();
+      };
+      page.addEventListener('pointermove', move); page.addEventListener('pointerup', up); page.addEventListener('pointercancel', up);
+    });
+  }
+  pv.querySelectorAll('[data-to]').forEach((sel) => sel.addEventListener('change', () => { $(sel.dataset.to).value = sel.value; refresh(); }));
+  $('#pr-view').addEventListener('click', () => refresh());
   $('#pr-pv-back').addEventListener('click', () => closePreview(true));
   $('#pr-pv-go').addEventListener('click', async () => {
     const r = ready, printWin = openPrintWin(r.o);

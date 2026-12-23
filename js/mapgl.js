@@ -642,7 +642,7 @@ function inatCard(cfg, p) {
 function popupHtml(cfg, L, props) {
   if (cfg.ext?.type === 'inat') return inatCard(cfg, props);
   const fields = L.meta.fields || [];
-  const nf = nameField(L.meta);
+  const nf = L.kind === 'vt' ? null : nameField(L.meta); // בשכבת אריחים אין שדה שם: כל השדות בפרטים
   // popupTitle בהגדרות השכבה: כותרת מתבנית עם {שם שדה}; שדה השם עובר לשורות הפרטים
   const custom = cfg.popupTitle?.replace(/\{(\w+)\}/g, (_, name) => props[name] ?? '').trim();
   const title = custom ? esc(custom) : nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);

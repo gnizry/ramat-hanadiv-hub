@@ -1400,4 +1400,11 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 שטח והיקף של אזור|Area and perimeter|المساحة والمحيط
 גרף גבהים לאורך קו|Elevation graph along a line|رسم الارتفاع على طول خط
 חתך לכל השביל|Profile of the whole trail|مقطع المسار كله
+מיקום המקרא|Legend position|موضع المفتاح
+בתוך המפה|Inside the map|داخل الخريطة
+מתחת למפה|Below the map|أسفل الخريطة
+לצד המפה|Beside the map|بجانب الخريطة
+גודל המקרא|Legend size|حجم المفتاح
+שכבות במקרא|Layers in the legend|الطبقات في المفتاح
+מקרא שבתוך המפה אפשר לגרור בעכבר או באצבע.|A legend inside the map can be dragged.|يمكن سحب المفتاح الموجود داخل الخريطة.
 `;
