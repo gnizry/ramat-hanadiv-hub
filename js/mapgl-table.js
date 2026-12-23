@@ -55,8 +55,8 @@ export function showTable(ctx, cfg, L) {
     rels = rs; rows.forEach((r) => rs.forEach(() => r.cells.push('…'))); render();
     const oids = rows.map((r) => oidOf(r.ft)).filter((x) => x != null);
     rs.forEach(async (rel, k) => {
-      const m = await countRelated(ctx, L, rel, oids).catch(() => new Map());
-      rows.forEach((r) => { r.cells[fields.length + k] = String(m.get(oidOf(r.ft)) ?? 0); });
+      const m = await countRelated(ctx, L, rel, oids).catch((e) => { console.warn('related', e); return null; });
+      rows.forEach((r) => { r.cells[fields.length + k] = m ? String(m.get(oidOf(r.ft)) ?? 0) : '?'; });
       if (dock) render();
     });
   });

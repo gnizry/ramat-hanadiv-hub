@@ -498,10 +498,13 @@ async function addAttachments(popup, L, props) {
     const html = list.map((a) => {
       const href = `${L.url}/${L.lid}/${oid}/attachments/${a.id}`;
       return /^image\//.test(a.contentType || '')
-        ? `<a href="${href}" target="_blank" rel="noopener"><img class="rh-att" src="${href}" alt="${esc(a.name || '')}" loading="lazy"></a>`
+        ? `<a href="${href}" target="_blank" rel="noopener"><img class="rh-att" src="${href}" data-src="${href}" alt="${esc(a.name || '')}" loading="lazy"></a>`
         : `<a class="rh-attf" href="${href}" target="_blank" rel="noopener">${esc(a.name || 'קובץ מצורף')}</a>`;
     }).join('');
     const box = document.createElement('div'); box.className = 'rh-atts'; box.innerHTML = html;
+    // קבצים של שכבה פרטית דורשים אסימון: אם התמונה לא נטענה, או בלחיצה על קישור, מוסיפים אותו
+    box.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { a.href = withToken(a.href); }));
+    box.querySelectorAll('img').forEach((im) => im.addEventListener('error', () => { const t = withToken(im.dataset.src); if (im.src !== t) im.src = t; }, { once: true }));
     popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
   } catch { /* אין הרשאה או אין קבצים */ }
 }

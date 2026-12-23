@@ -99,7 +99,7 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
     };
     cnt.textContent = `${label || ''} · ${recs.length} רשומות`;
     paint();
-    rels.forEach(async (r, k) => { counts[k] = await countRelated(ctx, T, r, oids).catch(() => new Map()); oids.forEach((o) => { if (!counts[k].has(o)) counts[k].set(o, 0); }); if (dock.isConnected) paint(); });
+    rels.forEach(async (r, k) => { counts[k] = await countRelated(ctx, T, r, oids).catch(() => null); if (!counts[k]) { counts[k] = new Map(oids.map((o) => [o, '?'])); } oids.forEach((o) => { if (!counts[k].has(o)) counts[k].set(o, 0); }); if (dock.isConnected) paint(); });
   } catch (e) { cnt.textContent = 'שגיאה בטעינת רשומות קשורות'; }
 }
 
@@ -115,12 +115,13 @@ export async function addRelated(ctx, popup, L, props, title) {
     popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
     rels.forEach(async (r) => {
       const a = box.querySelector(`[data-r="${r.id}"]`);
-      const n = (await countRelated(ctx, L, r, [oid]).catch(() => new Map())).get(oid) ?? 0;
+      let recs;
+      try { recs = await fetchRecords(ctx, L, r, oid); } catch (e) { a.querySelector('span').textContent = `שגיאה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 50)})`; return; }
+      const n = recs.length;
       a.querySelector('span').textContent = `${n} רשומות`;
       a.addEventListener('click', (e) => { e.preventDefault(); if (n) showRelatedTable(ctx, L, r, oid, title); });
       if (!n || !popup.isOpen()) return;
       // הרשומות עצמן בתוך הפופאפ (עד 5; השאר בטבלה)
-      const recs = await fetchRecords(ctx, L, r, oid).catch(() => []);
       const fs = (r.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
       const wrap = document.createElement('div'); wrap.className = 'rh-recs';
       wrap.innerHTML = recs.slice(0, 5).map((x) => '<dl class="rh-rec">' + fs.map((f) => (x[f.name] == null || x[f.name] === '' ? '' : `<dt>${esc(f.alias || f.name)}</dt><dd>${esc(fmt(f, x[f.name]))}</dd>`)).join('') + '</dl>').join('') + (recs.length > 5 ? `<a href="#" class="rh-more">עוד ${recs.length - 5} בטבלה…</a>` : '');
