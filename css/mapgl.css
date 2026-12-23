@@ -11,14 +11,7 @@
 .rh-rows dt { color: #5b6b73; font-size: .82rem; font-weight: 600; white-space: nowrap; }
 .rh-rows dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
 .rh-rows a { color: #0e6b87; font-weight: 600; }
-.opts-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: .85rem; }
-.opts-row input[type=range] { flex: 1; }
-.opts-row button { border: 1px solid #cfd8dc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
-.opts-sec { font-weight: 700; font-size: .78rem; color: #0e6b87; margin: 10px 0 2px; }
 .opts-note { font-size: .82rem; color: #5b6b73; margin: 4px 0; }
-.opts-row select, .opts-row input[type=color] { flex: 1; min-width: 0; font: inherit; padding: 3px 6px; border: 1px solid #cfd8dc; border-radius: 8px; background: #fff; }
-.opts-row input[type=color] { padding: 0; height: 28px; }
-.opts-row label { min-width: 64px; }
 /* הדפסה וייצוא */
 .pr-dialog { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: flex-start; padding: 16px; pointer-events: none; }
 .pr-card { pointer-events: auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 16px 18px; width: min(340px, 92vw); max-height: 92vh; overflow: auto; display: grid; gap: 8px; font-family: inherit; }
@@ -273,10 +266,6 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 @media (max-width: 760px), (max-height: 520px) { .lg-btn { top: 68px; left: 8px; min-width: 52px; padding: 6px 4px; } .lg-panel { top: 108px; left: 8px; } }
 
 /* צבע לכל קטגוריה בחלון הסימבולוגיה */
-.opts-cats { display: grid; gap: 4px; max-height: 190px; overflow: auto; padding: 2px 0; }
-.opts-cats[hidden] { display: none; }
-.opts-cat { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
-.opts-cat input { width: 30px; height: 22px; padding: 0; border: 0; background: none; flex: none; cursor: pointer; }
 
 /* הגדרות נראות קווי הגובה */
 .ct-more { display: block; margin: -4px auto 0; background: none; border: 0; cursor: pointer; font-size: 13px; color: #5b6b73; padding: 0 8px; }
@@ -352,3 +341,45 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 #tools-menu button b { font-size: 14px; font-weight: 700; line-height: 1.25; }
 #tools-menu button small { font-size: 11.5px; color: #60757d; line-height: 1.25; }
 @media (max-width: 760px), (max-height: 520px) { #tools-menu:not([hidden]) { top: auto; bottom: 92px; right: 8px; left: 8px; inset-inline: 8px; width: auto; max-height: calc(100dvh - 218px); } }
+
+/* הגדרות סגנון לשכבה: כרטיסים, מתגים, בורר אייקונים ומחוונים */
+.opts { background: #f4f7f8; padding: 8px; gap: 8px; }
+.opts-box { display: grid; gap: 8px; }
+.opts-box[hidden], .so [hidden] { display: none !important; }
+.so { background: #fff; border: 1px solid #dde6e9; border-radius: 12px; padding: 10px; display: grid; gap: 9px; }
+.so h4 { margin: 0; font-size: 12px; font-weight: 800; color: #0b566f; }
+.so-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #eaf0f2; border-radius: 9px; padding: 3px; gap: 2px; }
+.so-seg button { border: 0; background: none; border-radius: 7px; padding: 4px 2px; font: inherit; font-size: 12.5px; color: #48606a; cursor: pointer; }
+.so-seg button[aria-pressed="true"] { background: #fff; color: #0b566f; font-weight: 800; box-shadow: 0 1px 3px rgba(10,58,76,.2); }
+.so-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12.5px; color: #33474f; }
+.so select { width: 100%; font: inherit; font-size: 12.5px; padding: 4px 8px; border: 1px solid #cfdbe0; border-radius: 8px; background: #fff; }
+.so-sw { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.so-sw button, .so-sw input { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c5d2d7; cursor: pointer; padding: 0; flex: none; }
+.so-sw button[aria-pressed="true"] { box-shadow: 0 0 0 2px #0b566f; }
+.so-sw input { overflow: hidden; background: conic-gradient(#e4572e, #e8b23a, #5aa85a, #2f8fc0, #7b5ea7, #e4572e); }
+.so-sw input::-webkit-color-swatch-wrapper { padding: 7px; }
+.so-sw input::-webkit-color-swatch { border: 1px solid #fff; border-radius: 50%; }
+.so-pals { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.so-pals button { border: 1px solid #dde6e9; background: #fff; border-radius: 8px; padding: 4px; cursor: pointer; font: inherit; font-size: 11px; color: #48606a; display: grid; gap: 3px; }
+.so-pals button[aria-pressed="true"] { border-color: #0b566f; box-shadow: 0 0 0 1px #0b566f; }
+.so-pals i { display: flex; height: 9px; border-radius: 4px; overflow: hidden; }
+.so-pals i s { flex: 1; }
+.so-cats { display: grid; gap: 2px; max-height: 190px; overflow: auto; }
+.so-cats label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; padding: 3px 4px; border-radius: 6px; }
+.so-cats label:hover { background: #f1f6f8; }
+.so-cats input { width: 26px; height: 18px; padding: 0; border: 0; background: none; flex: none; cursor: pointer; }
+.so-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; max-height: 152px; overflow: auto; padding: 2px; }
+.so-icons button { height: 34px; border: 1px solid transparent; background: none; border-radius: 8px; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.so-icons button:hover { background: #eef4f6; }
+.so-icons button[aria-pressed="true"] { border-color: #0b566f; background: #e3f0f4; }
+.so-icons img { width: 26px; height: 26px; }
+.so-icons .so-def { grid-column: span 2; font: inherit; font-size: 11.5px; font-weight: 700; color: #0b566f; }
+.so-range { display: grid; grid-template-columns: 62px minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 12.5px; color: #33474f; }
+.so-range input { width: 100%; accent-color: #0e6b87; }
+.so-range output { text-align: end; font-size: 11.5px; font-weight: 700; color: #0b566f; direction: ltr; }
+.so-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.so-check input { accent-color: #0e6b87; }
+.so-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.so-foot button { display: grid; justify-items: center; gap: 3px; border: 1px solid #dde6e9; background: #fff; border-radius: 10px; padding: 7px 2px; font: inherit; font-size: 11.5px; font-weight: 700; color: #0b566f; cursor: pointer; }
+.so-foot button:hover { background: #e3f0f4; }
+.so-foot calcite-icon { pointer-events: none; }

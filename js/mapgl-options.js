@@ -1,7 +1,7 @@
 // אפשרויות לכל שכבה בדף MapLibre: שקיפות, סימבולוגיה (צבע / לפי שדה / מספרי), גודל, אייקון,
 // הצגת פופאפ, ותוויות לפי שדה לבחירה. ההגדרות נשמרות על השכבה ומוחלות מחדש אחרי החלפת מפת רקע.
 import { PALETTES, tint, shade, mix } from './style.js';
-import { GLYPH_NAMES } from './icons.js';
+import { GLYPH_NAMES, pinSymbol } from './icons.js';
 import { showTable } from './mapgl-table.js';
 import { SHAPES_HE, symbolOf } from './mapgl-trees.js';
 
@@ -61,44 +61,53 @@ export function colorFor(L, props) {
 }
 
 // --- הפעלת ההגדרות על שכבות המפה ----------------------------------------------------------------
+// צבע ואייקון משתנים רק כשהמשתמש בחר בהם; אחרת נשארת הסימבולוגיה המקורית של השכבה. גודל ועובי חלים תמיד.
 async function applyStyle(ctx, key) {
   const L = ctx.cache.get(key), o = L.opts || {}, map = ctx.map;
   if (!L.ids || L.kind !== 'feature' || L.cfg?.style === 'contours') return;
   const sid = `src-${key}`;
   const g = geomOf(L);
-  const plan = colorPlan(L, o);
-  const expr = colorExpr(plan);
-  L.legend = plan.legend;
+  const own = o.mode === 'single' || o.mode === 'field'; // המשתמש בחר צביעה משלו
+  const plan = own ? colorPlan(L, o) : null;
+  const expr = own ? colorExpr(plan) : null;
+  if (own) L.legend = plan.legend;
   const has = (id) => map.getLayer(id);
   if (g === 'polygon') {
-    if (has(`${sid}-fill`)) map.setPaintProperty(`${sid}-fill`, 'fill-color', expr);
-    if (has(`${sid}-line`)) map.setPaintProperty(`${sid}-line`, 'line-color', plan.kind === 'single' ? shade(plan.cols[0], 0.25) : expr);
+    if (own && has(`${sid}-fill`) && L.cfg?.style !== 'garden') map.setPaintProperty(`${sid}-fill`, 'fill-color', expr);
+    if (own && has(`${sid}-line`)) map.setPaintProperty(`${sid}-line`, 'line-color', plan.kind === 'single' ? shade(plan.cols[0], 0.25) : expr);
     if (has(`${sid}-fill`) && o.fillAlpha != null) map.setPaintProperty(`${sid}-fill`, 'fill-opacity', o.fillAlpha * (o.opacity ?? 1));
   } else if (g === 'line') {
     if (has(`${sid}-line`)) {
-      map.setPaintProperty(`${sid}-line`, 'line-color', expr);
+      if (own) map.setPaintProperty(`${sid}-line`, 'line-color', expr);
       if (o.width) {
-        const w = ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5, 16, o.width * 1.1, 19, o.width * 1.8];
-        map.setPaintProperty(`${sid}-line`, 'line-width', w);
-        if (has(`${sid}-case`)) map.setPaintProperty(`${sid}-case`, 'line-width', ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5 + (L.cfg?.casingExtra ?? 3), 16, o.width * 1.1 + (L.cfg?.casingExtra ?? 3), 19, o.width * 1.8 + (L.cfg?.casingExtra ?? 3)]);
+        const w = (add) => ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5 + add, 16, o.width * 1.1 + add, 19, o.width * 1.8 + add];
+        map.setPaintProperty(`${sid}-line`, 'line-width', w(0));
+        if (has(`${sid}-case`)) map.setPaintProperty(`${sid}-case`, 'line-width', w(L.cfg?.casingExtra ?? 3));
       }
     }
   } else if (has(`${sid}-pt`)) {
-    const pt = map.getLayer(`${sid}-pt`);
-    const glyph = o.icon || L.cfg?.icon;
-    if (pt.type === 'circle') {
-      map.setPaintProperty(`${sid}-pt`, 'circle-color', expr);
-      if (o.size) map.setPaintProperty(`${sid}-pt`, 'circle-radius', ['interpolate', ['linear'], ['zoom'], 11, o.size * 0.5, 17, o.size]);
-      if (glyph && !L.dense && o.icon) { /* אייקון נבחר על שכבת עיגולים: מתחלף ל-סיכה בהמשך */ }
+    const k = o.size;
+    if (map.getLayer(`${sid}-pt`).type === 'circle') {
+      if (own) map.setPaintProperty(`${sid}-pt`, 'circle-color', expr);
+      if (k) map.setPaintProperty(`${sid}-pt`, 'circle-radius', L.dense ? 3.2 * k : ['interpolate', ['linear'], ['zoom'], 11, 3.5 * k, 17, 7 * k]);
     } else {
-      // סיכות עם אייקון: תמונה לכל צבע
-      const g0 = glyph || 'dot';
-      let img;
-      if (plan.kind === 'single') img = await ctx.ensurePin(plan.cols[0], g0);
-      else if (plan.kind === 'cat') img = ['match', ['to-string', ['get', plan.field]], ...(await Promise.all(plan.values.map(async (v, i) => [v, await ctx.ensurePin(plan.cols[i], g0)]))).flat(), await ctx.ensurePin(plan.other, g0)];
-      else { img = ['step', ['to-number', ['get', plan.field], 0], await ctx.ensurePin(plan.cols[0], g0)]; for (let i = 0; i < plan.breaks.length; i++) img.push(plan.breaks[i], await ctx.ensurePin(plan.cols[i + 1], g0)); }
-      map.setLayoutProperty(`${sid}-pt`, 'icon-image', img);
-      if (o.size) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.7 * o.size, 16, 1.2 * o.size, 19, 1.5 * o.size]);
+      if (own) {
+        // סיכות עם אייקון: תמונה לכל צבע
+        const g0 = o.icon || L.cfg?.icon || 'dot';
+        const pin = (c) => ctx.ensurePin(c, g0);
+        let img;
+        if (plan.kind === 'single') img = await pin(plan.cols[0]);
+        else if (plan.kind === 'cat') img = ['match', ['to-string', ['get', plan.field]], ...(await Promise.all(plan.values.map(async (v, i) => [v, await pin(plan.cols[i])]))).flat(), await pin(plan.other)];
+        else { img = ['step', ['to-number', ['get', plan.field], 0], await pin(plan.cols[0])]; for (let i = 0; i < plan.breaks.length; i++) img.push(plan.breaks[i], await pin(plan.cols[i + 1])); }
+        map.setLayoutProperty(`${sid}-pt`, 'icon-image', img);
+      }
+      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.7 * k, 16, 1.2 * k, 19, 1.5 * k]);
+    }
+    // שכבה צפופה: גם עיגולי האיגוד משתנים, כדי שהשינוי ייראה גם בזום רחוק
+    if (k && has(`${sid}-cl`)) {
+      const c = 0.6 + 0.4 * k;
+      map.setPaintProperty(`${sid}-cl`, 'circle-radius', ['step', ['get', 'point_count'], 12 * c, 100, 16 * c, 1000, 21 * c, 10000, 27 * c]);
+      if (own && plan.kind === 'single') map.setPaintProperty(`${sid}-cl`, 'circle-color', shade(plan.cols[0], 0.15));
     }
   }
   applyOpacity(ctx, key);
@@ -141,111 +150,155 @@ export async function reapplyOptions(ctx, key) {
 }
 
 // --- ממשק התפריט -----------------------------------------------------------------------------
+const SWATCHES = ['#0e6b87', '#2f8f4e', '#8aa83a', '#e8a33d', '#e8590c', '#c0392b', '#8e44ad', '#5b6fb5', '#8d5a35', '#33474f'];
+const pct = (v) => `${Math.round(v * 100)}%`;
+
 export function buildOptions(ctx, cfg, root) {
   const key = ctx.layerKey(cfg);
   const get = () => ctx.cache.get(key);
   const need = () => { const L = get(); if (!L) return null; L.opts = L.opts || {}; return L; };
-  const loaded = () => { const L = get(); return L && L.kind === 'feature' && L.ids; };
   const h = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
   root.innerHTML = '';
   const note = h('<p class="opts-note">הפעילו את השכבה כדי לשנות הגדרות.</p>');
   const box = h('<div class="opts-box"></div>');
   root.append(note, box);
-  if (!cfg.sourceItemId && cfg.download !== false) root.append(h(`<div class="opts-row"><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת הנתונים (דף ההורדות)</a></div>`));
-  if (cfg.sourceItemId) root.append(h(`<div class="opts-row"><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת קובץ המקור (דף ההורדות)</a></div>`)); // תצלום אוויר: קובץ מקור להורדה
+  if (!cfg.sourceItemId && cfg.download !== false) root.append(h(`<div><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת הנתונים (דף ההורדות)</a></div>`));
+  if (cfg.sourceItemId) root.append(h(`<div><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת קובץ המקור (דף ההורדות)</a></div>`)); // תצלום אוויר: קובץ מקור להורדה
+
+  const range = (name, label, min, max, step, value, fmt) => {
+    const row = h(`<label class="so-range"><span>${label}</span><input type="range" data-${name} min="${min}" max="${max}" step="${step}" value="${value}"><output></output></label>`);
+    const inp = row.querySelector('input'), out = row.querySelector('output');
+    out.textContent = fmt(+inp.value);
+    inp.addEventListener('input', () => { out.textContent = fmt(+inp.value); });
+    return row;
+  };
+  // שורת כפתורים שרק אחד מהם לחוץ
+  const seg = (cls, items, value, onPick) => {
+    const wrap = h(`<div class="${cls}"></div>`);
+    items.forEach(([v, html]) => {
+      const b = h('<button type="button"></button>'); b.innerHTML = html; b.dataset.v = v;
+      b.setAttribute('aria-pressed', String(v === value));
+      b.addEventListener('click', () => { wrap.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); onPick(v); });
+      wrap.append(b);
+    });
+    return wrap;
+  };
 
   const build = () => {
     const L = get();
     if (!L) { note.hidden = false; box.hidden = true; return; }
-    if (L.kind !== 'feature') { box.innerHTML = '<div class="opts-row"><label>שקיפות</label><input type="range" min="0.1" max="1" step="0.05" value="1" data-op></div>'; note.hidden = true; box.hidden = false; box.querySelector('[data-op]').addEventListener('input', (e) => { L.opts = { ...(L.opts || {}), opacity: +e.target.value }; applyOpacity(ctx, key); }); return; }
-    note.hidden = true; box.hidden = false;
-    const g = geomOf(L), flds = fieldsOf(L, ctx, cfg), o = L.opts || {};
+    note.hidden = true; box.hidden = false; box.replaceChildren();
+    const o = L.opts || {};
+    const card = (title) => { const c = h('<section class="so"></section>'); if (title) c.append(h(`<h4>${title}</h4>`)); box.append(c); return c; };
+    const opacity = () => {
+      const row = range('op', 'אטימות', 0.1, 1, 0.05, o.opacity ?? 1, pct);
+      row.querySelector('input').addEventListener('input', (e) => { const L2 = need(); L2.opts.opacity = +e.target.value; applyOpacity(ctx, key); ctx.syncTrees(); });
+      return row;
+    };
+    if (L.kind !== 'feature') { card('מראה').append(opacity()); return; }
+
+    const g = geomOf(L), flds = fieldsOf(L, ctx, cfg);
     const fopts = flds.map((f) => `<option value="${f.name}">${f.label}</option>`).join('');
-    const glyphOpts = GLYPH_NAMES.map((n) => `<option value="${n}">${GLYPH_HE[n] || n}</option>`).join('');
-    box.innerHTML = `
-      <div class="opts-row"><label>שקיפות</label><input type="range" min="0.1" max="1" step="0.05" value="${o.opacity ?? 1}" data-op></div>
-      <div class="opts-sec">סימבולוגיה</div>
-      <div class="opts-row"><label>צבע לפי</label><select data-mode><option value="single">צבע אחד</option><option value="field">שדה</option></select></div>
-      <div class="opts-row" data-r-field hidden><label>שדה</label><select data-field>${fopts}</select></div>
-      <div class="opts-row" data-r-num hidden><label>סוג</label><select data-numeric><option value="">קטגוריות</option><option value="1">טווחים מספריים</option></select></div>
-      <div class="opts-row" data-r-pal hidden><label>פלטה</label><select data-pal>${Object.keys(PALETTES).map((p) => `<option>${p}</option>`).join('')}</select></div>
-      <div class="opts-cats" data-cats hidden></div>
-      <div class="opts-row" data-r-col><label>צבע</label><input type="color" data-col value="${o.color || L.base}"></div>
-      ${g === 'point' ? `<div class="opts-row"><label>בתלת-ממד</label><select data-3d>${Object.entries(SHAPES_HE).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
-      <div class="opts-row" data-r-icon><label>אייקון</label><select data-icon>${glyphOpts}</select></div>` : ''}
-      <div class="opts-row"><label>${g === 'line' ? 'עובי' : g === 'point' ? 'גודל' : 'שקיפות מילוי'}</label><input type="range" data-size ${g === 'line' ? 'min="1" max="10" step="0.5"' : g === 'point' ? 'min="0.6" max="2" step="0.1"' : 'min="0" max="1" step="0.05"'} value="${g === 'line' ? (o.width ?? cfg.lineWidth ?? 2.5) : g === 'point' ? (o.size ?? 1) : (o.fillAlpha ?? cfg.fillAlpha ?? 0.4)}"></div>
-      <div class="opts-sec">תוויות ופופאפ</div>
-      <div class="opts-row"><label>תווית</label><select data-lbl><option value="">ללא</option>${fopts}</select></div>
-      <div class="opts-row"><label>גודל טקסט</label><input type="range" data-lsize min="9" max="20" step="1" value="${o.labelSize || 12}"></div>
-      <div class="opts-row"><label><input type="checkbox" data-popup ${L.popup !== false ? 'checked' : ''}> הצג פופאפ בלחיצה</label></div>
-      <div class="opts-row"><button type="button" data-reset>איפוס</button><button type="button" data-zoom>התמקד בשכבה</button><button type="button" data-table>הצג כטבלה</button></div>
-`;
-    const q = (s) => box.querySelector(s);
-    if (o.mode) q('[data-mode]').value = o.mode;
-    if (o.field) q('[data-field]').value = o.field;
-    if (o.palette) q('[data-pal]').value = o.palette;
-    if (o.numeric) q('[data-numeric]').value = '1';
-    if (o.labelField) q('[data-lbl]').value = o.labelField;
-    if (q('[data-icon]')) q('[data-icon]').value = o.icon || L.cfg?.icon || 'dot';
-    const d3 = q('[data-3d]');
-    if (d3) {
-      d3.value = symbolOf(cfg, L);
-      d3.addEventListener('change', () => { const L2 = need(); L2.opts.symbol3d = d3.value; ctx.syncTrees(); if (d3.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });
-    }
-    const sync = () => {
-      const f = q('[data-mode]').value === 'field';
-      q('[data-r-field]').hidden = q('[data-r-pal]').hidden = !f;
-      const fld = flds.find((x) => x.name === q('[data-field]').value);
-      q('[data-r-num]').hidden = !(f && fld && isNum(fld));
-      q('[data-r-col]').hidden = f && !q('[data-r-num]').hidden && q('[data-numeric]').value ? false : f;
-    };
-    // שורה לכל קטגוריה (או טווח): לחיצה על הריבוע משנה את הצבע שלה בלבד
-    const renderCats = () => {
-      const L2 = get(), wrap = q('[data-cats]'), plan = colorPlan(L2, L2.opts || {});
-      wrap.hidden = plan.kind === 'single';
-      wrap.replaceChildren(...(plan.keys || []).map((k, i) => {
-        const row = document.createElement('label'); row.className = 'opts-cat';
-        const inp = document.createElement('input'); inp.type = 'color'; inp.value = plan.legend[i].color;
-        inp.addEventListener('change', async () => { L2.opts.catColors = { ...L2.opts.catColors, [k]: inp.value }; await applyStyle(ctx, key); renderCats(); });
-        const name = document.createElement('span'); name.textContent = plan.legend[i].label;
-        row.append(inp, name);
-        return row;
+    const apply = () => applyStyle(ctx, key);
+    // טעינה מחדש: חזרה לסימבולוגיה המקורית או החלפת אייקון
+    const remount = async () => { await ctx.remount(key); build(); };
+
+    // --- צבע ---
+    if (cfg.style !== 'contours' && cfg.style !== 'garden' && cfg.style !== 'places') {
+      const c = card('צבע');
+      const mode = o.mode || 'default';
+      c.append(seg('so-seg', [['default', 'מקורי'], ['single', 'צבע אחד'], ['field', 'לפי שדה']], mode, async (v) => {
+        const L2 = need(); delete L2.opts.catColors;
+        if (v === 'default') { delete L2.opts.mode; delete L2.opts.color; await remount(); return; }
+        L2.opts.mode = v;
+        if (v === 'field') { L2.opts.field ||= flds[0]?.name; L2.opts.palette ||= Object.keys(PALETTES)[0]; } else L2.opts.color ||= L2.base;
+        await apply(); build();
       }));
-    };
-    const collect = async () => {
-      const L2 = need(); if (!L2) return;
-      const f = q('[data-mode]').value === 'field';
-      const sz = +q('[data-size]').value;
-      L2.opts = { ...L2.opts, mode: f ? 'field' : 'single', field: q('[data-field]').value, palette: q('[data-pal]').value, numeric: !!q('[data-numeric]').value && !q('[data-r-num]').hidden, color: q('[data-col]').value,
-        ...(q('[data-icon]') ? { icon: q('[data-icon]').value } : {}),
-        ...(g === 'line' ? { width: sz } : g === 'point' ? { size: sz } : { fillAlpha: sz }) };
-      sync();
-      await applyStyle(ctx, key);
-      renderCats();
-    };
-    // החלפת שדה, סוג או פלטה מאפסת את הצבעים שנבחרו ידנית
-    ['[data-mode]', '[data-field]', '[data-numeric]', '[data-pal]'].forEach((s) => q(s).addEventListener('change', () => { const L2 = need(); if (L2) delete L2.opts.catColors; collect(); }));
-    ['[data-col]', '[data-size]'].forEach((s) => q(s).addEventListener('input', () => { if (q('[data-col]') === document.activeElement) q('[data-mode]').value = q('[data-mode]').value; collect(); }));
-    q('[data-icon]')?.addEventListener('change', async () => {
-      // שכבה שמוצגת כעיגולים (ללא אייקון) מקבלת סיכות: הטעינה מחדש של השכבה
-      const L2 = need(); L2.opts.icon = q('[data-icon]').value;
-      if (L2.cfg && !L2.cfg.icon) L2.cfg.icon = L2.opts.icon;
-      ctx.remount?.(key);
-    });
-    q('[data-op]').addEventListener('input', (e) => { const L2 = need(); L2.opts.opacity = +e.target.value; applyOpacity(ctx, key); ctx.syncTrees(); });
-    q('[data-lbl]').addEventListener('change', (e) => { const L2 = need(); L2.opts.labelField = e.target.value; applyLabels(ctx, key); });
-    q('[data-lsize]').addEventListener('input', (e) => { const L2 = need(); L2.opts.labelSize = +e.target.value; applyLabels(ctx, key); });
-    q('[data-popup]').addEventListener('change', (e) => { get().popup = e.target.checked; });
-    q('[data-reset]').addEventListener('click', async () => { const L2 = get(); L2.opts = {}; L2.popup = true; await applyStyle(ctx, key); applyLabels(ctx, key); build(); });
-    q('[data-table]').addEventListener('click', () => showTable(ctx, cfg, get()));
-    q('[data-zoom]').addEventListener('click', () => {
+      if (mode === 'single') {
+        const pick = async (col) => { need().opts.color = col; await apply(); };
+        const sw = seg('so-sw', SWATCHES.map((col) => [col, '']), o.color, pick);
+        sw.querySelectorAll('button').forEach((b) => { b.style.background = b.dataset.v; b.setAttribute('aria-label', b.dataset.v); });
+        const inp = h(`<input type="color" title="צבע מותאם" aria-label="צבע מותאם" value="${o.color || L.base}">`);
+        inp.addEventListener('input', () => { sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); pick(inp.value); });
+        sw.append(inp);
+        c.append(sw);
+      }
+      if (mode === 'field' && flds.length) {
+        const fieldRow = h(`<label class="so-row"><span>שדה</span><select>${fopts}</select></label>`);
+        const sel = fieldRow.querySelector('select'); sel.value = o.field || flds[0].name;
+        sel.addEventListener('change', async () => { const L2 = need(); L2.opts.field = sel.value; delete L2.opts.catColors; await apply(); build(); });
+        c.append(fieldRow);
+        const fld = flds.find((x) => x.name === sel.value);
+        const numeric = !!(o.numeric && fld && isNum(fld));
+        if (fld && isNum(fld)) c.append(seg('so-seg', [['', 'קטגוריות'], ['1', 'טווחים']], numeric ? '1' : '', async (v) => { const L2 = need(); L2.opts.numeric = !!v; delete L2.opts.catColors; await apply(); build(); }));
+        if (!numeric) {
+          c.append(seg('so-pals', Object.entries(PALETTES).map(([n, cols]) => [n, `<i>${cols.slice(0, 7).map((x) => `<s style="background:${x}"></s>`).join('')}</i><span>${n}</span>`]), o.palette || Object.keys(PALETTES)[0], async (v) => { const L2 = need(); L2.opts.palette = v; delete L2.opts.catColors; await apply(); build(); }));
+        }
+        // שורה לכל קטגוריה (או טווח): לחיצה על הריבוע משנה את הצבע שלה בלבד
+        const plan = colorPlan(L, o);
+        const cats = h('<div class="so-cats"></div>');
+        (plan.keys || []).forEach((k, i) => {
+          const row = h('<label><input type="color"><span></span></label>');
+          const inp = row.querySelector('input'); inp.value = plan.legend[i].color;
+          inp.addEventListener('change', async () => { const L2 = need(); L2.opts.catColors = { ...L2.opts.catColors, [k]: inp.value }; await apply(); });
+          row.querySelector('span').textContent = plan.legend[i].label;
+          cats.append(row);
+        });
+        c.append(cats);
+      }
+    }
+
+    // --- סמל (נקודות) ---
+    if (g === 'point' && cfg.style !== 'places') {
+      const c = card('סמל');
+      const colour = o.color || cfg.color || L.base;
+      const icons = seg('so-icons', [['', 'ברירת מחדל']].concat(GLYPH_NAMES.map((n) => [n, `<img alt="" loading="lazy" src="${pinSymbol(colour, n, 30).url}">`])), o.icon || '', async (v) => {
+        const L2 = need();
+        if (v) { L2.opts.icon = v; if (ctx.getMode() === '3d') L2.opts.symbol3d = 'off'; } else delete L2.opts.icon;
+        await remount();
+      });
+      icons.querySelectorAll('button').forEach((b) => { if (!b.dataset.v) b.className = 'so-def'; else b.title = b.ariaLabel = GLYPH_HE[b.dataset.v] || b.dataset.v; });
+      c.append(icons);
+      const d3 = h(`<label class="so-row"><span>בתלת-ממד</span><select>${Object.entries(SHAPES_HE).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`);
+      const sel = d3.querySelector('select'); sel.value = symbolOf(cfg, L);
+      sel.addEventListener('change', () => { need().opts.symbol3d = sel.value; ctx.syncTrees(); if (sel.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });
+      c.append(d3);
+      if (ctx.getMode() === '3d' && symbolOf(cfg, L) !== 'off') c.append(h('<p class="opts-note">בחירת אייקון מציגה את השכבה כסמלים שטוחים.</p>'));
+    }
+
+    // --- גודל, עובי ושקיפות ---
+    const look = card('מראה');
+    const size = g === 'point' ? range('size', 'גודל', 0.5, 2.5, 0.1, o.size ?? 1, pct)
+      : g === 'line' ? range('size', 'עובי', 1, 10, 0.5, o.width ?? cfg.lineWidth ?? 2.5, (v) => `${v} px`)
+        : range('size', 'מילוי', 0, 1, 0.05, o.fillAlpha ?? cfg.fillAlpha ?? 0.4, pct);
+    size.querySelector('input').addEventListener('input', (e) => { need().opts[g === 'point' ? 'size' : g === 'line' ? 'width' : 'fillAlpha'] = +e.target.value; apply(); });
+    if (cfg.style !== 'contours' && cfg.style !== 'places') look.append(size);
+    look.append(opacity());
+
+    // --- תוויות ופופאפ ---
+    const text = card('תוויות ופופאפ');
+    const lbl = h(`<label class="so-row"><span>תווית</span><select><option value="">ללא</option>${fopts}</select></label>`);
+    lbl.querySelector('select').value = o.labelField || '';
+    const lsize = range('lsize', 'גודל טקסט', 9, 20, 1, o.labelSize || 12, (v) => `${v} px`);
+    lsize.hidden = !o.labelField;
+    lbl.querySelector('select').addEventListener('change', (e) => { need().opts.labelField = e.target.value; lsize.hidden = !e.target.value; applyLabels(ctx, key); });
+    lsize.querySelector('input').addEventListener('input', (e) => { need().opts.labelSize = +e.target.value; applyLabels(ctx, key); });
+    const pop = h(`<label class="so-check"><input type="checkbox" ${L.popup !== false ? 'checked' : ''}><span>הצג פופאפ בלחיצה</span></label>`);
+    pop.querySelector('input').addEventListener('change', (e) => { get().popup = e.target.checked; });
+    text.append(lbl, lsize, pop);
+
+    // --- פעולות ---
+    const foot = h('<div class="so-foot"></div>');
+    const action = (icon, label, fn) => { const b = h(`<button type="button"><calcite-icon icon="${icon}" scale="s" preload></calcite-icon><span>${label}</span></button>`); foot.append(b); b.addEventListener('click', fn); };
+    action('reset', 'איפוס', async () => { const L2 = get(); L2.opts = {}; L2.popup = true; await remount(); applyLabels(ctx, key); });
+    action('zoom-to-object', 'התמקדות', () => {
       const b = new maplibregl.LngLatBounds();
       const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
       get().geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
       if (!b.isEmpty()) ctx.map.fitBounds(b, { padding: 60, maxZoom: 17 });
     });
-    sync();
-    renderCats();
+    action('table', 'טבלה', () => showTable(ctx, cfg, get()));
+    box.append(foot);
   };
   // התפריט נבנה כשהשכבה נטענה; אם עוד לא, מנסים שוב בכל פתיחה/שינוי מתג
   build();

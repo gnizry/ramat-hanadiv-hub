@@ -886,4 +886,14 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 סימון והוספת טקסט על המפה|Mark and write on the map|التعليم والكتابة على الخريطة
 וילון בין שנים שונות|Swipe between years|مقارنة بين السنوات
 הורדת מה שמוצג כקובץ|Download what is shown|تنزيل المعروض كملف
+מקורי|Original|الأصلي
+לפי שדה|By field|حسب حقل
+סמל|Symbol|الرمز
+ברירת מחדל|Default|الافتراضي
+מראה|Appearance|المظهر
+אטימות|Opacity|العتامة
+מילוי|Fill|التعبئة
+טווחים|Ranges|نطاقات
+צבע מותאם|Custom color|لون مخصص
+בחירת אייקון מציגה את השכבה כסמלים שטוחים.|Picking an icon shows the layer as flat symbols.|اختيار رمز يعرض الطبقة كرموز مسطحة.
 `;

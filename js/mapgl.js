@@ -411,24 +411,29 @@ async function mount(cfg) {
     if (cfg.lineLabels) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 12.5), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['coalesce', ['get', cfg.lineLabels], '']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10.5, 17, 13], 'symbol-spacing': 380, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.02, 'text-max-angle': 35 }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 } });
   } else {
     // נקודות
+    const own = L.opts?.icon; // אייקון שנבחר בהגדרות השכבה
+    const glyph = (g) => own || g;
     if (dense) {
       add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': shade(base, 0.15), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 100, 16, 1000, 21, 10000, 27] } });
       add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
-      add({ id: `${sid}-pt`, type: 'circle', ...zr, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
-    } else if (cfg.icon || cfg.icons) {
+    }
+    const single = dense ? { filter: ['!', ['has', 'point_count']] } : {}; // באיגוד: רק הנקודות הבודדות
+    if (dense && !own) {
+      add({ id: `${sid}-pt`, type: 'circle', ...zr, ...single, paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
+    } else if (own || cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr;
       if (cfg.iconField) {
         // אייקון וצבע לפי ערך בשדה (למשל: מחצבה מול אתר מים)
         const args = [];
-        for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await ensurePin(cfg.iconColors?.[icon] || base, icon));
-        imageExpr = ['match', ['to-string', ['get', cfg.iconField]], ...args, await ensurePin(cfg.iconColors?.[cfg.icon] || base, cfg.icon || 'dot')];
+        for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await ensurePin(cfg.iconColors?.[icon] || base, glyph(icon)));
+        imageExpr = ['match', ['to-string', ['get', cfg.iconField]], ...args, await ensurePin(cfg.iconColors?.[cfg.icon] || base, glyph(cfg.icon || 'dot'))];
       } else if (cs.uv) {
         const args = [];
-        for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await ensurePin(cs.uvColors[i], cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot'));
-        imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await ensurePin(NEUTRAL, cfg.icon || 'dot')];
-      } else imageExpr = await ensurePin(typeof cs.color === 'string' ? cs.color : base, cfg.icon || 'dot');
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, layout: { 'icon-image': imageExpr, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 16, 1.2, 19, 1.5] } });
+        for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await ensurePin(cs.uvColors[i], glyph(cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot')));
+        imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await ensurePin(NEUTRAL, glyph(cfg.icon || 'dot'))];
+      } else imageExpr = await ensurePin(typeof cs.color === 'string' ? cs.color : base, glyph(cfg.icon || 'dot'));
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...single, layout: { 'icon-image': imageExpr, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 16, 1.2, 19, 1.5] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }
