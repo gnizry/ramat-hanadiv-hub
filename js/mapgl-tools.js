@@ -1,4 +1,5 @@
 // כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, השוואת תצלומי אוויר (וילון), ומידע בנקודה (קליק ימני / לחיצה ארוכה)
+import { pinSymbol } from './icons.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { CRS, toGrid, fromGrid } from './geo-grid.js';
 import { elev, terrainAt } from './mapgl-profile.js';
@@ -78,10 +79,21 @@ export function initTools(ctx) {
   const lgPanel = document.createElement('div'); lgPanel.className = 'lg-panel'; lgPanel.hidden = true;
   area.append(lgBtn, lgPanel);
   let lgShown = '';
+  // סמל במקרא לפי סוג הגאומטריה: קו, שטח (מילוי ומסגרת) או נקודה (כולל האייקון של השכבה)
+  function swatch(L, cfg, color) {
+    const c = esc(color), type = cfg.itemId === 'abbaafda33bc457998158d8bf818107f' ? 'esriGeometryPolyline' : L.meta?.geometryType; // גבול הפארק מצויר כקו
+    if (type === 'esriGeometryPolyline') return `<svg class="lg-sw" viewBox="0 0 26 18"><path d="M2 13 C8 3, 16 17, 24 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
+    if (type === 'esriGeometryPolygon') return `<svg class="lg-sw" viewBox="0 0 26 18"><path d="M3 5 L12 2 L23 6 L21 15 L6 16 Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+    const icon = L.opts?.icon || cfg.icon;
+    if (icon && !L.dense) return `<img class="lg-sw lg-sw--pin" alt="" src="${pinSymbol(color, icon, 30).url}">`;
+    return `<svg class="lg-sw" viewBox="0 0 26 18"><circle cx="13" cy="9" r="6" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="9" r="7.2" fill="none" stroke="#000" stroke-opacity=".2"/></svg>`;
+  }
   function legend() {
     if (lgPanel.hidden) return;
     const items = [...ctx.mounted].map((k) => ({ L: ctx.cache.get(k), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === k) })).filter((x) => x.L?.kind === 'feature' && x.L.legend?.length && x.cfg && x.cfg.style !== 'places' && x.cfg.style !== 'contours');
-    const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => `<div class="lg-layer"><b>${esc(cfg.title)}</b>${L.legend.map((r) => `<div class="lg-row"><i style="background:${esc(r.color)}"></i>${esc(r.label || '')}</div>`).join('')}</div>`).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
+    const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => (L.legend.length === 1
+      ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}</b></div>`
+      : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
     if (html !== lgShown) { lgShown = html; lgPanel.innerHTML = html; }
   }
   lgBtn.addEventListener('click', () => {

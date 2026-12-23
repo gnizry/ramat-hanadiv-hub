@@ -327,6 +327,10 @@ async function mount(cfg) {
   const cs = colorSpec(L, cfg, base, n);
   L.cfg = cfg; L.base = base; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל
   L.legend = cs.legend ? cs.legend : cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
+  // שבילים צבועים לפי צבע: במקרא בעברית מציגים את שם השביל (lineLabels) ולא את תווית הסמל באנגלית
+  if (lang === 'he' && cfg.lineLabels && cs.uv && !cs.legend) {
+    L.legend = cs.uv.slice(0, 10).map((v, i) => ({ label: L.geojson.features.find((f) => String(f.properties?.[cs.field]) === String(v) && f.properties?.[cfg.lineLabels])?.properties[cfg.lineLabels] || cs.uvLabels[i], color: cs.uvColors[i] }));
+  }
   map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
 
   if (cfg.style === 'contours') {

@@ -284,3 +284,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .toolbar .ct-menu[hidden] { display: none; }
 .ct-menu label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; }
 .ct-menu input[type=range] { width: 110px; }
+
+.lg-sw { width: 26px; height: 18px; flex: none; }
+.lg-sw--pin { height: 24px; object-fit: contain; }
+.lg-single b { display: inline; margin: 0; font-size: 13px; }
