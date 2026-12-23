@@ -1,7 +1,7 @@
 // דף קטלוג והורדה. נבנה מאותו config/layers.json של המפה (שכבה עם download:false לא מופיעה).
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
-import { downloadUrl, resolveLayerId, serviceLinks, FORMATS } from './download.js';
+import { downloadUrl, resolveLayerId, serviceLinks, adaptButtons, FORMATS } from './download.js';
 import { openPreview } from './preview.js';
 import { altQuery } from './keyboard.js';
 
@@ -47,8 +47,10 @@ function row(layer, cat) {
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = f.label;
+    a.dataset.format = f.id;
     btns.appendChild(a);
   });
+  if (layer.download !== false) adaptButtons(btns, layer, site.portalUrl);
   const dev = document.createElement('button');
   dev.type = 'button';
   dev.className = 'btn-dl btn-dl--ghost';

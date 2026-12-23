@@ -1,7 +1,7 @@
 // חלון "תצוגה מקדימה" של שכבה בדף הנתונים: מפה, טבלת ישויות ומידע על השכבה (בדומה לרכיב Open Data של ArcGIS).
 // ה-SDK נטען רק בפעם הראשונה שפותחים תצוגה, כדי שדף הנתונים עצמו יישאר קל.
 import { applyDefaultStyle, fieldLabel } from './style.js';
-import { downloadUrl, resolveLayerId, FORMATS } from './download.js';
+import { downloadUrl, resolveLayerId, adaptButtons, FORMATS } from './download.js';
 
 const SDK = 'https://js.arcgis.com/5.2/';
 let sdkReady;
@@ -101,8 +101,10 @@ export async function openPreview(cfg, category, site) {
       a.href = downloadUrl({ ...cfg, layerId: id }, f.id);
       a.target = '_blank'; a.rel = 'noopener';
       a.textContent = f.label;
+      a.dataset.format = f.id;
       foot.appendChild(a);
     });
+    adaptButtons(foot, cfg, site.portalUrl);
   });
   if (!d.open) d.showModal();
 

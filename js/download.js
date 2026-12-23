@@ -31,6 +31,50 @@ export function resolveLayerId(layer, portalUrl) {
   return cache.get(layer.itemId);
 }
 
+// פרטי השירות של שכבה: כתובת, האם מופעל יצוא (Extract) וכמה שכבות וטבלאות יש בו
+const services = new Map();
+export function serviceInfo(layer, portalUrl) {
+  if (!services.has(layer.itemId)) {
+    services.set(layer.itemId, (async () => {
+      const item = await (await fetch(`${portalUrl}/sharing/rest/content/items/${layer.itemId}?f=json`)).json();
+      if (!/FeatureServer/i.test(item.url || '')) return null;
+      const url = item.url.replace(/\/+$/, '').replace(/\/\d+$/, '');
+      const s = await (await fetch(`${url}?f=json`)).json();
+      return { url, extract: /Extract/i.test(s.capabilities || ''), parts: (s.layers?.length || 0) + (s.tables?.length || 0) };
+    })().catch(() => null));
+  }
+  return services.get(layer.itemId);
+}
+
+// כפתור Excel שנבנה בדפדפן (כל השכבות והטבלאות של השירות), עם דיווח התקדמות ואפשרות לנסות שוב
+export function workbookButton(url, label, fileName) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn-dl btn-dl--xlsx'; b.textContent = label;
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const { buildWorkbook } = await import('./xlsx-export.js');
+      const blob = await buildWorkbook(url, (t) => { b.textContent = `מכין… ${t}`; });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${fileName.replace(/[\\/:*?"<>|]/g, ' ')}.xlsx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      b.textContent = label;
+    } catch (e) { console.warn(e); b.textContent = 'ההורדה נכשלה – לנסות שוב'; }
+    b.disabled = false;
+  });
+  return b;
+}
+
+// מתאים את כפתורי ההורדה לשירות: בלי יצוא – מסירים את מה שה-Hub לא יכול להפיק; כמה שכבות/טבלאות – מוסיפים Excel של הכול
+export async function adaptButtons(box, layer, portalUrl) {
+  const s = await serviceInfo(layer, portalUrl);
+  if (!s) return;
+  if (!s.extract) box.querySelectorAll('[data-format="excel"], [data-format="filegdb"]').forEach((a) => a.remove());
+  if (s.parts > 1 || !s.extract) box.insertBefore(workbookButton(s.url, s.parts > 1 ? 'Excel – כל השכבות והטבלאות' : 'Excel', layer.title), box.querySelector('.btn-dl--ghost'));
+}
+
 // כתובות ה-REST למפתחים. לשכבת ישויות: כתובת השכבה ודוגמת שאילתה ב-GeoJSON; לשירות מפה/אריחים: כתובת השירות בלבד
 export async function serviceLinks(layer, portalUrl) {
   const item = await (await fetch(`${portalUrl}/sharing/rest/content/items/${layer.itemId}?f=json`)).json();
