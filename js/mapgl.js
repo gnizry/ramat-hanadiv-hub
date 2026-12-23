@@ -357,7 +357,7 @@ const beforeIdFor = (key) => {
 // מסדר מחדש את כל שכבות הקטלוג המצוירות לפי הדירוג: שטחים, מעליהם קווים, מעליהם נקודות ומעל הכול שמות מקומות.
 // נדרש כי טעינה היא אסינכרונית ושכבות יכולות להסתיים בכל סדר.
 function restack() {
-  const drawn = [...cache].filter(([k, L]) => L.ids?.length && rank(k) > -50000).sort((a, b) => rank(a[0]) - rank(b[0]));
+  const drawn = [...cache].filter(([k, L]) => L?.ids?.length && rank(k) > -50000).sort((a, b) => rank(a[0]) - rank(b[0]));
   const ids = drawn.flatMap(([, L]) => L.ids.filter((id) => map.getLayer(id)));
   if (!ids.length) return;
   const set = new Set(ids), style = map.getStyle().layers.map((l) => l.id);
@@ -373,7 +373,7 @@ function restack() {
 function clearIcons() {
   const icons = [], names = [];
   cache.forEach((L, k) => {
-    if (!L.ids?.length || L.kind !== 'feature' || !/Point/i.test(L.meta.geometryType)) return;
+    if (!L?.ids?.length || L.kind !== 'feature' || !/Point/i.test(L.meta.geometryType)) return;
     if (L.cfg?.style === 'places' || rank(k) >= 100000) names.push([k, L]);
     else if (L.geojson.features.length <= 1500) L.geojson.features.forEach((f) => f.geometry?.type === 'Point' && icons.push(f.geometry.coordinates));
   });
@@ -390,7 +390,7 @@ function clearIcons() {
 }
 // קווי מסלול (מתכנן טיול, הקלטה בשטח) מצוירים מתחת לנקודות
 function liftLines() {
-  const first = [...cache].filter(([k, L]) => L.ids?.length && rank(k) >= 2000).sort((a, b) => rank(a[0]) - rank(b[0]))[0]?.[1].ids.find((id) => map.getLayer(id));
+  const first = [...cache].filter(([k, L]) => L?.ids?.length && rank(k) >= 2000).sort((a, b) => rank(a[0]) - rank(b[0]))[0]?.[1].ids.find((id) => map.getLayer(id));
   if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
 }
 
@@ -416,7 +416,7 @@ async function buildLayers(cfg) {
   if (L.kind === 'raster') {
     map.addSource(sid, { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
       tiles: [L.tileUrl || (L.priv ? withToken : (u) => u)(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
-    add({ id: `${sid}-r`, type: 'raster', paint: { 'raster-opacity': L.opacity ?? 1 } });
+    add({ id: `${sid}-r`, type: 'raster', ...(cfg.ext?.minzoom ? { minzoom: cfg.ext.minzoom } : {}), paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
   const gt = L.meta.geometryType;

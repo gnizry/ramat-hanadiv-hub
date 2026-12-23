@@ -21,7 +21,7 @@ export async function renderCatalog(ctx, box) {
     const el = document.createElement('details'); el.className = 'src-group';
     el.innerHTML = `<summary>${esc(g.title)} <small>${g.layers.length}</small></summary><ul class="acct-list"></ul>`;
     for (const l of g.layers) {
-      const ext = { type: l.type || 'arcgis', url: l.url, layer: l.layer };
+      const ext = { type: l.type || 'arcgis', url: l.url, layer: l.layer, minzoom: l.minzoom };
       const li = document.createElement('li');
       li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button">${has(ctx, ext) ? 'נוספה' : 'הוסף'}</button>`;
       const b = li.querySelector('button'); b.disabled = has(ctx, ext);

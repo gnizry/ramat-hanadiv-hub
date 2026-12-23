@@ -142,14 +142,16 @@
      "url": "https://www.govmap.gov.il/api/data/mapi/wms",
      "layer": "parcel_all",
      "type": "wms",
-     "note": "מוצגת כתמונה, בהתקרבות"
+     "note": "מוצגת כתמונה, בהתקרבות",
+     "minzoom": 14
     },
     {
      "title": "גושים",
      "url": "https://www.govmap.gov.il/api/data/mapi/wms",
      "layer": "sub_gush_all",
      "type": "wms",
-     "note": "מוצגת כתמונה, בהתקרבות"
+     "note": "מוצגת כתמונה, בהתקרבות",
+     "minzoom": 12
     },
     {
      "title": "נחלים",
@@ -163,7 +165,8 @@
      "url": "https://www.govmap.gov.il/api/data/mapi/wms",
      "layer": "cadaster_notes",
      "type": "wms",
-     "note": "מוצגת כתמונה, בהתקרבות"
+     "note": "מוצגת כתמונה, בהתקרבות",
+     "minzoom": 14
     },
     {
      "title": "רשויות מקומיות",
