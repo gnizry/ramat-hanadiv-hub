@@ -24,18 +24,40 @@ const ramp = (stops) => (v) => {
   }
   return stops[stops.length - 1][1];
 };
+// calc מקבל את ערכי ההחזרה (0–1) של הערוצים לפי הסדר ב-bands
+const nd = (a, b) => (a + b > 0 ? Math.max(-1, Math.min(1, (a - b) / (a + b))) : NaN);
 const INDICES = {
-  true: { name: 'תצלום בצבע אמיתי', bands: ['TCI'] },
-  ndvi: { name: 'צמחייה (NDVI)', bands: ['B08', 'B04'], range: [-0.1, 0.8], low: 'קרקע חשופה', high: 'צמחייה צפופה',
+  ndvi: { group: 'מדדי צמחייה ושטח', name: 'צמחייה (NDVI)', bands: ['B08', 'B04'], calc: nd, range: [-0.1, 0.8], low: 'קרקע חשופה', high: 'צמחייה צפופה',
     stops: [[-0.1, [120, 110, 100]], [0.1, [199, 170, 120]], [0.25, [232, 221, 140]], [0.4, [163, 204, 88]], [0.6, [68, 148, 58]], [0.8, [12, 84, 40]]],
     about: 'מדד ירקות הצמחייה: ככל שגבוה יותר, יש יותר צמחייה ירוקה ופעילה.' },
-  ndmi: { name: 'לחות בצמחייה (NDMI)', bands: ['B8A', 'B11'], range: [-0.3, 0.4], low: 'יבש', high: 'לח',
+  evi: { group: 'מדדי צמחייה ושטח', name: 'צמחייה צפופה (EVI)', bands: ['B08', 'B04', 'B02'], calc: (n, r, b) => Math.max(-1, Math.min(1, (2.5 * (n - r)) / (n + 6 * r - 7.5 * b + 1))), range: [0, 0.7], low: 'מעט צמחייה', high: 'הרבה צמחייה',
+    stops: [[0, [190, 170, 140]], [0.2, [232, 221, 140]], [0.35, [163, 204, 88]], [0.5, [68, 148, 58]], [0.7, [12, 84, 40]]], about: 'כמו NDVI, רגיש יותר בצמחייה צפופה כמו חורש.' },
+  savi: { group: 'מדדי צמחייה ושטח', name: 'צמחייה דלילה (SAVI)', bands: ['B08', 'B04'], calc: (n, r) => (1.5 * (n - r)) / (n + r + 0.5), range: [0, 0.7], low: 'קרקע חשופה', high: 'צמחייה',
+    stops: [[0, [150, 120, 90]], [0.15, [220, 196, 140]], [0.3, [200, 214, 110]], [0.5, [90, 165, 65]], [0.7, [20, 95, 45]]], about: 'מפחית את השפעת צבע הקרקע, מתאים לבתה ולשטחים דלילים.' },
+  ndmi: { group: 'מים ולחות', name: 'לחות בצמחייה (NDMI)', bands: ['B8A', 'B11'], calc: nd, range: [-0.3, 0.4], low: 'יבש', high: 'לח',
     stops: [[-0.3, [166, 97, 26]], [-0.1, [223, 194, 125]], [0.05, [240, 240, 225]], [0.2, [110, 190, 190]], [0.4, [1, 80, 140]]],
     about: 'תכולת המים בעלווה. ערך נמוך מעיד על עקת יובש ועל חומר דליק.' },
-  nbr: { name: 'צלקות שריפה (NBR)', bands: ['B8A', 'B12'], range: [-0.3, 0.6], low: 'שרוף או חשוף', high: 'צמחייה בריאה',
+  ndwi: { group: 'מים ולחות', name: 'מים פתוחים (NDWI)', bands: ['B03', 'B08'], calc: nd, range: [-0.6, 0.4], low: 'יבשה', high: 'מים', water: true,
+    stops: [[-0.6, [205, 190, 150]], [-0.2, [232, 228, 205]], [0, [160, 210, 230]], [0.4, [15, 80, 165]]], about: 'מדגיש גופי מים: בריכות, שלוליות חורף ומאגרים.' },
+  nbr: { group: 'שריפה ובינוי', name: 'צלקות שריפה (NBR)', bands: ['B8A', 'B12'], calc: nd, range: [-0.3, 0.6], low: 'שרוף או חשוף', high: 'צמחייה בריאה',
     stops: [[-0.3, [110, 20, 20]], [0, [215, 90, 45]], [0.2, [245, 205, 120]], [0.4, [150, 195, 100]], [0.6, [30, 110, 55]]],
     about: 'מדגיש שטחים שרופים. בהשוואה בין לפני ואחרי שריפה רואים את היקף הפגיעה.' },
-  cir: { name: 'אינפרא-אדום צבעוני', bands: ['B08', 'B04', 'B03'], about: 'צמחייה ירוקה נראית באדום. שימושי להבחנה בין סוגי צומח.' },
+  ndbi: { group: 'שריפה ובינוי', name: 'שטח בנוי (NDBI)', bands: ['B11', 'B08'], calc: nd, range: [-0.4, 0.3], low: 'צמחייה', high: 'בנוי או חשוף',
+    stops: [[-0.4, [40, 120, 60]], [-0.15, [200, 215, 150]], [0, [235, 232, 220]], [0.1, [215, 140, 120]], [0.3, [140, 40, 80]]], about: 'מדגיש בינוי, כבישים וקרקע חשופה.' },
+  bsi: { group: 'שריפה ובינוי', name: 'קרקע חשופה (BSI)', bands: ['B11', 'B04', 'B08', 'B02'], calc: (sw, r, n, b) => nd(sw + r, n + b), range: [-0.3, 0.3], low: 'מכוסה', high: 'חשופה',
+    stops: [[-0.3, [35, 110, 55]], [-0.1, [185, 210, 130]], [0.05, [235, 220, 170]], [0.15, [200, 140, 80]], [0.3, [130, 75, 40]]], about: 'איתור קרקע חשופה וסיכון לסחף.' },
+  true: { group: 'תצלומים', name: 'תצלום בצבע אמיתי', bands: ['TCI'] },
+  cir: { group: 'תצלומים', name: 'אינפרא-אדום צבעוני', bands: ['B08', 'B04', 'B03'], gain: [5000, 2500, 2500], about: 'צמחייה ירוקה נראית באדום. שימושי להבחנה בין סוגי צומח.' },
+  swir: { group: 'תצלומים', name: 'אינפרא-אדום קצר (שריפות וגאולוגיה)', bands: ['B12', 'B8A', 'B04'], gain: [3500, 4500, 3000], about: 'חודר עשן ואובך; שטחים שרופים נראים בחום-אדום.' },
+  agri: { group: 'תצלומים', name: 'חקלאות', bands: ['B11', 'B08', 'B02'], gain: [4000, 4500, 2500], about: 'גידולים פעילים בירוק בוהק, קרקע מעובדת בחום.' },
+  scl: { group: 'תצלומים', name: 'סיווג כיסוי השטח', bands: ['SCL'], classes: [[4, 'צמחייה', [70, 150, 60]], [5, 'קרקע חשופה ובינוי', [214, 178, 120]], [6, 'מים', [40, 110, 200]], [7, 'לא מסווג', [170, 170, 170]], [3, 'צל ענן', [90, 90, 110]], [8, 'עננים', [225, 225, 235]], [9, 'עננים', [225, 225, 235]], [10, 'עננים', [225, 225, 235]], [2, 'צל', [60, 60, 60]], [11, 'שלג', [255, 255, 255]]],
+    about: 'סיווג אוטומטי של הלוויין לכל פיקסל. אינו מדויק כמו סקר שטח.' },
+  dem: { group: 'טופוגרפיה (ללא תאריך)', name: 'גובה', topo: true, range: [0, 250], low: 'מ׳', high: 'מ׳', digits: 0,
+    stops: [[0, [46, 130, 90]], [60, [170, 200, 110]], [120, [235, 210, 130]], [180, [180, 120, 70]], [250, [245, 240, 235]]], about: 'גובה פני השטח מעל פני הים (מודל גבהים פתוח).' },
+  slope: { group: 'טופוגרפיה (ללא תאריך)', name: 'שיפוע', topo: true, range: [0, 30], low: 'מישור', high: 'תלול', digits: 1,
+    stops: [[0, [240, 242, 230]], [8, [240, 215, 140]], [18, [215, 120, 60]], [30, [130, 30, 30]]], about: 'שיפוע במעלות.' },
+  aspect: { group: 'טופוגרפיה (ללא תאריך)', name: 'כיוון המדרון', topo: true, range: [0, 360], low: 'צפון', high: 'צפון', digits: 0,
+    stops: [[0, [65, 105, 200]], [90, [235, 205, 80]], [180, [210, 75, 60]], [270, [80, 160, 100]], [360, [65, 105, 200]]], about: 'לאן פונה המדרון, במעלות מהצפון. מדרונות צפוניים לחים יותר.' },
 };
 const DIFF = ramp([[-0.3, [178, 24, 43]], [-0.12, [239, 138, 98]], [0, [247, 247, 247]], [0.12, [127, 191, 123]], [0.3, [27, 120, 55]]]);
 
@@ -100,14 +122,56 @@ function band(scene, name) {
   return cache.get(url);
 }
 async function indexGrid(scene, key) {
-  const [a, b] = (await Promise.all(INDICES[key].bands.map((n) => band(scene, n)))).map((r) => r[0]);
-  const out = new Float32Array(W * H);
+  const idx = INDICES[key];
+  const bands = (await Promise.all(idx.bands.map((n) => band(scene, n)))).map((r) => r[0]);
+  const out = new Float32Array(W * H), v = new Array(bands.length);
   for (let i = 0; i < out.length; i++) {
-    const x = a[i] + scene.offset, y = b[i] + scene.offset;
-    out[i] = a[i] && b[i] && x + y > 0 ? Math.max(-1, Math.min(1, (x - y) / (x + y))) : NaN;
+    let ok = true;
+    for (let k = 0; k < bands.length; k++) { if (!bands[k][i]) ok = false; v[k] = (bands[k][i] + scene.offset) / 10000; }
+    out[i] = ok ? idx.calc(...v) : NaN;
   }
   return out;
 }
+// --- טופוגרפיה: אריחי גבהים פתוחים (Terrarium) שנדגמים לאותה רשת פיקסלים ---
+let demPromise;
+function elevation() {
+  return (demPromise ||= (async () => {
+    const Z = 14, n = 2 ** Z;
+    const [tl, tr, , bl] = CORNERS.map(([lon, lat]) => [((lon + 180) / 360) * n, ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n]);
+    const xs = [tl[0], tr[0], bl[0], tr[0] + bl[0] - tl[0]], ys = [tl[1], tr[1], bl[1], tr[1] + bl[1] - tl[1]];
+    const x0 = Math.floor(Math.min(...xs)), x1 = Math.floor(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.floor(Math.max(...ys));
+    const cv = document.createElement('canvas'); cv.width = (x1 - x0 + 1) * 256; cv.height = (y1 - y0 + 1) * 256;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    const jobs = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) jobs.push(fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => createImageBitmap(b, { colorSpaceConversion: 'none' })).then((im) => g.drawImage(im, (x - x0) * 256, (y - y0) * 256)));
+    await Promise.all(jobs);
+    const d = g.getImageData(0, 0, cv.width, cv.height).data;
+    const at = (px, py) => { const i = (py * cv.width + px) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
+    const out = new Float32Array(W * H);
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const u = (c + 0.5) / W, v = (r + 0.5) / H;
+      const px = (tl[0] + (tr[0] - tl[0]) * u + (bl[0] - tl[0]) * v - x0) * 256 - 0.5, py = (tl[1] + (tr[1] - tl[1]) * u + (bl[1] - tl[1]) * v - y0) * 256 - 0.5;
+      const ix = Math.max(0, Math.min(cv.width - 2, Math.floor(px))), iy = Math.max(0, Math.min(cv.height - 2, Math.floor(py))), fx = px - ix, fy = py - iy;
+      out[r * W + c] = (at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx) * (1 - fy) + (at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx) * fy;
+    }
+    return out;
+  })().catch((e) => { demPromise = null; throw e; }));
+}
+async function topoGrid(key) {
+  const dem = await elevation();
+  if (key === 'dem') return dem;
+  const out = new Float32Array(W * H);
+  const z = (c, r) => dem[Math.max(0, Math.min(H - 1, r)) * W + Math.max(0, Math.min(W - 1, c))];
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const dx = (z(c + 2, r) - z(c - 2, r)) / 40, dy = (z(c, r - 2) - z(c, r + 2)) / 40; // מזרח, צפון (חלון של 40 מ')
+    const slope = (Math.atan(Math.hypot(dx, dy)) * 180) / Math.PI;
+    out[r * W + c] = key === 'slope' ? slope : slope < 1 || z(c, r) <= 0 ? NaN : ((Math.atan2(-dx, -dy) * 180) / Math.PI + 360) % 360;
+  }
+  return out;
+}
+
 const cloudy = async (scene) => { // לפי שכבת הסיווג של הלוויין: 1 = עננים או צל ענן, 2 = מים
   const scl = (await band(scene, 'SCL'))[0];
   return Uint8Array.from(scl, (v) => (v === 3 || v === 8 || v === 9 || v === 10 ? 1 : v === 6 ? 2 : 0));
@@ -119,7 +183,7 @@ export function initRemote(ctx) {
   menu.querySelector('[data-an="query"]').insertAdjacentHTML('afterend', '<button data-rs="open">חישה מרחוק (לוויין)</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel rs-panel'; panel.hidden = true; area.appendChild(panel);
   let state = null; // { key, scene, other, grid, cloud }
-  let marker = null, run = 0, parkMask = null;
+  let run = 0, parkMask = null;
   const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'ar' ? 'ar' : 'he-IL');
 
   // מסכת גבול הפארק על רשת הפיקסלים (לחישוב ממוצעים בתוך הפארק בלבד)
@@ -141,16 +205,61 @@ export function initRemote(ctx) {
     const d = g.getImageData(0, 0, W, H).data;
     return (parkMask = Uint8Array.from({ length: W * H }, (_, i) => (d[i * 4 + 3] > 127 ? 1 : 0)));
   }
-  async function parkStats(grid, cloud) {
-    const m = await mask();
-    let sum = 0, n = 0, clouds = 0, all = 0;
-    for (let i = 0; i < m.length; i++) {
-      if (!m[i]) continue;
-      all++;
-      if (cloud[i] === 1) clouds++; else if (!Number.isNaN(grid[i])) { sum += grid[i]; n++; }
+  // אזור העניין: { type: 'park' | 'poly' | 'line' | 'point', coords }
+  let roi = { type: 'park' }, drawing = null, pts = [];
+  // הפיקסלים של אזור העניין; בקו – לפי סדר, כל 10 מטר, עם המרחק מתחילת הקו
+  async function roiPixels() {
+    const pixel = (e, n) => { const c = Math.floor((e - WIN[0]) / 10), r = Math.floor((WIN[3] - n) / 10); return c < 0 || c >= W || r < 0 || r >= H ? -1 : r * W + c; };
+    if (roi.type === 'park') return { px: indices(await mask()) };
+    const utm = roi.coords.map(([lon, lat]) => toGrid('utm', lon, lat));
+    if (roi.type === 'point') return { px: [pixel(...utm[0])].filter((i) => i >= 0) };
+    if (roi.type === 'line') {
+      const px = [], dist = [];
+      let total = 0;
+      for (let k = 1; k < utm.length; k++) {
+        const [a, b] = [utm[k - 1], utm[k]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.round(len / 10));
+        for (let j = k > 1 ? 1 : 0; j <= steps; j++) {
+          const i = pixel(a[0] + ((b[0] - a[0]) * j) / steps, a[1] + ((b[1] - a[1]) * j) / steps);
+          if (i >= 0) { px.push(i); dist.push(total + (len * j) / steps); }
+        }
+        total += len;
+      }
+      return { px, dist, length: total };
     }
-    return { mean: n ? sum / n : NaN, clouds: all ? clouds / all : 0 };
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.beginPath(); utm.forEach(([e, n], i) => g[i ? 'lineTo' : 'moveTo']((e - WIN[0]) / 10, (WIN[3] - n) / 10)); g.closePath(); g.fill();
+    const d = g.getImageData(0, 0, W, H).data;
+    return { px: indices(Uint8Array.from({ length: W * H }, (_, i) => (d[i * 4 + 3] > 127 ? 1 : 0))) };
   }
+  const indices = (m) => { const out = []; for (let i = 0; i < m.length; i++) if (m[i]) out.push(i); return out; };
+  function roiStats(grid, cloud, px) {
+    const values = [];
+    let clouds = 0;
+    for (const i of px) { if (cloud?.[i] === 1) clouds++; else if (!Number.isNaN(grid[i])) values.push(grid[i]); }
+    let sum = 0, min = Infinity, max = -Infinity;
+    for (const v of values) { sum += v; min = Math.min(min, v); max = Math.max(max, v); }
+    const n = values.length, mean = n ? sum / n : NaN;
+    return { values, mean, min: n ? min : NaN, max: n ? max : NaN, std: n ? Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / n) : NaN, clouds: px.length ? clouds / px.length : 0 };
+  }
+  const roiName = () => t({ park: 'בתוך גבול הפארק', poly: 'בשטח ששרטטת', line: 'לאורך הקו', point: 'בנקודה שנבחרה' }[roi.type]);
+  const save = (name, rows) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+
+  function drawRoi(coords, type) {
+    const feature = (geometry) => ({ type: 'Feature', properties: {}, geometry });
+    const list = coords.map((c) => feature({ type: 'Point', coordinates: c }));
+    if (coords.length > 1) list.push(feature({ type: 'LineString', coordinates: type === 'poly' && coords.length > 2 ? [...coords, coords[0]] : coords }));
+    const data = { type: 'FeatureCollection', features: list };
+    if (map.getSource('rs-roi')) map.getSource('rs-roi').setData(data);
+    else {
+      map.addSource('rs-roi', { type: 'geojson', data });
+      map.addLayer({ id: 'rs-roi-case', type: 'line', source: 'rs-roi', paint: { 'line-color': '#fff', 'line-width': 5 } });
+      map.addLayer({ id: 'rs-roi-line', type: 'line', source: 'rs-roi', paint: { 'line-color': '#7c3aed', 'line-width': 2.5 } });
+      map.addLayer({ id: 'rs-roi-pt', type: 'circle', source: 'rs-roi', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': '#7c3aed', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    }
+    ['rs-roi-case', 'rs-roi-line', 'rs-roi-pt'].forEach((l) => map.moveLayer(l));
+  }
+  const removeRoi = () => { ['rs-roi-case', 'rs-roi-line', 'rs-roi-pt'].forEach((l) => map.getLayer(l) && map.removeLayer(l)); if (map.getSource('rs-roi')) map.removeSource('rs-roi'); };
 
   // --- ציור על המפה -------------------------------------------------------------------------
   // התצלום מוגש למפה כאריחים (ולא כמקור תמונה בודד, שנחתך בתצוגת תלת-ממד)
@@ -193,7 +302,7 @@ export function initRemote(ctx) {
 
   // --- החלונית --------------------------------------------------------------------------------
   function close() {
-    run++; state = null; panel.hidden = true; marker?.remove(); marker = null; window.__drawing = false;
+    run++; state = null; panel.hidden = true; drawing = null; pts = []; roi = { type: 'park' }; window.__drawing = false; map.getCanvas().style.cursor = ''; map.doubleClickZoom.enable(); removeRoi();
     if (map.getLayer('rs')) map.removeLayer('rs');
     if (map.getSource('rs')) map.removeSource('rs');
   }
@@ -214,14 +323,17 @@ export function initRemote(ctx) {
 
   function open() {
     panel.innerHTML = `<div class="acct-head"><b>חישה מרחוק</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <label class="an-l">מה להציג?<select data-idx>${Object.entries(INDICES).map(([k, v]) => `<option value="${k}"${k === 'ndvi' ? ' selected' : ''}>${t(v.name)}</option>`).join('')}</select></label>
+      <label class="an-l">מה להציג?<select data-idx>${[...new Set(Object.values(INDICES).map((v) => v.group))].map((grp) => `<optgroup label="${t(grp)}">${Object.entries(INDICES).filter(([, v]) => v.group === grp).map(([k, v]) => `<option value="${k}">${t(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <div class="acct-msg" data-about></div>
-      <div class="an-l">תאריך התצלום<div class="rs-date"><select data-month="a" aria-label="חודש">${monthOptions()}</select><select data-day="a" aria-label="תאריך"></select></div></div>
-      <label class="rs-check"><input type="checkbox" data-compare> השוואה לתאריך קודם</label>
+      <div class="an-l" data-a-row>תאריך התצלום<div class="rs-date"><select data-month="a" aria-label="חודש">${monthOptions()}</select><select data-day="a" aria-label="תאריך"></select></div></div>
+      <label class="rs-check" data-compare-row><input type="checkbox" data-compare> השוואה לתאריך קודם</label>
       <div class="an-l" data-b-row hidden>תאריך להשוואה<div class="rs-date"><select data-month="b" aria-label="חודש להשוואה">${monthOptions()}</select><select data-day="b" aria-label="תאריך להשוואה"></select></div></div>
       <div class="acct-msg" data-msg></div>
       <div data-legend></div>
+      <div class="an-l">איפה לנתח?<div class="rs-roi"><button type="button" data-roi="park" class="is-on">כל הפארק</button><button type="button" data-roi="poly">שטח</button><button type="button" data-roi="line">קו</button><button type="button" data-roi="point">נקודה</button></div></div>
+      <div class="acct-row" data-finish-row hidden><button type="button" class="acct-more" data-finish>סיום השרטוט</button></div>
       <div data-stats></div>
+      <div data-profile></div>
       <label class="an-l">שקיפות<input data-op type="range" min="20" max="100" value="85"></label>
       <button type="button" class="acct-more" data-trend>מגמה בשנה האחרונה</button>
       <div data-chart></div>
@@ -256,126 +368,201 @@ export function initRemote(ctx) {
 
     async function render() {
       const id = ++run;
-      const key = q('[data-idx]').value, idx = INDICES[key], compare = q('[data-compare]').checked && !!idx.range;
-      const scene = day('a'), other = compare ? day('b') : null;
-      q('[data-compare]').disabled = !idx.range;
+      const key = q('[data-idx]').value, idx = INDICES[key], numeric = !!idx.range, dated = !idx.topo;
+      const compare = q('[data-compare]').checked && numeric && dated;
+      const scene = dated ? day('a') : null, other = compare ? day('b') : null;
+      q('[data-a-row]').hidden = !dated;
+      q('[data-compare-row]').hidden = !(numeric && dated);
       q('[data-b-row]').hidden = !compare;
       q('[data-about]').textContent = t(idx.about || '');
-      q('[data-trend]').hidden = !idx.range;
-      if (!scene || (compare && !other)) return;
-      msg.textContent = t('טוען תצלום מהלוויין…');
+      q('[data-trend]').hidden = !(numeric && dated);
+      if (dated && (!scene || (compare && !other))) return;
+      msg.textContent = t(dated ? 'טוען תצלום מהלוויין…' : 'טוען מודל גבהים…');
       try {
-        let canvas, grid = null, cloud = null, stats = '';
+        let canvas, grid = null, cloud = null, classes = null, before = null;
         if (key === 'true') {
           const rgb = await band(scene, 'TCI');
           const lut = Uint8Array.from({ length: 256 }, (_, v) => Math.round(255 * (v / 255) ** 0.75)); // הבהרה קלה
           canvas = paint((i) => (rgb[i * 3] || rgb[i * 3 + 1] ? [lut[rgb[i * 3]], lut[rgb[i * 3 + 1]], lut[rgb[i * 3 + 2]]] : null));
-        } else if (key === 'cir') {
+        } else if (idx.gain) {
           const bands = (await Promise.all(idx.bands.map((n) => band(scene, n)))).map((r) => r[0]);
-          canvas = paint((i) => bands.map((b) => Math.max(0, Math.min(255, ((b[i] + scene.offset) / (b === bands[0] ? 5000 : 2500)) * 255))));
+          canvas = paint((i) => (bands[0][i] ? bands.map((b, k) => Math.max(0, Math.min(255, ((b[i] + scene.offset) / idx.gain[k]) * 255))) : null));
+        } else if (idx.classes) {
+          classes = (await band(scene, 'SCL'))[0];
+          const colors = new Map(idx.classes.map(([v, , c]) => [v, c]));
+          canvas = paint((i) => colors.get(classes[i]));
         } else {
-          [grid, cloud] = await Promise.all([indexGrid(scene, key), cloudy(scene)]);
-          grid = grid.map((v, i) => (cloud[i] ? NaN : v)); // עננים ומים לא נצבעים
-          const now = await parkStats(grid, cloud);
-          const row = (label, v) => `<div class="rs-stat"><span>${label}</span><b dir="ltr">${Number.isNaN(v) ? '—' : v.toFixed(2)}</b></div>`;
+          if (idx.topo) grid = await topoGrid(key);
+          else {
+            [grid, cloud] = await Promise.all([indexGrid(scene, key), cloudy(scene)]);
+            grid = grid.map((v, i) => (cloud[i] === 1 || (cloud[i] === 2 && !idx.water) ? NaN : v)); // עננים (ומים) לא נצבעים
+          }
           if (compare) {
-            const [before, beforeCloud] = await Promise.all([indexGrid(other, key), cloudy(other)]);
-            const then = await parkStats(before, beforeCloud);
+            const [old, oldCloud] = await Promise.all([indexGrid(other, key), cloudy(other)]);
+            before = { grid: old, cloud: oldCloud };
             // ההפרש תמיד "מאוחר פחות מוקדם"
             const sign = scene.date >= other.date ? 1 : -1;
-            const diff = grid.map((v, i) => (cloud[i] || beforeCloud[i] ? NaN : (v - before[i]) * sign));
-            grid = diff;
-            const ramp_ = DIFF;
-            canvas = paint((i) => (Number.isNaN(diff[i]) ? null : ramp_(diff[i])));
-            stats = row(`${t('ממוצע בפארק')} ${fmtDate(scene.date)}`, now.mean) + row(`${t('ממוצע בפארק')} ${fmtDate(other.date)}`, then.mean);
+            const diff = grid.map((v, i) => (cloud[i] || oldCloud[i] ? NaN : (v - old[i]) * sign));
+            canvas = paint((i) => (Number.isNaN(diff[i]) ? null : DIFF(diff[i])));
+            before.diff = diff;
           } else {
             const color = ramp(idx.stops);
             canvas = paint((i) => (Number.isNaN(grid[i]) ? null : color(grid[i])));
-            stats = row(t('ממוצע בתוך גבול הפארק'), now.mean);
           }
-          if (now.clouds > 0.05) stats += `<div class="acct-msg">${t('שימו לב: עננים מעל חלק מהפארק')} (${Math.round(now.clouds * 100)}%)</div>`;
         }
         if (id !== run) return;
-        state = { key, grid, compare };
+        state = { key, idx, grid, cloud, classes, before, scene, other };
         show(canvas);
         msg.textContent = '';
-        q('[data-stats]').innerHTML = stats;
         legend(idx, compare);
+        await analyze();
       } catch (e) {
         console.warn(e);
         if (id === run) msg.textContent = t('לא ניתן לטעון את התצלום. בדקו את החיבור ונסו שוב.');
       }
     }
 
+    // סטטיסטיקה, התפלגות ופרופיל לאזור שנבחר
+    async function analyze() {
+      const box = q('[data-stats]'), prof = q('[data-profile]');
+      box.innerHTML = ''; prof.innerHTML = ''; q('[data-chart]').innerHTML = '';
+      if (!state || (roi.type !== 'park' && !roi.coords)) return;
+      const { idx, grid, cloud, classes, before, scene, other } = state;
+      if (!grid && !classes) { box.innerHTML = `<div class="acct-msg">${t('בתצלום אין ערכים מספריים. בחרו מדד כדי לנתח.')}</div>`; return; }
+      const { px, dist, length } = await roiPixels();
+      if (!px.length) { box.innerHTML = `<div class="acct-msg">${t('האזור מחוץ לתחום התצלום.')}</div>`; return; }
+      const d = idx.digits ?? 2;
+      const fmt = (v) => (Number.isNaN(v) ? '—' : v.toFixed(d));
+      const size = roi.type === 'line' ? `${Math.round(length).toLocaleString()} ${t('מטר')}` : roi.type === 'point' ? '' : `${Math.round(px.length / 10).toLocaleString()} ${t('דונם')}`;
+      const head = `<div class="rs-title">${roiName()}${size ? ` · ${size}` : ''}</div>`;
+      const bars = (rows) => `<div class="an-groups">${rows.filter((r) => r.n).map((r) => `<div class="an-g"><span><em style="background:rgb(${r.color.map(Math.round).join(',')})"></em>${r.label}</span><b>${roi.type === 'line' ? `${Math.round((r.n / px.length) * 100)}%` : `${(r.n / 10).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${t('דונם')} · ${Math.round((r.n / px.length) * 100)}%`}</b></div>`).join('')}</div>`;
+      if (classes) {
+        const rows = new Map();
+        for (const i of px) { const c = idx.classes.find((x) => x[0] === classes[i]); if (!c) continue; const r = rows.get(c[1]) || { label: t(c[1]), color: c[2], n: 0 }; r.n++; rows.set(c[1], r); }
+        box.innerHTML = head + (roi.type === 'point' ? `<div class="rs-stat"><span>${[...rows.values()][0]?.label || '—'}</span></div>` : bars([...rows.values()].sort((a, b) => b.n - a.n)));
+        return;
+      }
+      const shown = before ? before.diff : grid;
+      const now = roiStats(grid, cloud, px);
+      const row = (label, v) => `<div class="rs-stat"><span>${label}</span><b dir="ltr">${v}</b></div>`;
+      let html = head;
+      if (before) {
+        const then = roiStats(before.grid, before.cloud, px);
+        html += row(fmtDate(scene.date), fmt(now.mean)) + row(fmtDate(other.date), fmt(then.mean));
+      } else if (roi.type === 'point') html += row(t('הערך בנקודה'), fmt(now.mean));
+      else html += row(t('ממוצע'), fmt(now.mean)) + `<div class="rs-mini"><span>${t('מינימום')} <b dir="ltr">${fmt(now.min)}</b></span><span>${t('מקסימום')} <b dir="ltr">${fmt(now.max)}</b></span><span>${t('סטיית תקן')} <b dir="ltr">${fmt(now.std)}</b></span></div>`;
+      if (roi.type !== 'point') { // התפלגות לחמש דרגות
+        const [lo, hi] = before ? [-0.25, 0.25] : idx.range, color = before ? DIFF : ramp(idx.stops);
+        const step = (hi - lo) / 5;
+        const rows = Array.from({ length: 5 }, (_, k) => ({ label: `<span dir="ltr">${k === 0 ? `< ${(lo + step).toFixed(d)}` : k === 4 ? `> ${(hi - step).toFixed(d)}` : `${(lo + k * step).toFixed(d)} … ${(lo + (k + 1) * step).toFixed(d)}`}</span>`, color: color(lo + (k + 0.5) * step), n: 0 }));
+        for (const i of px) { const v = shown[i]; if (!Number.isNaN(v)) rows[Math.max(0, Math.min(4, Math.floor((v - lo) / step)))].n++; }
+        html += bars(rows);
+      }
+      if (now.clouds > 0.05) html += `<div class="acct-msg">${t('שימו לב: עננים מעל חלק מהאזור')} (${Math.round(now.clouds * 100)}%)</div>`;
+      box.innerHTML = html;
+      if (roi.type === 'line') {
+        const data = px.map((i, k) => ({ x: dist[k], v: shown[i] })).filter((p) => !Number.isNaN(p.v));
+        if (data.length > 1) {
+          lineChart(prof, data, before ? DIFF : ramp(idx.stops), { title: `${t('חתך לאורך הקו')} · ${t(idx.name)}`, d, label: (x) => `${Math.round(x)} ${t('מ׳')}`, ticks: 4 });
+          prof.insertAdjacentHTML('beforeend', `<button type="button" class="acct-more" data-csv>${t('הורדת החתך (CSV)')}</button>`);
+          prof.querySelector('[data-csv]').addEventListener('click', () => save('profile.csv', [['distance_m', 'value'], ...data.map((p) => [Math.round(p.x), p.v.toFixed(3)])]));
+        }
+      }
+    }
+
+    function lineChart(box, data, color, { title, d, label, ticks }) {
+      const w = 360, h = 150, pad = { l: 32, r: 10, t: 8, b: 20 };
+      const vals = data.map((p) => p.v);
+      const step = d ? 0.1 : 10;
+      const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.max(lo + step, Math.ceil(Math.max(...vals) / step) * step);
+      const x0 = data[0].x, x1 = data[data.length - 1].x;
+      const x = (v) => pad.l + ((v - x0) / (x1 - x0 || 1)) * (w - pad.l - pad.r);
+      const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (h - pad.t - pad.b);
+      box.innerHTML = `<div class="rs-title">${title}</div><svg viewBox="0 0 ${w} ${h}" dir="ltr" role="img">
+        ${[lo, (lo + hi) / 2, hi].map((v) => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ecef"/><text x="${pad.l - 4}" y="${y(v) + 3}" text-anchor="end">${v.toFixed(d)}</text>`).join('')}
+        <polyline fill="none" stroke="#0f5a6e" stroke-width="1.8" points="${data.map((p) => `${x(p.x).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}"/>
+        ${data.length > 40 ? '' : data.map((p) => `<circle cx="${x(p.x)}" cy="${y(p.v)}" r="4" fill="rgb(${color(p.v).map(Math.round).join(',')})" stroke="#0f5a6e"><title>${label(p.x)}: ${p.v.toFixed(d)}</title></circle>`).join('')}
+        ${Array.from({ length: ticks }, (_, i) => x0 + ((x1 - x0) * i) / (ticks - 1)).map((v, i) => `<text x="${x(v)}" y="${h - 5}" text-anchor="${i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle'}">${label(v)}</text>`).join('')}
+        </svg>`;
+    }
+
     function legend(idx, compare) {
       const box = q('[data-legend]');
+      if (idx.classes) {
+        const seen = new Map(idx.classes.map(([, name, c]) => [name, c]));
+        box.innerHTML = `<div class="rs-mini">${[...seen].slice(0, 4).map(([name, c]) => `<span><em style="background:rgb(${c.join(',')})"></em>${t(name)}</span>`).join('')}</div>`;
+        return;
+      }
       if (!idx.range) { box.innerHTML = ''; return; }
       const [lo, hi] = compare ? [-0.3, 0.3] : idx.range;
       const color = compare ? DIFF : ramp(idx.stops);
       const stops = Array.from({ length: 9 }, (_, i) => `rgb(${color(lo + ((hi - lo) * i) / 8).map(Math.round).join(',')})`);
       box.innerHTML = `<div class="rs-ramp" dir="ltr" style="background:linear-gradient(to right,${stops.join(',')})"></div>
         <div class="rs-ends" dir="ltr"><span>${lo} ${t(compare ? 'ירידה' : idx.low)}</span><span>${t(compare ? 'עלייה' : idx.high)} ${hi}</span></div>
-        <div class="acct-msg">${t('לחצו על המפה לקבלת הערך בנקודה.')}</div>`;
+`;
     }
 
-    // --- מגמה: תצלום בהיר אחד לכל חודש בשנה האחרונה ---
-    let point = null;
+    // --- מגמה: תצלום בהיר אחד לכל חודש בשנה האחרונה, לאזור שנבחר ---
     async function trend() {
-      const key = q('[data-idx]').value; if (!INDICES[key].range) return;
-      const box = q('[data-chart]'), at = point;
+      const key = q('[data-idx]').value, idx = INDICES[key]; if (!idx.range || idx.topo) return;
+      const box = q('[data-chart]');
+      if (roi.type !== 'park' && !roi.coords) { box.innerHTML = `<div class="acct-msg">${t('שרטטו קודם את האזור על המפה.')}</div>`; return; }
       box.innerHTML = `<div class="acct-msg">${t('אוסף תצלומים מהשנה האחרונה…')}</div>`;
-      const now = new Date();
-      const series = [];
+      const now = new Date(), series = [], area = roi;
       try {
+        const { px } = await roiPixels();
         const list = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
         for (let i = 0; i < list.length; i += 3) { // שלושה חודשים במקביל
-          series.push(...(await Promise.all(list.slice(i, i + 3).map(async (d) => {
+          series.push(...(await Promise.all(list.slice(i, i + 3).map(async (date) => {
             try {
-              const clear = (await scenesOf(d.getFullYear(), d.getMonth() + 1)).filter((s) => s.cloud < 40).sort((a, b) => a.cloud - b.cloud)[0];
+              const clear = (await scenesOf(date.getFullYear(), date.getMonth() + 1)).filter((s) => s.cloud < 40).sort((a, b) => a.cloud - b.cloud)[0];
               if (!clear) return null;
               const [grid, cloud] = await Promise.all([indexGrid(clear, key), cloudy(clear)]);
-              const v = at != null ? (cloud[at] ? NaN : grid[at]) : (await parkStats(grid, cloud)).mean;
-              return Number.isNaN(v) ? null : { date: clear.date, v };
+              const st = roiStats(grid.map((v, j) => (cloud[j] === 2 && !idx.water ? NaN : v)), cloud, px);
+              return Number.isNaN(st.mean) || st.clouds > 0.3 ? null : { x: Date.parse(clear.date), v: st.mean };
             } catch { return null; }
           }))));
-          if (!box.isConnected || panel.hidden) return;
+          if (!box.isConnected || panel.hidden || area !== roi) return;
           box.innerHTML = `<div class="acct-msg">${t('אוסף תצלומים מהשנה האחרונה…')} ${Math.min(i + 3, 12)}/12</div>`;
         }
-        chart(box, series.filter(Boolean), INDICES[key], at != null);
+        const data = series.filter(Boolean);
+        if (data.length < 2) { box.innerHTML = `<div class="acct-msg">${t('אין מספיק תצלומים בהירים לגרף.')}</div>`; return; }
+        const month = (ms) => { const dt = new Date(ms); return `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getFullYear()).slice(2)}`; };
+        lineChart(box, data, ramp(idx.stops), { title: `${t(idx.name)} · ${roiName()}`, d: 2, label: month, ticks: 4 });
+        box.insertAdjacentHTML('beforeend', `<button type="button" class="acct-more" data-csv>${t('הורדת המגמה (CSV)')}</button>`);
+        box.querySelector('[data-csv]').addEventListener('click', () => save(`${key}-trend.csv`, [['date', 'mean'], ...data.map((p) => [new Date(p.x).toISOString().slice(0, 10), p.v.toFixed(3)])]));
       } catch (e) { console.warn(e); box.innerHTML = `<div class="acct-msg">${t('לא ניתן לטעון את התצלום. בדקו את החיבור ונסו שוב.')}</div>`; }
     }
-    function chart(box, data, idx, atPoint) {
-      if (data.length < 2) { box.innerHTML = `<div class="acct-msg">${t('אין מספיק תצלומים בהירים לגרף.')}</div>`; return; }
-      const w = 360, h = 150, pad = { l: 30, r: 8, t: 8, b: 20 };
-      const vals = data.map((d) => d.v);
-      const lo = Math.floor(Math.min(...vals) * 10) / 10, hi = Math.max(lo + 0.1, Math.ceil(Math.max(...vals) * 10) / 10);
-      const t0 = Date.parse(data[0].date), t1 = Date.parse(data[data.length - 1].date);
-      const x = (d) => pad.l + ((Date.parse(d) - t0) / (t1 - t0 || 1)) * (w - pad.l - pad.r);
-      const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (h - pad.t - pad.b);
-      const color = ramp(idx.stops);
-      box.innerHTML = `<div class="rs-title">${t(idx.name)} · ${t(atPoint ? 'בנקודה שנבחרה' : 'ממוצע בתוך גבול הפארק')}</div>
-        <svg viewBox="0 0 ${w} ${h}" dir="ltr" role="img">
-        ${[lo, (lo + hi) / 2, hi].map((v) => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ecef"/><text x="${pad.l - 4}" y="${y(v) + 3}" text-anchor="end">${v.toFixed(2)}</text>`).join('')}
-        <polyline fill="none" stroke="#0f5a6e" stroke-width="2" points="${data.map((d) => `${x(d.date).toFixed(1)},${y(d.v).toFixed(1)}`).join(' ')}"/>
-        ${data.map((d) => `<circle cx="${x(d.date)}" cy="${y(d.v)}" r="4" fill="rgb(${color(d.v).map(Math.round).join(',')})" stroke="#0f5a6e"><title>${fmtDate(d.date)}: ${d.v.toFixed(2)}</title></circle>`).join('')}
-        ${data.filter((_, i) => i % 3 === 0).map((d) => `<text x="${x(d.date)}" y="${h - 5}" text-anchor="middle">${d.date.slice(5, 7)}/${d.date.slice(2, 4)}</text>`).join('')}
-        </svg>`;
-    }
 
-    // לחיצה על המפה: ערך המדד בפיקסל
+    // --- בחירת אזור העניין ---
     state = null;
-    window.__drawing = true; // שלא ייפתחו חלונות מידע של שכבות בזמן בדיקת ערכים
+    window.__drawing = true; // שלא ייפתחו חלונות מידע של שכבות בזמן שרטוט ובדיקת ערכים
+    const finishRow = q('[data-finish-row]');
+    function finish() {
+      if (!drawing || pts.length < (drawing === 'poly' ? 3 : drawing === 'line' ? 2 : 1)) return;
+      roi = { type: drawing, coords: pts };
+      drawRoi(pts, drawing);
+      drawing = null; pts = []; finishRow.hidden = true; msg.textContent = ''; map.getCanvas().style.cursor = '';
+      setTimeout(() => map.doubleClickZoom.enable(), 300);
+      analyze().catch(fail);
+    }
     panel.onPick = (lngLat) => {
-      if (!state?.grid) return;
-      const [e, n] = toGrid('utm', lngLat.lng, lngLat.lat);
-      const col = Math.floor((e - WIN[0]) / 10), rowN = Math.floor((WIN[3] - n) / 10);
-      if (col < 0 || col >= W || rowN < 0 || rowN >= H) return;
-      point = rowN * W + col;
-      const v = state.grid[point];
-      marker?.remove(); marker = new maplibregl.Marker({ color: '#7c3aed', scale: 0.8 }).setLngLat(lngLat).addTo(map);
-      msg.textContent = `${t(state.compare ? 'השינוי בנקודה' : 'הערך בנקודה')}: ${Number.isNaN(v) ? t('אין נתון (ענן או מים)') : v.toFixed(2)}`;
-      q('[data-trend]').textContent = t('מגמה בנקודה שנבחרה');
+      if (!drawing) return;
+      const p = [lngLat.lng, lngLat.lat], last = pts[pts.length - 1];
+      if (last) { const a = map.project(last), b = map.project(p); if (Math.hypot(a.x - b.x, a.y - b.y) < 6) return; } // לחיצה כפולה
+      pts.push(p); drawRoi(pts, drawing);
+      if (drawing === 'point') finish();
     };
+    panel.onDouble = finish;
+    q('[data-finish]').addEventListener('click', finish);
+    panel.querySelectorAll('[data-roi]').forEach((b) => b.addEventListener('click', () => {
+      const type = b.dataset.roi;
+      panel.querySelectorAll('[data-roi]').forEach((x) => x.classList.toggle('is-on', x === b));
+      removeRoi(); pts = []; q('[data-stats]').innerHTML = ''; q('[data-profile]').innerHTML = ''; q('[data-chart]').innerHTML = '';
+      if (type === 'park') { drawing = null; roi = { type }; finishRow.hidden = true; msg.textContent = ''; map.getCanvas().style.cursor = ''; map.doubleClickZoom.enable(); analyze().catch(fail); return; }
+      drawing = type; roi = { type }; finishRow.hidden = type === 'point'; map.getCanvas().style.cursor = 'crosshair'; map.doubleClickZoom.disable();
+      msg.textContent = t({ poly: 'לחצו במפה על פינות השטח, ולחיצה כפולה לסיום.', line: 'לחצו במפה לאורך הקו, ולחיצה כפולה לסיום.', point: 'לחצו על נקודה במפה.' }[type]);
+    }));
 
     q('[data-idx]').addEventListener('change', () => { q('[data-chart]').innerHTML = ''; state = null; render(); });
     q('[data-month="a"]').addEventListener('change', () => fillDays('a').then(render).catch(fail));
@@ -398,4 +585,5 @@ export function initRemote(ctx) {
   }
 
   map.on('click', (e) => { if (!panel.hidden) panel.onPick?.(e.lngLat); });
+  map.on('dblclick', (e) => { if (!panel.hidden) { e.preventDefault(); panel.onDouble?.(); } });
 }

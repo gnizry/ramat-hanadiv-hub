@@ -317,3 +317,10 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rs-panel svg { width: 100%; height: auto; }
 .rs-panel svg text { font-size: 9px; fill: #51686f; }
 .rs-src { font-size: 10px; color: #6b7f86; }
+.rs-roi { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 4px; }
+.rs-roi button { font: inherit; font-weight: 600; padding: 6px 4px; border: 1px solid #cfdde2; border-radius: 9px; background: #fff; cursor: pointer; }
+.rs-roi button.is-on { background: #0f5a6e; border-color: #0f5a6e; color: #fff; }
+.rs-mini { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.rs-panel em { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; }
+.rs-panel .an-g i { display: none; }
+.rs-panel [hidden] { display: none !important; }
