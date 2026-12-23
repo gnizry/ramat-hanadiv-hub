@@ -1437,4 +1437,7 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 דקל ננסי|Dwarf fan palm|نخيل قزم
 מתקנים למבקרים|Visitor facilities|مرافق للزوار
 שום הגלגל|Allium schubertii|ثوم شوبرت
+עשבוניים – חלקות ניטור|Herbaceous – monitoring plots|عشبيات – قطع الرصد
+עשבוניים – חתכי ניטור|Herbaceous – monitoring transects|عشبيات – مقاطع الرصد
+עשבוניים – ריבועי דגימה|Herbaceous – sampling quadrats|عشبيات – مربعات العينات
 `;
