@@ -5,6 +5,8 @@ export const FORMATS = [
   { id: 'geojson', label: 'GeoJSON' },
   { id: 'shapefile', label: 'Shapefile' },
   { id: 'kml', label: 'KML' },
+  { id: 'excel', label: 'Excel' },
+  { id: 'filegdb', label: 'File Geodatabase' },
 ];
 
 export function downloadUrl(layer, format) {
@@ -27,4 +29,16 @@ export function resolveLayerId(layer, portalUrl) {
     })());
   }
   return cache.get(layer.itemId);
+}
+
+// כתובות ה-REST למפתחים. לשכבת ישויות: כתובת השכבה ודוגמת שאילתה ב-GeoJSON; לשירות מפה/אריחים: כתובת השירות בלבד
+export async function serviceLinks(layer, portalUrl) {
+  const item = await (await fetch(`${portalUrl}/sharing/rest/content/items/${layer.itemId}?f=json`)).json();
+  if (!item.url) return [];
+  let url = item.url.replace(/\/+$/, '');
+  if (!/FeatureServer/i.test(url)) return [['כתובת השירות', url]];
+  const tail = url.match(/\/(\d+)$/);
+  if (tail) url = url.slice(0, -tail[0].length);
+  const id = layer.layerId ?? (tail ? +tail[1] : await resolveLayerId(layer, portalUrl));
+  return [['שכבה ב-REST', `${url}/${id}`], ['שאילתת GeoJSON', `${url}/${id}/query?where=1%3D1&outFields=*&f=geojson`]];
 }

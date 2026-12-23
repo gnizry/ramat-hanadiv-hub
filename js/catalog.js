@@ -1,7 +1,7 @@
 // דף קטלוג והורדה. נבנה מאותו config/layers.json של המפה (שכבה עם download:false לא מופיעה).
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
-import { downloadUrl, resolveLayerId, FORMATS } from './download.js';
+import { downloadUrl, resolveLayerId, serviceLinks, FORMATS } from './download.js';
 import { openPreview } from './preview.js';
 
 const { site, categories } = await loadConfig();
@@ -48,6 +48,13 @@ function row(layer, cat) {
     a.textContent = f.label;
     btns.appendChild(a);
   });
+  const dev = document.createElement('button');
+  dev.type = 'button';
+  dev.className = 'btn-dl btn-dl--ghost';
+  dev.textContent = 'קישור למפתחים';
+  dev.setAttribute('aria-expanded', 'false');
+  dev.addEventListener('click', () => toggleDev(li, dev, layer));
+  btns.appendChild(dev);
   const info = document.createElement('a');
   info.className = 'btn-dl btn-dl--ghost';
   info.href = `${site.portalUrl}/home/item.html?id=${layer.sourceItemId || layer.itemId}`;
@@ -56,6 +63,30 @@ function row(layer, cat) {
   info.textContent = 'פרטים';
   btns.appendChild(info);
   return li;
+}
+
+// חלונית מתחת לשורה עם כתובות השירות וכפתור העתקה (נבנית בפתיחה הראשונה)
+async function toggleDev(li, btn, layer) {
+  let box = li.querySelector('.dev');
+  const open = !box || box.hidden;
+  btn.setAttribute('aria-expanded', String(open));
+  if (box) { box.hidden = !open; return; }
+  box = document.createElement('div'); box.className = 'dev'; box.textContent = 'טוען…';
+  li.appendChild(box);
+  const links = await serviceLinks(layer, site.portalUrl).catch(() => []);
+  box.textContent = links.length ? '' : 'לא נמצאה כתובת שירות לשכבה זו.';
+  links.forEach(([label, url]) => {
+    const r = document.createElement('div'); r.className = 'dev__row';
+    r.innerHTML = '<span></span><a target="_blank" rel="noopener" dir="ltr"></a><button type="button" class="btn-dl btn-dl--ghost">העתקה</button>';
+    r.children[0].textContent = label;
+    r.children[1].textContent = url; r.children[1].href = /\?/.test(url) ? url : `${url}?f=html`;
+    r.children[2].addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(url); e.target.textContent = 'הועתק ✓'; }
+      catch { getSelection().selectAllChildren(r.children[1]); e.target.textContent = 'סומן להעתקה'; }
+      setTimeout(() => { e.target.textContent = 'העתקה'; }, 2000);
+    });
+    box.appendChild(r);
+  });
 }
 
 function render() {
