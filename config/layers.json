@@ -95,7 +95,7 @@
       "layers": [
         {
           "title": "מרכז הצמחים – כל הצמחים בגן",
-          "itemId": "9562973d62234416b77d45a25a46a821",
+          "itemId": "9562973d62234416b77d45a25a46a821", "model3d": "auto",
           "icon": "flower"
         },
         {
@@ -166,7 +166,7 @@
         },
         {
           "title": "אוסף הזיתים – עצי אם",
-          "itemId": "3759be57a4be4e06a957cbff6d3a7791",
+          "itemId": "3759be57a4be4e06a957cbff6d3a7791", "model3d": "olive",
           "layerId": 1,
           "icon": "tree"
         },
@@ -353,7 +353,7 @@
         },
         {
           "title": "ניטור אלונים – עצים",
-          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e",
+          "itemId": "01a1da1c0b7942a5bd6eb15bc47c138e", "model3d": "oak",
           "icon": "tree"
         },
         {

@@ -9,7 +9,8 @@ import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
 import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
 import { pinSymbol } from './icons.js';
-import { buildOptions, reapplyOptions } from './mapgl-options.js';
+import { buildOptions, reapplyOptions, colorFor } from './mapgl-options.js';
+import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure } from './mapgl-measure.js';
 import { initAccount } from './mapgl-account.js';
@@ -451,11 +452,13 @@ async function setLayerVisible(cfg, on) {
     try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
     mounted.add(key);
     await reapplyOptions(ctx, key);
+    syncTrees();
     if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
   } else {
     active.delete(key);
     if (mounted.has(key)) { const img = rank(key) < -50000; unmount(key); mounted.delete(key); if (img) applyDemContours(); }
   }
+  syncTrees();
   saveHash();
 }
 
@@ -492,16 +495,19 @@ map.on('click', (e) => {
   const rank = (h) => ({ Point: 0, MultiPoint: 0, LineString: 1, MultiLineString: 1 }[h.geometry.type] ?? 2) * 10000 - (order.get(layerOf(h.layer.id)) ?? 0);
   const layerOf = (lid) => [...mounted].find((k) => cache.get(k).ids?.includes(lid));
   const hit = hits.filter((h) => !h.properties?.cluster).sort((a, b) => rank(a) - rank(b))[0];
-  if (hits[0]?.properties?.cluster) { map.easeTo({ center: hits[0].geometry.coordinates, zoom: map.getZoom() + 2 }); return; }
-  if (!hit) return;
-  const key = live.find((k) => cache.get(k).ids.includes(hit.layer.id));
+  const tree = pickTree(e.point);
+  if (!tree && hits[0]?.properties?.cluster) { map.easeTo({ center: hits[0].geometry.coordinates, zoom: map.getZoom() + 2 }); return; }
+  // דגם תלת-ממדי שנלחץ קודם לקווים ולשטחים שמתחתיו
+  if (!hit && !tree) return;
+  const key = tree ? tree.key : live.find((k) => cache.get(k).ids.includes(hit.layer.id));
+  const props = tree ? tree.feature.properties : hit.properties;
   const cfg = allLayers.find((l) => layerKey(l) === key);
   const Lh = cache.get(key);
-  const popup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, Lh, hit.properties)).addTo(map);
+  const popup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, Lh, props)).addTo(map);
   addPopupResize(popup);
-  addAttachments(popup, Lh, hit.properties);
+  addAttachments(popup, Lh, props);
   const nfH = nameField(Lh.meta);
-  addRelated(ctx, popup, Lh, hit.properties, (nfH && hit.properties[nfH.name]) || cfg.title);
+  addRelated(ctx, popup, Lh, props, (nfH && props[nfH.name]) || cfg.title);
 });
 // ידיות בארבע הפינות לשינוי גודל הפופאפ. הגודל חל על תיבת התוכן עצמה (כך שסרגל הגלילה בתוכה); הפופאפ מעוגן במרכז-תחתית ולכן
 // הרוחב גדל לשני הצדדים והגובה כלפי מעלה. הגודל נשמר לפעם הבאה
@@ -639,6 +645,7 @@ function setMode(m) {
   $('#mode-3d').classList.toggle('is-on', m === '3d'); $('#mode-3d').setAttribute('aria-pressed', m === '3d');
   $('#exag').hidden = m !== '3d';
   applyTerrain();
+  syncTrees();
   map.easeTo({ pitch: m === '3d' ? 45 : 0, bearing: 0, duration: 700 });
   saveHash();
 }
@@ -657,6 +664,7 @@ async function remountAll() {
   keys.forEach((k) => { cache.get(k).ids = null; });
   for (const k of keys) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); await reapplyOptions(ctx, k); }
   applyTerrain();
+  syncTrees();
 }
 async function setBasemap(id) {
   basemapId = id;
@@ -712,7 +720,12 @@ ctx.remount = async (key) => {
   unmount(key); mounted.delete(key);
   await mount(cfg); mounted.add(key);
   await reapplyOptions(ctx, key);
+  syncTrees();
 };
+ctx.syncTrees = syncTrees;
+ctx.colorFor = (key, props) => colorFor(cache.get(key), props);
+initTrees(ctx);
+window.__rh.debugTree = debugTree;
 window.__rh.ctx = ctx;
 
 // --- סרגל צד ------------------------------------------------------------------------------
@@ -854,6 +867,7 @@ ctx.reorderUserLayers = async (catId, keys) => {
   const mk = keys.filter((k) => mounted.has(k));
   mk.forEach((k) => { unmount(k); mounted.delete(k); });
   for (const k of mk.sort((a, b) => rank(a) - rank(b))) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); await reapplyOptions(ctx, k); }
+  syncTrees();
 };
 ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
   allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });

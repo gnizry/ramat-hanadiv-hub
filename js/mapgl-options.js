@@ -3,6 +3,7 @@
 import { PALETTES, tint, shade, mix } from './style.js';
 import { GLYPH_NAMES } from './icons.js';
 import { showTable } from './mapgl-table.js';
+import { SHAPES_HE, symbolOf } from './mapgl-trees.js';
 
 const NEUTRAL = '#9aa7ab';
 const FONT = ['Noto Sans Regular'];
@@ -48,6 +49,14 @@ const colorExpr = (plan) => {
   return e;
 };
 
+// צבע של רשומה בודדת לפי הסימבולוגיה שנבחרה (לדגמים התלת-ממדיים)
+export function colorFor(L, props) {
+  const plan = colorPlan(L, L.opts || {}), v = props?.[plan.field];
+  if (plan.kind === 'cat') return plan.cols[plan.values.indexOf(String(v))] || NEUTRAL;
+  if (plan.kind === 'num') return plan.cols[plan.breaks.filter((b) => +v >= b).length];
+  return plan.cols[0];
+}
+
 // --- הפעלת ההגדרות על שכבות המפה ----------------------------------------------------------------
 async function applyStyle(ctx, key) {
   const L = ctx.cache.get(key), o = L.opts || {}, map = ctx.map;
@@ -90,6 +99,7 @@ async function applyStyle(ctx, key) {
     }
   }
   applyOpacity(ctx, key);
+  ctx.syncTrees?.();
 }
 
 function applyOpacity(ctx, key) {
@@ -157,7 +167,8 @@ export function buildOptions(ctx, cfg, root) {
       <div class="opts-row" data-r-num hidden><label>סוג</label><select data-numeric><option value="">קטגוריות</option><option value="1">טווחים מספריים</option></select></div>
       <div class="opts-row" data-r-pal hidden><label>פלטה</label><select data-pal>${Object.keys(PALETTES).map((p) => `<option>${p}</option>`).join('')}</select></div>
       <div class="opts-row" data-r-col><label>צבע</label><input type="color" data-col value="${o.color || L.base}"></div>
-      ${g === 'point' ? `<div class="opts-row" data-r-icon><label>אייקון</label><select data-icon>${glyphOpts}</select></div>` : ''}
+      ${g === 'point' ? `<div class="opts-row"><label>בתלת-ממד</label><select data-3d>${Object.entries(SHAPES_HE).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
+      <div class="opts-row" data-r-icon><label>אייקון</label><select data-icon>${glyphOpts}</select></div>` : ''}
       <div class="opts-row"><label>${g === 'line' ? 'עובי' : g === 'point' ? 'גודל' : 'שקיפות מילוי'}</label><input type="range" data-size ${g === 'line' ? 'min="1" max="10" step="0.5"' : g === 'point' ? 'min="0.6" max="2" step="0.1"' : 'min="0" max="1" step="0.05"'} value="${g === 'line' ? (o.width ?? cfg.lineWidth ?? 2.5) : g === 'point' ? (o.size ?? 1) : (o.fillAlpha ?? cfg.fillAlpha ?? 0.4)}"></div>
       <div class="opts-sec">תוויות ופופאפ</div>
       <div class="opts-row"><label>תווית</label><select data-lbl><option value="">ללא</option>${fopts}</select></div>
@@ -172,6 +183,11 @@ export function buildOptions(ctx, cfg, root) {
     if (o.numeric) q('[data-numeric]').value = '1';
     if (o.labelField) q('[data-lbl]').value = o.labelField;
     if (q('[data-icon]')) q('[data-icon]').value = o.icon || L.cfg?.icon || 'dot';
+    const d3 = q('[data-3d]');
+    if (d3) {
+      d3.value = symbolOf(cfg, L);
+      d3.addEventListener('change', () => { const L2 = need(); L2.opts.symbol3d = d3.value; ctx.syncTrees(); if (d3.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });
+    }
     const sync = () => {
       const f = q('[data-mode]').value === 'field';
       q('[data-r-field]').hidden = q('[data-r-pal]').hidden = !f;
@@ -197,7 +213,7 @@ export function buildOptions(ctx, cfg, root) {
       if (L2.cfg && !L2.cfg.icon) L2.cfg.icon = L2.opts.icon;
       ctx.remount?.(key);
     });
-    q('[data-op]').addEventListener('input', (e) => { const L2 = need(); L2.opts.opacity = +e.target.value; applyOpacity(ctx, key); });
+    q('[data-op]').addEventListener('input', (e) => { const L2 = need(); L2.opts.opacity = +e.target.value; applyOpacity(ctx, key); ctx.syncTrees(); });
     q('[data-lbl]').addEventListener('change', (e) => { const L2 = need(); L2.opts.labelField = e.target.value; applyLabels(ctx, key); });
     q('[data-lsize]').addEventListener('input', (e) => { const L2 = need(); L2.opts.labelSize = +e.target.value; applyLabels(ctx, key); });
     q('[data-popup]').addEventListener('change', (e) => { get().popup = e.target.checked; });
