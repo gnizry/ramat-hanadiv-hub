@@ -23,7 +23,12 @@ const PORTAL = 'https://www.arcgis.com/sharing/rest/content/items';
 const NEUTRAL = '#9aa7ab';
 const FONT = ['Noto Sans Regular'];
 const FONT_B = ['Noto Sans Bold'];
-const GLYPHS = 'https://basemaps.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer/resources/fonts/{fontstack}/{range}.pbf';
+// גופני התוויות של השכבות שלנו (FONT/FONT_B): מ-OpenFreeMap, כי בגופנים של Esri חסרות אותיות עבריות ושמות המקומות נעלמו ברקעים של גוגל ו-Esri
+const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+const ownGlyphs = (url, type) => {
+  const m = type === 'Glyphs' && decodeURIComponent(url).match(/\/(Noto Sans (?:Regular|Bold))\/(\d+-\d+)\.pbf/);
+  return m ? { url: GLYPHS.replace('{fontstack}', encodeURIComponent(m[1])).replace('{range}', m[2]) } : undefined;
+};
 const DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 15, encoding: 'terrarium', attribution: 'Terrain: Mapzen / AWS' };
 // זום של Esri (אריחי 256) = זום MapLibre (אריחי 512) + 1; הקישורים נשארים תואמים לדף המפה הרגיל
 const toGl = (z) => z - 1, toEsri = (z) => z + 1;
@@ -103,6 +108,7 @@ let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? 
 maplibregl.setRTLTextPlugin(new URL('vendor/maplibre-gl/mapbox-gl-rtl-text.js', location.href).href, false);
 const map = new maplibregl.Map({
   container: 'gl',
+  transformRequest: ownGlyphs,
   style: await basemapStyle(BASEMAPS.find((b) => b.id === basemapId)),
   center: state.center || site.map.center,
   zoom: toGl(state.zoom ?? site.map.zoom),
