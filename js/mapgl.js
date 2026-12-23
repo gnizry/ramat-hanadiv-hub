@@ -230,9 +230,14 @@ async function loadExternal(cfg) {
   }
   // אריחים וקטוריים מ-over.org.il (למשל מפת הסלולר של משרד התקשורת): צביעה לפי ערך מספרי וסינון קבוע
   if (type === 'over') {
-    const v = cfg.ext.vt;
+    const v = { ...cfg.ext.vt };
+    // צביעה לפי קוד ייעוד: טבלת הצבעים הרשמית של מבא״ת (config/mavat-colors.json)
+    if (v.palette) v.codes = await j(v.palette);
+    if (v.title) cfg.popupTitle = v.title;
     const fields = Object.entries(v.fields).map(([name, alias]) => ({ name, alias, type: 'esriFieldTypeString' }));
-    return { kind: 'vt', vt: v, tiles: `${url}/tiles/{z}/{x}/{y}.mvt`, meta: { geometryType: v.point ? 'esriGeometryPoint' : 'esriGeometryPolygon', fields }, legend: v.colors.map((color, i) => ({ color, label: v.labels[i] })), geojson: { type: 'FeatureCollection', features: [] } };
+    const geometryType = v.point || v.gt === 'point' ? 'esriGeometryPoint' : v.gt === 'line' ? 'esriGeometryPolyline' : 'esriGeometryPolygon';
+    const legend = v.legend ? v.legend.map(([color, label]) => ({ color, label })) : v.colors.map((color, i) => ({ color, label: v.labels[i] }));
+    return { kind: 'vt', vt: v, tiles: `${url}/tiles/{z}/{x}/{y}.mvt`, meta: { geometryType, fields }, legend, geojson: { type: 'FeatureCollection', features: [] } };
   }
   throw new Error('סוג מקור לא מוכר, רעננו את הדף');
 }
@@ -294,7 +299,7 @@ async function loadLayer(cfg) {
     const fe = m.fullExtent;
     const bounds = fe && [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)];
     // שירות אריחים (cache): כתובות /tile/z/y/x; שירות דינמי: export
-    return { kind: 'raster', priv: item.access && item.access !== 'public', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? m.tileInfo.lods.length - 1 : undefined };
+    return { kind: 'raster', priv: item.access && item.access !== 'public', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? Math.min(m.tileInfo.lods.at(-1).level, m.maxLOD ?? 99) : undefined };
   }
   let lid = cfg.layerId;
   const m = url.match(/\/(FeatureServer|MapServer)\/(\d+)$/);
@@ -306,6 +311,16 @@ async function loadLayer(cfg) {
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
   else if (cfg.user && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
+  const st = cfg.ext?.style;
+  if (st?.outline) meta.drawingInfo = { renderer: { type: 'simple', symbol: { type: 'esriSFS', color: null, outline: { color: null } } }, outline: st.outline };
+  if (st?.rendererFrom) {
+    // צבעים משכבת ייעודי הקרקע, במקרא רק היעודים שקיימים באזור
+    const src = await j(`${st.rendererFrom}?f=json`);
+    const q = new URLSearchParams({ where: '1=1', ...(cfg.clip ? envelope(cfg.clip) : {}), outFields: src.drawingInfo.renderer.field1, returnDistinctValues: true, returnGeometry: false, f: 'json' });
+    const used = new Set(((await j(`${url}/${lid}/query?${q}`)).features || []).map((f) => String(Object.values(f.attributes)[0])));
+    const r = normRenderer(src.drawingInfo.renderer);
+    meta.drawingInfo = { renderer: { ...r, uniqueValueInfos: r.uniqueValueInfos.filter((u) => used.has(String(u.value))) } };
+  }
   // שכבה שנוספה עם עשרות אלפי ישויות (למשל חלקות בכל הארץ): לא טוענים הכל, אלא רק את מה שבתצוגה (refreshBig)
   if (cfg.user) {
     const q = new URLSearchParams({ where: cfg.where || '1=1', ...(cfg.clip ? envelope(cfg.clip) : {}), returnCountOnly: true, f: 'json' });
@@ -338,6 +353,8 @@ function colorSpec(L, cfg, base, n) {
   }
   const r = L.meta.drawingInfo?.renderer;
   const dense = n > 1500;
+  const only = L.meta.drawingInfo?.outline; // קווים כחולים: קו מתאר בלי מילוי
+  if (only) return { color: only, fillAlpha: 0, outline: only, outlineWidth: 2 };
   if (cfg.user && r?.type === 'simple' && L.meta.geometryType === 'esriGeometryPolygon' && r.symbol?.type === 'esriSFS') {
     // פוליגון עם סימול פשוט: מילוי ושקיפות כמו בפריט (גם בלי מילוי), וקו מתאר בצבעו ובעוביו
     const fc = r.symbol.color, o = r.symbol.outline;
@@ -465,10 +482,20 @@ async function buildLayers(cfg) {
     const v = L.vt;
     L.cfg = cfg; L.popup = true;
     map.addSource(sid, { type: 'vector', tiles: [L.tiles], minzoom: cfg.ext.minzoom || 10, maxzoom: 14, attribution: v.credit });
-    const filter = ['all', ...Object.entries(v.filter || {}).map(([k, val]) => ['==', ['get', k], val]), ...(v.field && !v.values ? [['!=', ['to-string', ['get', v.field]], '']] : [])];
-    const colour = v.values ? ['match', ['get', v.field], ...v.values.flatMap((x, i) => [x, v.colors[i]]), v.colors.at(-1)] : ['step', ['to-number', ['get', v.field]], v.colors[0], ...v.breaks.flatMap((x, i) => [x, v.colors[i + 1]])];
-    if (v.point) add({ id: `${sid}-pt`, type: 'circle', 'source-layer': 'f', filter, paint: { 'circle-radius': 6, 'circle-color': colour, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
-    else add({ id: `${sid}-f`, type: 'fill', 'source-layer': 'f', filter, paint: { 'fill-color': colour, 'fill-opacity': 0.55, 'fill-outline-color': 'rgba(255,255,255,.5)' } });
+    const filter = ['all',
+      ...Object.entries(v.filter || {}).map(([k, val]) => (Array.isArray(val) ? ['in', ['get', k], ['literal', val]] : ['==', ['get', k], val])),
+      ...(v.field && !v.values ? [['!=', ['to-string', ['get', v.field]], '']] : [])];
+    const colour = v.codes ? ['match', ['to-string', ['get', v.codeField]], ...Object.entries(v.codes).flat(), v.color]
+      : v.values ? ['match', ['get', v.field], ...v.values.flatMap((x, i) => [x, v.colors[i]]), v.colors.at(-1)]
+        : v.breaks ? ['step', ['to-number', ['get', v.field]], v.colors[0], ...v.breaks.flatMap((x, i) => [x, v.colors[i + 1]])]
+          : v.color;
+    const base = { 'source-layer': 'f', filter };
+    if (v.point || v.gt === 'point') add({ id: `${sid}-pt`, type: 'circle', ...base, paint: { 'circle-radius': 6, 'circle-color': colour, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    else if (v.gt === 'line') add({ id: `${sid}-ln`, type: 'line', ...base, paint: { 'line-color': colour, 'line-width': 2.5 } });
+    else {
+      add({ id: `${sid}-f`, type: 'fill', ...base, paint: { 'fill-color': colour, 'fill-opacity': 0.55, 'fill-outline-color': 'rgba(255,255,255,.5)' } });
+      if (v.gt) add({ id: `${sid}-o`, type: 'line', ...base, paint: { 'line-color': v.color, 'line-width': 1 } });
+    }
     return;
   }
   const gt = L.meta.geometryType;
@@ -645,7 +672,7 @@ function popupHtml(cfg, L, props) {
   const fields = L.meta.fields || [];
   const nf = L.kind === 'vt' ? null : nameField(L.meta); // בשכבת אריחים אין שדה שם: כל השדות בפרטים
   // popupTitle בהגדרות השכבה: כותרת מתבנית עם {שם שדה}; שדה השם עובר לשורות הפרטים
-  const custom = cfg.popupTitle?.replace(/\{(\w+)\}/g, (_, name) => props[name] ?? '').trim();
+  const custom = cfg.popupTitle?.replace(/\{([^}]+)\}/g, (_, name) => props[name] ?? '').trim();
   const title = custom ? esc(custom) : nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
   const rows = [];
   fields.forEach((f) => {
@@ -1135,6 +1162,9 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     sidebar.setChecked(key, true); sidebar.openCategory(catId); await setLayerVisible(cfg, true);
     // קפיצה לשכבה שנוספה (היא עלולה להיות מחוץ לתצוגה הנוכחית); שכבה בלי ישויות מסומנת
     const L = cache.get(key); if (!L) return;
+    // שכבת אריחים נטענת רק מזום מסוים: מתקרבים אליו
+    if (L.kind === 'vt') { if (map.getZoom() < (cfg.ext.minzoom || 10)) map.easeTo({ center: [34.945, 32.553], zoom: (cfg.ext.minzoom || 10) + 0.2 }); return; }
+    if (cfg.ext?.url.includes('tiles.arcgis.com')) { map.easeTo({ center: [34.945, 32.553], zoom: 12 }); return; } // תשריט ארצי: נשארים באזור הפארק
     if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
     if (L.big) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
     const b = new maplibregl.LngLatBounds();

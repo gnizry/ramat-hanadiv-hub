@@ -8,6 +8,1479 @@
  ],
  "groups": [
   {
+   "title": "תכנון: תכניות ויעודי קרקע",
+   "layers": [
+    {
+     "title": "יעודי קרקע: תכניות מאושרות",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_mavat_landuse_eb1a4cf3_92bc707f",
+     "layer": "יעודי קרקע: תכניות מאושרות",
+     "minzoom": 14,
+     "clip": false,
+     "note": "מינהל התכנון, מזום קרוב",
+     "vt": {
+      "codeField": "קוד הישות",
+      "palette": "config/mavat-colors.json",
+      "color": "#bdbdbd",
+      "legend": [
+       [
+        "#ffff00",
+        "מגורים א'"
+       ],
+       [
+        "#bfff00",
+        "שטח ציבורי פתוח"
+       ],
+       [
+        "#7fff7f",
+        "קרקע חקלאית"
+       ],
+       [
+        "#cc9966",
+        "מבנים ומוסדות ציבור"
+       ],
+       [
+        "#ccb266",
+        "דרך מאושרת"
+       ],
+       [
+        "#ff003f",
+        "דרך מוצעת"
+       ],
+       [
+        "#72994c",
+        "שמורת טבע"
+       ],
+       [
+        "#00cc33",
+        "יער"
+       ],
+       [
+        "#adadad",
+        "מסחר"
+       ],
+       [
+        "#cc66cc",
+        "תעשיה"
+       ]
+      ],
+      "filter": {
+       "סטטוס התכנית": [
+        "אישור"
+       ]
+      },
+      "title": "{שם הישות}",
+      "credit": "מינהל התכנון, דרך over.org.il",
+      "fields": {
+       "שם הישות": "יעוד",
+       "מספר תכנית": "מספר תכנית",
+       "שם תכנית": "שם התכנית",
+       "סטטוס התכנית": "סטטוס",
+       "מספר תא שטח": "תא שטח",
+       "תאריך עדכון אחרון": "עדכון אחרון",
+       "קישור לתוכנית": "התכנית במבא״ת"
+      }
+     }
+    },
+    {
+     "title": "יעודי קרקע: תכניות בהליך",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_mavat_landuse_eb1a4cf3_92bc707f",
+     "layer": "יעודי קרקע: תכניות בהליך",
+     "minzoom": 14,
+     "clip": false,
+     "note": "מינהל התכנון, מזום קרוב",
+     "vt": {
+      "codeField": "קוד הישות",
+      "palette": "config/mavat-colors.json",
+      "color": "#bdbdbd",
+      "legend": [
+       [
+        "#ffff00",
+        "מגורים א'"
+       ],
+       [
+        "#bfff00",
+        "שטח ציבורי פתוח"
+       ],
+       [
+        "#7fff7f",
+        "קרקע חקלאית"
+       ],
+       [
+        "#cc9966",
+        "מבנים ומוסדות ציבור"
+       ],
+       [
+        "#ccb266",
+        "דרך מאושרת"
+       ],
+       [
+        "#ff003f",
+        "דרך מוצעת"
+       ],
+       [
+        "#72994c",
+        "שמורת טבע"
+       ],
+       [
+        "#00cc33",
+        "יער"
+       ],
+       [
+        "#adadad",
+        "מסחר"
+       ],
+       [
+        "#cc66cc",
+        "תעשיה"
+       ]
+      ],
+      "filter": {
+       "סטטוס התכנית": [
+        "בבדיקה תכנונית",
+        "הפקדה להתנגדויות/השגות",
+        "הכנת הודעה 77/78",
+        "במילוי תנאים להפקדה",
+        "בהליך אישור",
+        "הכרעה בהתנגדויות / אישור"
+       ]
+      },
+      "title": "{שם הישות}",
+      "credit": "מינהל התכנון, דרך over.org.il",
+      "fields": {
+       "שם הישות": "יעוד",
+       "מספר תכנית": "מספר תכנית",
+       "שם תכנית": "שם התכנית",
+       "סטטוס התכנית": "סטטוס",
+       "מספר תא שטח": "תא שטח",
+       "תאריך עדכון אחרון": "עדכון אחרון",
+       "קישור לתוכנית": "התכנית במבא״ת"
+      }
+     }
+    },
+    {
+     "title": "רצף יעודי קרקע",
+     "url": "https://kklrgm.kkl.org.il/kklags/rest/services/MEYDATICHNUNY/plansContinuiosMap/MapServer/0",
+     "layer": "רצף יעודי קרקע",
+     "note": "קק״ל: יעוד אחד לכל שטח",
+     "style": {
+      "rendererFrom": "https://kklrgm.kkl.org.il/kklags/rest/services/mapak/PlanDataMaps/MapServer/1"
+     }
+    },
+    {
+     "title": "קווים כחולים של תכניות",
+     "url": "https://kklrgm.kkl.org.il/kklags/rest/services/mapak/PlanDataMaps/MapServer/0",
+     "layer": "קווים כחולים של תכניות",
+     "note": "קק״ל",
+     "style": {
+      "outline": "#1565c0"
+     }
+    }
+   ]
+  },
+  {
+   "title": "תמ״מ 6 (מחוז חיפה)",
+   "layers": [
+    {
+     "title": "תמ״מ 6: יעודי קרקע",
+     "url": "https://services9.arcgis.com/gsyQPDlBNelBBwRE/arcgis/rest/services/תממ_6_חיפה/FeatureServer/6",
+     "layer": "תמ״מ 6: יעודי קרקע",
+     "note": "עותק שפרסם גורם פרטי, לא רשמי"
+    },
+    {
+     "title": "תמ״מ 6: קווים",
+     "url": "https://services9.arcgis.com/gsyQPDlBNelBBwRE/arcgis/rest/services/תממ_6_חיפה/FeatureServer/3",
+     "layer": "תמ״מ 6: קווים",
+     "note": "עותק שפרסם גורם פרטי, לא רשמי"
+    },
+    {
+     "title": "תמ״מ 6: מגבלות",
+     "url": "https://services9.arcgis.com/gsyQPDlBNelBBwRE/arcgis/rest/services/תממ_6_חיפה/FeatureServer/5",
+     "layer": "תמ״מ 6: מגבלות",
+     "note": "עותק שפרסם גורם פרטי, לא רשמי"
+    }
+   ]
+  },
+  {
+   "title": "תמ״א 1",
+   "layers": [
+    {
+     "title": "אתר גז פחמימני מעובה (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239782_080e9dd1_a69e9f05",
+     "layer": "אתר גז פחמימני מעובה (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "אתר גז פחמימני מעובה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "אתר פסולת (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239776_3722d5be_956705e1",
+     "layer": "אתר פסולת (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "אתר פסולת"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "גז טבעי: מתחם ימי לרצועת תשתיות (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239801_4e845452_1ee2b506",
+     "layer": "גז טבעי: מתחם ימי לרצועת תשתיות (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#ef6c00",
+      "legend": [
+       [
+        "#ef6c00",
+        "גז טבעי: מתחם ימי לרצועת תשתיות"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "גז טבעי: מתקן גז טבעי (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239800_18772780_7fbd7246",
+     "layer": "גז טבעי: מתקן גז טבעי (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#ef6c00",
+      "legend": [
+       [
+        "#ef6c00",
+        "גז טבעי: מתקן גז טבעי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "גז טבעי: קו צינור גז טבעי (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239790_a591a070_8eb03608",
+     "layer": "גז טבעי: קו צינור גז טבעי (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#ef6c00",
+      "legend": [
+       [
+        "#ef6c00",
+        "גז טבעי: קו צינור גז טבעי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "דרכים: דרך (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239803_721f7612_fc2b73d9",
+     "layer": "דרכים: דרך (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#c62828",
+      "legend": [
+       [
+        "#c62828",
+        "דרכים: דרך"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "דרכים: מחלף (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239786_00f4f0bf_515ad96a",
+     "layer": "דרכים: מחלף (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#c62828",
+      "legend": [
+       [
+        "#c62828",
+        "דרכים: מחלף"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: אזור מוטה שימושים נמליים תשתיות מער ופארק נחל (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239774_ead9a7e0_87bf1e18",
+     "layer": "חופים: אזור מוטה שימושים נמליים תשתיות מער ופארק נחל (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: אזור מוטה שימושים נמליים תשתיות מער ופארק נחל"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: מכלול חוף (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239808_a9ae43cb_badd4181",
+     "layer": "חופים: מכלול חוף (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: מכלול חוף"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: מכלול מיוחד (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239795_88edfbaf_a2ba0547",
+     "layer": "חופים: מכלול מיוחד (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: מכלול מיוחד"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: נמל ומעגנה (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239775_0ac37580_0a19250a",
+     "layer": "חופים: נמל ומעגנה (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: נמל ומעגנה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: סיווג החוף (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239789_73d80c0e_eba6b2ff",
+     "layer": "חופים: סיווג החוף (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: סיווג החוף"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: פארק חוף עירוני (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239796_a3e74669_eb76627e",
+     "layer": "חופים: פארק חוף עירוני (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: פארק חוף עירוני"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חופים: תיירות מוטת חוף יישוב עירוני (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239780_8ad198eb_e0d9b82b",
+     "layer": "חופים: תיירות מוטת חוף יישוב עירוני (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#f9a825",
+      "legend": [
+       [
+        "#f9a825",
+        "חופים: תיירות מוטת חוף יישוב עירוני"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חשמל: קו חשמל ארצי מתוכנית מאושרת - לידיעה בלבד (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239788_b2f58e19_a428bc83",
+     "layer": "חשמל: קו חשמל ארצי מתוכנית מאושרת - לידיעה בלבד (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#8e24aa",
+      "legend": [
+       [
+        "#8e24aa",
+        "חשמל: קו חשמל ארצי מתוכנית מאושרת - לידיעה בלבד"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חשמל: תחנת חשמל - לידיעה בלבד (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239783_300e1ff5_d450a0b3",
+     "layer": "חשמל: תחנת חשמל - לידיעה בלבד (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#8e24aa",
+      "legend": [
+       [
+        "#8e24aa",
+        "חשמל: תחנת חשמל - לידיעה בלבד"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "חשמל: תחנת כוח (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239810_887baca1_b0b024b6",
+     "layer": "חשמל: תחנת כוח (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8e24aa",
+      "legend": [
+       [
+        "#8e24aa",
+        "חשמל: תחנת כוח"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מוגנים: יער (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239819_d6921b24_2fbf0970",
+     "layer": "מוגנים: יער (תמ״א 1)",
+     "minzoom": 8,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#2e7d32",
+      "legend": [
+       [
+        "#2e7d32",
+        "מוגנים: יער"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מוגנים: שמורה וגן (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239815_41fc6511_3ac5895a",
+     "layer": "מוגנים: שמורה וגן (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#66bb6a",
+      "legend": [
+       [
+        "#66bb6a",
+        "מוגנים: שמורה וגן"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: אזור רגישות להחדרת מי נגר עילי (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239814_0907afe0_96fe770d",
+     "layer": "מים: אזור רגישות להחדרת מי נגר עילי (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: אזור רגישות להחדרת מי נגר עילי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: אתר איגום והחדרה (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239778_74566d19_09f00d42",
+     "layer": "מים: אתר איגום והחדרה (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: אתר איגום והחדרה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: אתר התפלה (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239781_36351f69_43d6690a",
+     "layer": "מים: אתר התפלה (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: אתר התפלה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: מוביל ארצי (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239791_c042d8eb_351a81b8",
+     "layer": "מים: מוביל ארצי (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: מוביל ארצי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: מוצא ימי למי רכז (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239777_9799383d_0a61ba06",
+     "layer": "מים: מוצא ימי למי רכז (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: מוצא ימי למי רכז"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: מתקן טיפול בשפכים (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239779_4a4bac2c_cc440482",
+     "layer": "מים: מתקן טיפול בשפכים (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: מתקן טיפול בשפכים"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: קו קולחין (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239793_9ad2a077_1e7f8922",
+     "layer": "מים: קו קולחין (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: קו קולחין"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מים: רצועה לתכנון וקו מים (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239794_7ba66c6c_c80659cb",
+     "layer": "מים: רצועה לתכנון וקו מים (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#0097a7",
+      "legend": [
+       [
+        "#0097a7",
+        "מים: רצועה לתכנון וקו מים"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "מסילת ברזל (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239792_18741f21_e01c1477",
+     "layer": "מסילת ברזל (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#37474f",
+      "legend": [
+       [
+        "#37474f",
+        "מסילת ברזל"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "נחלים: נחל (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239802_91b3826c_d19cc848",
+     "layer": "נחלים: נחל (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#1e88e5",
+      "legend": [
+       [
+        "#1e88e5",
+        "נחלים: נחל"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "נחלים: פשט הצפה (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239818_3d8bb85b_9c3dd6d2",
+     "layer": "נחלים: פשט הצפה (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#1e88e5",
+      "legend": [
+       [
+        "#1e88e5",
+        "נחלים: פשט הצפה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "נחלים: שטח הצפה (תמ״א 1)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_239813_35413967_3c293ad0",
+     "layer": "נחלים: שטח הצפה (תמ״א 1)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#1e88e5",
+      "legend": [
+       [
+        "#1e88e5",
+        "נחלים: שטח הצפה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "label": "תווית",
+       "mavat_name": "סוג",
+       "status": "סטטוס",
+       "pl_number": "תכנית"
+      }
+     }
+    },
+    {
+     "title": "תמ״א 1/26 (בהליך): מסדרון אקולוגי, מחוז חיפה",
+     "url": "https://services2.arcgis.com/9xNzs4HrnCQY9yx4/arcgis/rest/services/Tama_1_26/FeatureServer/11",
+     "layer": "1/26",
+     "note": "מינהל התכנון"
+    }
+   ]
+  },
+  {
+   "title": "תמ״א 35",
+   "layers": [
+    {
+     "title": "תשריט מרקמים (תמ״א 35)",
+     "url": "https://tiles.arcgis.com/tiles/9xNzs4HrnCQY9yx4/arcgis/rest/services/תמא_35/MapServer",
+     "layer": "תשריט מרקמים (תמ״א 35)",
+     "note": "תשריט סרוק, מינהל התכנון",
+     "clip": false
+    },
+    {
+     "title": "הנחיות סביבתיות (תמ״א 35)",
+     "url": "https://tiles.arcgis.com/tiles/9xNzs4HrnCQY9yx4/arcgis/rest/services/תמא35הנחיות/MapServer",
+     "layer": "הנחיות סביבתיות (תמ״א 35)",
+     "note": "תשריט סרוק, מינהל התכנון",
+     "clip": false
+    },
+    {
+     "title": "תשריט תיקון 1 (תמ״א 35/1)",
+     "url": "https://tiles.arcgis.com/tiles/9xNzs4HrnCQY9yx4/arcgis/rest/services/תמא35_1/MapServer",
+     "layer": "תשריט תיקון 1 (תמ״א 35/1)",
+     "note": "תשריט סרוק, מינהל התכנון",
+     "clip": false
+    },
+    {
+     "title": "גבול תוכנית (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243704_4ccc4bdf_f62990b4",
+     "layer": "גבול תוכנית (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "גבול תוכנית"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "objectId": "objectId",
+       "tyepcode": "tyepcode",
+       "tyepname": "tyepname"
+      }
+     }
+    },
+    {
+     "title": "דרכים (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243698_79a4d226_3c887001",
+     "layer": "דרכים (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#c62828",
+      "legend": [
+       [
+        "#c62828",
+        "דרכים"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "objectId": "objectId",
+       "typeroadtx": "typeroadtx",
+       "road_num": "road_num",
+       "keta": "keta",
+       "road_no": "road_no"
+      }
+     }
+    },
+    {
+     "title": "יישובים מיוחדים (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243689_6b90ae4b_d63500f6",
+     "layer": "יישובים מיוחדים (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "יישובים מיוחדים"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "objectId": "objectId",
+       "eng_name": "eng_name",
+       "set_name": "set_name",
+       "set_code": "set_code",
+       "x_coord": "x_coord"
+      }
+     }
+    },
+    {
+     "title": "יער ויעור (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243702_7f929c4a_55b6d092",
+     "layer": "יער ויעור (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#2e7d32",
+      "legend": [
+       [
+        "#2e7d32",
+        "יער ויעור"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מכלול נופי (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243731_d7e05560_0870f5ac",
+     "layer": "מכלול נופי (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "מכלול נופי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מכלול שימור (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243693_a8edea5a_f03b45dd",
+     "layer": "מכלול שימור (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "מכלול שימור"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מעבר גבול (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243694_46f86196_bb3fbde7",
+     "layer": "מעבר גבול (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "מעבר גבול"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם"
+      }
+     }
+    },
+    {
+     "title": "מרקם חופי (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243725_a8669cec_1b2b1813",
+     "layer": "מרקם חופי (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8d6e63",
+      "legend": [
+       [
+        "#8d6e63",
+        "מרקם חופי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מרקם כפרי (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243726_34e668e9_ef7b1d93",
+     "layer": "מרקם כפרי (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8d6e63",
+      "legend": [
+       [
+        "#8d6e63",
+        "מרקם כפרי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מרקם עירוני (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243723_1614e3a6_5fba6792",
+     "layer": "מרקם עירוני (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8d6e63",
+      "legend": [
+       [
+        "#8d6e63",
+        "מרקם עירוני"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מרקם שמור ארצי (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243724_05a71ec3_50edc630",
+     "layer": "מרקם שמור ארצי (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8d6e63",
+      "legend": [
+       [
+        "#8d6e63",
+        "מרקם שמור ארצי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מרקם שמור משולב (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243722_c19aaeff_0cbafcdb",
+     "layer": "מרקם שמור משולב (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#8d6e63",
+      "legend": [
+       [
+        "#8d6e63",
+        "מרקם שמור משולב"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "מתקן ארצי (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243691_109a1579_3ab02eab",
+     "layer": "מתקן ארצי (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "מתקן ארצי"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "נמל ים (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243688_cf2d9b15_4d4b8fc6",
+     "layer": "נמל ים (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "נמל ים"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "רצועת חוף (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243690_98705d22_235e5854",
+     "layer": "רצועת חוף (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "רצועת חוף"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "רצועת נוף (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243695_e7c9c289_dadedbd4",
+     "layer": "רצועת נוף (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "רצועת נוף"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "רצועת נחל (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243697_d125eb29_59aeebaa",
+     "layer": "רצועת נחל (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "line",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "רצועת נחל"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "שדה תעופה (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243692_5d5ee4ad_3b0aa95e",
+     "layer": "שדה תעופה (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "point",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "שדה תעופה"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "name": "שם",
+       "typename": "סוג"
+      }
+     }
+    },
+    {
+     "title": "שמורות וגנים (תמ״א 35)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/govmap_243700_85957bce_368ce509",
+     "layer": "שמורות וגנים (תמ״א 35)",
+     "minzoom": 5,
+     "clip": false,
+     "vt": {
+      "gt": "polygon",
+      "color": "#5e35b1",
+      "legend": [
+       [
+        "#5e35b1",
+        "שמורות וגנים"
+       ]
+      ],
+      "credit": "אטלס ישראל, דרך over.org.il",
+      "fields": {
+       "objectId": "objectId",
+       "dunam": "dunam"
+      }
+     }
+    }
+   ]
+  },
+  {
    "title": "קליטה סלולרית (משרד התקשורת)",
    "layers": [
     {
@@ -523,24 +1996,6 @@
    ]
   },
   {
-   "title": "מנהל התכנון (iplan)",
-   "folder": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic",
-   "layers": [
-    {
-     "title": "תוכניות – קווים כחולים (XPlan)",
-     "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer",
-     "clip": false,
-     "minzoom": 11
-    },
-    {
-     "title": "תוכניות ללא הודעות 77-78",
-     "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/xplan_without_77_78/MapServer",
-     "clip": false,
-     "minzoom": 11
-    }
-   ]
-  },
-  {
    "title": "govmap – המרכז למיפוי ישראל",
    "layers": [
     {
@@ -626,6 +2081,24 @@
     {
      "title": "מוקדי אמברוסיה",
      "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/ambrosia/FeatureServer/0"
+    }
+   ]
+  },
+  {
+   "title": "מנהל התכנון (iplan) - השרת לא זמין כרגע",
+   "folder": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic",
+   "layers": [
+    {
+     "title": "תוכניות – קווים כחולים (XPlan)",
+     "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer",
+     "clip": false,
+     "minzoom": 11
+    },
+    {
+     "title": "תוכניות ללא הודעות 77-78",
+     "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/xplan_without_77_78/MapServer",
+     "clip": false,
+     "minzoom": 11
     }
    ]
   }
