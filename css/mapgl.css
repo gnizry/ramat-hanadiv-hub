@@ -428,13 +428,21 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 
 /* שרטוטי אוטוקאד */
 .cad-pick { display: block; text-align: center; cursor: pointer; margin: 6px 0; }
+.cad-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; font-size: 12px; }
+.cad-tools[hidden], .cad-body[hidden] { display: none; }
+.cad-tools button { border: 1px solid #cfdbe0; background: #fff; border-radius: 8px; padding: 3px 9px; font: inherit; color: #0b566f; cursor: pointer; }
 .cad-file { border: 1px solid #dde6e9; border-radius: 10px; padding: 6px 8px; margin: 6px 0; font-size: 12.5px; }
 .cad-head { display: flex; align-items: center; gap: 6px; }
-.cad-head b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cad-head button { border: 1px solid #cfdbe0; background: #fff; border-radius: 8px; padding: 1px 8px; cursor: pointer; font: inherit; }
-.cad-layers { max-height: 180px; overflow: auto; margin-top: 4px; }
-.cad-layers label { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
-.cad-layers i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-.cad-layers span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cad-layers small { color: #60757d; }
+.cad-head button { border: 0; background: none; border-radius: 8px; padding: 2px 4px; cursor: pointer; font: inherit; color: #0b566f; }
+.cad-head .cad-name { flex: 1; min-width: 0; text-align: start; display: grid; }
+.cad-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-name small { color: #60757d; font-size: 11px; }
+.cad-body { display: grid; gap: 4px; margin-top: 6px; border-top: 1px solid #eef2f4; padding-top: 6px; }
+.cad-layers { max-height: 220px; overflow: auto; }
+.cad-layer { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.an-panel .cad-layer input[type=color] { width: 20px; height: 18px; padding: 0; border: 0; background: none; flex: none; cursor: pointer; }
+.cad-layer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-layer small { color: #60757d; }
+.cad-layer button { border: 0; background: none; cursor: pointer; color: #60757d; font-size: 14px; padding: 0 3px; }
+.an-panel .so-range input { padding: 0; border: 0; }
 .an-panel input[type=checkbox] { width: auto; padding: 0; flex: none; }

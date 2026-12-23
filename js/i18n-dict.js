@@ -988,4 +988,22 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 הסרה|Remove|إزالة
 הקובץ ירד.|File downloaded.|تم تنزيل الملف.
 הייצוא נכשל.|Export failed.|فشل التصدير.
+הוספת קובצי DWG או DXF|Add DWG or DXF files|إضافة ملفات DWG أو DXF
+אפשר גם לגרור קבצים אל המפה.|You can also drag files onto the map.|يمكن أيضًا سحب الملفات إلى الخريطة.
+מערכת הקואורדינטות של הקבצים שיתווספו|Coordinate system of the files to add|نظام إحداثيات الملفات المضافة
+לשמור את השרטוטים בדפדפן הזה לפעם הבאה|Keep drawings in this browser for next time|احفظ الرسومات في هذا المتصفح
+הקבצים נקראים בדפדפן שלכם בלבד ולא נשלחים לשום שרת.|Files are read in your browser only and are not sent anywhere.|تُقرأ الملفات في متصفحك فقط.
+התמקדות בכולם|Zoom to all|تكبير الكل
+הסרת כל השרטוטים|Remove all drawings|إزالة كل الرسومات
+ייצוא שכבות האטלס הדולקות (רשת ישראל החדשה)|Export visible atlas layers (ITM)|تصدير طبقات الأطلس الظاهرة
+להסיר את כל השרטוטים מהמפה?|Remove all drawings from the map?|إزالة كل الرسومات من الخريطة؟
+עובי קו|Line width|سماكة الخط
+הצגת טקסטים (בזום קרוב)|Show texts (close zoom)|إظهار النصوص
+אף שכבה|No layers|بدون طبقات
+העלאה בסדר|Move up|نقل للأعلى
+שמירת הקובץ כ־|Save file as|حفظ كـ
+התמקדות בשכבה|Zoom to layer|تكبير الطبقة
+אובייקטים|objects|عناصر
+קובץ|File|ملف
+אורך|Length|الطول
 `;
