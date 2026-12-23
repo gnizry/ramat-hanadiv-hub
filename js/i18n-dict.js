@@ -968,4 +968,24 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 כמות|Count|العدد
 שכבת האזורים צריכה להיות שכבת פוליגונים.|The areas layer must be a polygon layer.|يجب أن تكون طبقة المناطق مضلعات.
 יותר מדי ישויות לספירה לפי אזורים|Too many features to count by areas|عناصر كثيرة جدًا للعد
+שרטוט אוטוקאד|AutoCAD drawing|رسم أوتوكاد
+הוספת DWG/DXF וייצוא לאוטוקאד|Add DWG/DXF and export to AutoCAD|إضافة DWG/DXF وتصدير إلى أوتوكاد
+מערכת הקואורדינטות של השרטוט|Drawing coordinate system|نظام إحداثيات الرسم
+זיהוי אוטומטי|Detect automatically|كشف تلقائي
+רשת ישראל החדשה (ITM)|Israel TM grid (ITM)|شبكة إسرائيل الجديدة
+רשת ישראל הישנה|Old Israel grid|شبكة إسرائيل القديمة
+הוספת קובץ DWG או DXF|Add a DWG or DXF file|إضافة ملف DWG أو DXF
+הקובץ נקרא בדפדפן שלכם בלבד ולא נשלח לשום שרת.|The file is read in your browser only and is not sent anywhere.|يُقرأ الملف في متصفحك فقط ولا يُرسل.
+ייצוא השכבות הדולקות (רשת ישראל החדשה)|Export visible layers (ITM)|تصدير الطبقات الظاهرة
+קורא את השרטוט…|Reading the drawing…|جارٍ قراءة الرسم…
+נוסף.|Added.|تمت الإضافة.
+מערכת קואורדינטות|Coordinate system|نظام الإحداثيات
+אובייקטים לא נתמכים דולגו|unsupported objects skipped|عناصر غير مدعومة تم تخطيها
+לא זוהתה מערכת הקואורדינטות. בחרו אותה מהרשימה והוסיפו שוב.|Coordinate system not recognised. Choose it and add again.|لم يُعرف نظام الإحداثيات. اختره وأعد الإضافة.
+לא נמצאו בשרטוט אובייקטים שאפשר להציג.|No displayable objects in the drawing.|لا توجد عناصر قابلة للعرض.
+הקובץ גדול מדי (מעל 60MB).|File too large (over 60MB).|الملف كبير جدًا.
+לא ניתן לקרוא את הקובץ.|The file could not be read.|تعذرت قراءة الملف.
+הסרה|Remove|إزالة
+הקובץ ירד.|File downloaded.|تم تنزيل الملف.
+הייצוא נכשל.|Export failed.|فشل التصدير.
 `;

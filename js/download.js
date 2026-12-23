@@ -67,10 +67,37 @@ export function workbookButton(url, label, fileName) {
   return b;
 }
 
+// DWG / DXF: נבנים בדפדפן מהשאילתה של השירות (רשת ישראל החדשה)
+function cadButton(serviceUrl, layer, format) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn-dl'; b.textContent = format.toUpperCase();
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'מכין…';
+    try {
+      const meta = await (await fetch(`${serviceUrl}?f=json`)).json();
+      const lid = layer.layerId ?? meta.layers?.[0]?.id ?? 0, features = [];
+      for (let off = 0; ;) {
+        const q = new URLSearchParams({ where: layer.where || '1=1', outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000 });
+        const page = await (await fetch(`${serviceUrl}/${lid}/query?${q}`)).json();
+        if (!page.features) throw new Error('query');
+        features.push(...page.features); off += page.features.length;
+        if (!page.features.length || !(page.properties?.exceededTransferLimit || page.exceededTransferLimit)) break;
+      }
+      const { downloadDrawing } = await import('./cad.js');
+      await downloadDrawing([{ name: layer.title, color: layer.color, features }], format, layer.title);
+      b.textContent = format.toUpperCase();
+    } catch (e) { console.warn(e); b.textContent = `${format.toUpperCase()} – נכשל, לנסות שוב`; }
+    b.disabled = false;
+  });
+  return b;
+}
+
 // מתאים את כפתורי ההורדה לשירות: בלי יצוא – מסירים את מה שה-Hub לא יכול להפיק; כמה שכבות/טבלאות – מוסיפים Excel של הכול
 export async function adaptButtons(box, layer, portalUrl) {
   const s = await serviceInfo(layer, portalUrl);
   if (!s) return;
+  const ref = box.querySelector('.btn-dl--ghost');
+  ['dwg', 'dxf'].forEach((f) => box.insertBefore(cadButton(s.url, layer, f), ref));
   if (!s.extract) box.querySelectorAll('[data-format="excel"], [data-format="filegdb"]').forEach((a) => a.remove());
   if (s.parts > 1 || !s.extract) box.insertBefore(workbookButton(s.url, s.parts > 1 ? 'Excel – כל השכבות והטבלאות' : 'Excel', layer.title), box.querySelector('.btn-dl--ghost'));
 }
