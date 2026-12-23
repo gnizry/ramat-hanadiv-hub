@@ -653,4 +653,48 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 התמקדות|Zoom to|تكبير
 בשכבה זו יש יותר מדי ישויות למדידת מרחק|This layer has too many features for distance search|في هذه الطبقة عناصر كثيرة جدًا لقياس المسافة
 לשכבה הזו אין נתונים לשאילתה (שכבת תמונה)|This layer has no data to query (image layer)|لا توجد بيانات للاستعلام في هذه الطبقة (طبقة صور)
+הצגת תוצאות|Show results|عرض النتائج
+חישה מרחוק|Remote sensing|الاستشعار عن بعد
+חישה מרחוק (לוויין)|Remote sensing (satellite)|الاستشعار عن بعد (أقمار صناعية)
+מה להציג?|What to show?|ماذا تعرض؟
+תצלום בצבע אמיתי|True-colour image|صورة بالألوان الحقيقية
+צמחייה (NDVI)|Vegetation (NDVI)|الغطاء النباتي (NDVI)
+לחות בצמחייה (NDMI)|Vegetation moisture (NDMI)|رطوبة النبات (NDMI)
+צלקות שריפה (NBR)|Burn scars (NBR)|آثار الحرائق (NBR)
+אינפרא-אדום צבעוני|Colour infrared|أشعة تحت حمراء ملونة
+מדד ירקות הצמחייה: ככל שגבוה יותר, יש יותר צמחייה ירוקה ופעילה.|Greenness index: higher means more green, active vegetation.|مؤشر الخضرة: كلما ارتفع زاد الغطاء النباتي الأخضر والنشط.
+תכולת המים בעלווה. ערך נמוך מעיד על עקת יובש ועל חומר דליק.|Water content of foliage. Low values indicate drought stress and flammable fuel.|محتوى الماء في الأوراق. القيمة المنخفضة تدل على إجهاد الجفاف ومواد قابلة للاشتعال.
+מדגיש שטחים שרופים. בהשוואה בין לפני ואחרי שריפה רואים את היקף הפגיעה.|Highlights burnt areas. Compare before and after a fire to see the damage.|يبرز المناطق المحروقة. قارنوا قبل الحريق وبعده لرؤية حجم الضرر.
+צמחייה ירוקה נראית באדום. שימושי להבחנה בין סוגי צומח.|Green vegetation appears red. Useful for telling vegetation types apart.|يظهر النبات الأخضر باللون الأحمر. مفيد للتمييز بين أنواع النبات.
+קרקע חשופה|Bare ground|أرض مكشوفة
+צמחייה צפופה|Dense vegetation|غطاء نباتي كثيف
+יבש|Dry|جاف
+לח|Moist|رطب
+שרוף או חשוף|Burnt or bare|محروق أو مكشوف
+צמחייה בריאה|Healthy vegetation|نبات سليم
+ירידה|Decrease|انخفاض
+עלייה|Increase|ارتفاع
+תאריך התצלום|Image date|تاريخ الصورة
+תאריך להשוואה|Date to compare|تاريخ المقارنة
+השוואה לתאריך קודם|Compare with an earlier date|مقارنة مع تاريخ سابق
+חודש|Month|الشهر
+תאריך|Date|التاريخ
+חודש להשוואה|Month to compare|شهر المقارنة
+עננות|cloud|غيوم
+אין תצלומים בחודש זה|No images this month|لا توجد صور في هذا الشهر
+טוען תצלום מהלוויין…|Loading satellite image…|جارٍ تحميل صورة القمر الصناعي…
+ממוצע בפארק|Park average|متوسط المتنزه
+ממוצע בתוך גבול הפארק|Average inside the park boundary|المتوسط داخل حدود المتنزه
+שימו לב: עננים מעל חלק מהפארק|Note: clouds cover part of the park|ملاحظة: الغيوم تغطي جزءًا من المتنزه
+לא ניתן לטעון את התצלום. בדקו את החיבור ונסו שוב.|Could not load the image. Check the connection and try again.|تعذر تحميل الصورة. تحققوا من الاتصال وحاولوا مرة أخرى.
+לחצו על המפה לקבלת הערך בנקודה.|Click the map to get the value at a point.|انقر على الخريطة لمعرفة القيمة في نقطة.
+מגמה בשנה האחרונה|Trend over the last year|الاتجاه خلال السنة الأخيرة
+מגמה בנקודה שנבחרה|Trend at the selected point|الاتجاه في النقطة المختارة
+אוסף תצלומים מהשנה האחרונה…|Collecting last year's images…|جارٍ جمع صور السنة الأخيرة…
+אין מספיק תצלומים בהירים לגרף.|Not enough clear images for a chart.|لا توجد صور صافية كافية للرسم.
+בנקודה שנבחרה|at the selected point|في النقطة المختارة
+השינוי בנקודה|Change at point|التغير في النقطة
+הערך בנקודה|Value at point|القيمة في النقطة
+אין נתון (ענן או מים)|no data (cloud or water)|لا توجد بيانات (غيوم أو ماء)
+מחפש תצלומים…|Searching for images…|جارٍ البحث عن صور…
 `;

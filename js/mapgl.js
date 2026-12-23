@@ -15,6 +15,7 @@ import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure } from './mapgl-measure.js';
 import { initAnalysis } from './mapgl-analysis.js';
+import { initRemote } from './mapgl-remote.js';
 import { initAccount } from './mapgl-account.js';
 import { initTools } from './mapgl-tools.js';
 import { withToken } from './auth.js';
@@ -964,6 +965,7 @@ ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLAC
 initAccount(ctx, site);
 initTools(ctx);
 initAnalysis(ctx);
+initRemote(ctx);
 initMeasure(ctx);
 initPrint(ctx);
 $('.toolbar').appendChild($('#reset-btn')); // איפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

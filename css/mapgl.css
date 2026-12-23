@@ -304,3 +304,16 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .an-g i { grid-column: 1 / -1; height: 4px; border-radius: 3px; background: #e0a800; }
 .an-panel [hidden] { display: none !important; }
 .an-panel [data-out] .acct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* חישה מרחוק */
+.rs-date { display: grid; grid-template-columns: 105px 1fr; gap: 6px; }
+.rs-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.rs-check input { width: auto; }
+.rs-ramp { height: 10px; border-radius: 5px; }
+.rs-ends { display: flex; justify-content: space-between; font-size: 11px; margin-top: 2px; }
+.rs-stat { display: flex; justify-content: space-between; font-size: 13px; }
+.rs-stat b { font-size: 17px; }
+.rs-title { font-size: 12.5px; font-weight: 600; }
+.rs-panel svg { width: 100%; height: auto; }
+.rs-panel svg text { font-size: 9px; fill: #51686f; }
+.rs-src { font-size: 10px; color: #6b7f86; }
