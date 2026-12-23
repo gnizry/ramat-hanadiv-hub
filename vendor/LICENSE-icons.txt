@@ -1,0 +1,3 @@
+Point icons (js/icons.js):
+- Material Design Icons by Pictogrammers, https://pictogrammers.com/library/mdi/ - Apache License 2.0.
+- Game-icons.net (deer head, ant, acorn, stone block), https://game-icons.net/ by Lorc, Delapouite and contributors - CC BY 3.0, https://creativecommons.org/licenses/by/3.0/

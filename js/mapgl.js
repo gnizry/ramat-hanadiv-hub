@@ -4,6 +4,7 @@
 import { altQuery } from './keyboard.js';
 import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
 import { loadConfig, layerKey, presetLayers } from './config.js';
+import { t, lang } from './i18n.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
@@ -140,7 +141,7 @@ map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 const allLayers = categories.flatMap((c) => c.layers.map((l, i) => ({ ...l, category: c, idxInCat: i })));
 // גבול רמת הנדיב (אזור העניין): מודגש, והסביבה מוחשכת קלות. מצויר מתחת לשאר השכבות
 const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
-const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : l.style === 'places' ? 100000 : l.top ? 5000 + i : i]));
+const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : l.style === 'places' ? 100000 : l.top ? 500 + i : i]));
 // סדר ציור: שטחים הכי למטה, מעליהם קווים ומעליהם נקודות (בתוך כל סוג לפי הסדר ברשימה). תצלומי אוויר, גבול וקווי גובה תמיד למטה.
 const TIER = { esriGeometryPolygon: 0, esriGeometryPolyline: 1, esriGeometryPoint: 2, esriGeometryMultipoint: 2 };
 const rank = (k) => { const b = order.get(k); return b < 0 ? b : (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
@@ -290,20 +291,6 @@ async function ensurePin(color, glyph) {
   return id;
 }
 
-// אייקונים מספריית הסמלים של OpenFreeMap (עיגול עם אייקון צבעוני, כמו במפת הרקע): assets/sprite
-const SPRITE_OF = { tree: 'park', flower: 'garden', landmark: 'mountain', drop: 'water', camera: 'attraction', eye: 'attraction', info: 'information', bench: 'picnic_site', picnic: 'picnic_site', trash: 'waste_basket', playground: 'playground', shed: 'shelter', sign: 'information', toilet: 'toilets', tap: 'drinking_water', fish: 'aquarium', paw: 'dog_park', deer: 'zoo', dam: 'dam', fuel: 'fuel', pin: 'marker', binoculars: 'attraction', leaf: 'wetland', sprout: 'wetland', pine: 'park', acorn: 'park', olive: 'park', house: 'lodging', column: 'monument', image: 'attraction', warning: 'danger', star: 'star', clipboard: 'information', flask: 'pharmacy' };
-let spritePromise;
-const loadSprite = () => (spritePromise ||= Promise.all([j('assets/sprite/ofm@2x.json'), new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/sprite/ofm@2x.png'; })]));
-async function ensureSprite(name) {
-  const id = `spr|${name}`;
-  if (map.hasImage(id)) return id;
-  const [meta, sheet] = await loadSprite();
-  const m = meta[name]; if (!m) return null;
-  const c = document.createElement('canvas'); c.width = m.width; c.height = m.height;
-  c.getContext('2d').drawImage(sheet, m.x, m.y, m.width, m.height, 0, 0, m.width, m.height);
-  if (!map.hasImage(id)) map.addImage(id, c.getContext('2d').getImageData(0, 0, m.width, m.height), { pixelRatio: m.pixelRatio || 2 });
-  return id;
-}
 const beforeIdFor = (key) => {
   // שכבות בעלות סדר גבוה יותר מצוירות מעל; מחפשים את הנמוכה שבהן שכבר מוצגת
   const my = rank(key);
@@ -368,7 +355,7 @@ async function mount(cfg) {
     const T = (i) => ['match', ['get', 'LabelSize'], ...Object.entries(tiers).flatMap(([k, v]) => [k, v[i]]), tiers['קטן'][i]];
     const prio = ['match', ['get', 'LabelSize'], 'הכי ענק', 0, 'ענק', 1, 'גדול', 2, 'בינוני', 3, 'נחל', 3, 4];
     add({ id: `${sid}-lbl`, type: 'symbol', filter: ['all', ['has', 'LabelHeb'], ['!=', ['to-string', ['get', 'LabelHeb']], ''], ['>=', ['zoom'], T(0)]],
-      layout: { 'text-field': ['to-string', ['get', 'LabelHeb']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, ['*', T(1), 0.8], 17, ['*', T(1), 1.15]], 'text-max-width': 7, 'text-padding': 8, 'text-letter-spacing': 0.03, 'symbol-sort-key': prio, 'text-optional': true },
+      layout: { 'text-field': ['to-string', lang === 'en' ? ['coalesce', ['get', 'LabelEng'], ['get', 'LabelHeb']] : ['get', 'LabelHeb']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, ['*', T(1), 0.8], 17, ['*', T(1), 1.15]], 'text-max-width': 7, 'text-padding': 8, 'text-letter-spacing': 0.03, 'symbol-sort-key': prio, 'text-optional': true },
       paint: placePaint(onImagery()) });
     return;
   }
@@ -382,11 +369,11 @@ async function mount(cfg) {
     const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
     map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
     map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: maskPaint() }, before); ids.push(`${sid}-mask`);
-    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#0e7c86', 'line-opacity': 0.3, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 10], 'line-blur': 5 } });
+    add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#3f8f92', 'line-opacity': 0.2, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 9], 'line-blur': 5 } });
     // קו נקודה-מקף (סימן גבול מקובל) על קו לבן דק, ותווית לאורך הגבול כשמתקרבים
-    add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.6, 16, 4.4] } });
-    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b6572', 'line-dasharray': [5, 1.6, 1, 1.6], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.3, 16, 2.4] } });
-    add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': 'גבול רמת הנדיב', 'text-font': FONT_B, 'text-size': 12, 'symbol-spacing': 450, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#0b6572', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
+    add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 3.4] } });
+    add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#3d7f83', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.9, 16, 1.6] } });
+    add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': t('גבול רמת הנדיב'), 'text-font': FONT_B, 'text-size': 12, 'symbol-spacing': 450, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#0b6572', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
     return;
   }
   if (gt === 'esriGeometryPolygon' && cfg.unitField) {
@@ -412,8 +399,6 @@ async function mount(cfg) {
       add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': shade(base, 0.15), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 100, 16, 1000, 21, 10000, 27] } });
       add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
       add({ id: `${sid}-pt`, type: 'circle', ...zr, filter: ['!', ['has', 'point_count']], paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
-    } else if (cfg.icon && !cs.uv && SPRITE_OF[cfg.icon] && await ensureSprite(SPRITE_OF[cfg.icon])) {
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, layout: { 'icon-image': `spr|${SPRITE_OF[cfg.icon]}`, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.3, 19, 1.7] } });
     } else if (cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr;
@@ -602,8 +587,12 @@ let demContours = true;
 // מודל הגובה לקווים נלקח עד זום 12 בלבד (כ-30 מ' לפיקסל): ברזולוציה עדינה יותר יש "רעש" שיוצר סלסולים במישור
 const demSource = new mlcontour.DemSource({ url: DEM.tiles[0], encoding: 'terrarium', maxzoom: 12, worker: true });
 demSource.setupMaplibre(maplibregl);
-// לכל זום: [מרווח דק, מרווח עבה] במטרים. לא יורדים מתחת ל-10 מ': במישור מרווח צפוף מייצר הרבה "רעש" ממודל הגובה
-const CONTOUR_STEPS = { 10: [100, 500], 11: [50, 200], 12: [25, 100], 13: [10, 50] };
+// נראות קווי הגובה: ברירת המחדל לכל המשתמשים ב-config/site.json (contours), וכל משתמש יכול לשנות לעצמו בחלונית
+const CONTOUR_DEFAULTS = { color: '#a9835f', colorDark: '#f6e4c0', opacity: 1, width: 1, interval: 10, labels: true, ...site.contours };
+const contourStyle = { ...CONTOUR_DEFAULTS };
+try { Object.assign(contourStyle, JSON.parse(localStorage.getItem('rh.contours') || '{}')); } catch {}
+// לכל זום: [מרווח דק, מרווח עבה] במטרים. בזום רחוק המרווח גדל אוטומטית
+const contourSteps = () => { const i = +contourStyle.interval || 10; return { 10: [i * 10, i * 50], 11: [i * 5, i * 20], 12: [Math.max(25, i * 2), Math.max(100, i * 10)], 13: [i, i * 5] }; };
 // רקע של תצלום אוויר, או שכבת צילום אוויר דולקת: קווי הגובה בצבע בהיר
 const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
 // צבע תוויות שמות המקומות: בהיר עם הילה כהה על תצלום אוויר, כהה עם הילה בהירה על רקע בהיר
@@ -621,18 +610,51 @@ function applyDemContours() {
   ['dc-shadow', 'dc-minor', 'dc-major', 'dc-lbl'].forEach((id) => map.getLayer(id) && map.removeLayer(id));
   if (map.getSource('dc')) map.removeSource('dc');
   if (!demContours) return;
-  map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: CONTOUR_STEPS, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', overzoom: 2 })] });
+  map.addSource('dc', { type: 'vector', maxzoom: 15, tiles: [demSource.contourProtocolUrl({ thresholds: contourSteps(), elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', overzoom: 2 })] });
   const before = firstCustomId();
   // על תצלום אוויר: קו בהיר עם צל כהה דק, כדי שיבלוט
   const onImg = onImagery();
-  const col = onImg ? '#f6e4c0' : '#a9835f';
+  const C = contourStyle, col = onImg ? C.colorDark : C.color;
   const above = ['>', ['get', 'ele'], 0]; // בלי קווים בגובה פני הים ומתחתיו
-  const line = (id, level, opacity, w10, w16) => map.addLayer({ id, type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], level]], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': col, 'line-opacity': opacity, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, w10, 16, w16] } }, before);
-  if (onImg) map.addLayer({ id: 'dc-shadow', type: 'line', source: 'dc', 'source-layer': 'contours', filter: above, paint: { 'line-color': '#000', 'line-opacity': 0.22, 'line-blur': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2] } }, before);
+  const op = (v) => Math.min(1, v * C.opacity);
+  const line = (id, level, opacity, w10, w16) => map.addLayer({ id, type: 'line', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], level]], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': col, 'line-opacity': op(opacity), 'line-width': ['interpolate', ['linear'], ['zoom'], 10, w10 * C.width, 16, w16 * C.width] } }, before);
+  if (onImg) map.addLayer({ id: 'dc-shadow', type: 'line', source: 'dc', 'source-layer': 'contours', filter: above, paint: { 'line-color': '#000', 'line-opacity': op(0.22), 'line-blur': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, C.width, 16, 2 * C.width] } }, before);
   line('dc-minor', 0, onImg ? 0.6 : 0.5, 0.4, 0.8);
   line('dc-major', 1, onImg ? 0.8 : 0.7, 0.7, 1.3);
-  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], 1]], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' מ׳'], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': onImg ? '#fff4d9' : '#7a5637', 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.5 } }, before);
+  if (!C.labels) return;
+  map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], 1]], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], t(' מ׳')], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': onImg ? C.colorDark : C.color, 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.5 } }, before);
 }
+// חלונית נראות קווי הגובה (נפתחת מהחץ שליד הכפתור)
+(function contourPanel() {
+  const wrap = document.createElement('div'); wrap.className = 'tool ct-tool';
+  wrap.innerHTML = `<button type="button" class="ct-more" aria-haspopup="true" aria-expanded="false" title="נראות קווי הגובה">⚙</button>
+    <div class="menu ct-menu" hidden>
+      <b>נראות קווי הגובה</b>
+      <label>צבע<input type="color" data-c="color"></label>
+      <label>צבע על לוויין<input type="color" data-c="colorDark"></label>
+      <label>שקיפות<input type="range" min="0.2" max="1.8" step="0.1" data-c="opacity"></label>
+      <label>עובי<input type="range" min="0.4" max="2.5" step="0.1" data-c="width"></label>
+      <label>מרווח<select data-c="interval"><option value="5">5 מ'</option><option value="10">10 מ'</option><option value="20">20 מ'</option><option value="25">25 מ'</option><option value="50">50 מ'</option></select></label>
+      <label><span>תוויות גובה</span><input type="checkbox" data-c="labels"></label>
+      <button type="button" data-ct-reset>איפוס לברירת המחדל</button>
+    </div>`;
+  $('#contours-btn').after(wrap);
+  const inputs = [...wrap.querySelectorAll('[data-c]')];
+  const fill = () => inputs.forEach((i) => { if (i.type === 'checkbox') i.checked = contourStyle[i.dataset.c]; else i.value = contourStyle[i.dataset.c]; });
+  const save = () => { try { localStorage.setItem('rh.contours', JSON.stringify(contourStyle)); } catch {} };
+  inputs.forEach((i) => i.addEventListener('change', () => {
+    const k = i.dataset.c;
+    contourStyle[k] = i.type === 'checkbox' ? i.checked : i.type === 'color' ? i.value : +i.value;
+    save();
+    if (!demContours) $('#contours-btn').click(); else applyDemContours();
+  }));
+  wrap.querySelector('[data-ct-reset]').addEventListener('click', () => {
+    Object.assign(contourStyle, CONTOUR_DEFAULTS); try { localStorage.removeItem('rh.contours'); } catch {}
+    fill(); applyDemContours();
+  });
+  fill();
+  bindMenu(wrap.querySelector('.ct-more'), wrap.querySelector('.ct-menu'));
+})();
 $('#contours-btn').addEventListener('click', () => {
   demContours = !demContours;
   $('#contours-btn').classList.toggle('is-on', demContours); $('#contours-btn').setAttribute('aria-pressed', demContours);

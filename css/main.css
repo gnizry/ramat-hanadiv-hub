@@ -298,7 +298,7 @@ arcgis-search { --calcite-corner-radius: 999px; }
 .switch__track { position: relative; }
 .switch__track::after { content: ""; position: absolute; width: 5px; height: 10px; left: 50%; top: 46%; border: solid #fff; border-width: 0 2.5px 2.5px 0; border-radius: 0; background: none; box-shadow: none; transform: translate(-50%, -50%) rotate(45deg) scale(0); transition: transform .15s; display: block; inset-inline: auto; left: 50%; }
 .switch input:checked + .switch__track { background: var(--green-700); border-color: var(--green-700); }
-.switch input:checked + .switch__track::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); inset-inline-start: auto; }
+.switch input:checked + .switch__track::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
 .cat__layers li { display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .cat__layers li .opts { grid-column: 1 / -1; }
 .opts-btn { display: none; border: 0; background: transparent; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); }
@@ -427,3 +427,13 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 button.btn-dl { border: 0; font-family: inherit; cursor: pointer; }
 button.btn-dl.btn-dl--ghost { border: 1px solid var(--green-800); }
 button.btn-dl:disabled { opacity: .75; cursor: progress; }
+
+/* בורר השפה וכיוון משמאל לימין באנגלית */
+.lang-select { font: inherit; font-size: .85rem; border: 1px solid #cfd8dc; border-radius: 999px; padding: 4px 8px; background: #fff; color: #0a3a4c; cursor: pointer; flex: none; }
+@media (max-width: 480px) { .lang-select { font-size: .75rem; padding: 2px 4px; } .brand__logo { width: 92px; height: auto; } }
+[dir="ltr"] .toolbar, [dir="ltr"] .acct-panel, [dir="ltr"] .tbl-dock { direction: ltr; }
+@media (min-width: 761px) and (min-height: 521px) {
+  [dir="ltr"] .map-area .toolbar { left: auto; right: 16px; }
+  [dir="ltr"] .acct-panel { left: auto; right: 84px; }
+}
+[dir="ltr"] .pr-dialog { justify-content: flex-end; }

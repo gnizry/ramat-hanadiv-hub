@@ -1,0 +1,616 @@
+// מילון הממשק: עברית|English|العربية. שורה שמתחילה ב-~ מחליפה קטע בתוך משפט.
+export const DICT = `
+דף הבית|Home|الصفحة الرئيسية
+אטלס|Atlas|الأطلس
+אטלס רמת הנדיב|Ramat Hanadiv Atlas|أطلس رمات هنديف
+רמת הנדיב|Ramat Hanadiv|رمات هنديف
+אפליקציות|Apps|التطبيقات
+נתונים|Data|البيانات
+אודות|About|حول
+ראשי|Main|الرئيسية
+מפות ומידע גיאוגרפי|Maps & geographic information|خرائط ومعلومات جغرافية
+רמת הנדיב – מפות ומידע גיאוגרפי|Ramat Hanadiv – Maps & Geographic Information|رمات هنديف – خرائط ومعلومات جغرافية
+רמת הנדיב · מפות ומידע גיאוגרפי|Ramat Hanadiv · Maps & Geographic Information|رمات هنديف · خرائط ومعلومات جغرافية
+מפות ומידע גיאוגרפי של רמת הנדיב|Maps and geographic information of Ramat Hanadiv|خرائط ومعلومات جغرافية لرمات هنديف
+גלו את גני הזיכרון ופארק הטבע על המפה|Discover the Memorial Gardens and Nature Park on the map|اكتشفوا حدائق الذكرى ومنتزه الطبيعة على الخريطة
+שבילי טיול, גני הזיכרון, טבע ונוף, מחקר והיסטוריה – כל השכבות של רמת הנדיב במקום אחד, פשוט ונעים לשימוש.|Trails, Memorial Gardens, nature, research and history – all of Ramat Hanadiv's layers in one place, simple and pleasant to use.|مسارات، حدائق الذكرى، طبيعة ومناظر، أبحاث وتاريخ – كل طبقات رمات هنديف في مكان واحد، بسهولة ومتعة.
+לאתר רמת הנדיב|Ramat Hanadiv website|موقع رمات هنديف
+יצירת קשר|Contact|اتصلوا بنا
+מקומות ברמת הנדיב|Places at Ramat Hanadiv|أماكن في رمات هنديف
+חיפוש מקום ברמת הנדיב…|Search for a place…|ابحثوا عن مكان…
+חיפוש מקום…|Search for a place…|ابحثوا عن مكان…
+חיפוש מקום|Search for a place|البحث عن مكان
+מפה|Map|خريطة
+שכבות|Layers|الطبقات
+כבה הכול|Turn all off|إيقاف الكل
+כיבוי כל השכבות|Turn off all layers|إيقاف جميع الطبقات
+סגירה|Close|إغلاق
+מצב תצוגה|View mode|وضع العرض
+קווי גובה|Contours|خطوط الارتفاع
+קווי גובה מהשטח|Terrain contour lines|خطوط الارتفاع
+גובה|Height|الارتفاع
+הגזמת גובה|Terrain exaggeration|تضخيم الارتفاع
+איפוס|Reset|إعادة ضبط
+איפוס המפה למצב ההתחלתי|Reset the map|إعادة الخريطة إلى وضعها الأولي
+כלי מפה|Map tools|أدوات الخريطة
+כלים|Tools|أدوات
+כלים נוספים|More tools|أدوات إضافية
+מדידה|Measure|قياس
+הדפסה|Print|طباعة
+הוספת שכבות|Add layers|إضافة طبقات
+מקרא|Legend|مفتاح الخريطة
+רקע|Base|الخلفية
+מפות רקע|Basemaps|خرائط الأساس
+עוד מפות רקע|More basemaps|خرائط أساس إضافية
+לוויין|Satellite|قمر صناعي
+טופוגרפית|Topographic|طبوغرافية
+שטח|Terrain|تضاريس
+גוגל – מפה|Google – Map|جوجل – خريطة
+גוגל – לווין והיברידי|Google – Satellite hybrid|جوجل – قمر صناعي
+תצלום אוויר|Aerial imagery|صورة جوية
+OpenStreetMap וקטורית (Liberty)|OpenStreetMap vector (Liberty)|OpenStreetMap (Liberty)
+OpenStreetMap וקטורית (Bright)|OpenStreetMap vector (Bright)|OpenStreetMap (Bright)
+OpenStreetMap בהירה (Positron)|OpenStreetMap light (Positron)|OpenStreetMap فاتحة (Positron)
+שטח (Outdoor, עברית)|Outdoor (Hebrew)|تضاريس (بالعبرية)
+ניווט (עברית)|Navigation (Hebrew)|ملاحة (بالعبرية)
+קהילה (עברית)|Community (Hebrew)|مجتمع (بالعبرية)
+~אמצע המאה|Mid-century|منتصف القرن
+~אפור בהיר|Light gray|رمادي فاتح
+~אפור כהה|Dark gray|رمادي داكن
+~טופוגרפית עם קווי גובה|Topographic with contours|طبوغرافية مع خطوط الارتفاع
+~טופוגרפית|Topographic|طبوغرافية
+~טריטוריה מוכרטת|Charted territory|خرائط مرسومة
+~נובה|Nova|Nova
+~ניווט|Navigation|ملاحة
+~נשיונל ג׳יאוגרפיק|National Geographic|ناشيونال جيوغرافيك
+~עיפרון צבעוני|Colored pencil|قلم ملوّن
+~עיתון|Newspaper|صحيفة
+~עתיק מודרני|Modern antique|عتيق حديث
+~רחובות – לילה|Streets – night|شوارع – ليل
+~רחובות|Streets|شوارع
+~בסגנון Esri|Esri style|بنمط Esri
+~שטח וריליף|Terrain & relief|تضاريس
+~(אנגלית)|(English)|(بالإنجليزية)
+~(עברית)|(Hebrew)|(بالعبرية)
+מפות מוכנות|Ready-made maps|خرائط جاهزة
+מפות מוכנות בנושא|Ready-made maps on this topic|خرائط جاهزة حول الموضوع
+עוד…|More…|المزيد…
+חיפוש שכבות…|Search layers…|ابحثوا في الطبقات…
+חיפוש שכבות|Search layers|البحث في الطبقات
+חיפוש שכבה…|Search layers…|ابحثوا في الطبقات…
+חיפוש שכבה|Search layers|البحث في الطبقات
+לא נמצאו שכבות|No layers found|لم يتم العثور على طبقات
+לא נמצאו שכבות מתאימות|No matching layers|لا توجد طبقات مطابقة
+לא נמצאו תוצאות|No results|لا توجد نتائج
+אפשרויות שכבה|Layer options|خيارات الطبقة
+הסרת השכבה|Remove layer|إزالة الطبقة
+הסרת השכבה מהרשימה|Remove the layer from the list|إزالة الطبقة من القائمة
+גרירה לשינוי סדר|Drag to reorder|اسحبوا لتغيير الترتيب
+שכבות שהוספתי|My added layers|الطبقات المضافة
+הפעילו את השכבה כדי לשנות הגדרות.|Turn the layer on to change its settings.|فعّلوا الطبقة لتغيير إعداداتها.
+הורדת הנתונים (דף ההורדות)|Download data (downloads page)|تنزيل البيانات (صفحة التنزيلات)
+הורדת קובץ המקור (דף ההורדות)|Download source file (downloads page)|تنزيل الملف المصدر (صفحة التنزيلات)
+שקיפות|Opacity|الشفافية
+סימבולוגיה|Symbology|الرموز
+צבע לפי|Color by|اللون حسب
+צבע אחד|Single color|لون واحد
+שדה|Field|حقل
+סוג|Type|النوع
+קטגוריות|Categories|فئات
+טווחים מספריים|Numeric ranges|نطاقات رقمية
+פלטה|Palette|لوحة الألوان
+הרמוני|Harmonious|متناسقة
+ניגודי|Contrast|متباينة
+צבע|Color|اللون
+בתלת-ממד|In 3D|ثلاثي الأبعاد
+אייקון|Icon|أيقونة
+עובי|Width|السمك
+גודל|Size|الحجم
+שקיפות מילוי|Fill opacity|شفافية التعبئة
+תוויות ופופאפ|Labels & popup|التسميات والنوافذ
+תווית|Label|تسمية
+ללא|None|بدون
+גודל טקסט|Text size|حجم النص
+הצג פופאפ בלחיצה|Show popup on click|إظهار نافذة عند النقر
+התמקד בשכבה|Zoom to layer|التركيز على الطبقة
+הצג כטבלה|Show as table|عرض كجدول
+אוטומטי|Automatic|تلقائي
+דגם לפי מין|Model by species|نموذج حسب النوع
+סמל דו-ממדי|Flat symbol|رمز مسطّح
+עץ רחב|Broad tree|شجرة عريضة
+אלון|Oak|بلوط
+אורן|Pine|صنوبر
+ברוש|Cypress|سرو
+דקל|Palm|نخيل
+זית|Olive|زيتون
+שיח|Shrub|شجيرة
+כדור על עמוד|Ball on a stem|كرة على ساق
+עמוד|Post|عمود
+נקודה|Point|نقطة
+עץ|Tree|شجرة
+פרח|Flower|زهرة
+עקבות|Tracks|آثار
+אתר|Site|موقع
+טיפה|Drop|قطرة
+מצלמה|Camera|كاميرا
+עין|Eye|عين
+מידע|Info|معلومات
+כוכב|Star|نجمة
+ספסל|Bench|مقعد
+פח|Bin|سلة
+שולחן|Table|طاولة
+משחקים|Playground|ألعاب
+מבנה|Structure|مبنى
+שלט|Sign|لافتة
+שירותים|Toilets|مراحيض
+משושה|Hexagon|مسدّس
+שער|Gate|بوابة
+הידרנט|Hydrant|صنبور إطفاء
+ברז|Tap|صنبور
+ציפור|Bird|طائر
+טבעת|Ring|حلقة
+דבורה|Bee|نحلة
+פרפר|Butterfly|فراشة
+עטלף|Bat|خفاش
+דג|Fish|سمكة
+צבי|Gazelle|غزال
+נמלה|Ant|نملة
+מבחנה|Flask|قارورة
+מפתח ברגים|Wrench|مفتاح ربط
+משאבה|Pump|مضخة
+סכר|Dam|سد
+דלק|Fuel|وقود
+סיכה|Pin|دبوس
+משקפת|Binoculars|منظار
+ירח|Moon|قمر
+צב|Tortoise|سلحفاة
+עלה|Leaf|ورقة
+נבט|Sprout|برعم
+בלוט|Acorn|جوزة البلوط
+לוח|Clipboard|لوح
+בית|House|بيت
+עמוד עתיק|Ancient column|عمود أثري
+מעדר|Pickaxe|معول
+תמונה|Image|صورة
+אזהרה|Warning|تحذير
+נוף|Landscape|منظر
+מחצבה|Quarry|محجر
+טבלה|Table|جدول
+~טבלה |Table |جدول 
+חיפוש בטבלה…|Search the table…|ابحثوا في الجدول…
+חיפוש בטבלה|Search the table|البحث في الجدول
+עמודות|Columns|الأعمدة
+עמודה|Column|عمود
+ייצוא|Export|تصدير
+ייצוא GeoJSON|Export GeoJSON|تصدير GeoJSON
+~רשומות קשורות|Related records|سجلات مرتبطة
+~רשומות|records|سجلات
+~רשומה |Record |سجل 
+~ישויות|features|عناصر
+~ מתוך | of | من 
+~מוצג: |Shown: |المعروض: 
+~טוען…|Loading…|جارٍ التحميل…
+~שגיאה בטעינה|Loading error|خطأ في التحميل
+~שגיאה|Error|خطأ
+כותרת ושדות|Title and fields|العنوان والحقول
+בחירת שדות|Choose fields|اختيار الحقول
+לכל שדה בוחרים היכן יופיע. אפשר כמה שדות בכותרת.|Choose where each field appears. The title can use several fields.|اختاروا مكان ظهور كل حقل. يمكن استخدام عدة حقول في العنوان.
+כותרת|Title|العنوان
+הסתר|Hide|إخفاء
+פרטים|Details|تفاصيل
+גריד|Grid|شبكة
+איפוס לברירת המחדל|Reset to default|استعادة الافتراضي
+סגירת כל הרמות הפתוחות|Collapse all open levels|طي كل المستويات
+~כווץ הכול|Collapse all|طي الكل
+קובץ מצורף|Attachment|مرفق
+פתיחה בטבלה|Open in table|فتح في جدول
+אין מידע נוסף על האלמנט הזה.|No further information about this feature.|لا توجد معلومات إضافية عن هذا العنصر.
+אין פרטים נוספים|No further details|لا توجد تفاصيل إضافية
+מדידת מרחק|Measure distance|قياس المسافة
+מדידת שטח|Measure area|قياس المساحة
+חתך גובה|Elevation profile|مقطع الارتفاع
+נקה|Clear|مسح
+המדידה הסתיימה|Measurement finished|انتهى القياس
+לחיצה מוסיפה נקודה, לחיצה כפולה מסיימת|Click to add a point, double-click to finish|انقروا لإضافة نقطة، ونقرًا مزدوجًا للإنهاء
+לחיצות מוסיפות נקודות לאורך הקו|Click to add points along the line|انقروا لإضافة نقاط على طول الخط
+לחיצה כפולה או הכפתור מציגים את החתך|Double-click or the button shows the profile|النقر المزدوج أو الزر يعرض المقطع
+הצג חתך|Show profile|عرض المقطع
+החתך מוצג למטה|The profile is shown below|المقطع معروض في الأسفل
+~אורך |Length |الطول 
+~אורך: |Length: |الطول: 
+~היקף: |Perimeter: |المحيط: 
+~שטח: |Area: |المساحة: 
+~· גובה |· Elevation |· الارتفاع 
+~· עלייה |· Ascent |· صعود 
+~· ירידה |· Descent |· نزول 
+~ק"מ|km|كم
+~ק״מ|km|كم
+~מ׳|m|م
+~מ'|m|م
+~דונם|dunam|دونم
+מרחק|Distance|المسافة
+ניסיון|Attempt|محاولة
+שיתוף וקישור (QR)|Share link (QR)|مشاركة الرابط (QR)
+קפיצה לקואורדינטות|Go to coordinates|الانتقال إلى إحداثيات
+ציור והערות|Draw & annotate|رسم وملاحظات
+השוואת תצלומי אוויר|Compare aerial photos|مقارنة الصور الجوية
+ייצוא השכבות הגלויות|Export visible layers|تصدير الطبقات الظاهرة
+שיתוף המפה|Share the map|مشاركة الخريطة
+הקישור שומר את המיקום, התצוגה, מפת הרקע והשכבות הדולקות.|The link keeps the location, view, basemap and visible layers.|يحفظ الرابط الموقع والعرض وخريطة الأساس والطبقات المفعّلة.
+העתקת קישור|Copy link|نسخ الرابط
+הועתק ✓|Copied ✓|تم النسخ ✓
+לא ניתן להעתיק|Could not copy|تعذر النسخ
+שיתוף…|Share…|مشاركة…
+עבור|Go|انتقال
+קואורדינטות לא תקינות|Invalid coordinates|إحداثيات غير صالحة
+גיאוגרפי: קו רוחב, קו אורך|Geographic: latitude, longitude|جغرافي: خط العرض، خط الطول
+ITM: מזרח, צפון|ITM: East, North|ITM: شرق، شمال
+UTM 36N: מזרח, צפון|UTM 36N: East, North|UTM 36N: شرق، شمال
+קו רוחב / מזרח (E)|Latitude / East (E)|خط العرض / شرق (E)
+קו אורך / צפון (N)|Longitude / North (N)|خط الطول / شمال (N)
+קו רוחב|Latitude|خط العرض
+קו אורך|Longitude|خط الطول
+אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.|No layers are on. Turn layers on in the layer list.|لا توجد طبقات مفعّلة. فعّلوا طبقات من القائمة.
+אין שכבות דולקות לייצוא.|No visible layers to export.|لا توجد طبقات ظاهرة للتصدير.
+~ישויות מכל השכבות הדולקות (כל הישויות, לא רק מה שנראה במסך).|features from all visible layers (all features, not only those on screen).|عنصرًا من كل الطبقات المفعّلة (جميعها، وليس الظاهرة فقط).
+הורדה כ-GeoJSON|Download as GeoJSON|تنزيل بصيغة GeoJSON
+הורדה כ-KML|Download as KML|تنزيل بصيغة KML
+נקודות|Points|نقاط
+קו|Line|خط
+קווים|Lines|خطوط
+טקסט|Text|نص
+טקסט (לא חובה)|Text (optional)|نص (اختياري)
+הערה|Note|ملاحظة
+ביטול אחרון|Undo|تراجع
+מחיקת הכול|Delete all|حذف الكل
+למחוק את כל הציורים?|Delete all drawings?|حذف كل الرسومات؟
+ייבוא קובץ|Import file|استيراد ملف
+קובץ לא תקין|Invalid file|ملف غير صالح
+~פריטים בציור|items in the drawing|عناصر في الرسم
+לקו או שטח: לחיצה מוסיפה נקודה ולחיצה כפולה מסיימת. הציורים נשמרים בדפדפן הזה.|For a line or area: click to add points, double-click to finish. Drawings are saved in this browser.|لخط أو مساحة: انقروا لإضافة نقاط ونقرًا مزدوجًا للإنهاء. تُحفظ الرسومات في هذا المتصفح.
+בחרו תצלום אוויר שיוצג בצד אחד של הקו; בצד השני נשארת המפה הנוכחית (אפשר להדליק בה תצלום אחר). גררו את הידית כדי להשוות.|Choose an aerial photo to show on one side of the line; the other side keeps the current map. Drag the handle to compare.|اختاروا صورة جوية لتظهر على جانب من الخط؛ ويبقى الجانب الآخر للخريطة الحالية. اسحبوا المقبض للمقارنة.
+וילון השוואה|Swipe compare|ستارة المقارنة
+כיבוי|Off|إيقاف
+הפעלה|On|تشغيل
+מידע בנקודה|Point information|معلومات عن النقطة
+גיאוגרפי|Geographic|جغرافي
+שיפוע|Slope|الانحدار
+מפנה|Aspect|اتجاه المنحدر
+מישורי|Flat|مستوٍ
+צפון|North|شمال
+דרום|South|جنوب
+מזרח|East|شرق
+מערב|West|غرب
+צפון-מזרח|North-east|شمال شرق
+צפון-מערב|North-west|شمال غرب
+דרום-מזרח|South-east|جنوب شرق
+דרום-מערב|South-west|جنوب غرب
+מבוסס על מודל גובה גס (כ-30 מ')|Based on a coarse elevation model (about 30 m)|استنادًا إلى نموذج ارتفاع تقريبي (نحو 30 م)
+לחיצה מעתיקה|Click to copy|انقروا للنسخ
+הדפסה וייצוא|Print & export|طباعة وتصدير
+הדפסה וייצוא מפה|Print & export map|طباعة وتصدير الخريطة
+כותרת משנה|Subtitle|عنوان فرعي
+לא חובה|Optional|اختياري
+גודל דף|Paper size|حجم الورقة
+פריסה|Orientation|الاتجاه
+לאורך|Portrait|طولي
+לרוחב|Landscape|عرضي
+רזולוציה|Resolution|الدقة
+~(מסך)|(screen)|(شاشة)
+~(הדפסה)|(print)|(طباعة)
+סוג קובץ|File type|نوع الملف
+הדפסה ישירה|Direct print|طباعة مباشرة
+קנה מידה|Scale|مقياس الرسم
+לפי המסך|As on screen|حسب الشاشة
+מותאם אישית…|Custom…|مخصص…
+קנה מידה 1:|Scale 1:|المقياس 1:
+למשל 7500|e.g. 7500|مثلًا 7500
+גריד קואורדינטות|Coordinate grid|شبكة الإحداثيات
+ישראל החדשה (ITM)|Israel TM Grid (ITM)|شبكة إسرائيل الجديدة (ITM)
+גיאוגרפי (WGS84)|Geographic (WGS84)|جغرافي (WGS84)
+מרווח גריד|Grid spacing|تباعد الشبكة
+לוגו רמת הנדיב|Ramat Hanadiv logo|شعار رمات هنديف
+חץ צפון|North arrow|سهم الشمال
+תאריך ומקור|Date and source|التاريخ والمصدر
+המסגרת על המפה מראה בדיוק מה ייכלל. הזיזו והגדילו את המפה כדי לבחור את האזור.|The frame on the map shows exactly what will be included. Pan and zoom to choose the area.|يبيّن الإطار على الخريطة ما سيُدرج بالضبط. حرّكوا الخريطة وكبّروها لاختيار المنطقة.
+תצוגה מקדימה|Preview|معاينة
+חזרה לעריכה|Back to editing|العودة للتعديل
+הורדת PDF|Download PDF|تنزيل PDF
+הורדת PNG|Download PNG|تنزيل PNG
+הורדת JPEG|Download JPEG|تنزيل JPEG
+מכין קובץ…|Preparing file…|جارٍ تجهيز الملف…
+לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.|Could not create the file. Try a lower resolution.|تعذر إنشاء الملف. جرّبوا دقة أقل.
+רמת הנדיב – מפה|Ramat Hanadiv – Map|رمات هنديف – خريطة
+~הופק: |Created: |أُنتج في: 
+~קנ"מ|Scale|المقياس
+כניסה|Sign in|تسجيل الدخول
+התחברות|Sign in|تسجيل الدخول
+יציאה|Sign out|تسجيل الخروج
+התחברות עם משתמש רמת הנדיב|Sign in with a Ramat Hanadiv account|الدخول بحساب رمات هنديف
+שם משתמש ArcGIS Online|ArcGIS Online username|اسم مستخدم ArcGIS Online
+סיסמה|Password|كلمة المرور
+הסיסמה נשלחת ישירות ל-ArcGIS Online ואינה נשמרת באתר. אין תמיכה באימות דו-שלבי.|The password is sent directly to ArcGIS Online and is not stored. Two-factor sign-in is not supported.|تُرسل كلمة المرور مباشرة إلى ArcGIS Online ولا تُحفظ. التحقق بخطوتين غير مدعوم.
+~אורח: מוצגות שכבות ציבוריות בלבד.|Guest: only public layers are shown.|زائر: تظهر الطبقات العامة فقط.
+~מחובר כ-|Signed in as |متصل باسم 
+הוספת שכבות מ-ArcGIS Online|Add layers from ArcGIS Online|إضافة طبقات من ArcGIS Online
+היקף חיפוש|Search scope|نطاق البحث
+הארגון שלי (כולל לא ציבוריות)|My organization (incl. non-public)|مؤسستي (تشمل غير العامة)
+שכבות הארגון (למחוברים)|Organization layers (signed in)|طبقات المؤسسة (للمتصلين)
+שכבות ציבוריות של רמת הנדיב|Ramat Hanadiv public layers|طبقات رمات هنديف العامة
+כל ArcGIS Online (ציבורי)|All ArcGIS Online (public)|كل ArcGIS Online (عام)
+כל ArcGIS Online (ציבורי ומשותף איתי)|All ArcGIS Online (public and shared with me)|كل ArcGIS Online (العام والمشترك معي)
+הוסף|Add|إضافة
+נוספה|Added|أضيفت
+עוד תוצאות|More results|نتائج إضافية
+לא ציבורי|Not public|غير عام
+ציבורי|Public|عام
+שירות ישויות|Feature service|خدمة عناصر
+שירות מפה|Map service|خدمة خرائط
+~מחפש…|Searching…|جارٍ البحث…
+~מתחבר…|Connecting…|جارٍ الاتصال…
+~ שכבות| layers| طبقات
+מה אפשר למצוא באטלס רמת הנדיב|What's in the Ramat Hanadiv Atlas|ماذا يوجد في أطلس رمات هنديف
+בחרו קטגוריה כדי לפתוח את האטלס עם השכבות שלה.|Choose a category to open the atlas with its layers.|اختاروا فئة لفتح الأطلس مع طبقاتها.
+טיילו בפארק|Explore the park|تجوّلوا في المنتزه
+שבילי טיול, אופניים ושביל ישראל|Hiking and cycling trails, Israel National Trail|مسارات مشي ودراجات ودرب إسرائيل
+גני הזיכרון|Memorial Gardens|حدائق الذكرى
+הצמחים, השבילים והשירותים בגנים|Plants, paths and services in the gardens|النباتات والممرات والخدمات في الحدائق
+טבע ונוף|Nature & landscape|الطبيعة والمناظر
+אתרי טבע, צומח ועצים ייחודיים|Nature sites, vegetation and special trees|مواقع طبيعية ونباتات وأشجار مميزة
+מחקר וניטור|Research & monitoring|البحث والرصد
+סקרים ותצפיות ארוכי טווח|Long-term surveys and observations|مسوحات ومشاهدات طويلة الأمد
+ממשק השטח|Land management|إدارة المنطقة
+רעייה, אש, גדרות ומינים פולשים|Grazing, fire, fences and invasive species|الرعي والحرائق والأسيجة والأنواع الغازية
+היסטוריה וארכיאולוגיה|History & archaeology|التاريخ والآثار
+אתרים היסטוריים ומפות עבר|Historic sites and old maps|مواقع تاريخية وخرائط قديمة
+מי נגר|Runoff|مياه الجريان السطحي
+מודל הנגר: תתי אגנים, ערוצים וניקוז. הסימבולוגיה נלקחת ממפת הווב של מיפוי הנגר|Runoff model: sub-basins, channels and drainage|نموذج الجريان: أحواض فرعية ومجارٍ وتصريف
+קרקע וטופוגרפיה|Soil & topography|التربة والتضاريس
+גאולוגיה, קרקעות, יחידות נוף וקווי גובה|Geology, soils, landscape units and contours|الجيولوجيا والتربة ووحدات المشهد وخطوط الارتفاع
+אגן נחל תנינים|Taninim Stream basin|حوض وادي التماسيح
+השותפות המרחבית באגן נחל תנינים|The Taninim basin regional partnership|الشراكة الإقليمية في حوض وادي التماسيح
+צילומי אוויר|Aerial photos|صور جوية
+צילומי אוויר לאורך השנים|Aerial photos through the years|صور جوية عبر السنين
+חירום וביטחון|Emergency & security|الطوارئ والأمن
+דרכי רכב, שערים, הידרנטים ונקודות דיווח לכוחות ההצלה|Vehicle roads, gates, hydrants and reporting points for rescue forces|طرق المركبات والبوابات وصنابير الإطفاء ونقاط التبليغ لقوات الإنقاذ
+מפות סיפור ואפליקציות|Story maps & apps|خرائط قصصية وتطبيقات
+סיורים, דשבורדים ומפות נושאיות.|Tours, dashboards and thematic maps.|جولات ولوحات معلومات وخرائط موضوعية.
+לכל האפליקציות|All apps|كل التطبيقات
+מפות סיפור|Story maps|خرائط قصصية
+פתיחה ↗|Open ↗|فتح ↗
+אפליקציה|App|تطبيق
+דשבורד|Dashboard|لوحة معلومات
+שכבות מידע|Data layers|طبقات المعلومات
+אפליקציות, מפות סיפור ודשבורדים|Apps, story maps and dashboards|تطبيقات وخرائط قصصية ولوحات معلومات
+סיורים, דשבורדים ומפות נושאיות של רמת הנדיב. כל קישור נפתח בלשונית חדשה.|Ramat Hanadiv tours, dashboards and thematic maps. Each link opens in a new tab.|جولات ولوحات معلومات وخرائط موضوعية لرمات هنديف. يُفتح كل رابط في تبويب جديد.
+הכול|All|الكل
+חיפוש…|Search…|بحث…
+חיפוש אפליקציות|Search apps|البحث في التطبيقات
+מפות, שכבות מידע ונתונים גיאוגרפיים פתוחים של רמת הנדיב|Maps, layers and open geographic data of Ramat Hanadiv|خرائط وطبقات وبيانات جغرافية مفتوحة لرمات هنديف
+על האתר|About the site|عن الموقع
+האתר מרכז את שכבות המידע הציבוריות של רמת הנדיב באטלס אחד פשוט: שבילים, גנים, טבע, מחקר, היסטוריה, מי נגר ועוד. אפשר להדליק שכבות, לחפש מקומות, למדוד, להדפיס ולעבור לתצוגה תלת-ממדית.|The site brings Ramat Hanadiv's public data layers together in one simple atlas: trails, gardens, nature, research, history, runoff and more. Turn layers on, search places, measure, print and switch to 3D.|يجمع الموقع طبقات المعلومات العامة لرمات هنديف في أطلس واحد بسيط: المسارات والحدائق والطبيعة والأبحاث والتاريخ ومياه الجريان وغيرها. يمكنكم تفعيل الطبقات والبحث عن أماكن والقياس والطباعة والعرض ثلاثي الأبعاد.
+הנתונים|The data|البيانات
+הנתונים מנוהלים ב-ArcGIS Online של רמת הנדיב ומוצגים כאן ישירות מהמקור, כך שכל עדכון בשכבה מופיע באתר. בדף "נתונים" אפשר להוריד שכבות בפורמטים פתוחים.|The data is managed in Ramat Hanadiv's ArcGIS Online and shown here directly from the source, so every update appears on the site. Layers can be downloaded in open formats on the Data page.|تُدار البيانات في ArcGIS Online الخاص برمات هنديف وتُعرض هنا مباشرة من المصدر، فيظهر كل تحديث في الموقع. يمكن تنزيل الطبقات بصيغ مفتوحة من صفحة البيانات.
+דיוק ושימוש|Accuracy and use|الدقة والاستخدام
+המידע מיועד להתמצאות ולמידע כללי ואינו תחליף לשילוט ולהנחיות בשטח. שימוש חוזר בנתונים בכפוף לציון המקור: רמת הנדיב.|The information is for orientation and general knowledge and does not replace signs and instructions on site. Reuse requires crediting the source: Ramat Hanadiv.|المعلومات للتوجيه والاطلاع العام ولا تغني عن اللافتات والتعليمات الميدانية. إعادة استخدام البيانات مشروطة بذكر المصدر: رمات هنديف.
+נתונים להורדה|Data downloads|بيانات للتنزيل
+נתונים להורדה – רמת הנדיב|Data downloads – Ramat Hanadiv|بيانات للتنزيل – رمات هنديف
+אודות – רמת הנדיב|About – Ramat Hanadiv|حول – رمات هنديف
+אפליקציות ומפות סיפור – רמת הנדיב|Apps & story maps – Ramat Hanadiv|التطبيقات والخرائط القصصية – رمات هنديف
+כל שכבות אטלס רמת הנדיב, להורדה ב-CSV, Excel, GeoJSON, Shapefile, KML ו-File Geodatabase, וקישורי REST למפתחים. ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.|All Ramat Hanadiv Atlas layers, for download as CSV, Excel, GeoJSON, Shapefile, KML and File Geodatabase, with REST links for developers. Downloads are generated by ArcGIS Hub and may take a few seconds.|كل طبقات أطلس رمات هنديف للتنزيل بصيغ CSV وExcel وGeoJSON وShapefile وKML وFile Geodatabase، مع روابط REST للمطورين. يُنشئ ArcGIS Hub الملفات وقد يستغرق ذلك بضع ثوانٍ.
+קישור למפתחים|Developer links|روابط للمطورين
+שבילי טיול מסומנים|Marked hiking trails|مسارات مشي معلّمة
+שביל ישראל|Israel National Trail|درب إسرائيل
+מסלולי אופניים|Cycling routes|مسارات دراجات
+בשבילנפש – תוואי השביל|Soul Trail – route|درب الروح – المسار
+בשבילנפש – תחנות|Soul Trail – stations|درب الروح – المحطات
+עמודי סימון שבילים|Trail marker posts|أعمدة تعليم المسارات
+שמות מקומות|Place names|أسماء الأماكن
+גבול רמת הנדיב|Ramat Hanadiv boundary|حدود رمات هنديف
+שביל ישראל (מקטע הפארק)|Israel Trail (park section)|درب إسرائيل (مقطع المنتزه)
+שבילי אופניים – שותפות|Cycling trails – partnership|مسارات دراجات – الشراكة
+מרכז הצמחים – כל הצמחים בגן|Plant Center – all garden plants|مركز النباتات – كل نباتات الحديقة
+אזורי הגנים|Garden areas|مناطق الحدائق
+שבילי הגנים|Garden paths|ممرات الحدائق
+שירותים למבקרים בגנים|Visitor services in the gardens|خدمات الزوار في الحدائق
+עצים בגן הקיימות|Trees in the Sustainability Garden|أشجار حديقة الاستدامة
+אוסף הזיתים|Olive collection|مجموعة الزيتون
+גני הזיכרון – קווי מים|Memorial Gardens – water lines|حدائق الذكرى – خطوط المياه
+גני הזיכרון – מתקני מים|Memorial Gardens – water fixtures|حدائق الذكرى – منشآت المياه
+גני הזיכרון – שבילים|Memorial Gardens – paths|حدائق الذكرى – الممرات
+עצי גני הזיכרון|Memorial Gardens trees|أشجار حدائق الذكرى
+אורנים בגני הזיכרון|Pines in the Memorial Gardens|الصنوبر في حدائق الذكرى
+תמונות מהגן|Garden photos|صور من الحديقة
+אזורי השקיה|Irrigation zones|مناطق الري
+אוסף הזיתים – עצי אם|Olive collection – mother trees|مجموعة الزيتون – الأشجار الأم
+סיור חדש בפארק הטבע|New Nature Park tour|جولة جديدة في منتزه الطبيعة
+סיור עצים בגני הזיכרון|Tree tour in the Memorial Gardens|جولة الأشجار في حدائق الذكرى
+סיור עצים בגני הזיכרון (אנגלית)|Tree tour in the Memorial Gardens (English)|جولة الأشجار في حدائق الذكرى (بالإنجليزية)
+אתרי טבע ונוף|Nature & landscape sites|مواقع طبيعة ومناظر
+מחצבות עתיקות ואתרי מים|Ancient quarries & water sites|محاجر أثرية ومواقع مياه
+עצים ייחודיים לשימור|Special trees for conservation|أشجار مميزة للحفاظ
+מיני צומח ראווה|Showy plant species|أنواع نباتية مزهرة
+תבניות צומח (2019)|Vegetation patterns (2019)|أنماط الغطاء النباتي (2019)
+חורשות נטועות|Planted groves|أحراج مزروعة
+בתי גידול של פרפרים|Butterfly habitats|موائل الفراشات
+פרחי בר|Wildflowers|أزهار برية
+ערוגות פרחי בר|Wildflower beds|أحواض الأزهار البرية
+תצפיות שום הגלגל|Allium observations|مشاهدات الثوم البري
+חתכי ניטור שום הגלגל|Allium monitoring transects|مقاطع رصد الثوم البري
+טיפוסי צומח (2009)|Vegetation types (2009)|أنماط النبات (2009)
+התפשטות אורן ירושלים|Aleppo pine spread|انتشار الصنوبر الحلبي
+נקודות חמות לדריסת חיות בכביש 652|Road-kill hotspots on Road 652|نقاط دهس الحيوانات على شارع 652
+סקר צומח חורשת הברושים 2018|Cypress grove vegetation survey 2018|مسح نبات حرش السرو 2018
+אפקט הדבורה – כתמי פריחה|Bee Effect – flowering patches|تأثير النحلة – بقع الإزهار
+אפקט הדבורה – תחנות|Bee Effect – stations|تأثير النحلة – المحطات
+אפקט הדבורה – שאלון|Bee Effect – questionnaire|تأثير النحلة – الاستبيان
+ניטור אלונים|Oak monitoring|رصد البلوط
+סקר עופות מקננים|Breeding bird survey|مسح الطيور المعششة
+ספירת הפרפרים הגדולה|The Great Butterfly Count|تعداد الفراشات الكبير
+חלקות ניטור עשבוניים|Herbaceous monitoring plots|قطع رصد الأعشاب
+ניטור פנולוגי|Phenology monitoring|الرصد الفينولوجي
+ניטור דבורים|Bee monitoring|رصد النحل
+תצפיות לילה|Night observations|مشاهدات ليلية
+דריסות בעלי חיים|Road-killed animals|حيوانات مدهوسة
+מלכודות מצלמה – הגדר המזרחית|Camera traps – eastern fence|مصائد الكاميرا – السياج الشرقي
+סקר עטלפים|Bat survey|مسح الخفافيش
+חתכי ניטור עופות|Bird monitoring transects|مقاطع رصد الطيور
+תחנת טבעת עופות|Bird ringing station|محطة تحجيل الطيور
+ניטור אלונים – עצים|Oak monitoring – trees|رصد البلوط – الأشجار
+ניטור אלונים – חלקות|Oak monitoring – plots|رصد البلوط – القطع
+סקר צבאים וחוגלות|Gazelle and partridge survey|مسح الغزلان والحجل
+תצפיות צבי יבשה|Tortoise observations|مشاهدات السلاحف البرية
+תצפיות חוזרות בחיות בר משוחררות|Re-sightings of released wildlife|إعادة مشاهدة حيوانات مطلقة
+מפגשים עם חיות בר ממלכודות מצלמה|Wildlife encounters from camera traps|لقاءات الحياة البرية من مصائد الكاميرا
+תצפיות סקר לילה|Night survey observations|مشاهدات المسح الليلي
+חתך סקר לילה|Night survey transect|مقطع المسح الليلي
+חתך ניטור פנולוגי|Phenology transect|مقطع الرصد الفينولوجي
+חתכי LTER|LTER transects|مقاطع LTER
+חלקות ברוש LTER|LTER cypress plots|قطع السرو LTER
+ניטור נמלת האש הקטנה בגן|Little fire ant monitoring in the gardens|رصد نملة النار الصغيرة في الحدائق
+ניטור נמלת האש 2017–2021|Fire ant monitoring 2017–2021|رصد نملة النار 2017–2021
+אזורי הדברת נמלת אש 2019|Fire ant treatment areas 2019|مناطق مكافحة نملة النار 2019
+זריעי אלונים|Oak seedlings|بادرات البلوط
+נקודות דיגום דגים בנחל תנינים|Fish sampling points in Taninim Stream|نقاط أخذ عينات الأسماك
+ניטור גן ילדים|Kindergarten monitoring|رصد روضة الأطفال
+השפעת אורנים על הקרקע|Effect of pines on soil|تأثير الصنوبر على التربة
+סקר קינון ציפורי שיר|Songbird nesting survey|مسح تعشيش الطيور المغرّدة
+אלונים|Oaks|البلوط
+עשבוניים|Herbaceous plants|الأعشاب
+פנולוגיה|Phenology|الفينولوجيا
+דבורים|Bees|النحل
+פרפרים|Butterflies|الفراشات
+צבאים, חוגלות וצבים|Gazelles, partridges & tortoises|الغزلان والحجل والسلاحف
+מצלמות וחיות בר|Cameras & wildlife|الكاميرات والحياة البرية
+פעילות לילה ועטלפים|Night activity & bats|النشاط الليلي والخفافيش
+נמלת האש|Fire ant|نملة النار
+LTER, ברושים ואורנים|LTER, cypresses & pines|LTER والسرو والصنوبر
+שטחי רעייה|Grazing areas|مناطق الرعي
+שטחים מגודרים מרעייה|Areas fenced from grazing|مناطق مسيّجة ضد الرعي
+גדרות בפארק הטבע|Fences in the Nature Park|الأسيجة في المنتزه
+דירים ומקורות מים|Pens and water sources|الحظائر ومصادر المياه
+אזור חיץ אש|Fire buffer zone|منطقة عازلة للحرائق
+גבולות השריפה של שנות ה-80|1980s fire boundaries|حدود حرائق الثمانينيات
+יחידות טיפול במינים פולשים|Invasive species treatment units|وحدات معالجة الأنواع الغازية
+דירים וגדרות מחקר|Research pens and fences|حظائر وأسيجة البحث
+אתרי מינים פולשים|Invasive species sites|مواقع الأنواع الغازية
+מיני צומח מתפרץ|Outbreak plant species|أنواع نباتية متفشية
+אזורי ריסוס מרחפת באורנים|Drone spraying areas in pines|مناطق الرش بالمسيّرة في الصنوبر
+גזרות מצלמת גילוי אש|Fire detection camera sectors|قطاعات كاميرا كشف الحرائق
+גזרות מצלמת גילוי אש (17 מעלות)|Fire camera sectors (17°)|قطاعات كاميرا الحرائق (17°)
+אזורי אחזקה – טוליפ|Maintenance areas – Tulip|مناطق الصيانة
+משימות צוות אחזקה|Maintenance team tasks|مهام فريق الصيانة
+אתרים היסטוריים וארכיאולוגיים|Historic & archaeological sites|مواقع تاريخية وأثرية
+סקר ארכיאולוגי|Archaeological survey|المسح الأثري
+מפת ה-PEF (1880)|PEF map (1880)|خريطة PEF (1880)
+מפת המחצבות העתיקות|Ancient quarries map|خريطة المحاجر الأثرية
+תתי אגנים – פארק הטבע|Sub-basins – Nature Park|أحواض فرعية – المنتزه
+עובי נגר מתתי אגנים – פארק הטבע (מ"מ בשנה)|Runoff depth by sub-basin – Nature Park (mm/yr)|عمق الجريان – المنتزه (ملم/سنة)
+עובי חידור מתתי אגנים – פארק הטבע (מ"מ בשנה)|Infiltration depth – Nature Park (mm/yr)|عمق الترشح – المنتزه (ملم/سنة)
+נגר מדרכי עפר – שטח איסוף|Dirt-road runoff – catchment|جريان الطرق الترابية – مساحة التجميع
+נגר מדרכי עפר – נקודות ריכוז|Dirt-road runoff – concentration points|جريان الطرق الترابية – نقاط التركيز
+תתי אגנים – אזור הגנים|Sub-basins – gardens area|أحواض فرعية – منطقة الحدائق
+עובי נגר מתתי אגנים – אזור הגנים (מ"מ בשנה)|Runoff depth – gardens area (mm/yr)|عمق الجريان – الحدائق (ملم/سنة)
+עובי חידור מתתי אגנים – אזור הגנים (מ"מ בשנה)|Infiltration depth – gardens area (mm/yr)|عمق الترشح – الحدائق (ملم/سنة)
+זרימה עילית וקווי ניקוז – אזור הגנים|Surface flow and drainage lines – gardens|الجريان السطحي وخطوط التصريف – الحدائق
+מוצאי ניקוז נגר – אזור הגנים|Drainage outlets – gardens|مخارج التصريف – الحدائق
+תתי אגני היקוות ראשיים|Main sub-catchments|أحواض تجميع رئيسية
+תתי אגני היקוות משניים|Secondary sub-catchments|أحواض تجميع ثانوية
+ערוצי זרימה|Flow channels|مجاري الجريان
+כיסי אדמה|Soil pockets|جيوب التربة
+תשתית טוף וטוף חווארי|Tuff and marly tuff bedrock|طبقة التوف
+תכסית קרקע|Land cover|الغطاء الأرضي
+גאולוגיה|Geology|الجيولوجيا
+קרקעות|Soils|التربة
+יחידות נוף (קפלן)|Landscape units (Kaplan)|وحدات المشهد (كابلان)
+יחידות נוף טופוגרפיות|Topographic landscape units|وحدات مشهد طبوغرافية
+תת-יחידות נוף (להב)|Landscape sub-units (Lahav)|وحدات مشهد فرعية
+שינוי בגובה הצומח 2005–2012|Vegetation height change 2005–2012|تغيّر ارتفاع النبات 2005–2012
+קרקעות באגן נחל תנינים|Soils in the Taninim basin|تربة حوض التماسيح
+גבול אגן נחל תנינים|Taninim basin boundary|حدود حوض التماسيح
+מעיינות|Springs|ينابيع
+שמורות טבע|Nature reserves|محميات طبيعية
+קישוריות הידרולוגית|Hydrological connectivity|الترابط الهيدرولوجي
+איומים על האגן|Threats to the basin|تهديدات الحوض
+תתי אגנים בנחל תנינים|Taninim sub-basins|أحواض فرعية في وادي التماسيح
+מקטעים תכנוניים בנחל תנינים|Planning segments of Taninim Stream|مقاطع تخطيطية
+שבילי נחל תנינים|Taninim Stream trails|مسارات وادي التماسيح
+סכרים באגן|Dams in the basin|السدود في الحوض
+תחנות סניקה|Pumping stations|محطات الضخ
+תחנות דלק באגן|Fuel stations in the basin|محطات الوقود في الحوض
+שטחים בנויים באגן|Built-up areas in the basin|مناطق مبنية في الحوض
+קווי קולחין|Reclaimed water lines|خطوط المياه المعالجة
+גבול השותפות|Partnership boundary|حدود الشراكة
+שטחים פתוחים בנימינה–גבעת עדה|Open spaces Binyamina–Givat Ada|أراضٍ مفتوحة بنيامينا–جفعات عادا
+~צילום אוויר |Aerial photo |صورة جوية 
+~אורתופוטו אוסף הזיתים|Orthophoto, olive collection|أورثوفوتو مجموعة الزيتون
+~אורתופוטו חורשת הברושים|Orthophoto, cypress grove|أورثوفوتو حرش السرو
+~אורתופוטו גני הזיכרון|Orthophoto, Memorial Gardens|أورثوفوتو حدائق الذكرى
+~אורתופוטו ספטמבר|Orthophoto, September|أورثوفوتو أيلول
+~אורתופוטו|Orthophoto|أورثوفوتو
+צילום רחפן אזור הדיר 2019|Drone photo, pen area 2019|تصوير مسيّرة لمنطقة الحظيرة 2019
+מפה היסטורית – אזור האמפי|Historic map – amphitheatre area|خريطة تاريخية – منطقة المدرج
+נקודות דיווח לחירום|Emergency reporting points|نقاط التبليغ للطوارئ
+דרכי רכב|Vehicle roads|طرق المركبات
+שערים בדרכי רכב|Road gates|بوابات الطرق
+הידרנטים|Hydrants|صنابير الإطفاء
+קטגוריה|Category|الفئة
+הדלקת מפת חירום|Show emergency map|عرض خريطة الطوارئ
+מפה להדפסה (PDF)|Printable map (PDF)|خريطة للطباعة (PDF)
+Excel – כל השכבות והטבלאות|Excel – all layers and tables|Excel – كل الطبقات والجداول
+הורדת קובץ המקור (zip)|Download source file (zip)|تنزيل الملف المصدر (zip)
+סיור וירטואלי בגנים|Virtual garden tour|جولة افتراضية في الحدائق
+סיור וירטואלי בגני הזיכרון: תמונות, סיפורים ומפה לאורך השביל.|Virtual tour of the Memorial Gardens: photos, stories and a map along the path.|جولة افتراضية في حدائق الذكرى: صور وقصص وخريطة على طول الممر.
+סייר הגן רמת הנדיב|Ramat Hanadiv Garden Explorer|مستكشف حديقة رمات هنديف
+סייר הגן: מצאו צמחים ועצים בגני הזיכרון, עם תמונות ופרטים על כל צמח.|Garden Explorer: find plants and trees in the Memorial Gardens, with photos and details.|مستكشف الحديقة: ابحثوا عن النباتات والأشجار مع صور وتفاصيل.
+נלכדו בעדשת המצלמה|Caught on camera|التقطتها الكاميرا
+מבט אל חיות הבר של פארק הטבע דרך מצלמות הגדר המזרחית.|A look at the Nature Park's wildlife through the eastern fence cameras.|نظرة على الحياة البرية عبر كاميرات السياج الشرقي.
+שביל האביב: מפת המסלול בפארק הטבע.|Spring Trail: route map in the Nature Park.|مسار الربيع: خريطة المسار في المنتزه.
+שביל האחוזה: מפת המסלול בפארק הטבע.|Manor Trail: route map in the Nature Park.|مسار العزبة: خريطة المسار في المنتزه.
+שביל הנשרים: מפת המסלול בפארק הטבע.|Vulture Trail: route map in the Nature Park.|مسار النسور: خريطة المسار في المنتزه.
+מפת תיור - פארק הטבע רמת הנדיב|Visitor map – Ramat Hanadiv Nature Park|خريطة سياحية – منتزه رمات هنديف
+מפת תיור של פארק הטבע: שבילים, אתרים ונקודות עניין.|Nature Park visitor map: trails, sites and points of interest.|خريطة المنتزه: مسارات ومواقع ونقاط اهتمام.
+שבילי אופניים ברמת הנדיב|Cycling trails at Ramat Hanadiv|مسارات الدراجات في رمات هنديف
+שבילי האופניים ברמת הנדיב.|The cycling trails at Ramat Hanadiv.|مسارات الدراجات في رمات هنديف.
+דשבורד ספירת הפרפרים הגדולה|Great Butterfly Count dashboard|لوحة تعداد الفراشات
+דשבורד ספירת הפרפרים הגדולה: תוצאות, מינים ומפה.|Great Butterfly Count dashboard: results, species and map.|لوحة تعداد الفراشات: نتائج وأنواع وخريطة.
+אוסף עצי זיתים עתיקים - רמת הנדיב|Ancient olive tree collection – Ramat Hanadiv|مجموعة أشجار الزيتون القديمة
+אוסף עצי הזית העתיקים של רמת הנדיב, על המפה.|Ramat Hanadiv's ancient olive trees, on the map.|أشجار الزيتون القديمة على الخريطة.
+אתגרים סביבתיים ברמת הנדיב: מדדים ותמונת מצב.|Environmental challenges at Ramat Hanadiv: indicators and status.|تحديات بيئية في رمات هنديف: مؤشرات ووضع راهن.
+מפות השקיה|Irrigation maps|خرائط الري
+מפות השקיה של הגנים.|Garden irrigation maps.|خرائط ري الحدائق.
+מיפוי מי נגר רמת הנדיב Sidebar|Ramat Hanadiv runoff mapping|مسح مياه الجريان
+מיפוי מי נגר ברמת הנדיב: תתי אגנים, ערוצים וניקוז.|Runoff mapping: sub-basins, channels and drainage.|مسح الجريان: أحواض ومجارٍ وتصريف.
+עצים ברמת הנדיב והסביבה אפליקצית מפה מינימלית|Trees in and around Ramat Hanadiv – minimal map app|أشجار رمات هنديف ومحيطها
+עצים ברמת הנדיב והסביבה, באפליקציית מפה מינימלית.|Trees in and around Ramat Hanadiv, in a minimal map app.|أشجار رمات هنديف ومحيطها في تطبيق خريطة بسيط.
+מיפוי עצים בזכרון יעקב|Tree mapping in Zichron Yaakov|مسح الأشجار في زخرون يعقوب
+מיפוי העצים בזכרון יעקב, בשיתוף רמת הנדיב.|Tree mapping in Zichron Yaakov, with Ramat Hanadiv.|مسح الأشجار بالتعاون مع رمات هنديف.
+ניטור אלונים לאורך שנים: מפה, גרפים ונתונים.|Oak monitoring over the years: map, charts and data.|رصد البلوط عبر السنين: خريطة ورسوم وبيانات.
+דשבורד ניטור דבורים|Bee monitoring dashboard|لوحة رصد النحل
+ניטור דבורים בפארק הטבע.|Bee monitoring in the Nature Park.|رصد النحل في المنتزه.
+דשבורד ניטור פנולוגי|Phenology dashboard|لوحة الرصد الفينولوجي
+ניטור פנולוגי: מועדי פריחה והתפתחות צמחים.|Phenology: flowering times and plant development.|الفينولوجيا: مواعيد الإزهار وتطور النبات.
+סקר עשבוניים|Herbaceous survey|مسح الأعشاب
+סקר עשבוניים: חלקות ניטור ותוצאות.|Herbaceous survey: monitoring plots and results.|مسح الأعشاب: قطع الرصد والنتائج.
+סקר קינון רמת הנדיב חדש|Ramat Hanadiv nesting survey|مسح التعشيش
+סקר קינון עופות בפארק הטבע.|Bird nesting survey in the Nature Park.|مسح تعشيش الطيور في المنتزه.
+דריסות בעלי חיים בכבישים סביב הפארק.|Road-kill on the roads around the park.|دهس الحيوانات على الطرق حول المنتزه.
+דשבורד אפקט הדבורה 2022|Bee Effect dashboard 2022|لوحة تأثير النحلة 2022
+אפקט הדבורה: מיזם חקר לבני נוער, תוצאות 2022.|Bee Effect: a youth research project, 2022 results.|تأثير النحلة: مشروع بحثي للشبيبة، نتائج 2022.
+מפת סקר עצים זכרון יעקב Dashborad|Zichron Yaakov tree survey dashboard|لوحة مسح أشجار زخرون يعقوب
+סקר העצים בזכרון יעקב.|Tree survey in Zichron Yaakov.|مسح الأشجار في زخرون يعقوب.
+גני הזכרון רמת הנדיב|Ramat Hanadiv Memorial Gardens|حدائق الذكرى في رمات هنديف
+גני הזיכרון של רמת הנדיב: מפות סיפור.|Ramat Hanadiv Memorial Gardens: story maps.|حدائق الذكرى: خرائط قصصية.
+מיני צמחים פולשים ברמת הנדיב|Invasive plants at Ramat Hanadiv|النباتات الغازية في رمات هنديف
+מיני צמחים פולשים ברמת הנדיב ואיך מתמודדים איתם.|Invasive plants at Ramat Hanadiv and how they are handled.|النباتات الغازية وطرق التعامل معها.
+סיור בפארק הטבע של רמת הנדיב|Tour of the Ramat Hanadiv Nature Park|جولة في منتزه رمات هنديف
+סיור בפארק הטבע של רמת הנדיב.|A tour of the Ramat Hanadiv Nature Park.|جولة في منتزه رمات هنديف.
+מה אכפת לו לעץ - סיור עצים בהדרכה עצמית|What does a tree care – self-guided tree tour|جولة أشجار بإرشاد ذاتي
+מה אכפת לו לעץ: סיור עצים בהדרכה עצמית.|A self-guided tree tour.|جولة أشجار بإرشاد ذاتي.
+נראות קווי הגובה|Contour appearance|مظهر خطوط الارتفاع
+צבע על לוויין|Color on satellite|اللون على القمر الصناعي
+מרווח|Interval|التباعد
+תוויות גובה|Elevation labels|تسميات الارتفاع
+~ 5 מ'| 5 m| 5 م
+נוף|Landscape|منظر
+`;

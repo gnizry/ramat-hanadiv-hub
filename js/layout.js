@@ -1,4 +1,5 @@
 // כותרת ותחתית משותפות לכל הדפים. כדי להוסיף דף לתפריט, מוסיפים שורה ל-PAGES.
+import { languageSwitcher } from './i18n.js';
 const PAGES = [
   { id: 'home', label: 'דף הבית', href: 'index.html' },
   { id: 'map', label: 'אטלס<span class="nav-long"> רמת הנדיב</span>', href: 'map.html' },
@@ -19,6 +20,7 @@ export function renderLayout(current, site, { footer = true } = {}) {
       <nav class="nav" aria-label="ראשי">
         ${PAGES.map((p) => `<a href="${p.href}" ${p.id === current ? 'aria-current="page"' : ''}>${p.label}</a>`).join('')}
       </nav>`;
+    header.appendChild(languageSwitcher());
   }
   const foot = document.getElementById('site-footer');
   if (foot && footer) {

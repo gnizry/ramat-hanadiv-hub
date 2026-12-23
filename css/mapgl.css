@@ -277,3 +277,10 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .opts-cats[hidden] { display: none; }
 .opts-cat { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
 .opts-cat input { width: 30px; height: 22px; padding: 0; border: 0; background: none; flex: none; cursor: pointer; }
+
+/* הגדרות נראות קווי הגובה */
+.ct-more { display: block; margin: -4px auto 0; background: none; border: 0; cursor: pointer; font-size: 13px; color: #5b6b73; padding: 0 8px; }
+.toolbar .ct-menu { min-width: 210px; padding: 10px; display: grid; gap: 6px; }
+.toolbar .ct-menu[hidden] { display: none; }
+.ct-menu label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; }
+.ct-menu input[type=range] { width: 110px; }

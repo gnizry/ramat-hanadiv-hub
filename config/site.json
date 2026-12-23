@@ -51,6 +51,7 @@
     },
     "defaultMode": "3d"
   },
+  "contours": { "color": "#a9835f", "colorDark": "#f6e4c0", "opacity": 1, "width": 1, "interval": 10, "labels": true },
   "home": {
     "heroImage": "assets/hero.jpg",
     "heroTitle": "מפות ומידע גיאוגרפי של רמת הנדיב",
