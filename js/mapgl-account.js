@@ -1,6 +1,6 @@
 // הוספת שכבות מ-ArcGIS Online: חיפוש בשכבות ציבוריות (גם לאורח), וכניסת משתמש (OAuth) לשכבות הארגון והשכבות המשותפות איתו.
 import { altQuery } from './keyboard.js';
-import { renderCatalog, renderUrlForm } from './add-sources.js';
+import { renderCatalog, renderUrlForm, addToggle } from './add-sources.js';
 import { getSession, signIn, signInPassword, signOut } from './auth.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
@@ -89,11 +89,9 @@ export function initAccount(ctx, site) {
       total = r.total;
       r.results.forEach((it) => {
         const li = document.createElement('li');
-        const on = ctx.allLayers.some((l) => l.itemId === it.id);
-        li.innerHTML = `<div><strong>${esc(it.title)}</strong><small>${esc(it.type === 'Map Service' ? 'שירות מפה' : 'שירות ישויות')} · ${esc(it.owner)} · ${it.access === 'public' ? 'ציבורי' : 'לא ציבורי'}</small></div><button type="button">${on ? 'נוספה' : 'הוסף'}</button>`;
-        const b = li.querySelector('button'); b.disabled = on;
-        b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'נוספה'; await ctx.addUserLayer('added', it, true); });
+        li.innerHTML = `<div><strong>${esc(it.title)}</strong><small>${esc(it.type === 'Map Service' ? 'שירות מפה' : 'שירות ישויות')} · ${esc(it.owner)} · ${it.access === 'public' ? 'ציבורי' : 'לא ציבורי'}</small></div><button type="button"></button>`;
         list.appendChild(li);
+        addToggle(ctx, li.querySelector('button'), it.id, () => ctx.addUserLayer('added', it, true));
       });
       start = r.nextStart > 0 ? r.nextStart : -1;
       q('[data-more]').hidden = start < 0;

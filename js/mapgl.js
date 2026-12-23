@@ -609,6 +609,7 @@ async function setLayerVisible(cfg, on) {
       sidebar.setStatus(key, 'טוען…');
       try { cache.set(key, await loadLayer(cfg)); }
       catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
+      if (!allLayers.includes(cfg)) { cache.delete(key); return; } // השכבה הוסרה בזמן הטעינה
       sidebar.setStatus(key, '');
       if (cache.get(key).kind === 'feature') { addTableItems(ctx, sidebar, key, cache.get(key), cfg); addSiblings(cfg, cache.get(key)); }
     }
@@ -1171,7 +1172,10 @@ ctx.removeUserLayer = (cfg) => {
   allLayers.splice(allLayers.indexOf(allLayers.find((l) => layerKey(l) === key)), 1);
   cfg.category.layers.splice(cfg.category.layers.indexOf(cfg), 1);
   cache.delete(key); order.delete(key); saveHash();
+  document.dispatchEvent(new Event('rh:layer-removed'));
 };
+// הסרת כל השכבות שנוספו מאותו פריט (שירות עם כמה שכבות)
+ctx.removeItem = (itemId) => allLayers.filter((l) => l.itemId === itemId && l.category.id === 'added').forEach((l) => ctx.removeUserLayer(l));
 // שינוי סדר שכבות של משתמש בגרירה: העליונה ברשימה מצוירת מעל (כמו ב-ArcGIS Online)
 ctx.reorderUserLayers = async (catId, keys) => {
   keys.forEach((k, i) => order.set(k, 1000 + (keys.length - i)));

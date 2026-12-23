@@ -96,6 +96,7 @@
 .acct-head { display: flex; justify-content: space-between; align-items: center; }
 .acct-user { font-size: 13px; color: #3a4a50; }
 .acct-user button, .acct-more, .acct-list button { font: inherit; border: 0; background: #0e6b87; color: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.acct-list button.is-remove { background: #fff; color: #a8382b; box-shadow: inset 0 0 0 1px #e0b4ae; }
 .acct-list button:disabled { background: #cfd8dc; color: #5b6b73; cursor: default; }
 .acct-row { display: grid; gap: 6px; }
 .acct-row select, .acct-row input { font: inherit; padding: 7px 10px; border: 1px solid #cfdde2; border-radius: 10px; }

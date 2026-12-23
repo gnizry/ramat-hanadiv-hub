@@ -986,6 +986,7 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 הקובץ גדול מדי (מעל 60MB).|File too large (over 60MB).|الملف كبير جدًا.
 לא ניתן לקרוא את הקובץ.|The file could not be read.|تعذرت قراءة الملف.
 הסרה|Remove|إزالة
+הסר|Remove|إزالة
 הקובץ ירד.|File downloaded.|تم تنزيل الملف.
 הייצוא נכשל.|Export failed.|فشل التصدير.
 הוספת קובצי DWG או DXF|Add DWG or DXF files|إضافة ملفات DWG أو DXF

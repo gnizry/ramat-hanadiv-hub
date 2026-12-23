@@ -7,11 +7,26 @@ const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0))
 let config;
 const load = () => (config ||= fetch('config/sources.json').then((r) => r.json()));
 
-function addExternal(ctx, title, ext, clip) {
-  const id = `ext-${hash(`${ext.url}|${ext.layer || ''}`)}`;
-  return ctx.addUserLayer('added', { id, title, ext, clip }, true);
+const extId = (ext) => `ext-${hash(`${ext.url}|${ext.layer || ''}`)}`;
+const addExternal = (ctx, title, ext, clip) => ctx.addUserLayer('added', { id: extId(ext), title, ext, clip }, true);
+
+// כפתור הוספה/הסרה לשורה ברשימה: שכבה שהמשתמש הוסיף אפשר להסיר; שכבה מובנית באתר מסומנת "נוספה"
+const toggles = new Set();
+export function addToggle(ctx, button, id, add) {
+  const mine = () => ctx.allLayers.some((l) => l.itemId === id && l.category.id === 'added');
+  const sync = () => {
+    const on = mine(), builtIn = !on && ctx.allLayers.some((l) => l.itemId === id);
+    button.textContent = t(on ? 'הסר' : builtIn ? 'נוספה' : 'הוסף');
+    button.disabled = builtIn; button.classList.toggle('is-remove', on);
+  };
+  button.addEventListener('click', () => {
+    if (mine()) ctx.removeItem(id); else add().catch((e) => console.warn(e));
+    sync();
+  });
+  toggles.add({ button, sync }); sync();
 }
-const has = (ctx, ext) => ctx.allLayers.some((l) => l.itemId === `ext-${hash(`${ext.url}|${ext.layer || ''}`)}`);
+// הסרה ממקום אחר (מרשימת השכבות) מעדכנת גם את הכפתורים כאן
+document.addEventListener('rh:layer-removed', () => toggles.forEach((x) => (x.button.isConnected ? x.sync() : toggles.delete(x))));
 
 export async function renderCatalog(ctx, box) {
   box.textContent = t('טוען…');
@@ -23,10 +38,9 @@ export async function renderCatalog(ctx, box) {
     const addRow = (l) => {
       const ext = { type: l.type || 'arcgis', url: l.url, layer: l.layer, minzoom: l.minzoom, vt: l.vt };
       const li = document.createElement('li');
-      li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button">${has(ctx, ext) ? 'נוספה' : 'הוסף'}</button>`;
-      const b = li.querySelector('button'); b.disabled = has(ctx, ext);
-      b.addEventListener('click', () => { b.disabled = true; b.textContent = t('נוספה'); addExternal(ctx, `${l.title} (${g.title})`, ext, l.clip === false ? undefined : cfg.clip); });
+      li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button"></button>`;
       el.querySelector('ul').append(li);
+      addToggle(ctx, li.querySelector('button'), extId(ext), () => addExternal(ctx, `${l.title} (${g.title})`, ext, l.clip === false ? undefined : cfg.clip));
     };
     g.layers.forEach(addRow);
     // תיקיית שירותים שלמה: הרשימה נקראת מהשרת בדפדפן בפתיחה הראשונה
@@ -84,10 +98,10 @@ export function renderUrlForm(ctx, box) {
         if (!layers.length) throw new Error('no layers');
         for (const l of layers.slice(0, 200)) {
           const li = document.createElement('li');
-          li.innerHTML = `<div><strong data-i18n-skip>${esc(l.title || l.layer)}</strong></div><button type="button">הוסף</button>`;
-          const b = li.querySelector('button');
-          b.addEventListener('click', () => { b.disabled = true; b.textContent = t('נוספה'); addExternal(ctx, l.title || l.layer, { type: 'wms', url: base, layer: l.layer, bounds: l.bounds }); });
+          li.innerHTML = `<div><strong data-i18n-skip>${esc(l.title || l.layer)}</strong></div><button type="button"></button>`;
           list.append(li);
+          const ext = { type: 'wms', url: base, layer: l.layer, bounds: l.bounds };
+          addToggle(ctx, li.querySelector('button'), extId(ext), () => addExternal(ctx, l.title || l.layer, ext));
         }
         msg.textContent = t('בחרו שכבה מהשירות:');
         return;
