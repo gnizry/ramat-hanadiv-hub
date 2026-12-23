@@ -115,31 +115,34 @@ function getView(L, rel) {
 }
 function saveView(L, rel, v) { try { const all = JSON.parse(localStorage.getItem(VIEWS) || '{}'); all[nameKey(L, rel)] = v; localStorage.setItem(VIEWS, JSON.stringify(all)); } catch { /* אחסון חסום */ } }
 
-// כפתורי "ירידה" לרשומות הקשורות של רשומה (הבן, הנכד וכן הלאה): לחיצה מוסיפה רמה לשביל הניווט
-async function fillKids(ctx, el, path, x, crumb, popup, box) {
-  if (el.dataset.done) return;
-  el.dataset.done = '1';
+// כפתורי "ירידה" לרשומות הקשורות של כל רשומה (הבן, הנכד וכן הלאה): גלויים מיד, ולחיצה אחת מוסיפה רמה לניווט
+async function addKidButtons(ctx, box, path, popup, wrap, headOf) {
   const top = path[path.length - 1], T = tableSource(top.L, top.r);
-  const oid = x[T.meta.objectIdField || 'OBJECTID'] ?? x.OBJECTID;
-  if (oid == null || !(T.meta.relationships || []).length) return;
+  const oidName = T.meta.objectIdField || 'OBJECTID';
+  const oids = top.recs.map((x) => x[oidName] ?? x.OBJECTID);
   const rels = await getRelations(ctx, T).catch(() => []);
-  rels.forEach(async (c) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'rh-kid';
-    b.innerHTML = `<span data-nk="${esc(nameKey(T, c))}">${esc(relName(T, c))}</span> <i>…</i>`;
-    el.appendChild(b);
-    let recs;
-    try { recs = await fetchRecords(ctx, T, c, oid); } catch { b.querySelector('i').textContent = 'שגיאה'; return; }
-    b.querySelector('i').textContent = `(${recs.length})`;
-    b.disabled = !recs.length;
-    b.addEventListener('click', (e) => {
-      e.preventDefault();
-      const content = box.closest('.maplibregl-popup-content');
-      top.open = top.recs.indexOf(x);
-      renderRecs(ctx, box, [...path, { L: T, r: c, recs, oid, crumb }], popup);
-      if (content) content.scrollTop = 0;
-      fitPopup(ctx, popup);
+  for (const c of rels) {
+    const counts = await countRelated(ctx, T, c, oids.filter((o) => o != null)).catch(() => null);
+    if (!wrap.isConnected) return;
+    wrap.querySelectorAll('.rh-kids').forEach((el) => {
+      const i = +el.dataset.i, n = counts ? (counts.get(oids[i]) ?? 0) : null;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rh-kid';
+      b.innerHTML = `<span data-nk="${esc(nameKey(T, c))}">${esc(relName(T, c))}</span> <i>${n == null ? '?' : n}</i><em aria-hidden="true">‹</em>`;
+      b.disabled = n === 0;
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        let recs;
+        try { recs = await fetchRecords(ctx, T, c, oids[i]); } catch { b.querySelector('i').textContent = 'שגיאה'; b.disabled = false; return; }
+        top.open = i; // לאן לחזור
+        const content = box.closest('.maplibregl-popup-content');
+        renderRecs(ctx, box, [...path, { L: T, r: c, recs, oid: oids[i], crumb: headOf(top.recs[i], i) }], popup);
+        if (content) content.scrollTop = 0;
+        fitPopup(ctx, popup);
+      });
+      el.appendChild(b);
     });
-  });
+  }
+  if (rels.length) fitPopup(ctx, popup); // הכפתורים הגדילו את התוכן
 }
 
 // מצייר את הרשומות בתוך הפופאפ: אקורדיון (כותרת + פרטים בלחיצה) או גריד לרוחב, עם בוחר שדות ושביל ניווט בין הרמות
@@ -157,21 +160,24 @@ function renderRecs(ctx, box, path, popup) {
   pop?.classList.toggle('rh-drilled', deep);
   box.classList.toggle('rh-active', deep);
   const feature = pop?.querySelector('h3')?.textContent || 'ישות';
+  const prev = path[path.length - 2];
+  const nk = (p) => `<span data-nk="${esc(nameKey(p.L, p.r))}">${esc(relName(p.L, p.r))}</span>`;
   const nav = !deep ? '' : `<div class="rh-nav">
-    <button type="button" class="rh-back" data-lv="${path.length - 2}"><span aria-hidden="true">→</span> חזרה</button>
-    <ol class="rh-trail"><li><button type="button" data-lv="0">${esc(feature)}</button></li>${path.slice(1).map((p, i) => `<li><button type="button" data-lv="${i + 1}" ${i + 1 === path.length - 1 ? 'disabled' : ''}>${esc(p.crumb)}</button></li>`).join('')}</ol>
-    <div class="rh-level"><span data-nk="${esc(nameKey(L, r))}">${esc(relName(L, r))}</span> <i>(${recs.length})</i></div>
+    <button type="button" class="rh-back" data-lv="${path.length - 2}"><span aria-hidden="true">→</span> חזרה אל ${nk(prev)}</button>
+    <div class="rh-level">${nk({ L, r })} <i>(${recs.length})</i></div>
+    <div class="rh-of">של <b>${esc(path[path.length - 1].crumb)}</b></div>
+    ${path.length > 2 ? `<ol class="rh-trail"><li><button type="button" data-lv="0">${esc(feature)}</button></li>${path.slice(1).map((p, i) => `<li><button type="button" data-lv="${i + 1}" ${i + 1 === path.length - 1 ? 'disabled' : ''}>${esc(p.crumb)}</button></li>`).join('')}</ol>` : ''}
   </div>`;
   const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button><button type="button" data-cfg title="בחירת שדות">⚙ ${v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות'}</button></div>`;
   let body;
   if (v.mode === 'grid') {
     const cols = v.grid.filter((n) => fs.some((f) => f.name === n));
-    body = `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${cols.map((n) => `<th>${esc(lab(n))}</th>`).join('')}</tr></thead><tbody>${recs.map((x, i) => `<tr>${hasKids ? `<td><button type="button" class="rh-drill" data-i="${i}" title="רשומות קשורות" aria-label="רשומות קשורות">⤵</button></td>` : ''}${cols.map((n) => `<td>${esc(val(x, n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    body = `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${cols.map((n) => `<th>${esc(lab(n))}</th>`).join('')}</tr></thead><tbody>${recs.map((x, i) => `<tr data-i="${i}">${hasKids ? `<td><div class="rh-kids" data-i="${i}"></div></td>` : ''}${cols.map((n) => `<td>${esc(val(x, n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   } else {
     body = recs.map((x, i) => {
       const head = headOf(x, i);
       const det = v.details.map((n) => (val(x, n) === '' ? '' : `<dt>${esc(lab(n))}</dt><dd>${esc(val(x, n))}</dd>`)).join('');
-      return `<details class="rh-acc" data-i="${i}"><summary>${esc(head)}</summary>${det ? `<dl class="rh-rec">${det}</dl>` : hasKids ? '' : '<p class="rh-none">אין פרטים נוספים</p>'}${hasKids ? '<div class="rh-kids"></div>' : ''}</details>`;
+      return `<div class="rh-card" data-i="${i}"><details class="rh-acc"><summary>${esc(head)}</summary>${det ? `<dl class="rh-rec">${det}</dl>` : '<p class="rh-none">אין פרטים נוספים</p>'}</details>${hasKids ? `<div class="rh-kids" data-i="${i}"></div>` : ''}</div>`;
     }).join('');
   }
   // בוחר שדות: במצב אקורדיון לכל שדה כותרת/פרטים/הסתר; במצב גריד תיבת סימון לכל שדה
@@ -186,21 +192,11 @@ function renderRecs(ctx, box, path, popup) {
   wrap.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
     renderRecs(ctx, box, path.slice(0, +b.dataset.lv + 1), popup); fitPopup(ctx, popup);
   }));
-  if (hasKids) {
-    wrap.querySelectorAll('details.rh-acc').forEach((d) => d.addEventListener('toggle', () => { if (d.open) fillKids(ctx, d.querySelector('.rh-kids'), path, recs[+d.dataset.i], headOf(recs[+d.dataset.i], +d.dataset.i), popup, box); }));
-    wrap.querySelectorAll('.rh-drill').forEach((b) => b.addEventListener('click', () => {
-      const tr = b.closest('tr'), nx = tr.nextElementSibling;
-      if (nx?.classList.contains('rh-kidrow')) { nx.remove(); return; }
-      const row = document.createElement('tr'); row.className = 'rh-kidrow';
-      row.innerHTML = `<td colspan="${tr.children.length}"><div class="rh-kids"></div></td>`;
-      tr.after(row);
-      fillKids(ctx, row.querySelector('.rh-kids'), path, recs[+b.dataset.i], headOf(recs[+b.dataset.i], +b.dataset.i), popup, box);
-    }));
-  }
-  const last = path[path.length - 1].open; // הרשומה שממנה ירדנו: פותחים אותה שוב וגוללים אליה
-  if (hasKids && last != null && last >= 0) {
-    const el = v.mode === 'grid' ? wrap.querySelector(`.rh-drill[data-i="${last}"]`) : wrap.querySelector(`details[data-i="${last}"]`);
-    if (el && v.mode === 'grid') el.click(); else if (el) el.open = true;
+  if (hasKids) addKidButtons(ctx, box, path, popup, wrap, headOf);
+  const last = path[path.length - 1].open; // הרשומה שממנה ירדנו: מסומנת וגוללים אליה
+  if (last != null) {
+    const el = wrap.querySelector(v.mode === 'grid' ? `.rh-grid tr[data-i="${last}"]` : `.rh-card[data-i="${last}"]`);
+    el?.classList.add('rh-from');
     requestAnimationFrame(() => el?.scrollIntoView({ block: 'nearest' }));
   }
   wrap.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
