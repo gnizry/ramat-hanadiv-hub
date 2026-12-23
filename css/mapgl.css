@@ -384,3 +384,24 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .so-foot button:hover { background: #e3f0f4; }
 .so-foot calcite-icon { pointer-events: none; }
 .so-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 12.5px; padding: 6px 10px; border: 1px solid #cfdbe0; border-radius: 8px; background: #fff; }
+
+/* מפת מזג אוויר מונפשת */
+.wm-controls { display: grid; gap: 6px; margin: 8px 0; }
+.wm-controls:empty { display: none; }
+.wm-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12.5px; }
+.wm-row select, .wm-row input { width: 100%; box-sizing: border-box; font: inherit; font-size: 12.5px; padding: 4px 8px; border: 1px solid #cfdbe0; border-radius: 8px; background: #fff; }
+.wm-row input[type=range] { padding: 0; border: 0; accent-color: #0e6b87; }
+.wm-player { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 8px; align-items: center; background: #eef5f7; border-radius: 12px; padding: 8px; margin: 6px 0; }
+.wm-player[hidden] { display: none; }
+.wm-player > button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #0b566f; color: #fff; cursor: pointer; }
+.wm-player > input { width: 100%; accent-color: #0e6b87; }
+.wm-player > b { grid-column: 1 / -1; text-align: center; font-size: 13.5px; color: #0b566f; }
+.wm-player > label { grid-column: 1 / -1; }
+.wm-legend { display: flex; align-items: flex-end; gap: 2px; font-size: 10.5px; color: #48606a; }
+.wm-legend span { flex: 1; text-align: center; }
+.wm-legend i { display: block; height: 10px; border: 1px solid #dde6e9; }
+.wm-legend em { font-style: normal; font-weight: 700; margin-inline-start: 4px; }
+.wm-th { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin: 8px 0 4px; }
+.wm-th input { width: 64px; font: inherit; padding: 3px 6px; border: 1px solid #cfdbe0; border-radius: 8px; }
+.wm-hits { display: flex; flex-wrap: wrap; gap: 4px; max-height: 110px; overflow: auto; }
+.wm-hits button { border: 1px solid #dde6e9; background: #fff; border-radius: 999px; padding: 2px 8px; font: inherit; font-size: 11.5px; cursor: pointer; }

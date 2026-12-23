@@ -899,4 +899,28 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 חיפוש סמל: עץ, ציפור...|Search symbol: tree, bird...|ابحث عن رمز: شجرة، طائر...
 חיפוש סמל|Search symbol|ابحث عن رمز
 לא נמצא סמל מתאים.|No matching symbol.|لا يوجد رمز مطابق.
+מפת מזג אוויר|Weather map|خريطة الطقس
+מפה מונפשת: תחזית, היסטוריה ומכ"ם|Animated: forecast, history, radar|متحركة: توقعات وتاريخ ورادار
+תחזית|Forecast|التوقعات
+היסטוריה|History|التاريخ
+מכ"ם|Radar|رادار
+נתון|Data|البيانات
+טווח|Range|المدى
+48 שעות, לפי שעה|48 hours, hourly|48 ساعة بالساعة
+7 ימים|7 days|7 أيام
+16 ימים|16 days|16 يومًا
+הצגה|Show|عرض
+מספר ימים|Days|عدد الأيام
+טמפרטורה|Temperature|الحرارة
+עוצמת גשם מלוויין|Satellite rain rate|شدة المطر من القمر
+תצלום עננים יומי|Daily cloud image|صورة الغيوم اليومية
+ברמת הנדיב (לחצו על המפה לנקודה אחרת)|At Ramat Hanadiv (click the map for another point)|في رمات هنديف (انقر الخريطة لنقطة أخرى)
+סה״כ בתקופה|Period total|المجموع للفترة
+מתי מעל|When above|متى فوق
+אין תקופות כאלה.|No such times.|لا توجد فترات كهذه.
+מדידות מכ"ם של השעתיים האחרונות. כשאין גשם המפה ריקה.|Radar measurements of the last two hours. No rain means an empty map.|قياسات الرادار لآخر ساعتين. دون مطر تكون الخريطة فارغة.
+תצלומי לוויין יומיים של NASA, ברזולוציה אזורית.|Daily NASA satellite images at regional resolution.|صور يومية من ناسا بدقة إقليمية.
+בחרו טווח תאריכים תקין.|Choose a valid date range.|اختر نطاق تواريخ صحيحًا.
+שרת מזג האוויר הגיע למכסה היומית. נסו שוב מחר.|The weather server hit its daily quota. Try again tomorrow.|بلغ خادم الطقس الحصة اليومية.
+בזמן:|At:|في:
 `;
