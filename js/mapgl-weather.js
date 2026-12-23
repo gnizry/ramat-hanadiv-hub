@@ -34,6 +34,16 @@ function chart({ labels, bars, lines = [], unit, highlight }) {
     ${labels.map((s, i) => (i % every === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${s}</text>` : '')).join('')}</svg>`;
 }
 
+// מדד Fosberg לסכנת שריפה לפי טמפרטורה (°C), לחות יחסית (%) ורוח (קמ"ש), 0 עד 100
+export function fosberg(tempC, rh, windKmh) {
+  const f = tempC * 9 / 5 + 32, mph = windKmh / 1.609;
+  const m = rh < 10 ? 0.03229 + 0.281073 * rh - 0.000578 * rh * f : rh <= 50 ? 2.22749 + 0.160107 * rh - 0.01478 * f : 21.0606 + 0.005565 * rh * rh - 0.00035 * rh * f - 0.483199 * rh;
+  const x = Math.max(0, Math.min(30, m)) / 30;
+  return Math.min(100, ((1 - 2 * x + 1.5 * x * x - 0.5 * x ** 3) * Math.sqrt(1 + mph * mph)) / 0.3002);
+}
+const DANGER = [[12, 'נמוכה', '#2f9e44'], [24, 'בינונית', '#e8a100'], [38, 'גבוהה', '#e8590c'], [50, 'גבוהה מאוד', '#c92a2a'], [Infinity, 'קיצונית', '#7a1f6b']];
+const danger = (v) => DANGER.find(([max]) => v < max);
+
 export function initWeather(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
@@ -43,20 +53,24 @@ export function initWeather(ctx) {
   let at = PARK, marker = null, run = 0, view = 'now';
 
   function close() { run++; panel.hidden = true; marker?.remove(); marker = null; at = PARK; window.__drawing = false; }
-  menu.querySelector('[data-wx="open"]').addEventListener('click', () => {
+  menu.insertAdjacentHTML('beforeend', '<button data-wx="fire">מדד סכנת שריפה</button>');
+  const open = (first) => {
     menu.hidden = true;
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
-    view = 'now';
+    view = first;
     panel.innerHTML = `<div class="acct-head"><b>מזג אוויר ומשקעים</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <div class="rs-roi wx-tabs"><button type="button" data-v="now" class="is-on">עכשיו</button><button type="button" data-v="month">30 יום</button><button type="button" data-v="year">שנה</button><button type="button" data-v="rain">עונות גשם</button></div>
+      <div class="rs-roi wx-tabs"><button type="button" data-v="now">עכשיו</button><button type="button" data-v="fire">שריפה</button><button type="button" data-v="month">30 יום</button><button type="button" data-v="year">שנה</button><button type="button" data-v="rain">עונות גשם</button></div>
       <div class="acct-msg">רמת הנדיב. אפשר ללחוץ על המפה לבחירת נקודה אחרת.</div>
       <div data-out></div>
       <div class="rs-src" dir="ltr">Weather data by Open-Meteo.com (CC BY 4.0)</div>`;
     panel.hidden = false; window.__drawing = true;
     q('.tbl-x').addEventListener('click', close);
     panel.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.v; panel.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('is-on', x === b)); render(); }));
+    panel.querySelector(`[data-v="${view}"]`).classList.add('is-on');
     render();
-  });
+  };
+  menu.querySelector('[data-wx="open"]').addEventListener('click', () => open('now'));
+  menu.querySelector('[data-wx="fire"]').addEventListener('click', () => open('fire'));
   map.on('click', (e) => {
     if (panel.hidden) return;
     at = [e.lngLat.lng, e.lngLat.lat];
@@ -68,7 +82,7 @@ export function initWeather(ctx) {
     const id = ++run, out = q('[data-out]');
     out.innerHTML = `<div class="acct-msg">${t('טוען…')}</div>`;
     try {
-      const html = await { now, month, year, rain }[view]({ latitude: at[1].toFixed(3), longitude: at[0].toFixed(3) });
+      const html = await { now, fire, month, year, rain }[view]({ latitude: at[1].toFixed(3), longitude: at[0].toFixed(3) });
       if (id !== run) return;
       out.innerHTML = html;
       out.querySelector('[data-csv]')?.addEventListener('click', download);
@@ -85,6 +99,26 @@ export function initWeather(ctx) {
   }
   const csvButton = () => `<div class="acct-row"><button type="button" class="acct-more" data-csv>${t('הורדת הנתונים (CSV)')}</button></div>`;
   const stat = (label, value) => `<div class="rs-stat"><span>${t(label)}</span><b dir="ltr">${value}</b></div>`;
+
+  async function fire(pos) {
+    const d = await get(NOW, { ...pos, daily: 'temperature_2m_max,relative_humidity_2m_min,wind_speed_10m_max,precipitation_sum', past_days: 60, forecast_days: 7 });
+    const D = d.daily, today = iso(new Date()), from = Math.max(0, D.time.indexOf(today));
+    let dry = 60; // ימים מאז גשם של 5 מ"מ ומעלה
+    const days = D.time.map((day, i) => {
+      dry = (D.precipitation_sum[i] ?? 0) >= 5 ? 0 : Math.min(60, dry + 1);
+      // אחרי גשם הצומח והקרקע לחים ולכן הסכנה מופחתת, וחוזרת למלואה אחרי כשבועיים יבשים
+      const raw = fosberg(D.temperature_2m_max[i], D.relative_humidity_2m_min[i], D.wind_speed_10m_max[i]);
+      return { day, i, dry, value: Math.round(raw * (0.4 + 0.6 * Math.min(1, dry / 14))) };
+    }).slice(from);
+    const first = days[0], [, level, color] = danger(first.value);
+    const name = (s) => new Date(s).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
+    table = [['date', 'index', 'temp_max_c', 'humidity_min_pct', 'wind_max_kmh', 'rain_mm', 'days_since_rain'], ...days.map((x) => [x.day, x.value, D.temperature_2m_max[x.i], D.relative_humidity_2m_min[x.i], D.wind_speed_10m_max[x.i], D.precipitation_sum[x.i], x.dry])];
+    return `<div class="fire-now" style="background:${color}"><span>${t('סכנת שריפה היום')}</span><b>${t(level)}</b><small dir="ltr">${first.value} / 100</small></div>
+      ${stat('טמפרטורה מרבית', `${Math.round(D.temperature_2m_max[first.i])}°`)}${stat('לחות מזערית', `${Math.round(D.relative_humidity_2m_min[first.i])}%`)}${stat('רוח מרבית (קמ"ש)', Math.round(D.wind_speed_10m_max[first.i]))}${stat('ימים מאז גשם משמעותי', first.dry >= 60 ? '60+' : first.dry)}
+      <div class="rs-title">${t('השבוע הקרוב')}</div>
+      ${days.map((x) => { const [, l, c] = danger(x.value); return `<div class="fire-day"><span>${name(x.day)}</span><i><u style="width:${Math.max(4, x.value)}%;background:${c}"></u></i><em>${t(l)}</em></div>`; }).join('')}
+      <div class="acct-msg">${t('הערכה בלבד, לפי מדד Fosberg ומספר הימים מאז גשם. אינה תחליף להנחיות כבאות והצלה ולשירות המטאורולוגי.')}</div>${csvButton()}`;
+  }
 
   async function now(pos) {
     const d = await get(NOW, { ...pos, current: 'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m', daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max' });

@@ -1208,4 +1208,19 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 שיתוף|Share|مشاركة
 שליחה|Send|إرسال
 למחוק את הדיווח?|Delete this report?|حذف البلاغ؟
+מדד סכנת שריפה|Fire danger index|مؤشر خطر الحريق
+הערכה יומית ושבועית לפי מזג האוויר|Daily and weekly estimate from weather|تقدير يومي وأسبوعي من الطقس
+שריפה|Fire|حريق
+סכנת שריפה היום|Fire danger today|خطر الحريق اليوم
+נמוכה|Low|منخفض
+בינונית|Moderate|متوسط
+גבוהה|High|مرتفع
+גבוהה מאוד|Very high|مرتفع جدًا
+קיצונית|Extreme|شديد جدًا
+טמפרטורה מרבית|Max temperature|أقصى حرارة
+לחות מזערית|Min humidity|أدنى رطوبة
+רוח מרבית (קמ"ש)|Max wind (km/h)|أقصى رياح (كم/س)
+ימים מאז גשם משמעותי|Days since significant rain|أيام منذ آخر مطر
+השבוע הקרוב|Coming week|الأسبوع القادم
+הערכה בלבד, לפי מדד Fosberg ומספר הימים מאז גשם. אינה תחליף להנחיות כבאות והצלה ולשירות המטאורולוגי.|Estimate only (Fosberg index and days since rain). Not a substitute for Fire and Rescue or IMS guidance.|تقدير فقط. لا يغني عن تعليمات الإطفاء والأرصاد.
 `;

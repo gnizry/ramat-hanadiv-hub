@@ -15,6 +15,7 @@ const GROUPS = [
     ['[data-rs="open"]', 'satellite-3', 'צמחייה, לחות ושריפות לאורך זמן'],
     ['[data-wm="open"]', 'play', 'מפה מונפשת: תחזית, היסטוריה ומכ"ם'],
     ['[data-wx="open"]', 'partly-cloudy', 'תחזית והיסטוריית משקעים'],
+    ['[data-wx="fire"]', 'exclamation-mark-triangle', 'הערכה יומית ושבועית לפי מזג האוויר'],
   ]],
   ['שיתוף וכלי מפה', [
     ['[data-t="share"]', 'share', 'קישור וקוד QR למפה הזו'],
