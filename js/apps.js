@@ -1,6 +1,7 @@
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { appCard } from './appcard.js';
+import { altQuery } from './keyboard.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -15,9 +16,12 @@ let filter = 'all';
 function render() {
   const q = search.value.trim().toLowerCase();
   grid.replaceChildren();
-  const shown = apps.filter((a) =>
+  const find = (s) => apps.filter((a) =>
     (filter === 'all' || a.type === filter) &&
-    (!q || `${a.title} ${a.description}`.toLowerCase().includes(q)));
+    (!s || `${a.title} ${a.description}`.toLowerCase().includes(s)));
+  // אין תוצאות? אולי הוקלד בפריסת מקלדת לא נכונה
+  let shown = find(q);
+  if (!shown.length && altQuery(q)) shown = find(altQuery(q));
   shown.forEach((a) => grid.appendChild(appCard(a, types)));
   empty.hidden = shown.length > 0;
 }

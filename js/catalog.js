@@ -3,6 +3,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { downloadUrl, resolveLayerId, serviceLinks, FORMATS } from './download.js';
 import { openPreview } from './preview.js';
+import { altQuery } from './keyboard.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('data', site);
@@ -91,13 +92,13 @@ async function toggleDev(li, btn, layer) {
 
 function render() {
   const q = search.value.trim().toLowerCase();
-  list.replaceChildren();
-  let n = 0;
-  categories.filter((c) => filter === 'all' || c.id === filter).forEach((cat) => {
-    cat.layers.filter((l) => (l.download !== false || l.sourceItemId) && (!q || l.title.toLowerCase().includes(q)))
-      .forEach((l) => { list.appendChild(row(l, cat)); n++; });
-  });
-  empty.hidden = n > 0;
+  const find = (s) => categories.filter((c) => filter === 'all' || c.id === filter).flatMap((cat) =>
+    cat.layers.filter((l) => (l.download !== false || l.sourceItemId) && (!s || l.title.toLowerCase().includes(s))).map((l) => [l, cat]));
+  // אין תוצאות? אולי הוקלד בפריסת מקלדת לא נכונה (אנגלית במקום עברית או להפך)
+  let shown = find(q);
+  if (!shown.length && altQuery(q)) shown = find(altQuery(q));
+  list.replaceChildren(...shown.map(([l, cat]) => row(l, cat)));
+  empty.hidden = shown.length > 0;
 }
 
 [['all', 'הכול'], ...categories.filter((c) => c.layers.some((l) => l.download !== false || l.sourceItemId)).map((c) => [c.id, c.title])]
