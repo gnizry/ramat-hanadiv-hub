@@ -209,6 +209,30 @@ const cloudy = async (scene) => { // לפי שכבת הסיווג של הלוו�
   return Uint8Array.from(scl, (v) => (v === 3 || v === 8 || v === 9 || v === 10 ? 1 : v === 6 ? 2 : 0));
 };
 
+// ערך ממוצע של מדד בתוך טבעת (lon/lat), מהתצלום האחרון עם מעט עננים. משמש את דוח האזור
+export async function areaIndex(ring, key) {
+  const utm = ring.map((p) => toGrid('utm', p[0], p[1]));
+  const xs = utm.map((p) => p[0]), ys = utm.map((p) => p[1]);
+  const bbox = [Math.floor(Math.min(...xs) / 10) * 10, Math.floor(Math.min(...ys) / 10) * 10, Math.ceil(Math.max(...xs) / 10) * 10, Math.ceil(Math.max(...ys) / 10) * 10];
+  const width = Math.min(600, Math.max(1, Math.round((bbox[2] - bbox[0]) / 10))), height = Math.min(600, Math.max(1, Math.round((bbox[3] - bbox[1]) / 10)));
+  const keep = new Uint8Array(width * height);
+  for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) {
+    const x = bbox[0] + ((c + 0.5) / width) * (bbox[2] - bbox[0]), y = bbox[3] - ((r + 0.5) / height) * (bbox[3] - bbox[1]);
+    let odd = false;
+    for (let i = 0, j = utm.length - 1; i < utm.length; j = i++) if ((utm[i][1] > y) !== (utm[j][1] > y) && x < ((utm[j][0] - utm[i][0]) * (y - utm[i][1])) / (utm[j][1] - utm[i][1]) + utm[i][0]) odd = !odd;
+    keep[r * width + c] = odd ? 1 : 0;
+  }
+  const now = new Date();
+  for (let back = 0; back < 4; back++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    for (const scene of (await scenesOf(d.getFullYear(), d.getMonth() + 1)).filter((x) => x.cloud < 30).slice(0, 4)) {
+      const st = await windowStats(scene, key, { bbox, width, height }, keep);
+      if (st) return { ...st, date: scene.date };
+    }
+  }
+  return null;
+}
+
 export function initRemote(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');

@@ -455,3 +455,35 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .src-group summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
 .src-group summary small { color: #60757d; font-weight: 400; }
 [data-agol][hidden], [data-other][hidden] { display: none; }
+
+/* דוח אזור */
+.rep-overlay { position: fixed; inset: 0; z-index: 3000; overflow: auto; background: rgba(20, 40, 48, .55); padding: 12px; }
+.rep-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; position: sticky; top: 0; z-index: 1; }
+.rep-bar button { border: 0; border-radius: 20px; padding: 8px 16px; font: inherit; background: #fff; color: #0b566f; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.rep-bar button[data-print] { background: #0b566f; color: #fff; }
+.rep-page { background: #fff; max-width: 800px; margin: 0 auto; padding: 28px; border-radius: 10px; color: #17313a; }
+.rep-page header { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #0b566f; padding-bottom: 8px; }
+.rep-page header img { height: 44px; }
+.rep-page h1 { margin: 0; font-size: 22px; }
+.rep-page h1 input { font: inherit; font-weight: 400; border: 0; border-bottom: 1px dashed #cfdbe0; width: 55%; }
+.rep-map { width: 100%; max-height: 420px; object-fit: contain; margin: 12px 0; border: 1px solid #dde6e9; border-radius: 8px; }
+.rep-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.rep-fact { background: #f2f7f8; border-radius: 8px; padding: 8px 10px; }
+.rep-fact small { display: block; color: #60757d; font-size: 11px; }
+.rep-fact b { font-size: 16px; }
+.rep-page h2 { font-size: 17px; margin: 18px 0 6px; }
+.rep-page section { break-inside: avoid; margin-bottom: 8px; }
+.rep-page h3 { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: 14px; background: #e8f1f3; padding: 4px 8px; border-radius: 6px; }
+.rep-page table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rep-page td { padding: 2px 8px; border-bottom: 1px solid #eef2f4; }
+.rep-page td:last-child { text-align: end; white-space: nowrap; }
+.rep-note { color: #60757d; font-size: 11px; }
+@media print {
+  body.rep-open > *:not(.rep-overlay) { display: none !important; }
+  body.rep-open, body.rep-open html { height: auto !important; overflow: visible !important; }
+  .rep-overlay { position: static; background: none; padding: 0; overflow: visible; }
+  .rep-bar { display: none; }
+  .rep-page { max-width: none; padding: 0; }
+  .rep-page h1 input::placeholder { color: transparent; }
+  .rep-page * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

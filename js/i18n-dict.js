@@ -1042,4 +1042,33 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 מסלולים|Tracks|مسارات
 נתיבים|Routes|طرق
 אוטוקאד, SHP, KML, GPX, Excel וייצוא|AutoCAD, SHP, KML, GPX, Excel and export|أوتوكاد و SHP و KML و GPX و Excel
+דוח אזור|Area report|تقرير المنطقة
+סיכום של שטח מסומן, להדפסה ו-PDF|Summary of a drawn area, print or PDF|ملخص منطقة للطباعة
+בוחרים שכבות לדוח ומסמנים שטח. שכבות דולקות כבר מסומנות.|Choose layers and draw an area. Visible layers are preselected.|اختر الطبقات وارسم منطقة.
+שכבות בדוח|Layers in report|طبقات التقرير
+דוח לכל תחום הפארק|Report for the whole park|تقرير للمنتزه كله
+לוחצים על המפה להוספת נקודות, ולחיצה כפולה לסיום.|Click to add points, double-click to finish.|انقر لإضافة نقاط وانقر مرتين للإنهاء.
+לא ניתן לטעון את הנתונים.|Could not load the data.|تعذّر تحميل البيانات.
+מכין את הדוח…|Preparing the report…|جارٍ إعداد التقرير…
+השטח קטן מדי.|The area is too small.|المنطقة صغيرة جدًا.
+בודק את השכבה|Checking layer|فحص الطبقة
+בודק צמחייה וגשם…|Checking vegetation and rain…|فحص الغطاء النباتي والمطر…
+הדפסה / שמירה כ-PDF|Print / save as PDF|طباعة / PDF
+הורדה כ-CSV|Download CSV|تنزيل CSV
+שם האזור (לא חובה)|Area name (optional)|اسم المنطقة
+מפת האזור|Area map|خريطة المنطقة
+גובה (מינ׳–מקס׳)|Elevation (min–max)|الارتفاع
+גובה ממוצע|Mean elevation|متوسط الارتفاع
+שיפוע ממוצע|Mean slope|متوسط الانحدار
+שטח תלול (מעל 15°)|Steep (over 15°)|منحدر شديد
+צמחייה (NDVI ממוצע)|Vegetation (mean NDVI)|الغطاء النباتي
+גשם בשנה האחרונה|Rain in the last year|مطر السنة الأخيرة
+מה יש בשטח|What is in the area|ماذا يوجد في المنطقة
+לא נמצאו בשטח ישויות מהשכבות שנבחרו.|No features from the chosen layers here.|لا توجد عناصر.
+לא נבחרו שכבות לדוח.|No layers were chosen.|لم يتم اختيار طبقات.
+שכבות שלא נטענו:|Layers that failed to load:|طبقات لم تُحمّل:
+החישובים מקורבים ומבוססים על שכבות האטלס, מודל גבהים פתוח (כ-10 מ׳), תצלום Sentinel-2 ונתוני Open-Meteo. אינם תחליף למדידה.|Approximate figures from atlas layers, open elevation model, Sentinel-2 and Open-Meteo. Not a survey.|أرقام تقريبية.
+מ"מ|mm|ملم
+פירוט|Detail|تفصيل
+סה"כ|Total|المجموع
 `;
