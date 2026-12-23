@@ -8,6 +8,394 @@
  ],
  "groups": [
   {
+   "title": "קליטה סלולרית (משרד התקשורת)",
+   "layers": [
+    {
+     "title": "עוצמת אות 4G",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_signal_res8_241adae9_777e0313",
+     "layer": "sig-4G",
+     "minzoom": 10,
+     "clip": false,
+     "note": "הטוב ביותר מבין המפעילים",
+     "vt": {
+      "field": "rsrp",
+      "filter": {
+       "group_name": "Max",
+       "tech": "4G"
+      },
+      "breaks": [
+       -110,
+       -100,
+       -90,
+       -80
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "חלשה מאוד",
+       "חלשה",
+       "בינונית",
+       "טובה",
+       "מצוינת"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "rsrp": "עוצמת אות (dBm)",
+       "tech": "טכנולוגיה",
+       "aggregation_start": "תחילת המדידה",
+       "aggregation_end": "סוף המדידה"
+      }
+     }
+    },
+    {
+     "title": "עוצמת אות 5G",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_signal_res8_241adae9_777e0313",
+     "layer": "sig-5G",
+     "minzoom": 10,
+     "clip": false,
+     "note": "הטוב ביותר מבין המפעילים",
+     "vt": {
+      "field": "ss_rsrp",
+      "filter": {
+       "group_name": "Max",
+       "tech": "5G"
+      },
+      "breaks": [
+       -110,
+       -100,
+       -90,
+       -80
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "חלשה מאוד",
+       "חלשה",
+       "בינונית",
+       "טובה",
+       "מצוינת"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "ss_rsrp": "עוצמת אות (dBm)",
+       "tech": "טכנולוגיה",
+       "aggregation_start": "תחילת המדידה",
+       "aggregation_end": "סוף המדידה"
+      }
+     }
+    },
+    {
+     "title": "מהירות הורדה 4G – הטוב ביותר",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_main_91e49203_17753c60",
+     "layer": "dl-4G-Max",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "field": "download_mbps",
+      "filter": {
+       "operator_name": "Max",
+       "tech": "4G"
+      },
+      "breaks": [
+       10,
+       30,
+       75,
+       150
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "עד 10 מגה־ביט",
+       "10–30",
+       "30–75",
+       "75–150",
+       "מעל 150"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "download_mbps": "הורדה (Mbps)",
+       "upload_mbps": "העלאה (Mbps)",
+       "latency_ms": "השהיה (ms)",
+       "operator_name": "מפעיל",
+       "tech": "טכנולוגיה",
+       "download_count": "מספר מדידות"
+      }
+     }
+    },
+    {
+     "title": "מהירות הורדה 5G – הטוב ביותר",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_main_91e49203_17753c60",
+     "layer": "dl-5G-Max",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "field": "download_mbps",
+      "filter": {
+       "operator_name": "Max",
+       "tech": "5G"
+      },
+      "breaks": [
+       10,
+       30,
+       75,
+       150
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "עד 10 מגה־ביט",
+       "10–30",
+       "30–75",
+       "75–150",
+       "מעל 150"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "download_mbps": "הורדה (Mbps)",
+       "upload_mbps": "העלאה (Mbps)",
+       "latency_ms": "השהיה (ms)",
+       "operator_name": "מפעיל",
+       "tech": "טכנולוגיה",
+       "download_count": "מספר מדידות"
+      }
+     }
+    },
+    {
+     "title": "מהירות הורדה 4G – פלאפון",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_main_91e49203_17753c60",
+     "layer": "dl-4G-Pelephone",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "field": "download_mbps",
+      "filter": {
+       "operator_name": "Pelephone",
+       "tech": "4G"
+      },
+      "breaks": [
+       10,
+       30,
+       75,
+       150
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "עד 10 מגה־ביט",
+       "10–30",
+       "30–75",
+       "75–150",
+       "מעל 150"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "download_mbps": "הורדה (Mbps)",
+       "upload_mbps": "העלאה (Mbps)",
+       "latency_ms": "השהיה (ms)",
+       "operator_name": "מפעיל",
+       "tech": "טכנולוגיה",
+       "download_count": "מספר מדידות"
+      }
+     }
+    },
+    {
+     "title": "מהירות הורדה 4G – פרטנר",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_main_91e49203_17753c60",
+     "layer": "dl-4G-Partner",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "field": "download_mbps",
+      "filter": {
+       "operator_name": "Partner",
+       "tech": "4G"
+      },
+      "breaks": [
+       10,
+       30,
+       75,
+       150
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "עד 10 מגה־ביט",
+       "10–30",
+       "30–75",
+       "75–150",
+       "מעל 150"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "download_mbps": "הורדה (Mbps)",
+       "upload_mbps": "העלאה (Mbps)",
+       "latency_ms": "השהיה (ms)",
+       "operator_name": "מפעיל",
+       "tech": "טכנולוגיה",
+       "download_count": "מספר מדידות"
+      }
+     }
+    },
+    {
+     "title": "מהירות הורדה 4G – סלקום",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_main_91e49203_17753c60",
+     "layer": "dl-4G-Cellcom",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "field": "download_mbps",
+      "filter": {
+       "operator_name": "Cellcom",
+       "tech": "4G"
+      },
+      "breaks": [
+       10,
+       30,
+       75,
+       150
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "עד 10 מגה־ביט",
+       "10–30",
+       "30–75",
+       "75–150",
+       "מעל 150"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "download_mbps": "הורדה (Mbps)",
+       "upload_mbps": "העלאה (Mbps)",
+       "latency_ms": "השהיה (ms)",
+       "operator_name": "מפעיל",
+       "tech": "טכנולוגיה",
+       "download_count": "מספר מדידות"
+      }
+     }
+    },
+    {
+     "title": "מהירות הורדה 4G – הוט מובייל",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellmaps_main_91e49203_17753c60",
+     "layer": "dl-4G-HOT Mobile",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "field": "download_mbps",
+      "filter": {
+       "operator_name": "HOT Mobile",
+       "tech": "4G"
+      },
+      "breaks": [
+       10,
+       30,
+       75,
+       150
+      ],
+      "colors": [
+       "#d7301f",
+       "#fc8d59",
+       "#fee08b",
+       "#91cf60",
+       "#1a9850"
+      ],
+      "labels": [
+       "עד 10 מגה־ביט",
+       "10–30",
+       "30–75",
+       "75–150",
+       "מעל 150"
+      ],
+      "credit": "משרד התקשורת (Ookla Speedtest), דרך over.org.il",
+      "fields": {
+       "download_mbps": "הורדה (Mbps)",
+       "upload_mbps": "העלאה (Mbps)",
+       "latency_ms": "השהיה (ms)",
+       "operator_name": "מפעיל",
+       "tech": "טכנולוגיה",
+       "download_count": "מספר מדידות"
+      }
+     }
+    },
+    {
+     "title": "אתרי סלולר (דיווח אחרון)",
+     "type": "over",
+     "url": "https://www.over.org.il/api/tables/append_moc_cellular_main_ac362de4_70340463",
+     "layer": "sites",
+     "minzoom": 10,
+     "clip": false,
+     "vt": {
+      "point": true,
+      "field": "חברה",
+      "values": [
+       "PHI",
+       "פלאפון",
+       "CMG"
+      ],
+      "colors": [
+       "#8e24aa",
+       "#2b6cb0",
+       "#d7301f",
+       "#666666"
+      ],
+      "labels": [
+       "PHI (פרטנר והוט)",
+       "פלאפון",
+       "CMG (סלקום וגולן)",
+       "אחר"
+      ],
+      "credit": "משרד התקשורת, דרך over.org.il",
+      "fields": {
+       "חברה": "חברה"
+      }
+     }
+    }
+   ]
+  },
+  {
    "title": "תצפיות טבע (iNaturalist)",
    "layers": [
     {

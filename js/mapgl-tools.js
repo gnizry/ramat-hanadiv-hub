@@ -93,7 +93,7 @@ export function initTools(ctx) {
   }
   function legend() {
     if (lgPanel.hidden) return;
-    const items = [...ctx.mounted].map((k) => ({ L: ctx.cache.get(k), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === k) })).filter((x) => x.L?.kind === 'feature' && x.L.legend?.length && x.cfg && x.cfg.style !== 'places' && x.cfg.style !== 'contours');
+    const items = [...ctx.mounted].map((k) => ({ L: ctx.cache.get(k), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === k) })).filter((x) => ['feature', 'vt'].includes(x.L?.kind) && x.L.legend?.length && x.cfg && x.cfg.style !== 'places' && x.cfg.style !== 'contours');
     const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => (L.legend.length === 1
       ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}</b></div>`
       : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';

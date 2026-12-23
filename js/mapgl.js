@@ -228,6 +228,12 @@ async function loadExternal(cfg) {
     features.forEach((f, i) => { f.properties = { ...f.properties }; f.properties.OBJECTID ??= i + 1; });
     return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID' }, siblings: [], geojson: { type: 'FeatureCollection', features } };
   }
+  // אריחים וקטוריים מ-over.org.il (למשל מפת הסלולר של משרד התקשורת): צביעה לפי ערך מספרי וסינון קבוע
+  if (type === 'over') {
+    const v = cfg.ext.vt;
+    const fields = Object.entries(v.fields).map(([name, alias]) => ({ name, alias, type: 'esriFieldTypeString' }));
+    return { kind: 'vt', vt: v, tiles: `${url}/tiles/{z}/{x}/{y}.mvt`, meta: { geometryType: v.point ? 'esriGeometryPoint' : 'esriGeometryPolygon', fields }, legend: v.colors.map((color, i) => ({ color, label: v.labels[i] })), geojson: { type: 'FeatureCollection', features: [] } };
+  }
   throw new Error('סוג מקור לא מוכר, רעננו את הדף');
 }
 // תצפיות טבע של הציבור מ-iNaturalist (ברמת מחקר) באזור רמת הנדיב. layer = קבוצה (למשל Aves). ללא שמות צופים
@@ -455,6 +461,16 @@ async function buildLayers(cfg) {
     add({ id: `${sid}-r`, type: 'raster', ...(cfg.ext?.minzoom ? { minzoom: cfg.ext.minzoom } : {}), paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
+  if (L.kind === 'vt') {
+    const v = L.vt;
+    L.cfg = cfg; L.popup = true;
+    map.addSource(sid, { type: 'vector', tiles: [L.tiles], minzoom: cfg.ext.minzoom || 10, maxzoom: 14, attribution: v.credit });
+    const filter = ['all', ...Object.entries(v.filter || {}).map(([k, val]) => ['==', ['get', k], val]), ...(v.field && !v.values ? [['!=', ['to-string', ['get', v.field]], '']] : [])];
+    const colour = v.values ? ['match', ['get', v.field], ...v.values.flatMap((x, i) => [x, v.colors[i]]), v.colors.at(-1)] : ['step', ['to-number', ['get', v.field]], v.colors[0], ...v.breaks.flatMap((x, i) => [x, v.colors[i + 1]])];
+    if (v.point) add({ id: `${sid}-pt`, type: 'circle', 'source-layer': 'f', filter, paint: { 'circle-radius': 6, 'circle-color': colour, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    else add({ id: `${sid}-f`, type: 'fill', 'source-layer': 'f', filter, paint: { 'fill-color': colour, 'fill-opacity': 0.55, 'fill-outline-color': 'rgba(255,255,255,.5)' } });
+    return;
+  }
   const gt = L.meta.geometryType;
   const n = L.geojson.features.length;
   const dense = gt === 'esriGeometryPoint' && (n > 1500 || !!cfg.cluster); // cluster ב-config: איגוד גם לשכבה קטנה יותר אך צפופה
@@ -678,7 +694,7 @@ function showPopup(lngLat, items) {
     const nf = nameField(L.meta);
     // שביל שמורכב מכמה ישויות עם אותו שם: אפשר לקבל חתך לכולו
     const name = nf && props[nf.name];
-    featureTools(ctx, popup, popup.getElement()?.querySelector('.rh-pop'), geometry, String(name || ''), name ? L.geojson.features.filter((f) => f.properties?.[nf.name] === name && f.geometry).map((f) => f.geometry) : []);
+    if (L.kind === 'feature') featureTools(ctx, popup, popup.getElement()?.querySelector('.rh-pop'), geometry, String(name || ''), name ? L.geojson.features.filter((f) => f.properties?.[nf.name] === name && f.geometry).map((f) => f.geometry) : []);
     addAttachments(popup, L, props);
     addRelated(ctx, popup, L, props, (nf && props[nf.name]) || cfg.title);
   };
@@ -689,7 +705,7 @@ function showPopup(lngLat, items) {
 }
 map.on('click', (e) => {
   if (window.__measuring || window.__drawing) return; // במצב מדידה לא פותחים חלון מידע
-  const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids && cache.get(k).popup !== false);
+  const live = [...mounted].filter((k) => cache.get(k).kind !== 'raster' && cache.get(k).ids && cache.get(k).popup !== false);
   const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn|mask|glow)$/.test(id)));
   const pad = 6;
   const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });

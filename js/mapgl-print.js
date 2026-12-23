@@ -282,7 +282,7 @@ export function initPrint(ctx) {
 
   function drawLegend(g, px, L, R, B) {
     const X = (mm) => mm * px;
-    const items = [...ctx.mounted].map((k) => ctx.cache.get(k)).filter((l) => l?.kind === 'feature' && l.legend?.length && !['contours', 'places'].includes(l.cfg?.style) && l.cfg?.itemId !== 'abbaafda33bc457998158d8bf818107f');
+    const items = [...ctx.mounted].map((k) => ctx.cache.get(k)).filter((l) => ['feature', 'vt'].includes(l?.kind) && l.legend?.length && !['contours', 'places'].includes(l.cfg?.style) && l.cfg?.itemId !== 'abbaafda33bc457998158d8bf818107f');
     if (!items.length) return;
     const lh = 4.4, boxW = 56, pad = 2.5;
     // גובה: לכל שכבה כותרת ושורה לכל ערך
