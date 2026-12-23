@@ -21,6 +21,7 @@ import { initWeather } from './mapgl-weather.js';
 import { initWxMap } from './mapgl-wxmap.js';
 import { initCad } from './mapgl-cad.js';
 import { initReport } from './mapgl-report.js';
+import { initTrip } from './mapgl-trip.js';
 import { arrangeToolsMenu } from './mapgl-menu.js';
 import { initSight } from './mapgl-sight.js';
 import { initTrailProfile } from './mapgl-trail.js';
@@ -225,6 +226,7 @@ async function loadExternal(cfg) {
   }
   return null;
 }
+const TRAILS_AR = { 'The vultures trail': 'مسار النسور', 'The manor trail': 'مسار القصر', 'The spring trail': 'مسار النبع', 'Connecting trail': 'درب واصل' };
 async function loadLayer(cfg) {
   if (cfg.ext && cfg.ext.type !== 'arcgis') return loadExternal(cfg);
   const wl = cfg.webMapId ? await webMapLayer(cfg) : null;
@@ -365,6 +367,8 @@ async function mount(cfg) {
   if (lang === 'he' && cfg.lineLabels && cs.uv && !cs.legend) {
     L.legend = cs.uv.slice(0, 10).map((v, i) => ({ label: L.geojson.features.find((f) => String(f.properties?.[cs.field]) === String(v) && f.properties?.[cfg.lineLabels])?.properties[cfg.lineLabels] || cs.uvLabels[i], color: cs.uvColors[i] }));
   }
+  // בערבית: תוויות המקרא של השבילים מגיעות מהנתונים באנגלית
+  if (lang === 'ar') L.legend = L.legend.map((e) => ({ ...e, label: TRAILS_AR[e.label] || e.label }));
   map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
 
   if (cfg.style === 'contours') {
@@ -1013,6 +1017,7 @@ initWeather(ctx);
   initWxMap(ctx);
   initCad(ctx);
 initReport(ctx);
+initTrip(ctx);
 arrangeToolsMenu();
 initMeasure(ctx);
 initPrint(ctx);

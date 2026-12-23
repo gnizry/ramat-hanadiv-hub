@@ -1071,4 +1071,20 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 מ"מ|mm|ملم
 פירוט|Detail|تفصيل
 סה"כ|Total|المجموع
+מתכנן טיול|Trip planner|مخطط الرحلة
+מסלול לאורך השבילים, זמן הליכה ו-GPX|Route along trails, walking time and GPX|مسار على الدروب و GPX
+עלייה (מ׳)|Ascent (m)|صعود (م)
+ירידה (מ׳)|Descent (m)|نزول (م)
+שעות הליכה|Walking hours|ساعات المشي
+קטעים מקווקווים אינם על שביל מסומן.|Dashed parts are not on a trail.|الأجزاء المتقطعة ليست على درب.
+טוען את רשת השבילים…|Loading trail network…|جارٍ تحميل الدروب…
+לוחצים על המפה: נקודת התחלה, ואחריה נקודות לאורך הדרך.|Click the map: start point, then points along the way.|انقر: نقطة البداية ثم نقاط على الطريق.
+לא ניתן לטעון את השבילים.|Could not load trails.|تعذّر تحميل الدروب.
+טיול ברמת הנדיב|Ramat Hanadiv walk|رحلة في رمات هنديڤ
+הצמדה לשבילים|Snap to trails|الالتصاق بالدروب
+ביטול נקודה|Undo point|إلغاء نقطة
+חזרה להתחלה|Return to start|العودة للبداية
+שם המסלול|Route name|اسم المسار
+הורדת GPX|Download GPX|تنزيل GPX
+הופק:|Produced:|أُنتج:
 `;

@@ -1,6 +1,10 @@
 // הדפסה וייצוא של המפה (דף MapLibre): כותרת, מקרא, חץ צפון, קנה מידה, גודל דף, כיוון, רזולוציה וסוג קובץ.
 // המפה מצולמת ברזולוציה גבוהה (pixelRatio) מתוך אותו אזור שנראה במסגרת, והעמוד מורכב על קנבס.
 import { CRS, toGrid, fromGrid } from './geo-grid.js';
+import { t, lang } from './i18n.js';
+
+const RTL = lang !== 'en'; // כיוון העמוד: עברית וערבית מימין לשמאל, אנגלית משמאל לימין
+const LOCALE = { he: 'he-IL', en: 'en-GB', ar: 'ar-u-nu-latn' }[lang];
 
 const PAPER = { A5: [148, 210], A4: [210, 297], A3: [297, 420], A2: [420, 594] }; // מ"מ (לאורך)
 const ATTR = {
@@ -22,7 +26,7 @@ export function initPrint(ctx) {
   dlg.innerHTML = `
     <div class="pr-card" role="dialog" aria-label="הדפסה וייצוא">
       <h3>הדפסה וייצוא מפה</h3>
-      <label>כותרת<input id="pr-title" value="רמת הנדיב – מפה"></label>
+      <label>כותרת<input id="pr-title" value="${t('רמת הנדיב – מפה')}"></label>
       <label>כותרת משנה<input id="pr-sub" placeholder="לא חובה"></label>
       <div class="pr-grid">
         <label>גודל דף<select id="pr-paper"><option>A4</option><option>A3</option><option>A5</option><option>A2</option></select></label>
@@ -178,14 +182,15 @@ export function initPrint(ctx) {
     c.width = Math.round(L.W * px); c.height = Math.round(L.H * px);
     const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    g.direction = 'rtl'; g.textBaseline = 'alphabetic';
+    g.direction = RTL ? 'rtl' : 'ltr';
+    const startX = RTL ? L.W - L.m : L.m, startAlign = RTL ? 'right' : 'left'; g.textBaseline = 'alphabetic';
     const X = (mm) => mm * px;
     const font = (mm, w = 400) => `${w} ${mm * px}px Heebo, "Segoe UI", Arial, sans-serif`;
     // כותרת
     let y = L.m;
-    if (o.title) { g.fillStyle = '#0a3a4c'; g.font = font(7, 700); g.textAlign = 'right'; g.fillText(o.title, X(L.W - L.m), X(y + 6.5)); y += 12; }
-    if (o.sub) { g.fillStyle = '#5b6b73'; g.font = font(3.8); g.textAlign = 'right'; g.fillText(o.sub, X(L.W - L.m), X(y - 1.5)); }
-    if (o.logo && logoImg.complete && logoImg.naturalWidth) { const h = 10; g.drawImage(logoImg, X(L.m), X(L.m), X((h * logoImg.naturalWidth) / logoImg.naturalHeight), X(h)); }
+    if (o.title) { g.fillStyle = '#0a3a4c'; g.font = font(7, 700); g.textAlign = startAlign; g.fillText(o.title, X(startX), X(y + 6.5)); y += 12; }
+    if (o.sub) { g.fillStyle = '#5b6b73'; g.font = font(3.8); g.textAlign = startAlign; g.fillText(o.sub, X(startX), X(y - 1.5)); }
+    if (o.logo && logoImg.complete && logoImg.naturalWidth) { const h = 10, w = (h * logoImg.naturalWidth) / logoImg.naturalHeight; g.drawImage(logoImg, X(RTL ? L.m : L.W - L.m - w), X(L.m), X(w), X(h)); }
     // המפה
     g.drawImage(mapCanvas, X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
     g.strokeStyle = '#2b3a40'; g.lineWidth = X(0.3); g.strokeRect(X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
@@ -204,7 +209,7 @@ export function initPrint(ctx) {
       g.fillStyle = '#8a9aa0'; g.beginPath(); g.moveTo(0, -X(6)); g.lineTo(-X(3), X(4)); g.lineTo(0, X(2)); g.closePath(); g.fill();
       g.restore();
       g.fillStyle = '#0a3a4c'; g.font = font(3.2, 700); g.textAlign = 'center';
-      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = X(0.8); g.lineJoin = 'round'; g.strokeText('צפון', X(cx), X(cy + 11.5)); g.fillText('צפון', X(cx), X(cy + 11.5));
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = X(0.8); g.lineJoin = 'round'; g.strokeText(t('צפון'), X(cx), X(cy + 11.5)); g.fillText(t('צפון'), X(cx), X(cy + 11.5));
     }
     // קנה מידה (רק בתצוגה מלמעלה)
     if (o.scale && mapCanvas.view.pitch < 10) {
@@ -216,19 +221,20 @@ export function initPrint(ctx) {
       const len = nice / metersPerMm, x0 = L.mapX + 6, y0 = B - 7;
       g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(X(x0 - 3), X(y0 - 6), X(Math.max(len, 38) + 6), X(13));
       g.fillStyle = '#14262e'; g.fillRect(X(x0), X(y0), X(len), X(1.2)); g.fillRect(X(x0), X(y0 - 2), X(0.4), X(3.2)); g.fillRect(X(x0 + len - 0.4), X(y0 - 2), X(0.4), X(3.2));
-      g.font = font(3); g.textAlign = 'left'; g.fillText(nice >= 1000 ? `${nice / 1000} ק"מ` : `${nice} מ'`, X(x0), X(y0 - 2.8));
+      g.font = font(3); g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(nice >= 1000 ? `${nice / 1000} ${t('ק"מ')}` : `${nice} ${t('מ׳')}`, X(x0), X(y0 - 2.8));
       const ratio = o.scaleN || Math.round((metersPerMm * 1000) / 100) * 100 || Math.round(metersPerMm * 1000);
-      g.textAlign = 'left'; g.fillText(`קנ"מ ${o.scaleN ? '' : '≈ '}1:${ratio.toLocaleString('en')}`, X(x0), X(y0 + 4.2));
+      g.direction = RTL ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(`${t('קנ"מ')} ${o.scaleN ? '' : '≈ '}\u2066${'1:'}${ratio.toLocaleString('en')}\u2069`, X(x0), X(y0 + 4.2));
     }
     // מקרא
     if (o.legend) drawLegend(g, px, L, R, B);
     // תחתית: תאריך ומקור
     if (o.date) {
-      g.fillStyle = '#5b6b73'; g.font = font(2.8); g.textAlign = 'right';
+      g.fillStyle = '#5b6b73'; g.font = font(2.8);
       const b = ctx.getBasemap();
       const src = b.id.startsWith('google') ? ATTR.google : b.id.startsWith('ofm') ? ATTR.ofm : b.raster ? 'Esri, Maxar' : ATTR.esri;
-      g.fillText(`הופק: ${new Date().toLocaleDateString('he-IL')} · רמת הנדיב – מפות ומידע גיאוגרפי`, X(L.W - L.m), X(L.H - 7));
-      g.textAlign = 'left'; g.fillText(`${src} · MapLibre`, X(L.m), X(L.H - 7));
+      g.textAlign = startAlign; g.fillText(`${t('הופק:')} ${new Date().toLocaleDateString(LOCALE)} · ${t('רמת הנדיב – מפות ומידע גיאוגרפי')}`, X(startX), X(L.H - 7), X((L.W - 2 * L.m) * 0.48));
+      g.direction = 'ltr'; g.textAlign = RTL ? 'left' : 'right'; g.fillText(`${src} · MapLibre`, X(RTL ? L.m : L.W - L.m), X(L.H - 7), X((L.W - 2 * L.m) * 0.5));
+      g.direction = RTL ? 'rtl' : 'ltr';
     }
     return c;
   }
@@ -288,26 +294,31 @@ export function initPrint(ctx) {
     const x1 = R - 3, y1 = B - 3 - hmm;
     g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = '#9aa7ab'; g.lineWidth = X(0.25);
     g.beginPath(); g.roundRect(X(x1 - boxW), X(y1), X(boxW), X(hmm), X(1.5)); g.fill(); g.stroke();
-    g.fillStyle = '#0a3a4c'; g.font = `700 ${X(3.2 * scale)}px Heebo, Arial, sans-serif`; g.textAlign = 'right';
+    // צד ההתחלה של התיבה (ימין בעברית ובערבית, שמאל באנגלית); inset = מרחק ממנו במ"מ
+    const at = (inset) => (RTL ? x1 - inset : x1 - boxW + inset);
+    g.direction = RTL ? 'rtl' : 'ltr';
+    const align = RTL ? 'right' : 'left';
+    const text = (s, inset, yy) => { g.textAlign = align; g.fillText(s, X(at(inset)), X(yy), X(boxW - inset - pad)); };
+    g.fillStyle = '#0a3a4c'; g.font = `700 ${X(3.2 * scale)}px Heebo, Arial, sans-serif`;
     let y = y1 + pad + 3 * scale;
-    g.fillText('מקרא', X(x1 - pad), X(y)); y += lh * scale;
+    text(t('מקרא'), pad, y); y += lh * scale;
     items.forEach((l) => {
       const geom = { esriGeometryPolygon: 'poly', esriGeometryPolyline: 'line' }[l.meta?.geometryType] || 'pt';
       const sw = (color, yy) => {
-        const sx = x1 - pad - 2.5 * scale;
+        const sx = at(pad + 2.5 * scale);
         g.fillStyle = color; g.strokeStyle = color;
         if (geom === 'pt') { g.beginPath(); g.arc(X(sx), X(yy - 1.1 * scale), X(1.5 * scale), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = X(0.3); g.stroke(); }
         else if (geom === 'line') { g.lineWidth = X(0.9 * scale); g.beginPath(); g.moveTo(X(sx - 2.5 * scale), X(yy - 1.1 * scale)); g.lineTo(X(sx + 2.5 * scale), X(yy - 1.1 * scale)); g.stroke(); }
         else { g.globalAlpha = 0.6; g.fillRect(X(sx - 2.2 * scale), X(yy - 2.8 * scale), X(4.4 * scale), X(3.2 * scale)); g.globalAlpha = 1; }
       };
       const labeled = l.legend.some((e) => e.label);
-      g.fillStyle = '#14262e'; g.font = `600 ${X(2.9 * scale)}px Heebo, Arial, sans-serif`; g.textAlign = 'right';
-      if (!labeled) { sw(l.legend[0].color, y); g.fillText(l.cfg.title, X(x1 - pad - 7 * scale), X(y)); y += lh * scale; return; }
-      g.fillText(l.cfg.title, X(x1 - pad), X(y)); y += lh * scale;
+      g.fillStyle = '#14262e'; g.font = `600 ${X(2.9 * scale)}px Heebo, Arial, sans-serif`;
+      if (!labeled) { sw(l.legend[0].color, y); g.fillStyle = '#14262e'; text(t(l.cfg.title), pad + 7 * scale, y); y += lh * scale; return; }
+      text(t(l.cfg.title), pad, y); y += lh * scale;
       l.legend.filter((e) => e.label).forEach((e) => {
         sw(e.color, y);
-        g.fillStyle = '#3a4a50'; g.font = `400 ${X(2.7 * scale)}px Heebo, Arial, sans-serif`; g.textAlign = 'right';
-        g.fillText(e.label, X(x1 - pad - 7 * scale), X(y)); y += lh * scale;
+        g.fillStyle = '#3a4a50'; g.font = `400 ${X(2.7 * scale)}px Heebo, Arial, sans-serif`;
+        text(t(String(e.label)), pad + 7 * scale, y); y += lh * scale;
       });
     });
   }
@@ -355,7 +366,7 @@ export function initPrint(ctx) {
     else if (o.fmt === 'pdf') download(await pdfFromCanvas(page, L.W, L.H), `${base}.pdf`);
     else if (printWin) {
       const url = URL.createObjectURL(await toBlob(page, 'image/jpeg', 0.92));
-      printWin.document.write(`<!doctype html><title>${o.title || 'מפה'}</title><style>@page{size:${o.paper} ${o.land ? 'landscape' : 'portrait'};margin:0}html,body{margin:0}img{width:100%;display:block}</style><img src="${url}">`);
+      printWin.document.write(`<!doctype html><title>${o.title || t('מפה')}</title><style>@page{size:${o.paper} ${o.land ? 'landscape' : 'portrait'};margin:0}html,body{margin:0}img{width:100%;display:block}</style><img src="${url}">`);
       printWin.document.close();
       printWin.onload = () => setTimeout(() => printWin.print(), 300);
       setTimeout(() => printWin.print(), 1500);
@@ -364,7 +375,7 @@ export function initPrint(ctx) {
   const fail = (e, printWin) => {
     console.warn('print failed', e);
     printWin?.close();
-    alert('לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.');
+    alert(t('לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.'));
   };
   const setBusy = (v) => { $('#pr-go').disabled = v; $('#pr-view').disabled = v; };
 

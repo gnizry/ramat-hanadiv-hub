@@ -487,3 +487,11 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
   .rep-page h1 input::placeholder { color: transparent; }
   .rep-page * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* מתכנן טיול */
+.trip-pin { width: 22px; height: 22px; border-radius: 50%; background: #c2255c; border: 2px solid #fff; color: #fff; font: 700 12px/18px sans-serif; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.trip-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.trip-facts div { background: #f2f7f8; border-radius: 8px; padding: 6px; text-align: center; }
+.trip-facts b { display: block; font-size: 17px; color: #17313a; }
+.trip-facts small { color: #60757d; font-size: 11px; }
+[data-actions][hidden] { display: none; }
