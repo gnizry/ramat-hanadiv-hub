@@ -7,9 +7,9 @@
 .rh-pop { color: #14262e; line-height: 1.45; } /* הגלילה היחידה של הפופאפ היא בתיבת התוכן (maplibregl-popup-content), כדי ששינוי הגודל יחול על כל התוכן */
 .rh-pop h3 { margin: 0 0 6px; font-size: 1rem; }
 .rh-chip { display: inline-block; color: #fff; font-size: .74rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin: 0 0 8px; }
-.rh-rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.rh-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; }
 .rh-rows dt { color: #5b6b73; font-size: .82rem; font-weight: 600; white-space: nowrap; }
-.rh-rows dd { margin: 0; font-size: .92rem; word-break: break-word; }
+.rh-rows dd { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
 .rh-rows a { color: #0e6b87; font-weight: 600; }
 .opts-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: .85rem; }
 .opts-row input[type=range] { flex: 1; }
@@ -142,8 +142,9 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rel-n { color: #0e6b87; font-weight: 600; text-decoration: underline; }
 .tbl-dock.rel-dock { z-index: 7; height: 30%; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
 .rh-recs { margin: 2px 0 6px; }
-.rh-rec { margin: 0 0 6px; padding: 6px 8px; background: #f2f7f8; border-radius: 8px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; }
-.rh-rec dt { color: #5b6b73; } .rh-rec dd { margin: 0; }
+.rh-rec { margin: 0 0 6px; padding: 6px 8px; background: #f2f7f8; border-radius: 8px; font-size: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; }
+.rh-rec dt { color: #5b6b73; } .rh-rec dd { margin: 0; overflow-wrap: anywhere; }
+.rh-rel a.rh-relhead { overflow-wrap: anywhere; }
 .tbl-item { display: flex; align-items: center; gap: 4px; padding-inline-start: 22px; }
 .tbl-item .tbl-open { flex: 1; text-align: start; background: none; border: 0; font: inherit; font-size: 13px; color: #0e6b87; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 4px 0; }
 .tbl-item .tbl-ren { border: 0; background: none; cursor: pointer; color: #5b6b73; }
@@ -154,8 +155,14 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-vbar [data-cfg] { margin-inline-start: auto; }
 .rh-pick { display: grid; gap: 3px; padding: 6px 8px; margin-bottom: 6px; background: #f2f7f8; border-radius: 8px; font-size: 12px; max-height: 140px; overflow: auto; }
 .rh-pick label { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.rh-acc { border: 1px solid #e3ebee; border-radius: 8px; margin-bottom: 4px; }
-.rh-acc summary { cursor: pointer; padding: 5px 8px; font-size: 13px; font-weight: 600; }
+.rh-acc { border: 1px solid #e3ebee; border-radius: 12px; margin-bottom: 6px; background: #fff; transition: box-shadow .15s, border-color .15s; }
+.rh-acc:hover, .rh-acc[open] { border-color: #b9d3da; box-shadow: 0 2px 8px rgba(14,107,135,.12); }
+.rh-acc summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 7px 10px; font-size: 13px; font-weight: 600; list-style: none; overflow-wrap: anywhere; }
+.rh-acc summary::-webkit-details-marker { display: none; }
+/* כפתור פתיחה/סגירה */
+.rh-acc summary::after { content: 'פתיחה'; flex: 0 0 auto; padding: 2px 12px; border-radius: 999px; background: #e7f2f5; color: #0e6b87; font-size: 12px; transition: background .15s, color .15s; }
+.rh-acc summary:hover::after { background: #d3e8ee; }
+.rh-acc[open] summary::after { content: 'סגירה'; background: #0e6b87; color: #fff; }
 .rh-acc .rh-rec { margin: 0 6px 6px; }
 .rh-none { margin: 0 8px 6px; font-size: 12px; color: #5b6b73; }
 .rh-gridw { overflow: auto; max-height: 45vh; } /* גלילה פנימית כדי שכותרת הגריד (sticky) תישאר קפואה */

@@ -148,6 +148,18 @@ function renderRecs(ctx, box, L, r, recs, oid, title) {
   }));
 }
 
+// אחרי שהתוכן גדל: MapLibre בוחר מחדש את כיוון הפופאפ, ואם הוא עדיין חורג מהמפה מזיזים אותה
+function fitPopup(ctx, popup) {
+  if (!popup.isOpen() || !popup.getLngLat) return;
+  popup.setLngLat(popup.getLngLat());
+  requestAnimationFrame(() => {
+    const el = popup.getElement(); if (!el) return;
+    const r = el.getBoundingClientRect(), m = ctx.map.getContainer().getBoundingClientRect();
+    const dy = r.top < m.top + 8 ? r.top - m.top - 8 : r.bottom > m.bottom - 8 ? Math.min(r.bottom - m.bottom + 8, r.top - m.top - 8) : 0;
+    if (dy) ctx.map.panBy([0, dy], { duration: 250 });
+  });
+}
+
 // בחלונית הישות: לכל קשר שם הטבלה, מספר הרשומות והרשומות עצמן
 export async function addRelated(ctx, popup, L, props, title) {
   const oid = oidOf(L, props);
@@ -164,7 +176,7 @@ export async function addRelated(ctx, popup, L, props, title) {
       try { recs = await fetchRecords(ctx, L, r, oid); } catch (e) { a.querySelector('span').textContent = `שגיאה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 50)})`; return; }
       a.querySelector('span').textContent = `${recs.length} רשומות`;
       a.title = 'פתיחה בטבלה'; a.addEventListener('click', (e) => { e.preventDefault(); if (recs.length) showRelatedTable(ctx, L, r, oid, title); });
-      if (recs.length && popup.isOpen()) renderRecs(ctx, item, L, r, recs, oid, title);
+      if (recs.length && popup.isOpen()) { renderRecs(ctx, item, L, r, recs, oid, title); fitPopup(ctx, popup); }
     });
   } catch { /* אין הרשאה או אין קשרים */ }
 }
