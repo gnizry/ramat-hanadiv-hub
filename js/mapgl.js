@@ -111,7 +111,7 @@ const map = new maplibregl.Map({
   preserveDrawingBuffer: true, // נדרש לייצוא תמונה של המפה
   canvasContextAttributes: { preserveDrawingBuffer: true },
 });
-window.__rh = { map, mounted: new Set() };
+window.__rh = { map, mounted: new Set(), addPopupResize: (p) => addPopupResize(p) }; // למבחנים
 map.on('error', (e) => { if (!e.tile) console.warn('map error', e.error?.message); }); // שגיאות של אריחים ריקים מתעלמים
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), 'bottom-left');
@@ -481,10 +481,33 @@ map.on('click', (e) => {
   const cfg = allLayers.find((l) => layerKey(l) === key);
   const Lh = cache.get(key);
   const popup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(e.lngLat).setHTML(popupHtml(cfg, Lh, hit.properties)).addTo(map);
+  addPopupResize(popup);
   addAttachments(popup, Lh, hit.properties);
   const nfH = nameField(Lh.meta);
   addRelated(ctx, popup, Lh, hit.properties, (nfH && hit.properties[nfH.name]) || cfg.title);
 });
+// ידית בפינה העליונה לשינוי גודל הפופאפ (רוחב וגובה; הפופאפ מעוגן בתחתיתו ולכן גדל כלפי מעלה ולצדדים); הגודל נשמר
+function addPopupResize(popup) {
+  popup.setMaxWidth('none');
+  const pop = popup.getElement()?.querySelector('.rh-pop'); if (!pop) return;
+  let sz = {}; try { sz = JSON.parse(localStorage.getItem('rh.popsize') || '{}'); } catch { /* אחסון חסום */ }
+  const apply = () => { if (sz.w) pop.style.width = sz.w + 'px'; if (sz.h) { pop.style.maxHeight = 'none'; pop.style.height = sz.h + 'px'; } pop.style.overflow = 'auto'; };
+  apply();
+  const h = document.createElement('div'); h.className = 'rh-resize'; h.title = 'גרירה להגדלה/הקטנה';
+  popup.getElement().querySelector('.maplibregl-popup-content').appendChild(h);
+  h.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const x0 = e.clientX, y0 = e.clientY, w0 = pop.offsetWidth, h0 = pop.offsetHeight;
+    const rtl = getComputedStyle(pop).direction === 'rtl';
+    const move = (ev) => {
+      const dx = (ev.clientX - x0) * (rtl ? 1 : 1); // ידית בצד ימין: גרירה ימינה מגדילה
+      sz = { w: Math.max(220, Math.min(innerWidth - 40, w0 + dx * 2)), h: Math.max(120, Math.min(innerHeight - 120, h0 - (ev.clientY - y0))) };
+      apply();
+    };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); try { localStorage.setItem('rh.popsize', JSON.stringify(sz)); } catch { /* אחסון חסום */ } };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+}
 // קבצים מצורפים לישות (attachments): תמונות כתמונות ממוזערות, שאר הקבצים כקישורים
 async function addAttachments(popup, L, props) {
   if (!L.meta.hasAttachments) return;

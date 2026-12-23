@@ -163,3 +163,8 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-grid { border-collapse: collapse; font-size: 12px; }
 .rh-grid th { background: #f2f7f8; padding: 3px 8px; text-align: start; white-space: nowrap; position: sticky; top: 0; }
 .rh-grid td { padding: 3px 8px; border-top: 1px solid #edf2f4; white-space: nowrap; }
+.rh-pick[hidden] { display: none; }
+.maplibregl-popup-content { position: relative; }
+.rh-resize { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; cursor: nesw-resize; touch-action: none; z-index: 3; border-top: 3px solid #9bb3bb; border-right: 3px solid #9bb3bb; border-top-right-radius: 5px; }
+.rh-recs { max-height: none; }
+.rh-pop { max-height: 60vh; overflow: auto; }
