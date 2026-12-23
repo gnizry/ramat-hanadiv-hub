@@ -497,9 +497,19 @@ function addPopupResize(popup) {
   let sz = {}; try { sz = JSON.parse(localStorage.getItem('rh.popsize2') || '{}'); } catch { /* אחסון חסום */ }
   const apply = () => { requestAnimationFrame(() => fitGrids(content)); content.style.boxSizing = 'border-box'; if (sz.w || sz.h) { content.style.maxWidth = 'none'; content.style.maxHeight = 'none'; } if (sz.w) content.style.width = Math.min(sz.w, innerWidth - 24) + 'px'; if (sz.h) content.style.height = Math.min(sz.h, Math.round(innerHeight * 0.75)) + 'px'; }; // הגודל השמור לא יחרוג מהמסך
   apply();
+  // הידיות יושבות בדיוק על פינות תיבת התוכן (הפופאפ כולל גם חץ, ולכן המיקום מחושב ולא קבוע)
+  const handles = [];
+  const place = () => handles.forEach((h) => {
+    const c = h.dataset.c;
+    h.style.left = (content.offsetLeft + (c.endsWith('r') ? content.offsetWidth - 16 : 0)) + 'px';
+    h.style.top = (content.offsetTop + (c.startsWith('b') ? content.offsetHeight - 16 : 0)) + 'px';
+  });
+  new ResizeObserver(place).observe(content);
+  new MutationObserver(() => requestAnimationFrame(place)).observe(root, { attributes: true, attributeFilter: ['class'] }); // כיוון העיגון השתנה
+  requestAnimationFrame(place);
   ['tl', 'tr', 'bl', 'br'].forEach((c) => {
     const h = document.createElement('div'); h.className = 'rh-resize'; h.dataset.c = c; h.title = 'גרירה להגדלה/הקטנה';
-    root.appendChild(h);
+    root.appendChild(h); handles.push(h);
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
       const x0 = e.clientX, y0 = e.clientY, w0 = content.offsetWidth, h0 = content.offsetHeight;
