@@ -178,10 +178,10 @@
         {
           "title": "מחצבות עתיקות ואתרי מים",
           "itemId": "421aca12c25547089076773da6d00ef1",
-          "icon": "quarry",
+          "icon": "x-pick-hammer",
           "iconField": "category",
           "icons": {"בריכה חפורה": "drop", "בריכת השקייה קיצית": "drop", "שלולית חורף מלאכותית": "drop", "מעיין עין צור": "drop", "בריכה בנויה": "drop", "בריכה בריטית רדודה": "drop"},
-          "iconColors": {"quarry": "#8a5a2b", "drop": "#1f6fd1"}
+          "iconColors": {"x-pick-hammer": "#8a5a2b", "drop": "#1f6fd1"}
         },
         {
           "title": "עצים ייחודיים לשימור",
