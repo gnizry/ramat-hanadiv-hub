@@ -738,6 +738,7 @@ $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('si
 if (innerWidth > 760) shell.classList.add('sidebar-open');
 syncToggle();
 $('#clear-layers').addEventListener('click', () => {
+  setPreset(null);
   allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
 });
 
@@ -747,17 +748,35 @@ function saveHash() {
 }
 map.on('moveend', saveHash);
 
-// --- מפה מוכנה: מחליפה את השכבות הדולקות בשכבות של הקטגוריה ומתמקדת באזור שלה -------------------------
-async function runPreset(cat, sub) { // sub – מפה נושאית בתוך הקטגוריה (cat.maps)
-  const list = presetLayers(sub ? { ...cat, map: sub.map } : cat, categories).map((l) => allLayers.find((a) => layerKey(a) === layerKey(l))).filter(Boolean);
+// --- מפה מוכנה: מחליפה את השכבות הדולקות בשכבות של הקטגוריה ומתמקדת באזור שלה. לחיצה נוספת מחזירה לברירת המחדל --
+let preset = null; // { cat, sub } של המפה שנבחרה
+// מדליק בדיוק את הרשימה (מכבה את כל השאר) ומזיז את המצלמה
+async function showLayers(list, view) {
   const keys = new Set(list.map(layerKey));
   if (innerWidth <= 760) { shell.classList.remove('sidebar-open'); syncToggle(); } // בטלפון: שרואים את המפה
-  map.easeTo({ center: (sub || cat).view?.center || site.map.center, zoom: toGl((sub || cat).view?.zoom || site.map.zoom), bearing: 0 });
+  map.easeTo({ center: view?.center || site.map.center, zoom: toGl(view?.zoom || site.map.zoom), bearing: 0 });
   allLayers.filter((l) => active.has(layerKey(l)) && !keys.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   list.forEach((l) => sidebar.setChecked(layerKey(l), true));
-  sidebar.openCategory(cat.id);
-  sidebar.showCategory(cat.id, sub?.title);
   await Promise.all(list.map((l) => setLayerVisible(l, true)));
+}
+const listOf = (cat, sub) => presetLayers(sub ? { ...cat, map: sub.map } : cat, categories).map((l) => allLayers.find((a) => layerKey(a) === layerKey(l))).filter(Boolean);
+function setPreset(p) { preset = p; sidebar.markPreset(p?.cat.id, p?.sub?.title); }
+async function runPreset(cat, sub) { // sub – מפה נושאית בתוך הקטגוריה (cat.maps)
+  // לחיצה על מה שכבר מסומן מכבה: כפתור של קטגוריה מסומן גם כשנבחרה מפה נושאית שלה
+  if (preset && preset.cat.id === cat.id && (!sub || preset.sub?.title === sub.title)) {
+    setPreset(null);
+    await showLayers(allLayers.filter((l) => l.visible && !l.alwaysOn));
+    return;
+  }
+  setPreset({ cat, sub });
+  sidebar.openCategory(cat.id);
+  sidebar.showCategory(cat.id);
+  await showLayers(listOf(cat, sub), (sub || cat).view);
+}
+// קישור מדף הבית או קישור משותף: אם השכבות הן בדיוק של מפה מוכנה, מסמנים אותה
+function markFromLayers() {
+  const same = (list) => list.length === active.size && list.every((l) => active.has(layerKey(l)));
+  for (const cat of categories) for (const sub of [undefined, ...(cat.maps || [])]) if (same(listOf(cat, sub))) return setPreset({ cat, sub });
 }
 
 // --- פתיחה: שטח + שכבות התחלתיות ------------------------------------------------------------------
@@ -767,6 +786,7 @@ $('#exag').hidden = mode !== '3d';
 $('#mode-2d').classList.toggle('is-on', mode === '2d'); $('#mode-3d').classList.toggle('is-on', mode === '3d');
 applyTerrain();
 active.forEach((k) => sidebar.setChecked(k, true));
+markFromLayers();
 sidebar.openCategoryOf(); // הקטגוריות של השכבות שנבחרו נפתחות מיד, והשכבות נטענות במקביל
 await Promise.all([...active].map((k) => { const cfg = allLayers.find((l) => layerKey(l) === k); return cfg && setLayerVisible(cfg, true); }));
 
@@ -774,6 +794,7 @@ await Promise.all([...active].map((k) => { const cfg = allLayers.find((l) => lay
 const initialActive = new Set(allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey));
 $('#reset-btn').addEventListener('click', async () => {
   closeMenus();
+  setPreset(null);
   document.querySelectorAll('.tbl-tab button').forEach((b) => b.click()); // סוגר את כל לשוניות הטבלאות
   document.querySelector('#measure-menu [data-m=off]')?.click();
   for (const l of allLayers) {

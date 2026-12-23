@@ -18,7 +18,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
   const quick = root.querySelector('.quick');
   categories.forEach((cat) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'quick__btn'; b.hidden = !cat.quick;
+    b.type = 'button'; b.className = 'quick__btn'; b.hidden = !cat.quick; b.dataset.cat = cat.id; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `<calcite-icon icon="${cat.icon}" scale="s" aria-hidden="true"></calcite-icon><span></span>`;
     b.querySelector('span').textContent = cat.title;
     b.addEventListener('click', () => onPreset?.(cat));
@@ -29,7 +29,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
   more.addEventListener('click', () => {
     const open = more.getAttribute('aria-expanded') !== 'true';
     more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'פחות' : 'עוד…';
-    categories.forEach((cat, i) => { if (!cat.quick) quick.querySelectorAll('.quick__btn')[i].hidden = !open; });
+    categories.forEach((cat, i) => { const b = quick.querySelectorAll('.quick__btn')[i]; if (!cat.quick) b.hidden = !open && b.getAttribute('aria-pressed') !== 'true'; });
   });
   quick.appendChild(more);
 
@@ -58,7 +58,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
     if (cat.preset) { // כפתור שמדליק מפה מוכנה, וקישור לגרסת ההדפסה
       const bar = document.createElement('div'); bar.className = 'preset';
       bar.innerHTML = '<button type="button" class="preset__go"></button>';
-      bar.firstChild.textContent = `הדלקת ${cat.preset.title}`;
+      bar.firstChild.textContent = `הדלקת ${cat.preset.title}`; bar.firstChild.dataset.preset = cat.id;
       bar.firstChild.addEventListener('click', () => onPreset?.(cat));
       if (cat.preset.pdf) bar.insertAdjacentHTML('beforeend', `<a class="preset__pdf" href="${cat.preset.pdf}" target="_blank" rel="noopener">מפה להדפסה (PDF)</a>`);
       ul.before(bar);
@@ -215,9 +215,21 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
         if (d.querySelector('input:checked')) d.open = true;
       });
     },
-    // גולל אל ראש הקטגוריה ומסמן את המפה הנושאית שנבחרה
-    showCategory(id, sub) {
-      list.querySelectorAll('.preset--maps .quick__btn').forEach((b) => b.setAttribute('aria-pressed', String(!!sub && b.dataset.sub === sub && b.closest('details').dataset.cat === id)));
+    // מסמן את המפה המוכנה שנבחרה (catId ו-sub ריקים = אין)
+    markPreset(catId, sub) {
+      root.querySelectorAll('.quick > .quick__btn[data-cat]').forEach((b) => {
+        const on = b.dataset.cat === catId;
+        b.setAttribute('aria-pressed', String(on));
+        if (on) b.hidden = false;
+      });
+      list.querySelectorAll('.preset--maps .quick__btn').forEach((b) => b.setAttribute('aria-pressed', String(!!sub && b.dataset.sub === sub && b.closest('details').dataset.cat === catId)));
+      list.querySelectorAll('.preset__go').forEach((b) => {
+        const on = b.dataset.preset === catId, title = categories.find((c) => c.id === b.dataset.preset).preset.title;
+        b.textContent = `${on ? 'כיבוי' : 'הדלקת'} ${title}`; b.setAttribute('aria-pressed', String(on));
+      });
+    },
+    // גולל אל ראש הקטגוריה
+    showCategory(id) {
       requestAnimationFrame(() => list.querySelector(`details[data-cat="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
     },
     openCategory(id) {

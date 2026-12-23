@@ -246,3 +246,6 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .quick__btn calcite-icon { color: #0e6b87; }
 .quick__more { color: #0e6b87; font-weight: 700; }
 .quick__btn[aria-pressed="true"] { background: #0e6b87; border-color: #0e6b87; color: #fff; }
+.quick__btn[aria-pressed="true"] calcite-icon { color: #fff; }
+.quick__btn[aria-pressed="true"]::before { content: "✓"; font-weight: 700; }
+.preset__go[aria-pressed="true"] { background: #fff; color: #b3261e; border: 2px solid #b3261e; }
