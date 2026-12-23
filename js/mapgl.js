@@ -23,6 +23,7 @@ import { initCad } from './mapgl-cad.js';
 import { initReport } from './mapgl-report.js';
 import { initTrip } from './mapgl-trip.js';
 import { initLidar } from './mapgl-lidar.js';
+import { initField } from './mapgl-field.js';
 import { arrangeToolsMenu } from './mapgl-menu.js';
 import { initSight } from './mapgl-sight.js';
 import { initTrailProfile } from './mapgl-trail.js';
@@ -157,7 +158,7 @@ const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
 const order = new Map(allLayers.map((l, i) => [layerKey(l), l.category.id === 'imagery' ? -100000 + i : l.style === 'contours' ? -500 : l.itemId === BORDER_ID ? -400 : l.style === 'places' ? 100000 : l.top ? 500 + i : i]));
 // סדר ציור: שטחים הכי למטה, מעליהם קווים ומעליהם נקודות (בתוך כל סוג לפי הסדר ברשימה). תצלומי אוויר, גבול וקווי גובה תמיד למטה.
 const TIER = { esriGeometryPolygon: 0, esriGeometryPolyline: 1, esriGeometryPoint: 2, esriGeometryMultipoint: 2 };
-const rank = (k) => { const b = order.get(k); return b < 0 ? b : (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
+const rank = (k) => { const b = order.get(k); if (b < 0) return b; if (cache.get(k)?.kind === 'raster') return -300 + b / 1e6; return (TIER[cache.get(k)?.meta?.geometryType] ?? 1) * 1000 + b; };
 const cache = new Map();   // key -> { cfg, meta, data, ... } אחרי טעינה
 window.__rh.cache = cache;
 const mounted = window.__rh.mounted; // מפתחות של שכבות שמצוירות כרגע
@@ -337,8 +338,51 @@ const beforeIdFor = (key) => {
   return best ? cache.get(best).ids[0] : undefined;
 };
 
+// מסדר מחדש את כל שכבות הקטלוג המצוירות לפי הדירוג: שטחים, מעליהם קווים, מעליהם נקודות ומעל הכול שמות מקומות.
+// נדרש כי טעינה היא אסינכרונית ושכבות יכולות להסתיים בכל סדר.
+function restack() {
+  const drawn = [...cache].filter(([k, L]) => L.ids?.length && rank(k) > -50000).sort((a, b) => rank(a[0]) - rank(b[0]));
+  const ids = drawn.flatMap(([, L]) => L.ids.filter((id) => map.getLayer(id)));
+  if (!ids.length) return;
+  const set = new Set(ids), style = map.getStyle().layers.map((l) => l.id);
+  let top = style.length - 1;
+  while (top >= 0 && !set.has(style[top])) top--;
+  const anchor = style[top + 1]; // שכבות הכלים שמעל הקטלוג נשארות מעליו
+  ids.forEach((id) => map.moveLayer(id, anchor));
+  liftLines();
+  clearIcons();
+}
+// שם מקום שנופל על סמל של נקודה זז אל מתחת לסמל, כדי שהשם (שמצויר מעל) לא יסתיר אותו
+function clearIcons() {
+  const icons = [], names = [];
+  cache.forEach((L, k) => {
+    if (!L.ids?.length || L.kind !== 'feature' || !/Point/i.test(L.meta.geometryType)) return;
+    if (L.cfg?.style === 'places' || rank(k) >= 100000) names.push([k, L]);
+    else if (L.geojson.features.length <= 1500) L.geojson.features.forEach((f) => f.geometry?.type === 'Point' && icons.push(f.geometry.coordinates));
+  });
+  for (const [k, L] of names) {
+    let changed = false;
+    L.geojson.features.forEach((f) => {
+      if (f.geometry?.type !== 'Point') return;
+      const [x, y] = f.geometry.coordinates;
+      const under = icons.some(([a, b]) => Math.abs(a - x) * 93800 < 45 && Math.abs(b - y) * 110940 < 30);
+      if (!!f.properties._under !== under) { f.properties._under = under; changed = true; }
+    });
+    if (changed) map.getSource(`src-${k}`)?.setData(L.geojson);
+  }
+}
+// קווי מסלול (מתכנן טיול, הקלטה בשטח) מצוירים מתחת לנקודות
+function liftLines() {
+  const first = [...cache].filter(([k, L]) => L.ids?.length && rank(k) >= 2000).sort((a, b) => rank(a[0]) - rank(b[0]))[0]?.[1].ids.find((id) => map.getLayer(id));
+  if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
+}
+
 // בונה את שכבות MapLibre של שכבת ArcGIS אחת ומוסיף אותן למפה
 async function mount(cfg) {
+  await buildLayers(cfg);
+  restack();
+}
+async function buildLayers(cfg) {
   const key = layerKey(cfg);
   const L = cache.get(key);
   const sid = `src-${key}`;
@@ -398,7 +442,7 @@ async function mount(cfg) {
     const T = (i) => ['match', ['get', 'LabelSize'], ...Object.entries(tiers).flatMap(([k, v]) => [k, v[i]]), tiers['קטן'][i]];
     const prio = ['match', ['get', 'LabelSize'], 'הכי ענק', 0, 'ענק', 1, 'גדול', 2, 'בינוני', 3, 'נחל', 3, 4];
     add({ id: `${sid}-lbl`, type: 'symbol', filter: ['all', ['has', 'LabelHeb'], ['!=', ['to-string', ['get', 'LabelHeb']], ''], ['>=', ['zoom'], T(0)]],
-      layout: { 'text-field': ['to-string', lang === 'en' ? ['coalesce', ['get', 'LabelEng'], ['get', 'LabelHeb']] : ['get', 'LabelHeb']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, ['*', T(1), 0.8], 17, ['*', T(1), 1.15]], 'text-max-width': 7, 'text-padding': 8, 'text-letter-spacing': 0.03, 'symbol-sort-key': prio, 'text-optional': true },
+      layout: { 'text-field': ['to-string', lang === 'en' ? ['coalesce', ['get', 'LabelEng'], ['get', 'LabelHeb']] : ['get', 'LabelHeb']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, ['*', T(1), 0.8], 17, ['*', T(1), 1.15]], 'text-max-width': 7, 'text-padding': 8, 'text-letter-spacing': 0.03, 'symbol-sort-key': prio, 'text-optional': true, 'text-anchor': ['case', ['==', ['get', '_under'], true], 'top', 'center'], 'text-offset': ['case', ['==', ['get', '_under'], true], ['literal', [0, 1.1]], ['literal', [0, 0]]] },
       paint: placePaint(onImagery()) });
     return;
   }
@@ -508,7 +552,7 @@ async function setLayerVisible(cfg, on) {
     if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
   } else {
     active.delete(key);
-    if (mounted.has(key)) { const img = rank(key) < -50000; unmount(key); mounted.delete(key); if (img) applyDemContours(); }
+    if (mounted.has(key)) { const img = rank(key) < -50000; unmount(key); mounted.delete(key); if (img) applyDemContours(); clearIcons(); }
   }
   syncTrees();
   saveHash();
@@ -816,6 +860,7 @@ ctx.remount = async (key) => {
   syncTrees();
 };
 ctx.syncTrees = syncTrees;
+ctx.restack = restack;
 // טעינת נתוני שכבה (גם כשהיא כבויה): לכלי הניתוח
 ctx.load = async (cfg) => { const key = layerKey(cfg); if (!cache.has(key)) cache.set(key, await loadLayer(cfg)); return cache.get(key); };
 // רקע כהה (תצלום לוויין/אוויר או מפת לילה): משמש את ההדפסה לבחירת צבע קווי הגריד
@@ -1020,6 +1065,7 @@ initWeather(ctx);
 initReport(ctx);
 initTrip(ctx);
 initLidar(ctx);
+initField(ctx, site);
 arrangeToolsMenu();
 initMeasure(ctx);
 initPrint(ctx);

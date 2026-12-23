@@ -510,3 +510,14 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .ld-dock canvas { width: 100%; display: block; }
 .ld-key::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-inline-end: 4px; }
 @media (min-width: 900px) { .ld-dock { left: 516px; right: 90px; } }
+
+/* מצב שטח ודיווחים */
+.fd-me { width: 18px; height: 18px; border-radius: 50%; background: #1c7ed6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(28,126,214,.25); }
+.fd-near { display: flex; justify-content: space-between; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid #eef2f4; background: none; padding: 5px 2px; font: inherit; font-size: 12.5px; text-align: start; cursor: pointer; }
+.fd-near em { font-style: normal; color: #0b566f; white-space: nowrap; }
+.fd-report { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #eef2f4; padding: 6px 0; font-size: 12.5px; }
+.fd-report span { display: flex; gap: 4px; align-items: start; }
+.fd-report img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+.fd-report button { border: 1px solid #cfdbe0; background: #fff; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; padding: 1px 7px; }
+.an-panel textarea { font: inherit; border: 1px solid #cfdbe0; border-radius: 8px; padding: 6px; width: 100%; box-sizing: border-box; }
+[data-bar][hidden] { display: none; }

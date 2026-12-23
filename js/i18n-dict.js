@@ -1152,4 +1152,60 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 צפיות|Views|مشاهدات
 ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.|Files are produced by ArcGIS Hub and may take a few seconds.|يستغرق التنزيل بضع ثوانٍ.
 כל שכבות אטלס רמת הנדיב, להורדה ב-CSV, Excel, GeoJSON, Shapefile, KML, DWG ו-File Geodatabase, וקישורי REST למפתחים.|All Ramat Hanadiv Atlas layers in CSV, Excel, GeoJSON, Shapefile, KML, DWG and File Geodatabase, plus REST links for developers.|جميع طبقات الأطلس بصيغ متعددة وروابط REST.
+מצב שטח|Field mode|وضع ميداني
+דיווח מהשטח|Field report|بلاغ ميداني
+המיקום שלי, מה קרוב, ושמירה ללא קליטה|My location, nearby and offline save|موقعي والقريب والحفظ دون اتصال
+מפגע או תצפית עם תמונה ומיקום|Hazard or sighting with photo and location|خطر أو مشاهدة مع صورة
+מפגע בטיחותי|Safety hazard|خطر على السلامة
+שביל או שילוט פגום|Damaged trail or sign|درب أو لافتة تالفة
+תצפית בבעל חיים|Animal sighting|مشاهدة حيوان
+תצפית בצמח|Plant sighting|مشاهدة نبات
+שריפה או עשן|Fire or smoke|حريق أو دخان
+פסולת|Litter|نفايات
+אחר|Other|أخرى
+מאתר את המיקום…|Locating…|جارٍ تحديد الموقع…
+אין במכשיר שירותי מיקום.|No location services on this device.|لا توجد خدمة موقع.
+לא ניתנה הרשאה למיקום.|Location permission was not granted.|لم يُمنح إذن الموقع.
+לא ניתן לקבוע מיקום כרגע.|Cannot get a position right now.|تعذّر تحديد الموقع.
+דיוק (מ׳)|Accuracy (m)|الدقة (م)
+מסלול מוקלט (ק"מ)|Recorded track (km)|المسار المسجل (كم)
+מרכוז עליי|Center on me|توسيط عليّ
+הקלטת מסלול|Record track|تسجيل المسار
+עצירת ההקלטה|Stop recording|إيقاف التسجيل
+דיווח כאן|Report here|بلاغ هنا
+קרוב אליי|Near me|بالقرب مني
+קליטה חלשה|Weak reception|تغطية ضعيفة
+שומר במכשיר את המפה והשכבות הדולקות של אזור רמת הנדיב. כדאי לעשות זאת לפני היציאה לשטח.|Saves the map and visible layers of the area on this device. Do this before going out.|يحفظ الخريطة والطبقات على الجهاز.
+שמירת האזור|Save area|حفظ المنطقة
+מחיקה|Delete|حذف
+הדפדפן אינו תומך בשמירה ללא קליטה.|This browser cannot save for offline use.|المتصفح لا يدعم ذلك.
+שומר…|Saving…|جارٍ الحفظ…
+האזור נשמר במכשיר.|Area saved on this device.|حُفظت المنطقة.
+קבצים|files|ملفات
+השמירה נכשלה.|Saving failed.|فشل الحفظ.
+השמירה נמחקה.|Saved data deleted.|حُذف المحفوظ.
+ההקלטה נעצרה. אפשר להוריד את המסלול.|Recording stopped. You can download the track.|توقف التسجيل.
+מקליט. השאירו את הדף פתוח והמסך דולק.|Recording. Keep this page open and the screen on.|يسجل. أبقِ الشاشة مضاءة.
+עדיין אין מסלול מוקלט.|No recorded track yet.|لا يوجد مسار بعد.
+סוג הדיווח|Report type|نوع البلاغ
+תיאור|Description|الوصف
+שם המדווח (לא חובה)|Your name (optional)|اسمك (اختياري)
+תמונה (לא חובה)|Photo (optional)|صورة (اختياري)
+המיקום שלי|My location|موقعي
+בחירה במפה|Pick on map|اختيار على الخريطة
+לא נבחר מיקום|No location chosen|لم يُختر موقع
+שמירת הדיווח|Save report|حفظ البلاغ
+הדיווחים נשמרים במכשיר הזה בלבד. אפשר לשתף או לייצא אותם.|Reports are kept on this device only. You can share or export them.|تُحفظ البلاغات على هذا الجهاز فقط.
+הדיווחים שלי|My reports|بلاغاتي
+ייצוא CSV|Export CSV|تصدير CSV
+לחצו על המקום במפה.|Click the place on the map.|انقر على المكان.
+בחרו מיקום לדיווח.|Choose a location for the report.|اختر موقعًا.
+הדיווח נשמר במכשיר.|Report saved on this device.|حُفظ البلاغ.
+הדיווח נשלח.|Report sent.|أُرسل البلاغ.
+השליחה נכשלה. הדיווח שמור במכשיר.|Sending failed. The report is saved on this device.|فشل الإرسال.
+נשלח|Sent|أُرسل
+שמור במכשיר|Saved on device|محفوظ على الجهاز
+שיתוף|Share|مشاركة
+שליחה|Send|إرسال
+למחוק את הדיווח?|Delete this report?|حذف البلاغ؟
 `;

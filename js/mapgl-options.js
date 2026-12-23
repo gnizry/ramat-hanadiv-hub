@@ -141,6 +141,7 @@ function applyLabels(ctx, key) {
   if (g === 'line') layout['symbol-placement'] = 'line';
   map.addLayer({ id, type: 'symbol', source: `src-${key}`, layout, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.5 } });
   L.ids.push(id);
+  ctx.restack?.();
 }
 
 export async function reapplyOptions(ctx, key) {
@@ -148,6 +149,7 @@ export async function reapplyOptions(ctx, key) {
   if (!L?.opts) return;
   await applyStyle(ctx, key);
   applyLabels(ctx, key);
+  ctx.restack?.();
 }
 
 // --- ממשק התפריט -----------------------------------------------------------------------------

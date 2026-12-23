@@ -66,6 +66,7 @@ export function initTrip(ctx) {
       map.addLayer({ ...dash, id: 'trip-free', filter: ['get', 'free'], paint: { 'line-color': '#c2255c', 'line-width': 4, 'line-dasharray': [1, 2] } });
     } else map.getSource('trip').setData(data);
     ['trip-case', 'trip-line', 'trip-free'].forEach((l) => map.moveLayer(l));
+    ctx.restack?.();
     markers.forEach((m) => m.remove());
     markers = stops.map((p, i) => {
       const el = document.createElement('div'); el.className = 'trip-pin'; el.textContent = i + 1;
