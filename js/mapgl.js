@@ -3,7 +3,7 @@
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
 import { altQuery } from './keyboard.js';
 import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
-import { loadConfig, layerKey } from './config.js';
+import { loadConfig, layerKey, presetLayers } from './config.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
@@ -747,13 +747,16 @@ function saveHash() {
 }
 map.on('moveend', saveHash);
 
-// --- מפה מוכנה (למשל חירום): מדליקה את כל שכבות הקטגוריה והשכבות הנלוות, ומתמקדת בפארק --------
+// --- מפה מוכנה: מחליפה את השכבות הדולקות בשכבות של הקטגוריה ומתמקדת באזור שלה -------------------------
 async function runPreset(cat) {
-  const list = [...cat.layers, ...allLayers.filter((l) => cat.preset.layers.includes(l.itemId))];
-  map.easeTo({ center: site.map.center, zoom: toGl(site.map.zoom), bearing: 0 });
+  const list = presetLayers(cat, categories).map((l) => allLayers.find((a) => layerKey(a) === layerKey(l))).filter(Boolean);
+  const keys = new Set(list.map(layerKey));
+  if (innerWidth <= 760) { shell.classList.remove('sidebar-open'); syncToggle(); } // בטלפון: שרואים את המפה
+  map.easeTo({ center: cat.view?.center || site.map.center, zoom: toGl(cat.view?.zoom || site.map.zoom), bearing: 0 });
+  allLayers.filter((l) => active.has(layerKey(l)) && !keys.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   list.forEach((l) => sidebar.setChecked(layerKey(l), true));
-  await Promise.all(list.map((l) => setLayerVisible(allLayers.find((a) => layerKey(a) === layerKey(l)), true)));
   sidebar.openCategory(cat.id);
+  await Promise.all(list.map((l) => setLayerVisible(l, true)));
 }
 
 // --- פתיחה: שטח + שכבות התחלתיות ------------------------------------------------------------------

@@ -5,6 +5,7 @@ import { altQuery } from './keyboard.js';
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
 export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, onReorder, onPreset, initialOn = new Set() }) {
   root.innerHTML = `
+    <div class="quick" role="group" aria-label="מפות מוכנות"><span class="quick__title">מפות מוכנות</span></div>
     <div class="sb-search">
       <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
     </div>
@@ -12,6 +13,25 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
     <p class="sb-empty" id="sb-empty" hidden>לא נמצאו שכבות מתאימות</p>`;
   const list = root.querySelector('#sb-list');
   const inputs = new Map(); // layerKey -> checkbox
+
+  // כפתורים מהירים ל"מפות מוכנות": המסומנות quick ב-config מוצגות תמיד, השאר אחרי "עוד"
+  const quick = root.querySelector('.quick');
+  categories.forEach((cat) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'quick__btn'; b.hidden = !cat.quick;
+    b.innerHTML = `<calcite-icon icon="${cat.icon}" scale="s" aria-hidden="true"></calcite-icon><span></span>`;
+    b.querySelector('span').textContent = cat.title;
+    b.addEventListener('click', () => onPreset?.(cat));
+    quick.appendChild(b);
+  });
+  const more = document.createElement('button');
+  more.type = 'button'; more.className = 'quick__btn quick__more'; more.textContent = 'עוד…'; more.setAttribute('aria-expanded', 'false');
+  more.addEventListener('click', () => {
+    const open = more.getAttribute('aria-expanded') !== 'true';
+    more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'פחות' : 'עוד…';
+    categories.forEach((cat, i) => { if (!cat.quick) quick.querySelectorAll('.quick__btn')[i].hidden = !open; });
+  });
+  quick.appendChild(more);
 
   function addCat(cat) {
     const d = document.createElement('details');

@@ -69,7 +69,8 @@
           "itemId": "9c916357093043d5bfbacd00211f6a0b"
         }
       ],
-      "color": "#0e7c86"
+      "color": "#0e7c86",
+      "quick": true
     },
     {
       "id": "gardens",
@@ -171,7 +172,15 @@
           "icon": "leaf"
         }
       ],
-      "color": "#3f8f50"
+      "color": "#3f8f50",
+      "quick": true,
+      "view": {
+        "center": [
+          34.9462,
+          32.5545
+        ],
+        "zoom": 17
+      }
     },
     {
       "id": "nature",
@@ -261,7 +270,8 @@
           "itemId": "b78248f2739b4fdfafb8225e63cf8abc"
         }
       ],
-      "color": "#7c9a2e"
+      "color": "#7c9a2e",
+      "quick": true
     },
     {
       "id": "research",
@@ -533,7 +543,8 @@
           "download": false
         }
       ],
-      "color": "#a0673c"
+      "color": "#a0673c",
+      "quick": true
     },
     {
       "id": "runoff",
@@ -846,7 +857,14 @@
           "itemId": "9c0f1bdc660e49bca841625207b9b7c0"
         }
       ],
-      "color": "#2a9fb8"
+      "color": "#2a9fb8",
+      "view": {
+        "center": [
+          35.023,
+          32.553
+        ],
+        "zoom": 12.6
+      }
     },
     {
       "id": "imagery",
@@ -999,7 +1017,8 @@
           "icon": "hydrant",
           "color": "#d62828"
         }
-      ]
+      ],
+      "quick": true
     }
   ]
 }
