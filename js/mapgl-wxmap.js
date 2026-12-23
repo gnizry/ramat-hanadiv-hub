@@ -24,7 +24,7 @@ const VARS = {
 };
 const SAT = {
   rain: { he: 'עוצמת גשם מלוויין', layer: 'IMERG_Precipitation_Rate', level: 6, ext: 'png', first: '2000-06-01', lag: 2 },
-  true: { he: 'תצלום עננים יומי', layer: 'MODIS_Terra_CorrectedReflectance_TrueColor', level: 9, ext: 'jpg', first: '2000-03-01', lag: 1 },
+  true: { he: 'תצלום עננים יומי', layer: 'VIIRS_NOAA20_CorrectedReflectance_TrueColor', level: 9, ext: 'jpg', first: '2020-01-02', lag: 1 },
 };
 
 const locale = () => (lang === 'en' ? 'en-GB' : lang === 'ar' ? 'ar' : 'he-IL');
