@@ -134,17 +134,26 @@ function loadCounts(ctx, node) {
   return node.counts;
 }
 
+// מצב התצוגה (רשומות/גריד) אחד לכל העץ, נבחר רק ברמה העליונה ונשמר בדפדפן
+const MODE = 'rh.relmode';
+const getMode = () => { try { return localStorage.getItem(MODE) === 'grid' ? 'grid' : 'acc'; } catch { return 'acc'; } };
+const setMode = (m) => { try { localStorage.setItem(MODE, m); } catch { /* אחסון חסום */ } };
+
 // מצייר צומת (סרגל תצוגה, בוחר שדות, רשומות/גריד) לתוך box. ענפים שכבר נפתחו נשמרים
 function renderNode(ctx, box, node, popup, depth = 0) {
   const { L, r, recs } = node;
   const redraw = () => renderNode(ctx, box, node, popup, depth);
-  const v = getView(L, r), fs = visFields(r);
+  const v = { ...getView(L, r), mode: getMode() }, fs = visFields(r);
   const hasKids = (r.meta.relationships || []).some((x) => !x.role || x.role === 'esriRelRoleOrigin');
   const lab = (n) => { const f = fs.find((x) => x.name === n); return f?.alias || n; };
   const val = (x, n) => { const f = fs.find((y) => y.name === n); return f ? fmt(f, x[n]) : ''; };
   const headOf = (x, i) => v.title.map((n) => val(x, n)).filter(Boolean).join(' · ') || `רשומה ${i + 1}`;
   const wrap = box.querySelector(':scope > .rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
-  const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button>${depth === 0 && hasKids ? '<button type="button" data-fold title="סגירת כל הרמות הפתוחות">⊟ כווץ הכול</button>' : ''}<button type="button" data-cfg title="בחירת שדות">⚙ ${v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות'}</button></div>`;
+  const cfgLabel = v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות';
+  // רמה עליונה: בחירת מצב לכל העץ. ברמות שמתחת: רק ⚙ קטן לבחירת השדות של אותה טבלה
+  const bar = depth === 0
+    ? `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button>${hasKids ? '<button type="button" data-fold title="סגירת כל הרמות הפתוחות">⊟ כווץ הכול</button>' : ''}<button type="button" data-cfg title="בחירת שדות">⚙ ${cfgLabel}</button></div>`
+    : `<div class="rh-vbar rh-vbar--sub"><button type="button" data-cfg title="${cfgLabel}" aria-label="${cfgLabel}">⚙</button></div>`;
   let body;
   if (v.mode === 'grid') {
     const cols = v.grid.filter((n) => fs.some((f) => f.name === n));
@@ -173,7 +182,9 @@ function renderNode(ctx, box, node, popup, depth = 0) {
   });
   if (hasKids) addKids(ctx, wrap, node, popup, depth, own, headOf);
   $('.rh-vbar').querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
-    saveView(L, r, { ...v, mode: b.dataset.m }); redraw();
+    setMode(b.dataset.m);
+    // כל הטבלאות הפתוחות בפופאפ עוברות יחד לאותו מצב
+    (popup.rhRoots || [{ box, node }]).forEach((t) => renderNode(ctx, t.box, t.node, popup, 0));
     // במעבר לגריד גוללים את הפופאפ כך שכל הגריד (כולל פס הגלילה האופקי) ייראה
     if (b.dataset.m === 'grid' && content && depth === 0) requestAnimationFrame(() => { fitGrids(content); const g = $('.rh-gridw'); const d = g.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom + 8; if (d > 0) content.scrollTop += d; });
   }));
@@ -284,7 +295,7 @@ export async function addRelated(ctx, popup, L, props, title) {
       try { recs = await fetchRecords(ctx, L, r, oid); } catch (e) { a.querySelector('span').textContent = `שגיאה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 50)})`; return; }
       a.querySelector('span').textContent = `${recs.length} רשומות`;
       a.title = 'פתיחה בטבלה'; a.addEventListener('click', (e) => { e.preventDefault(); if (recs.length) showRelatedTable(ctx, L, r, oid, title); });
-      if (recs.length && popup.isOpen()) { renderNode(ctx, item, newNode(L, r, recs), popup); fitPopup(ctx, popup); }
+      if (recs.length && popup.isOpen()) { (popup.rhRoots ||= []).push({ box: item, node: newNode(L, r, recs) }); renderNode(ctx, item, popup.rhRoots.at(-1).node, popup); fitPopup(ctx, popup); }
     });
   } catch { /* אין הרשאה או אין קשרים */ }
 }

@@ -230,3 +230,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .bm-item[aria-pressed="true"] { background: #e7f2f5; color: #0e6b87; font-weight: 700; }
 .bm-item[aria-pressed="true"]::before { content: '✓ '; }
 @media (max-width: 760px), (max-height: 520px) { .bm-switch { bottom: 86px; left: 52px; width: 56px; height: 56px; } }
+.rh-branch { position: relative; }
+.rh-vbar--sub { position: absolute; top: -4px; inset-inline-end: 0; margin: 0; }
+.rh-vbar--sub button[data-cfg] { border: 0; background: none; color: #5b6b73; margin: 0; padding: 2px 4px; font-size: 14px; }
+.rh-branch .rh-bhead { padding-inline-end: 24px; margin-bottom: 4px; }
