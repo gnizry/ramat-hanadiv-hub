@@ -1,6 +1,7 @@
 // רשומות קשורות (related records / טבלאות מקושרות) של שכבות ArcGIS: כמו ב-Map Viewer
 // - בחלונית הישות: לכל קשר שם הטבלה ומספר הרשומות (קישור שפותח אותן)
 // - בטבלת השכבה: עמודה לכל קשר עם מספר הרשומות הקשורות (קישור)
+import { openTab } from './mapgl-table.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
 // שמות שהמשתמש נתן לטבלאות מקושרות (נשמרים בדפדפן)
@@ -70,16 +71,13 @@ const fmt = (f, v) => {
 };
 
 // טבלת הרשומות הקשורות של ישות אחת (או כל רשומות הטבלה כש-oid ריק). מוצגת מעל הקודמות: טבלה בתוך טבלה נפתחת מעל הטבלה שממנה הגיעו
-const docks = [];
 export async function showRelatedTable(ctx, L, rel, oid, label) {
   const T = tableSource(L, rel);
   const gv = getView(L, rel).grid;
   const fields = visFields(rel).filter((f) => gv.includes(f.name));
-  const dock = document.createElement('div'); dock.className = 'tbl-dock rel-dock';
-  dock.style.zIndex = 7 + docks.length; dock.style.bottom = `${12 + docks.length * 22}px`;
-  dock.innerHTML = `<div class="tbl-head"><b>${esc(relName(L, rel))}</b><span class="tbl-count">${esc(label || '')} · טוען…</span><button type="button" class="tbl-x" aria-label="סגירה" style="margin-inline-start:auto">×</button></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
-  document.querySelector('.map-area').appendChild(dock); docks.push(dock);
-  dock.querySelector('.tbl-x').addEventListener('click', () => { dock.remove(); const i = docks.indexOf(dock); if (i >= 0) docks.splice(i); });
+  const dock = document.createElement('div'); dock.className = 'tbl-panel';
+  dock.innerHTML = `<div class="tbl-head"><span class="tbl-count">${esc(label || '')} · טוען…</span></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
+  openTab(`rel:${nameKey(L, rel)}:${oid ?? 'all'}`, `${relName(L, rel)}${oid != null && label ? ` · ${label}` : ''}`, dock);
   const cnt = dock.querySelector('.tbl-count');
   try {
     const recs = await fetchRecords(ctx, L, rel, oid);

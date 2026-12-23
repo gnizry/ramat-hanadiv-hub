@@ -2,10 +2,31 @@
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 import { getRelations, countRelated, showRelatedTable } from './mapgl-related.js';
-let dock;
+// כל הטבלאות (טבלת שכבה, רשומות קשורות, טבלאות מקוננות) נפתחות כלשוניות באותו מקום; לשונית קיימת פשוט מופעלת
+let shell;
+export function openTab(id, title, panel) {
+  if (!shell) {
+    shell = document.createElement('div'); shell.className = 'tbl-dock';
+    shell.innerHTML = '<div class="tbl-tabs" role="tablist"></div><div class="tbl-panels"></div>';
+    document.querySelector('.map-area').appendChild(shell);
+  }
+  const tabs = shell.querySelector('.tbl-tabs'), panels = shell.querySelector('.tbl-panels');
+  const activate = (t) => { tabs.querySelectorAll('.tbl-tab').forEach((x) => { x.classList.toggle('on', x === t); x._panel.hidden = x !== t; }); };
+  const old = [...tabs.children].find((t) => t.dataset.id === id);
+  if (old) { old._panel.remove(); old._panel = panel; panels.appendChild(panel); activate(old); return; }
+  const tab = document.createElement('div'); tab.className = 'tbl-tab'; tab.dataset.id = id; tab.setAttribute('role', 'tab');
+  tab.innerHTML = '<span class="tbl-tt"></span><button type="button" aria-label="סגירת לשונית">×</button>';
+  tab.querySelector('.tbl-tt').textContent = title; tab.title = title;
+  tab._panel = panel; panels.appendChild(panel); tabs.appendChild(tab);
+  tab.addEventListener('click', (e) => {
+    if (!e.target.closest('button')) { activate(tab); return; }
+    const next = tab.nextElementSibling || tab.previousElementSibling; tab._panel.remove(); tab.remove();
+    if (!next) { shell.remove(); shell = null; } else activate(next);
+  });
+  activate(tab);
+}
 
 export function showTable(ctx, cfg, L) {
-  dock?.remove();
   const fields = (L.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
   const lab = (f) => ctx.fieldLabel({ name: f.name, alias: f.alias }, cfg) || f.alias || f.name;
   const fmt = (f, v) => {
@@ -19,9 +40,9 @@ export function showTable(ctx, cfg, L) {
   let rels = []; // קשרים לטבלאות מקושרות: עמודה לכל קשר, המספרים נטענים ברקע
   const nf = ctx.nameField(L.meta);
   let sortCol = -1, asc = true, q = '';
-  dock = document.createElement('div'); dock.className = 'tbl-dock';
-  dock.innerHTML = `<div class="tbl-head"><b>${esc(cfg.title)}</b><span class="tbl-count"></span><input type="search" placeholder="חיפוש בטבלה…" aria-label="חיפוש בטבלה"><button type="button" class="tbl-x" aria-label="סגירה">×</button></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
-  document.querySelector('.map-area').appendChild(dock);
+  const dock = document.createElement('div'); dock.className = 'tbl-panel';
+  dock.innerHTML = `<div class="tbl-head"><span class="tbl-count"></span><input type="search" placeholder="חיפוש בטבלה…" aria-label="חיפוש בטבלה"></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
+  openTab('layer:' + (cfg.itemId || cfg.title), cfg.title, dock);
   const thead = dock.querySelector('thead'), tbody = dock.querySelector('tbody'), count = dock.querySelector('.tbl-count');
   function render() {
     thead.innerHTML = '<tr>' + fields.map((f, i) => `<th data-i="${i}">${esc(lab(f))}${sortCol === i ? (asc ? ' ▲' : ' ▼') : ''}</th>`).join('') + rels.map((r, k) => { const i = fields.length + k; return `<th data-i="${i}">${esc(r.name)} (רשומות)${sortCol === i ? (asc ? ' ▲' : ' ▼') : ''}</th>`; }).join('') + '</tr>';
@@ -48,7 +69,6 @@ export function showTable(ctx, cfg, L) {
   }
   thead.addEventListener('click', (e) => { const i = e.target.closest('th')?.dataset.i; if (i == null) return; asc = sortCol === +i ? !asc : true; sortCol = +i; render(); });
   dock.querySelector('input').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
-  dock.querySelector('.tbl-x').addEventListener('click', () => { dock.remove(); dock = null; });
   render();
   getRelations(ctx, L).then((rs) => {
     if (!rs.length) return;
@@ -57,7 +77,7 @@ export function showTable(ctx, cfg, L) {
     rs.forEach(async (rel, k) => {
       const m = await countRelated(ctx, L, rel, oids).catch((e) => { console.warn('related', e); return null; });
       rows.forEach((r) => { r.cells[fields.length + k] = m ? String(m.get(oidOf(r.ft)) ?? 0) : '?'; });
-      if (dock) render();
+      if (dock.isConnected) render();
     });
   });
 }

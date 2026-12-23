@@ -168,3 +168,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-resize { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; cursor: nesw-resize; touch-action: none; z-index: 3; border-top: 3px solid #9bb3bb; border-right: 3px solid #9bb3bb; border-top-right-radius: 5px; }
 .rh-recs { max-height: none; }
 .rh-pop { max-height: 60vh; overflow: auto; }
+
+/* טבלאות בלשוניות באותו חלון */
+.tbl-tabs { display: flex; gap: 2px; padding: 6px 8px 0; background: #f2f7f8; overflow-x: auto; flex: 0 0 auto; }
+.tbl-tab { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: #e3ebee; border-radius: 8px 8px 0 0; font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 260px; }
+.tbl-tab.on { background: #fff; font-weight: 600; }
+.tbl-tt { overflow: hidden; text-overflow: ellipsis; }
+.tbl-tab button { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: #5b6b73; }
+.tbl-panels { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tbl-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tbl-panel[hidden] { display: none; }

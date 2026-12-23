@@ -716,7 +716,7 @@ sidebar.openCategoryOf?.();
 const initialActive = new Set(allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey));
 $('#reset-btn').addEventListener('click', async () => {
   closeMenus();
-  document.querySelector('.tbl-x')?.click();
+  document.querySelectorAll('.tbl-tab button').forEach((b) => b.click()); // סוגר את כל לשוניות הטבלאות
   document.querySelector('#measure-menu [data-m=off]')?.click();
   for (const l of allLayers) {
     const k = layerKey(l), L = cache.get(k);
