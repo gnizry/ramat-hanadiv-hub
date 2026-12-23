@@ -1324,4 +1324,21 @@ Word|Word|Word
 דיוק המיקום|Location accuracy|دقة الموقع
 קישור לתצפית|Observation link|رابط المشاهدة
 מיקום מעורפל להגנה על המין|Location obscured to protect the species|الموقع مبهم لحماية النوع
+govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap – مركز المسح
+מאגרים ארציים (ArcGIS)|National datasets (ArcGIS)|قواعد بيانات قطرية
+מוצגת כתמונה, בהתקרבות|Shown as an image, when zoomed in|تعرض كصورة عند التقريب
+חלקות|Parcels|قسائم
+גושים|Blocks|أحواض
+הערות קדסטר|Cadastre notes|ملاحظات المساحة
+רשויות מקומיות|Local authorities|سلطات محلية
+חלקות קדסטר|Cadastral parcels|قسائم المساحة
+גושים קדסטריים|Cadastral blocks|أحواض المساحة
+רגישות מקורות מים לזיהום דלק|Aquifer sensitivity to fuel pollution|حساسية المياه للتلوث بالوقود
+רגישות שטחים פתוחים|Open space sensitivity|حساسية المساحات المفتوحة
+מקורות זיהום נחלים|Stream pollution sources|مصادر تلوث الأودية
+אתרים לאומיים|National sites|مواقع قطرية
+דרכים|Roads|طرق
+אנטנות סלולריות פעילות|Active cellular antennas|هوائيات خلوية فعالة
+רעש משדות תעופה|Airport noise|ضجيج المطارات
+מוקדי אמברוסיה|Ambrosia (ragweed) sites|مواقع الأمبروزيا
 `;

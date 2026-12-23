@@ -133,6 +133,87 @@
      "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/LTMPoints/FeatureServer/0"
     }
    ]
+  },
+  {
+   "title": "govmap – המרכז למיפוי ישראל",
+   "layers": [
+    {
+     "title": "חלקות",
+     "url": "https://www.govmap.gov.il/api/data/mapi/wms",
+     "layer": "parcel_all",
+     "type": "wms",
+     "note": "מוצגת כתמונה, בהתקרבות"
+    },
+    {
+     "title": "גושים",
+     "url": "https://www.govmap.gov.il/api/data/mapi/wms",
+     "layer": "sub_gush_all",
+     "type": "wms",
+     "note": "מוצגת כתמונה, בהתקרבות"
+    },
+    {
+     "title": "נחלים",
+     "url": "https://www.govmap.gov.il/api/data/mapi/wms",
+     "layer": "water_flow",
+     "type": "wms",
+     "note": "מוצגת כתמונה, בהתקרבות"
+    },
+    {
+     "title": "הערות קדסטר",
+     "url": "https://www.govmap.gov.il/api/data/mapi/wms",
+     "layer": "cadaster_notes",
+     "type": "wms",
+     "note": "מוצגת כתמונה, בהתקרבות"
+    },
+    {
+     "title": "רשויות מקומיות",
+     "url": "https://www.govmap.gov.il/api/data/mapi/wms",
+     "layer": "regional_authorities",
+     "type": "wms",
+     "note": "מוצגת כתמונה, בהתקרבות"
+    }
+   ]
+  },
+  {
+   "title": "מאגרים ארציים (ArcGIS)",
+   "layers": [
+    {
+     "title": "גושים קדסטריים",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/שכבת_גושים/FeatureServer/0"
+    },
+    {
+     "title": "רגישות מקורות מים לזיהום דלק",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/AQUIFER_SENSITIVITY/FeatureServer/0"
+    },
+    {
+     "title": "רגישות שטחים פתוחים",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/OPEN_AREA_SENS/FeatureServer/0"
+    },
+    {
+     "title": "מקורות זיהום נחלים",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/ZIHUM_NACHALIM/FeatureServer/0"
+    },
+    {
+     "title": "אתרים לאומיים",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/ATARIM_LEUMIM/FeatureServer/0"
+    },
+    {
+     "title": "דרכים",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/roadLIsr/FeatureServer/0"
+    },
+    {
+     "title": "אנטנות סלולריות פעילות",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/אנטנות_סלולריות_פעילות/FeatureServer/4"
+    },
+    {
+     "title": "רעש משדות תעופה",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/AIRPORT_NOISE/FeatureServer/0"
+    },
+    {
+     "title": "מוקדי אמברוסיה",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/ambrosia/FeatureServer/0"
+    }
+   ]
   }
  ]
 }

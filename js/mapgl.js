@@ -228,7 +228,7 @@ async function loadExternal(cfg) {
     features.forEach((f, i) => { f.properties = { ...f.properties }; f.properties.OBJECTID ??= i + 1; });
     return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID' }, siblings: [], geojson: { type: 'FeatureCollection', features } };
   }
-  return null;
+  throw new Error('סוג מקור לא מוכר, רעננו את הדף');
 }
 // תצפיות טבע של הציבור מ-iNaturalist (ברמת מחקר) באזור רמת הנדיב. layer = קבוצה (למשל Aves). ללא שמות צופים
 async function inatFeatures(url, group) {
