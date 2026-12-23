@@ -1,123 +1,224 @@
 // דף קטלוג והורדה. נבנה מאותו config/layers.json של המפה (שכבה עם download:false לא מופיעה).
-import { loadConfig } from './config.js';
+// שלוש תצוגות (כרטיסים, רשימה, טבלה), חיפוש, סינון לפי קטגוריה וסוג, ומיון. פרטי הפריטים (תמונה, תיאור, עדכון) מ-ArcGIS Online.
+import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
-import { downloadUrl, resolveLayerId, serviceLinks, adaptButtons, FORMATS } from './download.js';
+import { downloadUrl, resolveLayerId, serviceLinks, adaptButtons, serviceInfo, FORMATS } from './download.js';
 import { openPreview } from './preview.js';
 import { altQuery } from './keyboard.js';
+import { lang } from './i18n.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('data', site);
 
-const list = document.getElementById('data-list');
-const chips = document.getElementById('data-chips');
-const search = document.getElementById('data-search');
-const empty = document.getElementById('data-empty');
-let filter = 'all';
+const $ = (id) => document.getElementById(id);
+const list = $('data-list'), search = $('data-search'), empty = $('data-empty');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BORDER = 'abbaafda33bc457998158d8bf818107f';
+const TYPES = { point: ['נקודות', '●'], line: ['קווים', '〰'], polygon: ['שטחים', '⬟'], image: ['תצלומים ואריחים', '▦'], other: ['טבלאות ואחר', '≡'] };
+const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* מצב פרטי */ } };
 
-function row(layer, cat) {
-  const li = document.createElement('div');
-  li.className = 'data-row';
-  li.innerHTML = `<div class="data-row__main"><strong></strong><small></small></div><div class="data-row__btns"></div>`;
-  li.querySelector('strong').textContent = layer.title;
-  li.querySelector('small').textContent = cat.title;
-  const btns = li.querySelector('.data-row__btns');
-  const pv = document.createElement('button');
-  pv.type = 'button';
-  pv.className = 'btn-dl btn-dl--preview';
-  pv.textContent = 'תצוגה מקדימה';
-  pv.addEventListener('click', () => openPreview(layer, cat, site));
-  if (layer.download !== false) btns.appendChild(pv);
-  if (layer.sourceItemId) { // תצלום אוויר: הורדת קובץ המקור (פריט ציבורי באונליין, בדרך כלל zip)
-    const a = document.createElement('a');
-    a.className = 'btn-dl';
-    a.href = `${site.portalUrl}/sharing/rest/content/items/${layer.sourceItemId}/data`;
-    a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = layer.sourceFormat ? `הורדת אורתופוטו ${layer.sourceFormat} (zip, ${layer.sourceSize})` : 'הורדת קובץ המקור (zip)';
-    btns.appendChild(a);
+const state = { view: load('rh.data.view', 'grid'), sort: load('rh.data.sort', 'cat'), cat: 'all', types: new Set() };
+const entries = categories.flatMap((cat, ci) => cat.layers.filter((l) => l.download !== false || l.sourceItemId)
+  .map((l, li) => ({ l, cat, order: ci * 1000 + li, title: l.title, type: null, item: null })));
+
+// --- כפתורים -----------------------------------------------------------------------------
+const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+const link = (cls, text, href) => { const a = el('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+const mapHref = (l) => `map.html#layers=${[...new Set([BORDER, layerKey(l)])].join(',')}`;
+
+// תפריט ההורדה נבנה רק בפתיחה (כדי לא לשלוח עשרות בקשות בטעינת הדף)
+function downloadMenu(e) {
+  const { l } = e, box = el('div', 'data-row__btns');
+  if (l.sourceItemId) box.append(link('btn-dl', l.sourceFormat ? `הורדת אורתופוטו ${l.sourceFormat} (zip, ${l.sourceSize})` : 'הורדת קובץ המקור (zip)', `${site.portalUrl}/sharing/rest/content/items/${l.sourceItemId}/data`));
+  if (l.download !== false) {
+    FORMATS.forEach((f) => {
+      const a = link('btn-dl is-wait', f.label, '#'); a.dataset.format = f.id; box.append(a);
+      resolveLayerId(l, site.portalUrl).then((id) => { if (id == null) return a.remove(); a.href = downloadUrl({ ...l, layerId: id }, f.id); a.classList.remove('is-wait'); });
+    });
   }
-  (layer.download === false ? [] : FORMATS).forEach((f) => {
-    const a = document.createElement('a');
-    a.className = 'btn-dl';
-    a.classList.add('is-wait');
-    resolveLayerId(layer, site.portalUrl).then((id) => {
-      if (id == null) { a.remove(); return; }
-      a.href = downloadUrl({ ...layer, layerId: id }, f.id);
-      a.classList.remove('is-wait');
+  const dev = el('button', 'btn-dl btn-dl--ghost', 'קישור למפתחים'); dev.type = 'button';
+  dev.addEventListener('click', async () => {
+    dev.disabled = true;
+    const links = await serviceLinks(l, site.portalUrl).catch(() => []);
+    const d = el('div', 'dev', links.length ? '' : 'לא נמצאה כתובת שירות לשכבה זו.');
+    links.forEach(([label, url]) => {
+      const r = el('div', 'dev__row'), a = link('', url, /\?/.test(url) ? url : `${url}?f=html`), copy = el('button', 'btn-dl btn-dl--ghost', 'העתקה');
+      a.dir = 'ltr'; copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); copy.textContent = 'הועתק ✓'; } catch { getSelection().selectAllChildren(a); copy.textContent = 'סומן להעתקה'; }
+        setTimeout(() => { copy.textContent = 'העתקה'; }, 2000);
+      });
+      r.append(el('span', '', label), a, copy); d.append(r);
     });
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = f.label;
-    a.dataset.format = f.id;
-    btns.appendChild(a);
+    box.after(d);
   });
-  if (layer.download !== false) adaptButtons(btns, layer, site.portalUrl);
-  const dev = document.createElement('button');
-  dev.type = 'button';
-  dev.className = 'btn-dl btn-dl--ghost';
-  dev.textContent = 'קישור למפתחים';
-  dev.setAttribute('aria-expanded', 'false');
-  dev.addEventListener('click', () => toggleDev(li, dev, layer));
-  btns.appendChild(dev);
-  const info = document.createElement('a');
-  info.className = 'btn-dl btn-dl--ghost';
-  info.href = `${site.portalUrl}/home/item.html?id=${layer.sourceItemId || layer.itemId}`;
-  info.target = '_blank';
-  info.rel = 'noopener';
-  info.textContent = 'פרטים';
-  btns.appendChild(info);
-  return li;
+  box.append(dev, link('btn-dl btn-dl--ghost', 'פרטים', `${site.portalUrl}/home/item.html?id=${l.sourceItemId || l.itemId}`));
+  if (l.download !== false) adaptButtons(box, l, site.portalUrl);
+  return box;
 }
 
-// חלונית מתחת לשורה עם כתובות השירות וכפתור העתקה (נבנית בפתיחה הראשונה)
-async function toggleDev(li, btn, layer) {
-  let box = li.querySelector('.dev');
-  const open = !box || box.hidden;
-  btn.setAttribute('aria-expanded', String(open));
-  if (box) { box.hidden = !open; return; }
-  box = document.createElement('div'); box.className = 'dev'; box.textContent = 'טוען…';
-  li.appendChild(box);
-  const links = await serviceLinks(layer, site.portalUrl).catch(() => []);
-  box.textContent = links.length ? '' : 'לא נמצאה כתובת שירות לשכבה זו.';
-  links.forEach(([label, url]) => {
-    const r = document.createElement('div'); r.className = 'dev__row';
-    r.innerHTML = '<span></span><a target="_blank" rel="noopener" dir="ltr"></a><button type="button" class="btn-dl btn-dl--ghost">העתקה</button>';
-    r.children[0].textContent = label;
-    r.children[1].textContent = url; r.children[1].href = /\?/.test(url) ? url : `${url}?f=html`;
-    r.children[2].addEventListener('click', async (e) => {
-      try { await navigator.clipboard.writeText(url); e.target.textContent = 'הועתק ✓'; }
-      catch { getSelection().selectAllChildren(r.children[1]); e.target.textContent = 'סומן להעתקה'; }
-      setTimeout(() => { e.target.textContent = 'העתקה'; }, 2000);
-    });
-    box.appendChild(r);
-  });
+const dialog = document.createElement('dialog'); dialog.className = 'dl-dialog'; document.body.append(dialog);
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+function openDownload(e) {
+  const head = el('div', 'dl-head'), close = el('button', 'dl-x', '×'); close.type = 'button'; close.setAttribute('aria-label', 'סגירה'); close.addEventListener('click', () => dialog.close());
+  head.append(el('h3', '', e.title), close);
+  const wrap = el('div', 'dl-body'); wrap.append(downloadMenu(e), el('p', 'dl-note', 'ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.'));
+  dialog.replaceChildren(head, wrap); dialog.showModal();
+}
+function actions(e, compact) {
+  const box = el('div', 'data-actions');
+  const dl = el('button', 'btn-dl', 'הורדה'); dl.type = 'button'; dl.addEventListener('click', () => openDownload(e)); box.append(dl);
+  if (e.l.download !== false) { const pv = el('button', 'btn-dl btn-dl--ghost', compact ? 'תצוגה' : 'תצוגה מקדימה'); pv.type = 'button'; pv.addEventListener('click', () => openPreview(e.l, e.cat, site)); box.append(pv); }
+  const m = el('a', 'btn-dl btn-dl--ghost', 'במפה'); m.href = mapHref(e.l); box.append(m);
+  return box;
 }
 
-function render() {
-  const q = search.value.trim().toLowerCase();
-  const find = (s) => categories.filter((c) => filter === 'all' || c.id === filter).flatMap((cat) =>
-    cat.layers.filter((l) => (l.download !== false || l.sourceItemId) && (!s || l.title.toLowerCase().includes(s))).map((l) => [l, cat]));
+// --- תצוגות ------------------------------------------------------------------------------
+const date = (e) => (e.item?.modified ? new Date(e.item.modified).toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL') : '');
+const views = (e) => (e.item?.numViews != null ? e.item.numViews.toLocaleString('en') : '');
+const catChip = (e) => { const s = el('span', 'data-cat', e.cat.title); s.style.setProperty('--c', e.cat.color || '#0b566f'); return s; };
+const typeText = (e) => (e.type ? `${TYPES[e.type][1]} ${TYPES[e.type][0]}` : '');
+const typeTag = (e) => { const s = el('span', 'data-type', typeText(e)); s.dataset.key = layerKey(e.l); return s; };
+function thumb(e) {
+  const box = el('div', 'data-thumb'); box.style.setProperty('--c', e.cat.color || '#0b566f');
+  if (e.item?.thumbnail) { const img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = `${site.portalUrl}/sharing/rest/content/items/${e.item.id}/info/${e.item.thumbnail}`; img.onerror = () => img.remove(); box.append(img); }
+  return box;
+}
+function card(e) {
+  const c = el('article', 'data-card'); c.style.setProperty('--c', e.cat.color || '#0b566f');
+  const body = el('div', 'data-card__body'), meta = el('div', 'data-meta');
+  meta.append(catChip(e), typeTag(e));
+  body.append(meta, el('h3', '', e.title));
+  if (e.item?.snippet) { const p = el('p', '', e.item.snippet); p.dataset.i18nSkip = ''; body.append(p); }
+  if (date(e)) { const s = el('small'); s.append(el('span', '', 'עודכן'), ` ${date(e)}`); body.append(s); }
+  c.append(thumb(e), body, actions(e, true));
+  return c;
+}
+function row(e) {
+  const r = el('div', 'data-row'), main = el('div', 'data-row__main'), meta = el('div', 'data-meta');
+  meta.append(catChip(e), typeTag(e));
+  if (date(e)) { const s = el('small'); s.append(el('span', '', 'עודכן'), ` ${date(e)}`); meta.append(s); }
+  main.append(el('strong', '', e.title), meta);
+  r.append(thumb(e), main, actions(e));
+  return r;
+}
+function table(items) {
+  const wrap = el('div', 'data-table-wrap'), tb = el('table', 'data-table');
+  const cols = [['name', 'שם השכבה'], ['cat', 'קטגוריה'], ['type', 'סוג'], ['new', 'עדכון אחרון'], ['views', 'צפיות'], [null, '']];
+  const head = tb.createTHead().insertRow();
+  cols.forEach(([key, label]) => {
+    const th = document.createElement('th'); head.append(th);
+    if (!key) return;
+    const b = el('button', state.sort === key ? 'is-on' : '', label); b.type = 'button'; b.addEventListener('click', () => setSort(key)); th.append(b);
+  });
+  const body = tb.createTBody();
+  items.forEach((e) => {
+    const r = body.insertRow();
+    const cells = [el('strong', '', e.title), catChip(e), typeTag(e), document.createTextNode(date(e)), document.createTextNode(views(e)), actions(e, true)];
+    cells.forEach((x) => r.insertCell().append(x));
+  });
+  wrap.append(tb);
+  return wrap;
+}
+
+// --- סינון, מיון וציור --------------------------------------------------------------------
+const byName = (a, b) => a.title.localeCompare(b.title, 'he', { numeric: true });
+const SORTS = {
+  cat: (a, b) => a.order - b.order, name: byName,
+  new: (a, b) => (b.item?.modified || 0) - (a.item?.modified || 0), views: (a, b) => (b.item?.numViews || 0) - (a.item?.numViews || 0),
+  type: (a, b) => (a.type || 'z').localeCompare(b.type || 'z') || byName(a, b),
+};
+function matches(q) {
+  const text = (e) => `${e.title} ${e.cat.title} ${e.item?.snippet || ''} ${(e.item?.tags || []).join(' ')}`.toLowerCase();
+  const find = (s) => entries.filter((e) => !s || s.split(/\s+/).every((w) => text(e).includes(w)));
   // אין תוצאות? אולי הוקלד בפריסת מקלדת לא נכונה (אנגלית במקום עברית או להפך)
-  let shown = find(q);
-  if (!shown.length && altQuery(q)) shown = find(altQuery(q));
-  list.replaceChildren(...shown.map(([l, cat]) => row(l, cat)));
-  empty.hidden = shown.length > 0;
+  const found = find(q);
+  return !found.length && altQuery(q) ? find(altQuery(q)) : found;
 }
+function chip(label, count, on, click, colour) {
+  const b = el('button', `chip${on ? ' is-on' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', on);
+  if (colour) { const d = el('i', 'chip-dot'); d.style.background = colour; b.append(d); }
+  b.append(el('span', '', label), el('em', '', count));
+  b.addEventListener('click', click);
+  return b;
+}
+function render() {
+  const found = matches(search.value.trim().toLowerCase());
+  const inType = (e) => !state.types.size || state.types.has(e.type);
+  const inCat = (e) => state.cat === 'all' || e.cat.id === state.cat;
+  // המונים בכל סינון מתחשבים בסינונים האחרים
+  const forCat = found.filter(inType);
+  $('data-chips').replaceChildren(chip('הכול', forCat.length, state.cat === 'all', () => { state.cat = 'all'; render(); }),
+    ...categories.filter((c) => entries.some((e) => e.cat === c)).map((c) => chip(c.title, forCat.filter((e) => e.cat === c).length, state.cat === c.id, () => { state.cat = state.cat === c.id ? 'all' : c.id; render(); }, c.color)));
+  const forType = found.filter(inCat);
+  $('data-types').replaceChildren(...Object.entries(TYPES).filter(([k]) => entries.some((e) => e.type === k)).map(([k, [label]]) =>
+    chip(label, forType.filter((e) => e.type === k).length, state.types.has(k), () => { if (!state.types.delete(k)) state.types.add(k); render(); })));
+  const shown = found.filter((e) => inCat(e) && inType(e)).sort(SORTS[state.sort] || SORTS.cat);
+  list.className = `data-list data-list--${state.view}`;
+  if (state.view === 'table') list.replaceChildren(table(shown));
+  else list.replaceChildren(...shown.map(state.view === 'grid' ? card : row));
+  empty.hidden = shown.length > 0;
+  $('data-count').textContent = shown.length;
+  $('data-reset').hidden = !(search.value || state.cat !== 'all' || state.types.size);
+}
+function setSort(key) { state.sort = key; save('rh.data.sort', key); $('data-sort').value = key; render(); }
 
-[['all', 'הכול'], ...categories.filter((c) => c.layers.some((l) => l.download !== false || l.sourceItemId)).map((c) => [c.id, c.title])]
-  .forEach(([id, label]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip' + (id === 'all' ? ' is-on' : '');
-    b.textContent = label;
-    b.addEventListener('click', () => {
-      filter = id;
-      chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c === b));
-      render();
-    });
-    chips.appendChild(b);
+$('data-sort').value = state.sort;
+$('data-sort').addEventListener('change', (e) => setSort(e.target.value));
+document.querySelectorAll('[data-view]').forEach((b) => {
+  b.setAttribute('aria-pressed', b.dataset.view === state.view);
+  b.addEventListener('click', () => {
+    state.view = b.dataset.view; save('rh.data.view', state.view);
+    document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', x === b)); render();
   });
+});
+$('data-reset').addEventListener('click', () => { search.value = ''; state.cat = 'all'; state.types.clear(); render(); });
+$('stat-layers').textContent = entries.length;
+$('stat-cats').textContent = new Set(entries.map((e) => e.cat)).size;
 // קישור עמוק מהמפה: data.html#q=שם שכבה מסנן את הרשימה לשכבה הזו
 const hq = new URLSearchParams(location.hash.slice(1)).get('q');
 if (hq) search.value = hq;
 search.addEventListener('input', render);
 render();
+
+// --- פרטים מ-ArcGIS Online (נטענים אחרי שהדף כבר מוצג) ------------------------------------
+async function loadItems() {
+  const ids = [...new Set(entries.map((e) => e.l.itemId))], items = new Map();
+  for (let i = 0; i < ids.length; i += 50) {
+    const p = new URLSearchParams({ q: ids.slice(i, i + 50).map((x) => `id:${x}`).join(' OR '), num: '100', f: 'json' });
+    const r = await (await fetch(`${site.portalUrl}/sharing/rest/search?${p}`)).json();
+    (r.results || []).forEach((it) => items.set(it.id, it));
+  }
+  entries.forEach((e) => { e.item = items.get(e.l.itemId) || null; });
+  const newest = Math.max(...[...items.values()].map((i) => i.modified));
+  if (Number.isFinite(newest)) $('stat-date').textContent = new Date(newest).toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL');
+  render();
+}
+// סוג הגאומטריה נבדק מול השירות ונשמר בדפדפן
+async function loadTypes() {
+  let cache = {}; try { cache = JSON.parse(load('rh.data.types', '{}')); } catch { /* מתעלמים */ }
+  const queue = entries.filter((e) => { e.type = e.l.sourceItemId ? 'image' : cache[layerKey(e.l)] || null; return !e.type; });
+  if (entries.some((e) => e.type)) render();
+  if (!queue.length) return;
+  let done = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let e = queue.shift(); e; e = queue.shift()) {
+      try {
+        const s = await serviceInfo(e.l, site.portalUrl);
+        if (!s) e.type = e.item && /Feature/.test(e.item.type) ? 'other' : 'image';
+        else {
+          const id = await resolveLayerId(e.l, site.portalUrl);
+          const g = (await (await fetch(`${s.url}/${id}?f=json`)).json()).geometryType || '';
+          e.type = /Point|Multipoint/.test(g) ? 'point' : /Polyline/.test(g) ? 'line' : /Polygon/.test(g) ? 'polygon' : 'other';
+        }
+        cache[layerKey(e.l)] = e.type;
+        if (++done % 16 === 0) render();
+        list.querySelectorAll(`.data-type[data-key="${CSS.escape(layerKey(e.l))}"]`).forEach((x) => { x.textContent = typeText(e); });
+      } catch (err) { console.warn(err); }
+    }
+  }));
+  save('rh.data.types', JSON.stringify(cache));
+  render();
+}
+loadItems().catch((e) => console.warn(e)).finally(loadTypes);

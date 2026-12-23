@@ -1129,4 +1129,27 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 גובה הצומח|Vegetation height|ارتفاع النبات
 אחוז כיסוי|Cover %|نسبة الغطاء
 הסיווג הוא הערכה אוטומטית לפי צפיפות הנקודות בכל שכבת גובה, ואינו מחליף סקר שדה. מבנים נספרים כאובייקטים גבוהים.|Automatic estimate from point heights; not a field survey. Buildings count as tall objects.|تقدير آلي وليس مسحًا ميدانيًا.
+~שכבות אטלס רמת הנדיב, להורדה|Atlas layers for download|طبقات للتنزيل
+פורמטים|Formats|صيغ
+עדכון אחרון|Last update|آخر تحديث
+חיפוש לפי שם, קטגוריה או תגית…|Search by name, category or tag…|ابحث بالاسم أو الفئة…
+מיון|Sort|ترتيب
+לפי קטגוריה|By category|حسب الفئة
+לפי שם|By name|حسب الاسم
+עודכנו לאחרונה|Recently updated|المحدثة مؤخرًا
+הנצפות ביותר|Most viewed|الأكثر مشاهدة
+לפי סוג|By type|حسب النوع
+כרטיסים|Cards|بطاقات
+רשימה|List|قائمة
+ניקוי הסינון|Clear filters|مسح التصفية
+שטחים|Areas|مساحات
+תצלומים ואריחים|Imagery and tiles|صور وبلاطات
+טבלאות ואחר|Tables and other|جداول وأخرى
+הורדה|Download|تنزيل
+במפה|On map|على الخريطة
+עודכן|Updated|حُدّث
+שם השכבה|Layer name|اسم الطبقة
+צפיות|Views|مشاهدات
+ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.|Files are produced by ArcGIS Hub and may take a few seconds.|يستغرق التنزيل بضع ثوانٍ.
+כל שכבות אטלס רמת הנדיב, להורדה ב-CSV, Excel, GeoJSON, Shapefile, KML, DWG ו-File Geodatabase, וקישורי REST למפתחים.|All Ramat Hanadiv Atlas layers in CSV, Excel, GeoJSON, Shapefile, KML, DWG and File Geodatabase, plus REST links for developers.|جميع طبقات الأطلس بصيغ متعددة وروابط REST.
 `;

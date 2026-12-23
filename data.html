@@ -9,15 +9,29 @@
 <body>
   <header id="site-header"></header>
   <main>
-    <section class="page-head">
+    <section class="page-head data-hero">
       <h1>נתונים להורדה</h1>
-      <p>כל שכבות אטלס רמת הנדיב, להורדה ב-CSV, Excel, GeoJSON, Shapefile, KML ו-File Geodatabase, וקישורי REST למפתחים. ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.</p>
+      <p>כל שכבות אטלס רמת הנדיב, להורדה ב-CSV, Excel, GeoJSON, Shapefile, KML, DWG ו-File Geodatabase, וקישורי REST למפתחים.</p>
+      <div class="data-stats">
+        <div><b id="stat-layers">–</b><span>שכבות</span></div>
+        <div><b id="stat-cats">–</b><span>קטגוריות</span></div>
+        <div><b>8</b><span>פורמטים</span></div>
+        <div><b id="stat-date">–</b><span>עדכון אחרון</span></div>
+      </div>
     </section>
     <section class="section section--tight">
-      <div class="filters">
-        <input type="search" id="data-search" placeholder="חיפוש שכבה…" aria-label="חיפוש שכבה" autocomplete="off">
-        <div class="chips" id="data-chips" role="group" aria-label="קטגוריה"></div>
+      <div class="data-bar">
+        <input type="search" id="data-search" placeholder="חיפוש לפי שם, קטגוריה או תגית…" aria-label="חיפוש שכבה" autocomplete="off">
+        <label class="data-sort"><span>מיון</span><select id="data-sort">
+          <option value="cat">לפי קטגוריה</option><option value="name">לפי שם</option><option value="new">עודכנו לאחרונה</option><option value="views">הנצפות ביותר</option><option value="type">לפי סוג</option>
+        </select></label>
+        <div class="data-views" role="group" aria-label="תצוגה">
+          <button type="button" data-view="grid">כרטיסים</button><button type="button" data-view="list">רשימה</button><button type="button" data-view="table">טבלה</button>
+        </div>
       </div>
+      <div class="chips" id="data-chips" role="group" aria-label="קטגוריה"></div>
+      <div class="chips chips--types" id="data-types" role="group" aria-label="סוג"></div>
+      <p class="data-summary"><b id="data-count">0</b> <span>תוצאות</span> <button type="button" id="data-reset" hidden>ניקוי הסינון</button></p>
       <div id="data-list" class="data-list"></div>
       <p class="sb-empty" id="data-empty" hidden>לא נמצאו תוצאות</p>
     </section>
