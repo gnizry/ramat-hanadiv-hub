@@ -82,7 +82,14 @@ const typeText = (e) => (e.type ? `${TYPES[e.type][1]} ${TYPES[e.type][0]}` : ''
 const typeTag = (e) => { const s = el('span', 'data-type', typeText(e)); s.dataset.key = layerKey(e.l); return s; };
 function thumb(e) {
   const box = el('div', 'data-thumb'); box.style.setProperty('--c', e.cat.color || '#0b566f');
-  if (e.item?.thumbnail) { const img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = `${site.portalUrl}/sharing/rest/content/items/${e.item.id}/info/${e.item.thumbnail}`; img.onerror = () => img.remove(); box.append(img); }
+  // תמונה אחידה שצוירה מנתוני השכבה (tools/make-thumbs.py); לשכבה חדשה שעדיין אין לה – תמונת הפריט
+  const img = el('img'); img.loading = 'lazy'; img.alt = '';
+  img.src = `assets/thumbs/${layerKey(e.l).replace(/[^A-Za-z0-9_-]/g, '_')}.svg`;
+  img.onerror = () => {
+    img.onerror = () => img.remove();
+    if (e.item?.thumbnail) img.src = `${site.portalUrl}/sharing/rest/content/items/${e.item.id}/info/${e.item.thumbnail}`; else img.remove();
+  };
+  box.append(img);
   return box;
 }
 function card(e) {
