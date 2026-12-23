@@ -405,3 +405,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .wm-th input { width: 64px; font: inherit; padding: 3px 6px; border: 1px solid #cfdbe0; border-radius: 8px; }
 .wm-hits { display: flex; flex-wrap: wrap; gap: 4px; max-height: 110px; overflow: auto; }
 .wm-hits button { border: 1px solid #dde6e9; background: #fff; border-radius: 999px; padding: 2px 8px; font: inherit; font-size: 11.5px; cursor: pointer; }
+
+.cat__layers li.has-dl { grid-template-columns: 1fr auto auto; }
+.src-dl { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #0b566f; text-decoration: none; background: #e3f0f4; border-radius: 999px; padding: 3px 8px; margin-inline-end: 4px; }
+.src-dl:hover { background: #cfe6ee; }

@@ -32,7 +32,7 @@ function row(layer, cat) {
     a.className = 'btn-dl';
     a.href = `${site.portalUrl}/sharing/rest/content/items/${layer.sourceItemId}/data`;
     a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'הורדת קובץ המקור (zip)';
+    a.textContent = layer.sourceFormat ? `הורדת אורתופוטו ${layer.sourceFormat} (zip, ${layer.sourceSize})` : 'הורדת קובץ המקור (zip)';
     btns.appendChild(a);
   }
   (layer.download === false ? [] : FORMATS).forEach((f) => {

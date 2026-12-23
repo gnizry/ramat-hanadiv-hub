@@ -4,7 +4,7 @@ import { PALETTES, tint, shade, mix } from './style.js';
 import { GLYPH_NAMES, pinSymbol, glyphWords } from './icons.js';
 import { altQuery } from './keyboard.js';
 import { showTable } from './mapgl-table.js';
-import { SHAPES_HE, symbolOf } from './mapgl-trees.js';
+import { SHAPES_HE, PLANT_SHAPES, symbolOf } from './mapgl-trees.js';
 
 const NEUTRAL = '#9aa7ab';
 const FONT = ['Noto Sans Regular'];
@@ -154,6 +154,13 @@ export async function reapplyOptions(ctx, key) {
 const SWATCHES = ['#0e6b87', '#2f8f4e', '#8aa83a', '#e8a33d', '#e8590c', '#c0392b', '#8e44ad', '#5b6fb5', '#8d5a35', '#33474f'];
 const pct = (v) => `${Math.round(v * 100)}%`;
 
+// רשימת הדגמים התלת-ממדיים בקבוצות
+function shapeOptions() {
+  const opt = (v) => `<option value="${v}">${SHAPES_HE[v]}</option>`;
+  const marks = Object.keys(SHAPES_HE).filter((k) => !['off', 'auto', ...PLANT_SHAPES].includes(k));
+  return `${opt('off')}<optgroup label="סימנים וצורות">${marks.map(opt).join('')}</optgroup><optgroup label="עצים וצמחים">${['auto', ...PLANT_SHAPES].map(opt).join('')}</optgroup>`;
+}
+
 export function buildOptions(ctx, cfg, root) {
   const key = ctx.layerKey(cfg);
   const get = () => ctx.cache.get(key);
@@ -255,7 +262,7 @@ export function buildOptions(ctx, cfg, root) {
       const colour = o.color || cfg.color || L.base;
       const icons = seg('so-icons', [['', 'ברירת מחדל']].concat(GLYPH_NAMES.map((n) => [n, `<img alt="" loading="lazy" src="${pinSymbol(colour, n, 30).url}">`])), o.icon || '', async (v) => {
         const L2 = need();
-        if (v) { L2.opts.icon = v; if (ctx.getMode() === '3d') L2.opts.symbol3d = 'off'; } else delete L2.opts.icon;
+        if (v) { L2.opts.icon = v; if (ctx.getMode() === '3d' && symbolOf(cfg, L2) !== 'off') L2.opts.symbol3d = 'icon'; } else delete L2.opts.icon;
         await remount();
       });
       icons.querySelectorAll('button').forEach((b) => {
@@ -281,11 +288,11 @@ export function buildOptions(ctx, cfg, root) {
         none.hidden = found > 0;
       });
       c.append(search, icons, none);
-      const d3 = h(`<label class="so-row"><span>בתלת-ממד</span><select>${Object.entries(SHAPES_HE).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`);
+      const d3 = h(`<label class="so-row"><span>בתלת-ממד</span><select>${shapeOptions()}</select></label>`);
       const sel = d3.querySelector('select'); sel.value = symbolOf(cfg, L);
       sel.addEventListener('change', () => { need().opts.symbol3d = sel.value; ctx.syncTrees(); if (sel.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });
       c.append(d3);
-      if (ctx.getMode() === '3d' && symbolOf(cfg, L) !== 'off') c.append(h('<p class="opts-note">בחירת אייקון מציגה את השכבה כסמלים שטוחים.</p>'));
+      if (ctx.getMode() === '3d' && symbolOf(cfg, L) !== 'off') c.append(h('<p class="opts-note">בחירת אייקון מציגה אותו על עמוד בתלת-ממד.</p>'));
     }
 
     // --- גודל, עובי ושקיפות ---

@@ -79,6 +79,13 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
           <calcite-icon icon="sliders-horizontal" scale="s"></calcite-icon>
         </button>
         <div class="opts" hidden></div>`;
+      if (layer.sourceItemId) { // אורתופוטו: כפתור הורדה של קובץ המקור ישר מרשימת השכבות
+        const dl = document.createElement('a'), what = `הורדת אורתופוטו ${layer.sourceFormat || ''} (zip, ${layer.sourceSize || ''})`;
+        dl.className = 'src-dl'; dl.href = `https://www.arcgis.com/sharing/rest/content/items/${layer.sourceItemId}/data`;
+        dl.target = '_blank'; dl.rel = 'noopener'; dl.title = what; dl.setAttribute('aria-label', what);
+        dl.innerHTML = `<calcite-icon icon="download" scale="s"></calcite-icon><span>${layer.sourceFormat || 'zip'}</span>`;
+        li.classList.add('has-dl'); li.querySelector('.opts-btn').before(dl);
+      }
       const optsBtn = li.querySelector('.opts-btn');
       const opts = li.querySelector('.opts');
       // תפריט אפשרויות לשכבה (שקיפות, תוויות, פופאפ, צבע, טבלה): נבנה בפתיחה הראשונה

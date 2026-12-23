@@ -923,4 +923,16 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 בחרו טווח תאריכים תקין.|Choose a valid date range.|اختر نطاق تواريخ صحيحًا.
 שרת מזג האוויר הגיע למכסה היומית. נסו שוב מחר.|The weather server hit its daily quota. Try again tomorrow.|بلغ خادم الطقس الحصة اليومية.
 בזמן:|At:|في:
+סמל השכבה על עמוד|Layer icon on a pole|رمز الطبقة على عمود
+סיכת מפה|Map pin|دبوس
+דגל|Flag|علم
+קונוס|Cone|مخروط
+פירמידה|Pyramid|هرم
+קובייה|Cube|مكعب
+יהלום|Diamond|ماسة
+סלע|Rock|صخرة
+אוהל|Tent|خيمة
+סימנים וצורות|Markers and shapes|علامات وأشكال
+עצים וצמחים|Trees and plants|أشجار ونباتات
+בחירת אייקון מציגה אותו על עמוד בתלת-ממד.|A picked icon appears on a pole in 3D.|يظهر الرمز المختار على عمود بثلاثة أبعاد.
 `;
