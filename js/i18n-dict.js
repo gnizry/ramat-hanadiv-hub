@@ -1341,4 +1341,6 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 אנטנות סלולריות פעילות|Active cellular antennas|هوائيات خلوية فعالة
 רעש משדות תעופה|Airport noise|ضجيج المطارات
 מוקדי אמברוסיה|Ambrosia (ragweed) sites|مواقع الأمبروزيا
+התקרבו כדי לראות|Zoom in to see|قرّب للعرض
+מוצג חלק, התקרבו|Partly shown, zoom in|يعرض جزئيًا، قرّب
 `;

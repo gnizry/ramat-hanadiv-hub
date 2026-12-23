@@ -181,6 +181,11 @@
    "title": "מאגרים ארציים (ArcGIS)",
    "layers": [
     {
+     "title": "חלקות קדסטר",
+     "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/חלקות/FeatureServer/0",
+     "note": "מוצגת בהתקרבות"
+    },
+    {
      "title": "גושים קדסטריים",
      "url": "https://services8.arcgis.com/JcXY3lLZni6BK4El/arcgis/rest/services/שכבת_גושים/FeatureServer/0"
     },

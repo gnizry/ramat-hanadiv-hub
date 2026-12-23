@@ -245,6 +245,33 @@ async function inatFeatures(url, group) {
   return { features };
 }
 const TRAILS_AR = { 'The vultures trail': 'مسار النسور', 'The manor trail': 'مسار القصر', 'The spring trail': 'مسار النبع', 'Connecting trail': 'درب واصل' };
+const envelope = (box) => ({ geometry: box.join(), geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' });
+const BIG = 8000, BIG_ZOOM = 13;
+// שכבה כבדה: טוענים את הישויות שבתצוגה הנוכחית, מקרוב בלבד, ומרעננים בכל הזזה
+async function refreshBig(key) {
+  const L = cache.get(key);
+  if (!L?.big || !active.has(key)) return;
+  const run = (L.run = (L.run || 0) + 1);
+  if (map.getZoom() < BIG_ZOOM) return sidebar.setStatus(key, 'התקרבו כדי לראות');
+  const b = map.getBounds(), cfg = allLayers.find((l) => layerKey(l) === key);
+  const view = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => +v.toFixed(5));
+  sidebar.setStatus(key, 'טוען…');
+  const features = [];
+  let more = false;
+  for (let off = 0; off < BIG; off += 2000) {
+    const q = new URLSearchParams({ where: cfg.where || '1=1', ...envelope(view), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6 });
+    const g = await j(`${L.url}/${L.lid}/query?${q}`);
+    if (run !== L.run) return; // המפה זזה בינתיים
+    features.push(...(g.features || []));
+    more = !!(g.exceededTransferLimit || g.properties?.exceededTransferLimit);
+    if (!more || !g.features?.length) break;
+  }
+  L.geojson = { type: 'FeatureCollection', features };
+  map.getSource(`src-${key}`)?.setData(L.geojson);
+  sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
+}
+let bigTimer;
+map.on('moveend', () => { clearTimeout(bigTimer); bigTimer = setTimeout(() => mounted.forEach((k) => cache.get(k)?.big && refreshBig(k).catch((e) => { console.warn(e); sidebar.setStatus(k, 'שגיאה בטעינה', true); })), 400); });
 async function loadLayer(cfg) {
   if (cfg.ext && cfg.ext.type !== 'arcgis') return loadExternal(cfg);
   const wl = cfg.webMapId ? await webMapLayer(cfg) : null;
@@ -270,12 +297,18 @@ async function loadLayer(cfg) {
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
   else if (cfg.user && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
+  // שכבה שנוספה עם עשרות אלפי ישויות (למשל חלקות בכל הארץ): לא טוענים הכל, אלא רק את מה שבתצוגה (refreshBig)
+  if (cfg.user) {
+    const q = new URLSearchParams({ where: cfg.where || '1=1', ...(cfg.clip ? envelope(cfg.clip) : {}), returnCountOnly: true, f: 'json' });
+    const { count } = await j(`${url}/${lid}/query?${q}`).catch(() => ({}));
+    if (count > BIG) return { kind: 'feature', url, lid, meta, siblings, big: true, geojson: { type: 'FeatureCollection', features: [] } };
+  }
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
   const features = [];
   for (let off = 0; off < 200000; off += 2000) {
     // קווי גובה (50 ס"מ, כבדים מאוד): רק כל 5 מטר, בפישוט קל של הגאומטריה
     const where = cfg.style === 'contours' ? 'Elevation - 5 * FLOOR(Elevation / 5) = 0' : cfg.where || '1=1'; // cfg.where: סינון קבוע לשכבה
-    const q = new URLSearchParams({ where, ...(cfg.clip ? { geometry: cfg.clip.join(), geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' } : {}), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
+    const q = new URLSearchParams({ where, ...(cfg.clip ? envelope(cfg.clip) : {}), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
     const g = await j(`${url}/${lid}/query?${q}`);
     features.push(...(g.features || []));
     if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
@@ -565,6 +598,7 @@ async function setLayerVisible(cfg, on) {
     try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
     mounted.add(key);
     await reapplyOptions(ctx, key);
+    refreshBig(key).catch((e) => { console.warn(e); sidebar.setStatus(key, 'שגיאה בטעינה', true); });
     syncTrees();
     if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
   } else {
@@ -1019,6 +1053,7 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     // קפיצה לשכבה שנוספה (היא עלולה להיות מחוץ לתצוגה הנוכחית); שכבה בלי ישויות מסומנת
     const L = cache.get(key); if (!L) return;
     if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
+    if (L.big) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
     const b = new maplibregl.LngLatBounds();
     const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
     L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
