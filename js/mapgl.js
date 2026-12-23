@@ -666,28 +666,27 @@ async function setBasemap(id) {
   buildBasemapMenu();
   saveHash();
 }
-// בתפריט רקעים: ברירת המחדל והלווין המשולב של גוגל; השאר מאחורי "עוד מפות רקע"
-const MAIN_BASES = ['ofm-liberty', 'google-sat'];
-let moreBases = false;
+// מפות רקע: כפתור על המפה מחליף בין מפת ברירת המחדל ללוויין של גוגל; כל שאר הרקעים נמצאים בתחתית רשימת השכבות
+const SAT_BASE = 'google-sat';
 function buildBasemapMenu() {
-  const menu = $('#basemap-menu');
-  menu.innerHTML = '';
-  const add = (b) => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.textContent = b.title;
-    btn.classList.toggle('is-on', b.id === basemapId);
-    btn.addEventListener('click', () => { setBasemap(b.id); closeMenus(); });
-    menu.appendChild(btn);
-  };
-  BASEMAPS.filter((b) => MAIN_BASES.includes(b.id)).forEach(add);
-  const showAll = moreBases || !MAIN_BASES.includes(basemapId);
-  if (showAll) { const sep = document.createElement('hr'); sep.style.cssText = 'border:0;border-top:1px solid #e3ebee;margin:4px 0'; menu.appendChild(sep); BASEMAPS.filter((b) => !MAIN_BASES.includes(b.id)).forEach(add); }
-  else {
-    const more = document.createElement('button');
-    more.type = 'button'; more.textContent = 'עוד מפות רקע…'; more.style.fontWeight = '600';
-    more.addEventListener('click', (e) => { e.stopPropagation(); moreBases = true; buildBasemapMenu(); });
-    menu.appendChild(more);
+  const sw = $('#bm-switch'), toSat = basemapId !== SAT_BASE, label = toSat ? 'לוויין' : 'מפה';
+  sw.classList.toggle('bm-switch--sat', toSat); // התמונה הקטנה מראה לאן עוברים
+  sw.querySelector('span').textContent = label;
+  sw.title = toSat ? 'מעבר לתצלום לוויין' : 'מעבר למפת OpenStreetMap'; sw.setAttribute('aria-label', sw.title);
+  const list = $('#sb-list');
+  let sec = list.querySelector('.cat--base');
+  if (!sec) {
+    sec = document.createElement('details'); sec.className = 'cat cat--base';
+    sec.innerHTML = '<summary><calcite-icon icon="layer-basemap" scale="s" aria-hidden="true"></calcite-icon><span class="cat__title">מפות רקע נוספות</span></summary><ul class="cat__layers"></ul>';
+    BASEMAPS.forEach((b) => {
+      const li = document.createElement('li'); li.dataset.title = b.title; li.dataset.base = b.id;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bm-item'; btn.textContent = b.title;
+      btn.addEventListener('click', () => setBasemap(b.id));
+      li.appendChild(btn); sec.querySelector('ul').appendChild(li);
+    });
+    list.appendChild(sec);
   }
+  sec.querySelectorAll('li').forEach((li) => li.firstChild.setAttribute('aria-pressed', String(li.dataset.base === basemapId)));
 }
 function closeMenus() { document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); document.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
 function bindMenu(btn, menu) {
@@ -701,8 +700,7 @@ function bindMenu(btn, menu) {
   menu.addEventListener('click', (e) => e.stopPropagation());
 }
 document.addEventListener('click', closeMenus);
-buildBasemapMenu();
-bindMenu($('#basemap-btn'), $('#basemap-menu'));
+$('#bm-switch').addEventListener('click', () => setBasemap(basemapId === SAT_BASE ? DEFAULT_BASE : SAT_BASE));
 bindMenu($('#exag-btn'), $('#exag-menu'));
 
 // הקשר משותף למודולים של אפשרויות שכבה והדפסה
@@ -720,6 +718,7 @@ window.__rh.ctx = ctx;
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
 const sidebar = buildSidebar($('#sidebar-body'), categories, { onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
+buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });

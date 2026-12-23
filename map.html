@@ -26,6 +26,7 @@
     <main class="map-area">
       <div id="gl" aria-label="מפה"></div>
       <div class="gl-search"><input type="search" id="place-search" placeholder="חיפוש מקום…" autocomplete="off" aria-label="חיפוש מקום"><ul id="place-results" hidden></ul></div>
+      <button type="button" class="bm-switch" id="bm-switch"><span></span></button>
       <div class="toolbar" role="toolbar" aria-label="כלי מפה">
         <button type="button" class="tool__btn is-on" id="sidebar-toggle" aria-label="שכבות" title="שכבות">
           <calcite-icon icon="layers" scale="s"></calcite-icon><span>שכבות</span>
@@ -33,12 +34,6 @@
         <div class="seg" role="group" aria-label="מצב תצוגה">
           <button type="button" id="mode-2d" class="seg__btn" aria-pressed="false">2D</button>
           <button type="button" id="mode-3d" class="seg__btn is-on" aria-pressed="true">3D</button>
-        </div>
-        <div class="tool">
-          <button type="button" class="tool__btn" id="basemap-btn" aria-haspopup="true" aria-expanded="false" title="מפת רקע">
-            <calcite-icon icon="layer-basemap" scale="s"></calcite-icon><span>רקע</span>
-          </button>
-          <div class="menu" id="basemap-menu" hidden></div>
         </div>
         <button type="button" class="tool__btn is-on" id="contours-btn" aria-pressed="true" title="קווי גובה מהשטח">
           <span>קווי גובה</span>

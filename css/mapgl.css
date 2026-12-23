@@ -218,3 +218,15 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-fwd { transition: transform .15s; }
 .rh-kid[aria-expanded="true"] { background: #0e6b87; color: #fff; }
 .rh-kid[aria-expanded="true"] .rh-fwd { transform: rotate(-90deg); }
+
+/* כפתור החלפת רקע על המפה (תמונה קטנה של הרקע שאליו עוברים) */
+.bm-switch { position: absolute; z-index: 4; left: 52px; bottom: 26px; width: 68px; height: 68px; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); cursor: pointer; padding: 0; overflow: hidden; display: flex; align-items: flex-end; font: inherit;
+  background: linear-gradient(115deg, transparent 44%, #fff 45%, #fff 52%, transparent 53%), linear-gradient(25deg, transparent 62%, #f7c95c 63%, #f7c95c 69%, transparent 70%), radial-gradient(circle at 25% 30%, #c6e3b0 0 28%, transparent 29%), #eef1ea; }
+.bm-switch--sat { background: radial-gradient(circle at 30% 30%, #5d7a46 0 16%, transparent 34%), radial-gradient(circle at 75% 55%, #2f4a2c 0 18%, transparent 36%), radial-gradient(circle at 45% 80%, #8a7a55 0 12%, transparent 30%), linear-gradient(135deg, #3c5a36, #1f3326 60%, #55603f); }
+.bm-switch span { width: 100%; background: rgba(10,30,38,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 1px 0; }
+.bm-switch:hover { transform: translateY(-2px); }
+.bm-item { width: 100%; text-align: start; background: none; border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.bm-item:hover { background: #eef7f8; }
+.bm-item[aria-pressed="true"] { background: #e7f2f5; color: #0e6b87; font-weight: 700; }
+.bm-item[aria-pressed="true"]::before { content: '✓ '; }
+@media (max-width: 760px), (max-height: 520px) { .bm-switch { bottom: 86px; left: 52px; width: 56px; height: 56px; } }
