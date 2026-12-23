@@ -1264,4 +1264,37 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 מחיקת הפריט הנבחר|Delete selected item|حذف العنصر
 עוד|More|المزيد
 כתבו כאן ולחצו Enter|Type here and press Enter|اكتب هنا ثم Enter
+אגנים ומי נגר|Catchments and runoff|أحواض وجريان
+ערוצי זרימה, אגני ניקוז ואומדן נגר|Flow channels, catchments and runoff estimate|مجاري وأحواض وتقدير الجريان
+לאן זורמים המים? החישוב לפי מודל הגבהים של רמת הנדיב (2012, כ-1 מטר).|Where does water flow? Based on the Ramat Hanadiv elevation model (2012, about 1 m).|أين تجري المياه؟ حسب نموذج الارتفاع (2012).
+השטח שעל המסך|Area on screen|المنطقة على الشاشة
+סימון מלבן|Draw rectangle|رسم مستطيل
+תתי-אגנים|Sub-catchments|أحواض فرعية
+שקעים שבהם מים עשויים להצטבר|Depressions where water may pond|منخفضات قد تتجمع فيها المياه
+ערוץ מתחיל משטח ניקוז של|A channel starts at a drainage area of|يبدأ المجرى من مساحة
+אומדן נגר לאגן|Runoff estimate for a catchment|تقدير الجريان للحوض
+גשם באירוע (מ"מ)|Storm rainfall (mm)|مطر الحدث (مم)
+עוצמת שיא (מ"מ לשעה)|Peak intensity (mm/h)|أقصى شدة (مم/س)
+כיסוי הקרקע|Land cover|غطاء الأرض
+שיחייה ובתה|Shrubland|شجيرات
+שטח פתוח או סלעי|Open or rocky|مفتوح أو صخري
+קרקע חשופה או שרופה|Bare or burnt|أرض مكشوفة أو محروقة
+אזור בנוי וסלול|Built and paved|مبني ومعبد
+אומדן ראשוני: אינו כולל מעבירי מים, תעלות, שינויים מאז 2012 או חידור משתנה. לתכנון יש להיעזר בהידרולוג.|First estimate only: ignores culverts, ditches, changes since 2012 and varying infiltration. Consult a hydrologist for design.|تقدير أولي فقط. استشر مختصًا للتخطيط.
+קורא את מודל הגבהים…|Reading the elevation model…|جارٍ قراءة نموذج الارتفاع…
+אין נתוני גבהים בשטח הזה. המודל מכסה את רמת הנדיב וסביבתה.|No elevation data here. The model covers Ramat Hanadiv and its surroundings.|لا توجد بيانات ارتفاع هنا.
+מחשב זרימה…|Computing flow…|جارٍ حساب الجريان…
+לחצו על כל נקודה במפה לקבלת אגן הניקוז שלה.|Click any point to get its catchment.|انقر أي نقطة لمعرفة حوضها.
+החישוב נכשל.|The computation failed.|فشل الحساب.
+הנקודה מחוץ לשטח המחושב.|The point is outside the computed area.|النقطة خارج المنطقة.
+אין נתוני גבהים בנקודה הזו.|No elevation data at this point.|لا بيانات ارتفاع هنا.
+שימו לב: האגן מגיע לקצה השטח המחושב, וייתכן שהוא גדול יותר.|Note: the catchment reaches the edge of the computed area and may be larger.|تنبيه: الحوض يصل حافة المنطقة.
+שטח האגן (דונם)|Catchment area (dunam)|مساحة الحوض (دونم)
+מסלול הזרימה הארוך (מ׳)|Longest flow path (m)|أطول مسار (م)
+הפרש גבהים (מ׳)|Relief (m)|فرق الارتفاع (م)
+נפח נגר מאירוע (מ"ק)|Event runoff volume (m³)|حجم الجريان (م³)
+ספיקת שיא (מ"ק לשנייה)|Peak flow (m³/s)|ذروة التصريف (م³/ث)
+הורדת האגן (GeoJSON)|Download catchment (GeoJSON)|تنزيل الحوض
+ניקוי האגן|Clear catchment|مسح الحوض
+לחצו בפינה אחת ואחר כך בפינה הנגדית.|Click one corner and then the opposite one.|انقر زاوية ثم المقابلة.
 `;

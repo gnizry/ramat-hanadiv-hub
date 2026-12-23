@@ -1,0 +1,2 @@
+LERC decoder (vendor/lerc.js) – lerc 2.0.0, (c) Esri, Apache License 2.0
+https://github.com/Esri/lerc
