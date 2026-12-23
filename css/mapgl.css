@@ -245,3 +245,4 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .quick__btn:hover { border-color: #0e6b87; background: #eaf4f6; }
 .quick__btn calcite-icon { color: #0e6b87; }
 .quick__more { color: #0e6b87; font-weight: 700; }
+.quick__btn[aria-pressed="true"] { background: #0e6b87; border-color: #0e6b87; color: #fff; }

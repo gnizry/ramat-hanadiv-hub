@@ -18,12 +18,10 @@ export async function loadConfig() {
 export const layerKey = (l) => l.id || (l.layerId != null ? `${l.itemId}:${l.layerId}` : l.itemId);
 
 // "מפה מוכנה" של קטגוריה – אותה הגדרה לכרטיסים בדף הבית ולכפתורים באטלס:
-// שכבות הבסיס (שמות מקומות, גבול) ועוד שלוש השכבות הראשונות; בקטגוריה עם preset (חירום) – כל שכבותיה והנלוות
+// שכבות הבסיס (שמות מקומות, גבול) ועוד השכבות ברשימת cat.map (שם שאינו בקטגוריה נלקח מקטגוריה אחרת)
 export function presetLayers(cat, categories) {
   const all = categories.flatMap((c) => c.layers);
   const base = all.filter((l) => l.visible && !l.alwaysOn);
-  const own = cat.preset
-    ? [...cat.layers, ...all.filter((l) => cat.preset.layers.includes(l.itemId))]
-    : cat.layers.slice(0, cat.id === 'imagery' ? 1 : 3); // תצלומי אוויר הם בלעדיים, לכן רק הראשון
+  const own = (cat.map || []).map((t) => cat.layers.find((l) => l.title === t) || all.find((l) => l.title === t)).filter(Boolean);
   return [...new Set([...base, ...own])];
 }

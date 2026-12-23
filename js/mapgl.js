@@ -325,7 +325,7 @@ async function mount(cfg) {
   }
   const gt = L.meta.geometryType;
   const n = L.geojson.features.length;
-  const dense = gt === 'esriGeometryPoint' && n > 1500;
+  const dense = gt === 'esriGeometryPoint' && (n > 1500 || !!cfg.cluster); // cluster ב-config: איגוד גם לשכבה קטנה יותר אך צפופה
   const cs = colorSpec(L, cfg, base, n);
   L.cfg = cfg; L.base = base; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל
   L.legend = cs.legend ? cs.legend : cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
@@ -386,7 +386,7 @@ async function mount(cfg) {
     add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 11.5), layout: { 'text-field': ['to-string', ['coalesce', ['get', cfg.labelField || cfg.unitField], '']], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 10, 16, 13], 'text-max-width': 7, 'text-optional': true }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 } });
   } else if (gt === 'esriGeometryPolygon') {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
-    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25)), 'line-width': cs.outlineWidth ?? 1.2, 'line-opacity': 0.9 } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25)), 'line-width': cfg.outlineWidth ?? cs.outlineWidth ?? 1.2, 'line-opacity': 0.9 } });
   } else if (gt === 'esriGeometryPolyline') {
     const bw = cfg.lineWidth || 2.5;
     const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
@@ -730,7 +730,7 @@ window.__rh.ctx = ctx;
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat) => runPreset(cat), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
@@ -748,14 +748,15 @@ function saveHash() {
 map.on('moveend', saveHash);
 
 // --- מפה מוכנה: מחליפה את השכבות הדולקות בשכבות של הקטגוריה ומתמקדת באזור שלה -------------------------
-async function runPreset(cat) {
-  const list = presetLayers(cat, categories).map((l) => allLayers.find((a) => layerKey(a) === layerKey(l))).filter(Boolean);
+async function runPreset(cat, sub) { // sub – מפה נושאית בתוך הקטגוריה (cat.maps)
+  const list = presetLayers(sub ? { ...cat, map: sub.map } : cat, categories).map((l) => allLayers.find((a) => layerKey(a) === layerKey(l))).filter(Boolean);
   const keys = new Set(list.map(layerKey));
   if (innerWidth <= 760) { shell.classList.remove('sidebar-open'); syncToggle(); } // בטלפון: שרואים את המפה
-  map.easeTo({ center: cat.view?.center || site.map.center, zoom: toGl(cat.view?.zoom || site.map.zoom), bearing: 0 });
+  map.easeTo({ center: (sub || cat).view?.center || site.map.center, zoom: toGl((sub || cat).view?.zoom || site.map.zoom), bearing: 0 });
   allLayers.filter((l) => active.has(layerKey(l)) && !keys.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   list.forEach((l) => sidebar.setChecked(layerKey(l), true));
   sidebar.openCategory(cat.id);
+  sidebar.showCategory(cat.id, sub?.title);
   await Promise.all(list.map((l) => setLayerVisible(l, true)));
 }
 

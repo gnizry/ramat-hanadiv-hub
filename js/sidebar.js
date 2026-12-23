@@ -45,6 +45,16 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
       </summary>
       <ul class="cat__layers"></ul>`;
     const ul = d.querySelector('ul');
+    if (cat.maps) { // מפות נושאיות: כל כפתור פותח סט שכבות משלו
+      const bar = document.createElement('div'); bar.className = 'preset preset--maps';
+      bar.innerHTML = '<span class="quick__title">מפות מוכנות בנושא</span>';
+      cat.maps.forEach((m) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'quick__btn'; b.textContent = m.title; b.dataset.sub = m.title;
+        b.addEventListener('click', () => onPreset?.(cat, m));
+        bar.appendChild(b);
+      });
+      ul.before(bar);
+    }
     if (cat.preset) { // כפתור שמדליק מפה מוכנה, וקישור לגרסת ההדפסה
       const bar = document.createElement('div'); bar.className = 'preset';
       bar.innerHTML = '<button type="button" class="preset__go"></button>';
@@ -204,6 +214,11 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
       list.querySelectorAll('details.cat').forEach((d) => {
         if (d.querySelector('input:checked')) d.open = true;
       });
+    },
+    // גולל אל ראש הקטגוריה ומסמן את המפה הנושאית שנבחרה
+    showCategory(id, sub) {
+      list.querySelectorAll('.preset--maps .quick__btn').forEach((b) => b.setAttribute('aria-pressed', String(!!sub && b.dataset.sub === sub && b.closest('details').dataset.cat === id)));
+      requestAnimationFrame(() => list.querySelector(`details[data-cat="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
     },
     openCategory(id) {
       const d = list.querySelector(`details[data-cat="${id}"]`);
