@@ -349,6 +349,7 @@ function restack() {
   while (top >= 0 && !set.has(style[top])) top--;
   const anchor = style[top + 1]; // שכבות הכלים שמעל הקטלוג נשארות מעליו
   ids.forEach((id) => map.moveLayer(id, anchor));
+  style.filter((id) => id.startsWith('draw-')).forEach((id) => map.moveLayer(id)); // הציורים תמיד למעלה
   liftLines();
   clearIcons();
 }

@@ -1,5 +1,6 @@
 // כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, השוואת תצלומי אוויר (וילון), ומידע בנקודה (קליק ימני / לחיצה ארוכה)
 import { pinSymbol } from './icons.js';
+import { initDraw } from './mapgl-draw.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { CRS, toGrid, fromGrid } from './geo-grid.js';
 import { elev, terrainAt } from './mapgl-profile.js';
@@ -11,6 +12,7 @@ const copy = async (text) => { try { await navigator.clipboard.writeText(text); 
 
 export function initTools(ctx) {
   const { map } = ctx;
+  let drawing = null;
   const area = $('.map-area'), bar = $('.toolbar');
 
   // --- תפריט "כלים" -------------------------------------------------------------------
@@ -21,6 +23,7 @@ export function initTools(ctx) {
       <button data-t="swipe">השוואת תצלומי אוויר</button><button data-t="export">ייצוא השכבות הגלויות</button>
     </div>`;
   bar.appendChild(wrap);
+  drawing = initDraw(ctx);
   const btn = $('#tools-btn', wrap), menu = $('#tools-menu', wrap);
   btn.addEventListener('click', (e) => { e.stopPropagation(); const o = menu.hidden; document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); menu.hidden = !o; if (o) document.querySelector('.map-shell')?.classList.remove('sidebar-open'); });
   menu.addEventListener('click', (e) => e.stopPropagation());
@@ -30,7 +33,7 @@ export function initTools(ctx) {
   const open = (title, html) => { panel.innerHTML = `<div class="acct-head"><b>${title}</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>${html}`; panel.hidden = false; $('.tbl-x', panel).addEventListener('click', closePanel); };
   let onClose = null;
   function closePanel() { panel.hidden = true; onClose?.(); onClose = null; }
-  menu.addEventListener('click', (e) => { const t = e.target.dataset?.t; if (!t) return; menu.hidden = true; onClose?.(); onClose = null; ({ share, goto: gotoCoords, draw: drawTool, swipe: swipeTool, export: exportLayers })[t](); });
+  menu.addEventListener('click', (e) => { const t = e.target.dataset?.t; if (!t) return; menu.hidden = true; onClose?.(); onClose = null; ({ share, goto: gotoCoords, draw: () => drawing.open(), swipe: swipeTool, export: exportLayers })[t](); });
 
   // --- שיתוף ----------------------------------------------------------------------------
   function share() {
@@ -138,68 +141,6 @@ export function initTools(ctx) {
   let lp; // לחיצה ארוכה במגע
   map.on('touchstart', (e) => { if (e.points?.length !== 1 || window.__measuring || window.__drawing) return; lp = setTimeout(() => pointInfo(e.lngLat), 650); });
   ['touchend', 'touchmove', 'touchcancel', 'dragstart', 'zoomstart'].forEach((ev) => map.on(ev, () => clearTimeout(lp)));
-
-  // --- ציור והערות ----------------------------------------------------------------------
-  const COLORS = ['#e8590c', '#d63a2f', '#1f6fd1', '#2e9e47', '#7b3fa0', '#1c2b33'];
-  let drawn = []; try { drawn = JSON.parse(localStorage.getItem('rh.draw') || '[]'); } catch { /* ריק */ }
-  let dMode = null, dPts = [], dColor = COLORS[0];
-  const save = () => { try { localStorage.setItem('rh.draw', JSON.stringify(drawn)); } catch { /* מלא */ } };
-  const fc = () => {
-    const feats = drawn.map((f, i) => ({ ...f, id: i }));
-    if (dPts.length) feats.push({ type: 'Feature', properties: { color: dColor, tmp: 1 }, geometry: dMode === 'polygon' && dPts.length > 2 ? { type: 'Polygon', coordinates: [[...dPts, dPts[0]]] } : dPts.length > 1 ? { type: 'LineString', coordinates: dPts } : { type: 'Point', coordinates: dPts[0] } });
-    return { type: 'FeatureCollection', features: feats };
-  };
-  function ensureDraw() {
-    if (map.getSource('draw')) return;
-    map.addSource('draw', { type: 'geojson', data: fc() });
-    map.addLayer({ id: 'draw-fill', type: 'fill', source: 'draw', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.22 } });
-    map.addLayer({ id: 'draw-line', type: 'line', source: 'draw', filter: ['!=', '$type', 'Point'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 3 } });
-    map.addLayer({ id: 'draw-pt', type: 'circle', source: 'draw', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 7, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
-    map.addLayer({ id: 'draw-lbl', type: 'symbol', source: 'draw', filter: ['has', 'text'], layout: { 'text-field': ['get', 'text'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 } });
-  }
-  const refreshDraw = () => { ensureDraw(); map.getSource('draw').setData(fc()); };
-  map.on('style.load', () => { if (drawn.length || dPts.length) refreshDraw(); });
-  if (drawn.length) { const go = () => refreshDraw(); map.style?._loaded ? go() : map.once('style.load', go); }
-  function finishShape() {
-    if (!dPts.length) return;
-    const geometry = dMode === 'point' ? { type: 'Point', coordinates: dPts[0] } : dMode === 'polygon' && dPts.length > 2 ? { type: 'Polygon', coordinates: [[...dPts, dPts[0]]] } : { type: 'LineString', coordinates: dPts };
-    const mid = dMode === 'point' ? dPts[0] : dPts[Math.floor(dPts.length / 2)];
-    const feat = { type: 'Feature', properties: { color: dColor, text: '' }, geometry };
-    const pop = new maplibregl.Popup({ closeOnClick: false, maxWidth: '260px' }).setLngLat(mid).setHTML('<div class="rh-pop"><h3>הערה</h3><input type="text" class="dr-text" placeholder="טקסט (לא חובה)" style="font:inherit;padding:6px 10px;border:1px solid #cfdde2;border-radius:10px;width:100%;box-sizing:border-box"><button type="button" class="acct-more dr-ok" style="margin-top:8px">שמירה</button></div>').addTo(map);
-    const done = () => { feat.properties.text = $('.dr-text', pop.getElement())?.value || ''; drawn.push(feat); dPts = []; save(); refreshDraw(); pop.remove(); drawn.length && updateDrawInfo(); };
-    $('.dr-ok', pop.getElement()).addEventListener('click', done);
-    $('.dr-text', pop.getElement()).addEventListener('keydown', (e) => { if (e.key === 'Enter') done(); });
-    $('.dr-text', pop.getElement()).focus();
-  }
-  map.on('click', (e) => {
-    if (!dMode) return;
-    dPts.push([e.lngLat.lng, e.lngLat.lat]); refreshDraw();
-    if (dMode === 'point') finishShape();
-  });
-  map.on('dblclick', (e) => { if (!dMode || dMode === 'point') return; e.preventDefault(); dPts.pop(); finishShape(); });
-  let updateDrawInfo = () => {};
-  function drawTool() {
-    open('ציור והערות', `<div class="acct-row dr-modes"><button type="button" data-m="point">נקודה</button><button type="button" data-m="line">קו</button><button type="button" data-m="polygon">שטח</button></div>
-      <div class="dr-colors">${COLORS.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="צבע"></button>`).join('')}</div>
-      <div class="acct-msg" data-info></div>
-      <div class="acct-row"><button type="button" class="acct-more" data-undo>ביטול אחרון</button><button type="button" class="acct-more" data-clear>מחיקת הכול</button></div>
-      <div class="acct-row"><button type="button" class="acct-more" data-exp>ייצוא GeoJSON</button><label class="acct-more" style="text-align:center;cursor:pointer">ייבוא קובץ<input type="file" accept=".geojson,.json" data-imp hidden></label></div>
-      <p class="acct-msg">לקו או שטח: לחיצה מוסיפה נקודה ולחיצה כפולה מסיימת. הציורים נשמרים בדפדפן הזה.</p>`);
-    window.__drawing = !!dMode;
-    const info = $('[data-info]', panel);
-    updateDrawInfo = () => { info.textContent = `${drawn.length} פריטים בציור${dMode ? ' · מצב: ' + { point: 'נקודה', line: 'קו', polygon: 'שטח' }[dMode] : ''}`; };
-    const mark = () => { panel.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('is-on', b.dataset.m === dMode)); panel.querySelectorAll('[data-c]').forEach((b) => b.classList.toggle('is-on', b.dataset.c === dColor)); updateDrawInfo(); };
-    panel.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { dMode = dMode === b.dataset.m ? null : b.dataset.m; dPts = []; window.__drawing = !!dMode; map.getCanvas().style.cursor = dMode ? 'crosshair' : ''; refreshDraw(); mark(); }));
-    panel.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => { dColor = b.dataset.c; mark(); }));
-    $('[data-undo]', panel).addEventListener('click', () => { if (dPts.length) dPts.pop(); else drawn.pop(); save(); refreshDraw(); mark(); });
-    $('[data-clear]', panel).addEventListener('click', () => { if (drawn.length && !confirm('למחוק את כל הציורים?')) return; drawn = []; dPts = []; save(); refreshDraw(); mark(); });
-    $('[data-exp]', panel).addEventListener('click', () => download('atlas-drawing.geojson', JSON.stringify({ type: 'FeatureCollection', features: drawn }), 'application/geo+json'));
-    $('[data-imp]', panel).addEventListener('change', async (e) => {
-      try { const g = JSON.parse(await e.target.files[0].text()); (g.features || []).forEach((f) => drawn.push({ type: 'Feature', geometry: f.geometry, properties: { color: f.properties?.color || COLORS[2], text: f.properties?.text || f.properties?.name || '' } })); save(); refreshDraw(); mark(); } catch { info.textContent = 'קובץ לא תקין'; }
-    });
-    onClose = () => { dMode = null; dPts = []; window.__drawing = false; map.getCanvas().style.cursor = ''; refreshDraw(); };
-    mark();
-  }
 
   // --- השוואת תצלומי אוויר (וילון) ------------------------------------------------------
   let cmp;

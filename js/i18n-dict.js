@@ -1238,4 +1238,30 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 לא ניתן להציג את התלת-ממד במכשיר הזה.|Cannot show 3D on this device.|تعذر العرض ثلاثي الأبعاد.
 לחצו על נקודת התצפית ואחר כך על היעד. כל זוג לחיצות מוסיף קו ראייה נוסף.|Click the observer and then the target. Each pair of clicks adds another line.|انقر نقطة المراقبة ثم الهدف. كل زوج يضيف خطًا.
 אותה נקודת תצפית לכל הקווים (כל לחיצה מוסיפה יעד)|Same observer for all lines (each click adds a target)|نفس نقطة المراقبة لكل الخطوط
+בחירה והזזה|Select and move|تحديد ونقل
+חץ|Arrow|سهم
+יד חופשית|Freehand|رسم حر
+מלבן|Rectangle|مستطيل
+עיגול|Circle|دائرة
+לחצו על פריט כדי לבחור. גרירה מזיזה אותו או את הקודקודים שלו.|Click an item to select it. Drag to move it or its points.|انقر لتحديد عنصر واسحب لنقله.
+לחצו על המפה להצבת נקודה.|Click the map to place a point.|انقر لوضع نقطة.
+לחצו על המפה וכתבו את הטקסט.|Click the map and type your text.|انقر واكتب النص.
+לחיצה מוסיפה נקודה, לחיצה כפולה מסיימת.|Click to add points, double click to finish.|انقر للإضافة ونقرتان للإنهاء.
+לחיצה בתחילת החץ ולחיצה בסופו.|Click where the arrow starts and where it ends.|انقر بداية السهم ونهايته.
+גררו על המפה כדי לצייר.|Drag on the map to draw.|اسحب للرسم.
+לחיצה מוסיפה קודקוד, לחיצה כפולה מסיימת.|Click to add corners, double click to finish.|انقر للإضافة ونقرتان للإنهاء.
+לחיצה בפינה ולחיצה בפינה הנגדית.|Click one corner and then the opposite one.|انقر زاوية ثم المقابلة.
+לחיצה במרכז ולחיצה על ההיקף.|Click the centre and then the edge.|انقر المركز ثم المحيط.
+צבע אחר|Other colour|لون آخر
+קטן|Small|صغير
+רגיל|Normal|عادي
+גדול|Large|كبير
+ענק|Huge|ضخم
+מקווקו|Dashed|متقطع
+ביטול|Undo|تراجع
+חזרה|Redo|إعادة
+הצגת מידות|Show measurements|إظهار القياسات
+מחיקת הפריט הנבחר|Delete selected item|حذف العنصر
+עוד|More|المزيد
+כתבו כאן ולחצו Enter|Type here and press Enter|اكتب هنا ثم Enter
 `;
