@@ -189,8 +189,11 @@ async function loadLayer(cfg) {
   }
   let lid = cfg.layerId;
   const m = url.match(/\/(FeatureServer|MapServer)\/(\d+)$/);
-  if (m) { lid = +m[2]; url = url.replace(/\/\d+$/, ''); }
-  if (lid == null) lid = (await j(`${url}?f=json`)).layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
+  if (m) { if (lid == null) lid = +m[2]; url = url.replace(/\/\d+$/, ''); }
+  // מידע על השירות כולו: אם יש בו עוד שכבות (למשל שכבה פוליגונלית, קווית וכו' באותו שירות) מציעים גם אותן
+  const svc = await j(`${url}?f=json`).catch(() => ({}));
+  if (lid == null) lid = svc.layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
+  const siblings = cfg.user && cfg.layerId == null ? (svc.layers || []).filter((x) => x.id !== lid).map((x) => ({ id: x.id, name: x.name })) : [];
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
@@ -204,7 +207,7 @@ async function loadLayer(cfg) {
     if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
     if (!g.features?.length) break;
   }
-  return { kind: 'feature', url, lid, meta, geojson: { type: 'FeatureCollection', features } };
+  return { kind: 'feature', url, lid, meta, siblings, geojson: { type: 'FeatureCollection', features } };
 }
 
 // --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------
@@ -427,7 +430,7 @@ async function setLayerVisible(cfg, on) {
       try { cache.set(key, await loadLayer(cfg)); }
       catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
       sidebar.setStatus(key, '');
-      if (cache.get(key).kind === 'feature') addTableItems(ctx, sidebar, key, cache.get(key), cfg);
+      if (cache.get(key).kind === 'feature') { addTableItems(ctx, sidebar, key, cache.get(key), cfg); addSiblings(cfg, cache.get(key)); }
     }
     if (!active.has(key) || mounted.has(key)) return;
     await styleReady();
@@ -783,6 +786,17 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
   }
 };
+// שירות עם כמה שכבות: מוסיפים לרשימה (כבויות) גם את שאר שכבות השירות, ליד השכבה שנוספה
+function addSiblings(cfg, L) {
+  (L.siblings || []).forEach((sb) => {
+    const c = { title: `${cfg.title} – ${sb.name}`, itemId: cfg.itemId, layerId: sb.id, download: false, category: cfg.category, idxInCat: cfg.category.layers.length, user: true };
+    const key = layerKey(c);
+    if (allLayers.some((l) => layerKey(l) === key)) return;
+    cfg.category.layers.push(c); allLayers.push(c); order.set(key, 1000 + allLayers.length);
+    sidebar.addLayer(cfg.category.id, c);
+  });
+  L.siblings = [];
+}
 ctx.removeUserLayer = (cfg) => {
   const key = layerKey(cfg);
   setLayerVisible(cfg, false); sidebar.removeLayer(key);
