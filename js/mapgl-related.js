@@ -8,7 +8,9 @@ const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creat
 const NAMES = 'rh.tblnames';
 const nameKey = (L, rel) => `${L.url}/${rel.tableId}`;
 export const relName = (L, rel) => { try { return JSON.parse(localStorage.getItem(NAMES) || '{}')[nameKey(L, rel)] || rel.name; } catch { return rel.name; } };
-const setRelName = (L, rel, v) => { try { const o = JSON.parse(localStorage.getItem(NAMES) || '{}'); o[nameKey(L, rel)] = v; localStorage.setItem(NAMES, JSON.stringify(o)); } catch { /* אחסון חסום */ } };
+const setRelName = (L, rel, v) => { try { const o = JSON.parse(localStorage.getItem(NAMES) || '{}'); o[nameKey(L, rel)] = v; localStorage.setItem(NAMES, JSON.stringify(o)); } catch { /* אחסון חסום */ }
+  document.querySelectorAll('[data-nk]').forEach((el) => { if (el.dataset.nk === nameKey(L, rel)) el.textContent = v; });
+};
 
 // מוסיף לרשימת השכבות פריט לכל טבלה מקושרת של השכבה
 export async function addTableItems(ctx, sidebar, layerKey, L, cfg) {
@@ -85,7 +87,7 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
     const oids = recs.map((x) => x[T.meta.objectIdField || 'OBJECTID']).filter((x) => x != null);
     const counts = rels.map(() => new Map());
     const paint = () => {
-      dock.querySelector('thead').innerHTML = '<tr>' + fields.map((f) => `<th>${esc(f.alias || f.name)}</th>`).join('') + rels.map((r) => `<th>${esc(relName(T, r))} (רשומות)</th>`).join('') + '</tr>';
+      dock.querySelector('thead').innerHTML = '<tr>' + fields.map((f) => `<th>${esc(f.alias || f.name)}</th>`).join('') + rels.map((r) => `<th><span data-nk="${esc(nameKey(T, r))}">${esc(relName(T, r))}</span> (רשומות)</th>`).join('') + '</tr>';
       const tb = dock.querySelector('tbody'); tb.innerHTML = '';
       recs.forEach((x) => {
         const tr = document.createElement('tr');
@@ -119,7 +121,7 @@ function renderRecs(ctx, box, L, r, recs, oid, title) {
   const lab = (n) => { const f = fs.find((x) => x.name === n); return f?.alias || n; };
   const val = (x, n) => { const f = fs.find((y) => y.name === n); return f ? fmt(f, x[n]) : ''; };
   const wrap = box.querySelector('.rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
-  const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button><button type="button" data-cfg title="בחירת שדות">⚙ שדות</button></div>`;
+  const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button><button type="button" data-cfg title="בחירת שדות">⚙ ${v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות'}</button></div>`;
   let body;
   if (v.mode === 'grid') {
     const cols = v.grid.filter((n) => fs.some((f) => f.name === n));
@@ -132,13 +134,19 @@ function renderRecs(ctx, box, L, r, recs, oid, title) {
     }).join('');
   }
   // בוחר שדות: במצב אקורדיון לכל שדה כותרת/פרטים/הסתר; במצב גריד תיבת סימון לכל שדה
-  const picker = `<div class="rh-pick" hidden>${v.mode === 'grid'
+  const picker = `<div class="rh-pick" hidden>${v.mode === 'grid' ? '' : '<small>לכל שדה בוחרים היכן יופיע. אפשר כמה שדות בכותרת.</small>'}${v.mode === 'grid'
     ? fs.map((f) => `<label><input type="checkbox" data-g="${esc(f.name)}" ${v.grid.includes(f.name) ? 'checked' : ''}> ${esc(f.alias || f.name)}</label>`).join('')
     : fs.map((f) => { const cur = v.title.includes(f.name) ? 't' : v.details.includes(f.name) ? 'd' : 'h'; return `<label>${esc(f.alias || f.name)} <select data-a="${esc(f.name)}"><option value="t" ${cur === 't' ? 'selected' : ''}>כותרת</option><option value="d" ${cur === 'd' ? 'selected' : ''}>פרטים</option><option value="h" ${cur === 'h' ? 'selected' : ''}>הסתר</option></select></label>`; }).join('')}</div>`;
   const keepOpen = wrap.querySelector('.rh-pick:not([hidden])');
   wrap.innerHTML = `${bar}${picker}${body}`;
   if (keepOpen) wrap.querySelector('.rh-pick').hidden = false;
-  wrap.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { saveView(L, r, { ...v, mode: b.dataset.m }); renderRecs(ctx, box, L, r, recs, oid, title); }));
+  const content = wrap.closest('.maplibregl-popup-content');
+  if (content) requestAnimationFrame(() => fitGrids(content));
+  wrap.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
+    saveView(L, r, { ...v, mode: b.dataset.m }); renderRecs(ctx, box, L, r, recs, oid, title);
+    // במעבר לגריד גוללים את הפופאפ כך שכל הגריד (כולל פס הגלילה האופקי) ייראה
+    if (b.dataset.m === 'grid' && content) requestAnimationFrame(() => { fitGrids(content); const g = wrap.querySelector('.rh-gridw'); const d = g.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom + 8; if (d > 0) content.scrollTop += d; });
+  }));
   wrap.querySelector('[data-cfg]').addEventListener('click', () => { const pk = wrap.querySelector('.rh-pick'); pk.hidden = !pk.hidden; });
   wrap.querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => { saveView(L, r, { ...v, grid: [...wrap.querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g) }); renderRecs(ctx, box, L, r, recs, oid, title); }));
   wrap.querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => {
@@ -160,6 +168,16 @@ function fitPopup(ctx, popup) {
   });
 }
 
+// גובה הגריד בפופאפ מוגבל לשטח הגלוי, כדי שפס הגלילה האופקי שבתחתיתו ייראה בלי לגלול לסוף
+export function fitGrids(content) {
+  const view = content.style.height ? content.clientHeight : Math.round(innerHeight * 0.7);
+  content.querySelectorAll('.rh-gridw').forEach((g) => {
+    const top = g.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop;
+    const room = view - top - 16;
+    g.style.maxHeight = Math.max(120, room >= 120 ? room : view - 70) + 'px';
+  });
+}
+
 // בחלונית הישות: לכל קשר שם הטבלה, מספר הרשומות והרשומות עצמן
 export async function addRelated(ctx, popup, L, props, title) {
   const oid = oidOf(L, props);
@@ -168,7 +186,7 @@ export async function addRelated(ctx, popup, L, props, title) {
     const rels = await getRelations(ctx, L);
     if (!rels.length || !popup.isOpen()) return;
     const box = document.createElement('div'); box.className = 'rh-rel';
-    box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<div class="rh-relitem" data-r="${r.id}"><a href="#" class="rh-relhead">${esc(relName(L, r))}: <span>…</span></a></div>`).join('');
+    box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<div class="rh-relitem" data-r="${r.id}"><a href="#" class="rh-relhead"><b data-nk="${esc(nameKey(L, r))}">${esc(relName(L, r))}</b>: <span>…</span></a></div>`).join('');
     popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
     rels.forEach(async (r) => {
       const item = box.querySelector(`[data-r="${r.id}"]`), a = item.querySelector('a');

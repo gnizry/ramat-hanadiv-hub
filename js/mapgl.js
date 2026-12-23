@@ -1,7 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
-import { addRelated, addTableItems } from './mapgl-related.js';
+import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
 import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
@@ -193,7 +193,7 @@ async function loadLayer(cfg) {
   // מידע על השירות כולו: אם יש בו עוד שכבות (למשל שכבה פוליגונלית, קווית וכו' באותו שירות) מציעים גם אותן
   const svc = await j(`${url}?f=json`).catch(() => ({}));
   if (lid == null) lid = svc.layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
-  const siblings = cfg.user && cfg.layerId == null ? (svc.layers || []).filter((x) => x.id !== lid).map((x) => ({ id: x.id, name: x.name })) : [];
+  const siblings = cfg.user && cfg.layerId == null && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name })) : [];
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
@@ -495,7 +495,7 @@ function addPopupResize(popup) {
   popup.setMaxWidth('none');
   const root = popup.getElement(), content = root?.querySelector('.maplibregl-popup-content'); if (!content) return;
   let sz = {}; try { sz = JSON.parse(localStorage.getItem('rh.popsize2') || '{}'); } catch { /* אחסון חסום */ }
-  const apply = () => { content.style.boxSizing = 'border-box'; if (sz.w || sz.h) { content.style.maxWidth = 'none'; content.style.maxHeight = 'none'; } if (sz.w) content.style.width = Math.min(sz.w, innerWidth - 24) + 'px'; if (sz.h) content.style.height = Math.min(sz.h, Math.round(innerHeight * 0.75)) + 'px'; }; // הגודל השמור לא יחרוג מהמסך
+  const apply = () => { requestAnimationFrame(() => fitGrids(content)); content.style.boxSizing = 'border-box'; if (sz.w || sz.h) { content.style.maxWidth = 'none'; content.style.maxHeight = 'none'; } if (sz.w) content.style.width = Math.min(sz.w, innerWidth - 24) + 'px'; if (sz.h) content.style.height = Math.min(sz.h, Math.round(innerHeight * 0.75)) + 'px'; }; // הגודל השמור לא יחרוג מהמסך
   apply();
   ['tl', 'tr', 'bl', 'br'].forEach((c) => {
     const h = document.createElement('div'); h.className = 'rh-resize'; h.dataset.c = c; h.title = 'גרירה להגדלה/הקטנה';
@@ -788,16 +788,21 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
   }
 };
-// שירות עם כמה שכבות: מוסיפים לרשימה (כבויות) גם את שאר שכבות השירות, ליד השכבה שנוספה
+// שירות עם כמה שכבות: מוסיפים לרשימה (כבויות) גם את שאר שכבות השירות, לפי הסדר בפריט (שכבה 0 ראשונה ומצוירת למעלה)
 function addSiblings(cfg, L) {
-  (L.siblings || []).forEach((sb) => {
-    const c = { title: `${cfg.title} – ${sb.name}`, itemId: cfg.itemId, layerId: sb.id, download: false, category: cfg.category, idxInCat: cfg.category.layers.length, user: true };
-    const key = layerKey(c);
-    if (allLayers.some((l) => layerKey(l) === key)) return;
-    cfg.category.layers.push(c); allLayers.push(c); order.set(key, 1000 + allLayers.length);
-    sidebar.addLayer(cfg.category.id, c);
-  });
+  const all = L.siblings || []; if (!all.length) return;
   L.siblings = [];
+  const itemTitle = cfg.title, base = order.get(layerKey(cfg)) || 1000;
+  const keys = all.map((sb, i) => {
+    let c = cfg;
+    if (sb.id !== L.lid) {
+      c = { title: `${itemTitle} – ${sb.name}`, itemId: cfg.itemId, layerId: sb.id, download: false, category: cfg.category, idxInCat: cfg.category.layers.length, user: true };
+      if (!allLayers.some((l) => layerKey(l) === layerKey(c))) { cfg.category.layers.push(c); allLayers.push(c); sidebar.addLayer(cfg.category.id, c); }
+    } else { c.title = `${itemTitle} – ${sb.name}`; sidebar.setTitle(layerKey(c), c.title); }
+    order.set(layerKey(c), base + (all.length - i) / (all.length + 1));
+    return layerKey(c);
+  });
+  sidebar.arrange(keys);
 }
 ctx.removeUserLayer = (cfg) => {
   const key = layerKey(cfg);

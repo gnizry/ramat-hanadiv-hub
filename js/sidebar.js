@@ -126,15 +126,31 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
       const span = li.querySelector('span'); span.textContent = title;
       li.querySelector('.tbl-open').addEventListener('click', () => onOpen());
       li.querySelector('.tbl-ren').addEventListener('click', () => {
-        const inp = document.createElement('input'); inp.type = 'text'; inp.value = span.textContent; inp.className = 'tbl-name';
-        span.replaceWith(inp); inp.focus(); inp.select();
-        const done = (save) => { const v = inp.value.trim(); const sp = document.createElement('span'); sp.textContent = save && v ? v : span.textContent; inp.replaceWith(sp); if (save && v) { li.dataset.title = v; onRename?.(v); } li.querySelector('.tbl-open').append(); };
+        if (li.querySelector('.tbl-name')) return;
+        const open = li.querySelector('.tbl-open'), label = open.querySelector('span');
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = label.textContent; inp.className = 'tbl-name';
+        open.hidden = true; open.after(inp); inp.focus(); inp.select();
+        let ended = false;
+        const done = (save) => {
+          if (ended) return; ended = true;
+          const v = inp.value.trim(); inp.remove(); open.hidden = false;
+          if (save && v) { label.textContent = v; li.dataset.title = v; onRename?.(v); }
+        };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
         inp.addEventListener('blur', () => done(true));
       });
       // אחרי שכבת האב ואחרי פריטי טבלה קודמים שלה
       let at = parent.li; while (at.nextElementSibling?.classList.contains('tbl-item')) at = at.nextElementSibling;
       at.after(li);
+    },
+    setTitle(key, title) { const e = inputs.get(key); if (!e) return; e.li.dataset.title = title; e.li.querySelector('.switch__label').textContent = title; },
+    // מסדר פריטי שכבות (כל אחד עם פריטי הטבלה שתחתיו) לפי הסדר שנמסר, במקום שבו נמצא הראשון ברשימה
+    arrange(keys) {
+      const lis = keys.map((k) => inputs.get(k)?.li).filter(Boolean); if (!lis.length) return;
+      const groups = lis.map((li) => { const g = [li]; let n = li.nextElementSibling; while (n?.classList.contains('tbl-item')) { g.push(n); n = n.nextElementSibling; } return g; });
+      const ul = lis[0].parentNode;
+      const mark = document.createComment(''); ul.insertBefore(mark, [...ul.children].find((x) => lis.includes(x)));
+      groups.forEach((g) => g.forEach((x) => ul.insertBefore(x, mark))); mark.remove();
     },
     removeTableItems(key) { const e = inputs.get(key); let n = e?.li.nextElementSibling; while (n?.classList.contains('tbl-item')) { const x = n; n = n.nextElementSibling; x.remove(); } },
     removeCategory(id) { list.querySelector(`details[data-cat="${id}"]`)?.remove(); },
