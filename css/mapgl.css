@@ -409,3 +409,19 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .cat__layers li.has-dl { grid-template-columns: 1fr auto auto; }
 .src-dl { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #0b566f; text-decoration: none; background: #e3f0f4; border-radius: 999px; padding: 3px 8px; margin-inline-end: 4px; }
 .src-dl:hover { background: #cfe6ee; }
+
+/* ניתוח: תנאים מרובים, היסטוגרמה */
+.an-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin: 4px 0; }
+.an-check[hidden] { display: none; }
+.an-panel .an-cond { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; gap: 4px; padding: 6px 0; border-bottom: 1px dashed #dde6e9; }
+.an-panel .an-cond select, .an-panel .an-cond input { min-width: 0; width: auto; }
+.an-panel .an-cond input { grid-column: 1 / 3; }
+.an-panel .an-cond input[data-val]:not([hidden]) + input[data-val2]:not([hidden]) { grid-column: 1 / 3; }
+.an-del { grid-column: 3; grid-row: 1; border: 0; background: none; cursor: pointer; font-size: 16px; color: #8a9aa1; }
+.an-condbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+.an-add { border: 1px dashed #9bb8c2; background: none; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 12.5px; color: #0b566f; cursor: pointer; }
+.an-cond2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.an-cond2 > * { min-width: 0; font: inherit; font-size: 12.5px; padding: 4px 6px; border: 1px solid #cfdbe0; border-radius: 8px; }
+.an-hist { display: flex; align-items: flex-end; gap: 2px; height: 60px; margin-top: 6px; }
+.an-hist i { flex: 1; background: #2f86d8; border-radius: 3px 3px 0 0; min-height: 1px; }
+.an-hist-x { display: flex; justify-content: space-between; font-size: 10.5px; color: #60757d; }

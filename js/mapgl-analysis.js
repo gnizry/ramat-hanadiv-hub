@@ -53,11 +53,15 @@ export function initAnalysis(ctx) {
     map.addLayer({ id: 'an-area-f', type: 'fill', source: 'an-area', filter: poly, paint: { 'fill-color': '#7c3aed', 'fill-opacity': 0.08 } });
     map.addLayer({ id: 'an-area-l', type: 'line', source: 'an-area', paint: { 'line-color': '#7c3aed', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
     map.addLayer({ id: 'an-area-p', type: 'circle', source: 'an-area', filter: pt, paint: { 'circle-radius': 5, 'circle-color': '#7c3aed', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    map.addSource('an-zones', { type: 'geojson', data: geo([]) });
+    map.addLayer({ id: 'an-zones-f', type: 'fill', source: 'an-zones', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.65 } });
+    map.addLayer({ id: 'an-zones-l', type: 'line', source: 'an-zones', paint: { 'line-color': '#4a1d6b', 'line-width': 1 } });
+    map.addLayer({ id: 'an-zones-t', type: 'symbol', source: 'an-zones', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#2b0f45', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
     map.addLayer({ id: 'an-res-f', type: 'fill', source: 'an-res', filter: poly, paint: { 'fill-color': '#ffd400', 'fill-opacity': 0.4 } });
     map.addLayer({ id: 'an-res-c', type: 'line', source: 'an-res', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#e0a800', 'line-width': 3.5 } });
     map.addLayer({ id: 'an-res-p', type: 'circle', source: 'an-res', filter: pt, paint: { 'circle-radius': 15, 'circle-color': '#ffd400', 'circle-opacity': 0.25, 'circle-stroke-color': '#e0a800', 'circle-stroke-width': 3 } });
   }
-  function setData(id, features) { ensureSources(); map.getSource(id).setData(geo(features)); ['an-area-f', 'an-area-l', 'an-area-p', 'an-res-f', 'an-res-c', 'an-res-p'].forEach((l) => map.moveLayer(l)); }
+  function setData(id, features) { ensureSources(); map.getSource(id).setData(geo(features)); ['an-zones-f', 'an-zones-l', 'an-area-f', 'an-area-l', 'an-area-p', 'an-res-f', 'an-res-c', 'an-res-p', 'an-zones-t'].forEach((l) => map.moveLayer(l)); }
   const f = (geometry) => ({ type: 'Feature', properties: {}, geometry });
   function drawPreview() {
     const list = [];
@@ -96,7 +100,7 @@ export function initAnalysis(ctx) {
 
   // --- החלונית ----------------------------------------------------------------------------
   let results = null; // { cfg, L, features }
-  const clear = () => { stopDraw(); shape = null; pts = []; results = null; if (map.getSource('an-area')) { setData('an-area', []); setData('an-res', []); } };
+  const clear = () => { stopDraw(); shape = null; pts = []; results = null; if (map.getSource('an-area')) { setData('an-area', []); setData('an-res', []); setData('an-zones', []); } };
   function close() { clear(); panel.hidden = true; }
 
   function options(selected) {
@@ -119,22 +123,53 @@ export function initAnalysis(ctx) {
       <label class="an-l" data-dist-row hidden>מרחק (מטרים)<input data-dist type="number" min="0" step="10" value="200"></label>
       <div data-draw-row hidden class="acct-row"><button type="button" class="acct-more" data-draw></button><button type="button" class="acct-more" data-finish hidden>סיום השטח</button></div>
       <div class="acct-msg" data-hint></div>
-      <details class="an-d"><summary>סינון לפי ערך בשדה</summary>
-        <div class="an-cond"><select data-field><option value="">שדה…</option></select>
-          <select data-op><option value="eq">שווה ל־</option><option value="ne">שונה מ־</option><option value="has">מכיל</option><option value="gt">גדול מ־</option><option value="lt">קטן מ־</option></select>
-          <input data-val list="an-values" placeholder="ערך"><datalist id="an-values"></datalist></div></details>
-      <label class="an-l">סיכום לפי שדה (לא חובה)<select data-group><option value="">ללא</option></select></label>
+      <label class="an-check" data-not-row hidden><input type="checkbox" data-not> להפך: רק מה שלא עונה על תנאי המיקום</label>
+      <details class="an-d" open><summary>סינון לפי ערכים</summary>
+        <div data-conds></div>
+        <div class="an-condbar"><button type="button" class="an-add" data-add>+ תנאי נוסף</button><select data-logic hidden><option value="and">כל התנאים</option><option value="or">אחד התנאים לפחות</option></select></div>
+        <datalist id="an-values"></datalist></details>
+      <details class="an-d"><summary>סיכום, סטטיסטיקה ומיון</summary>
+        <label class="an-l">סיכום לפי שדה<select data-group><option value="">ללא</option></select></label>
+        <label class="an-l">סטטיסטיקה לשדה מספרי<select data-stat><option value="">ללא</option></select></label>
+        <label class="an-l">מיון לפי<select data-sort><option value="">ללא</option></select></label>
+        <div class="an-cond2"><select data-dir><option value="desc">מהגדול לקטן</option><option value="asc">מהקטן לגדול</option></select><input type="number" min="1" data-limit placeholder="רק הראשונים (מספר)"></div></details>
+      <details class="an-d"><summary>ספירה לפי אזורים</summary>
+        <label class="an-l">שכבת האזורים (פוליגונים)<select data-zones>${options()}</select></label>
+        <div class="acct-msg">סופר כמה תוצאות יש בכל אזור וצובע את המפה.</div></details>
       <div class="acct-row"><button type="button" class="acct-more an-run" data-run>הצגת תוצאות</button><button type="button" class="acct-more" data-clear>ניקוי</button></div>
       <div data-out></div>`;
     panel.hidden = false;
     const q = (s) => panel.querySelector(s);
-    const target = q('[data-target]'), where = q('[data-where]'), field = q('[data-field]'), group = q('[data-group]'), hint = q('[data-hint]');
+    const target = q('[data-target]'), where = q('[data-where]'), group = q('[data-group]'), hint = q('[data-hint]');
+    const statSel = q('[data-stat]'), sortSel = q('[data-sort]'), conds = q('[data-conds]');
+    let fieldOptions = '';
+    const OPS = { eq: 'שווה ל־', ne: 'שונה מ־', has: 'מכיל', starts: 'מתחיל ב־', in: 'אחד מתוך (פסיקים)', gt: 'גדול מ־', gte: 'גדול או שווה', lt: 'קטן מ־', lte: 'קטן או שווה', between: 'בין (שני ערכים)', empty: 'ריק', nempty: 'לא ריק' };
+    function addCond() {
+      const row = document.createElement('div'); row.className = 'an-cond';
+      row.innerHTML = `<select data-field><option value="">${t('שדה…')}</option>${fieldOptions}</select>
+        <select data-op>${Object.entries(OPS).map(([v, text]) => `<option value="${v}">${t(text)}</option>`).join('')}</select>
+        <input data-val list="an-values" placeholder="${t('ערך')}"><input data-val2 list="an-values" placeholder="${t('עד ערך')}" hidden><button type="button" class="an-del" aria-label="${t('הסרת תנאי')}">×</button>`;
+      const fieldEl = row.querySelector('[data-field]'), opEl = row.querySelector('[data-op]');
+      const suggest = () => { // הצעת הערכים הקיימים בשדה
+        const fd = L && fieldsOf(L).find((x) => x.name === fieldEl.value);
+        const values = fd ? [...new Set(L.geojson.features.map((ft) => valueOf(fd, ft.properties?.[fd.name])).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he', { numeric: true })).slice(0, 200) : [];
+        q('#an-values').innerHTML = values.map((v) => `<option value="${esc(v)}">`).join('');
+      };
+      fieldEl.addEventListener('change', () => { suggest(); row.querySelectorAll('input').forEach((i) => { i.value = ''; }); });
+      row.querySelector('[data-val]').addEventListener('focus', suggest);
+      opEl.addEventListener('change', () => { row.querySelector('[data-val]').hidden = /empty/.test(opEl.value); row.querySelector('[data-val2]').hidden = opEl.value !== 'between'; });
+      row.querySelector('.an-del').addEventListener('click', () => { row.remove(); if (!conds.children.length) addCond(); q('[data-logic]').hidden = conds.children.length < 2; });
+      conds.append(row);
+      q('[data-logic]').hidden = conds.children.length < 2;
+    }
+    q('[data-add]').addEventListener('click', addCond);
     q('.tbl-x').addEventListener('click', close);
     q('[data-clear]').addEventListener('click', () => { clear(); q('[data-out]').innerHTML = ''; syncRows(); });
 
     function syncRows() {
       const w = where.value;
       q('[data-src-row]').hidden = w !== 'layer';
+      q('[data-not-row]').hidden = w === 'all';
       q('[data-dist-row]').hidden = !(w === 'point' || w === 'layer');
       q('[data-draw-row]').hidden = !(w === 'point' || w === 'poly');
       q('[data-draw]').textContent = t(w === 'point' ? 'בחירת נקודה במפה' : 'שרטוט שטח במפה');
@@ -152,23 +187,26 @@ export function initAnalysis(ctx) {
     // טעינת השדות של השכבה שנבחרה
     let L = null;
     target.addEventListener('change', async () => {
-      L = null; field.innerHTML = `<option value="">${t('שדה…')}</option>`; group.innerHTML = `<option value="">${t('ללא')}</option>`; q('[data-out]').innerHTML = '';
+      L = null; fieldOptions = ''; conds.innerHTML = ''; addCond(); q('[data-out]').innerHTML = '';
+      [group, statSel, sortSel].forEach((el) => { el.innerHTML = `<option value="">${t('ללא')}</option>`; });
       const key = target.value; if (!key) return;
       hint.textContent = t('טוען…');
       try {
         const loaded = await load(key); if (target.value !== key) return;
         L = loaded;
-        const opts = fieldsOf(L).map((x) => `<option value="${esc(x.name)}">${esc(labelOf(x, byKey(key)))}</option>`).join('');
-        field.insertAdjacentHTML('beforeend', opts); group.insertAdjacentHTML('beforeend', opts);
+        const opt = (x) => `<option value="${esc(x.name)}">${esc(labelOf(x, byKey(key)))}</option>`;
+        const all = fieldsOf(L), numeric = all.filter((x) => /Integer|Double|Single/.test(x.type) && !x.domain);
+        const size = SIZE[L.meta.geometryType];
+        const sizeOpt = size ? `<option value="__size">${t(size)}</option>` : '';
+        fieldOptions = sizeOpt + all.map(opt).join('');
+        conds.innerHTML = ''; addCond();
+        group.insertAdjacentHTML('beforeend', all.map(opt).join(''));
+        statSel.insertAdjacentHTML('beforeend', sizeOpt + numeric.map(opt).join(''));
+        sortSel.insertAdjacentHTML('beforeend', fieldOptions);
         hint.textContent = '';
       } catch (e) { hint.textContent = e.message; }
     });
-    field.addEventListener('change', () => { // הצעת הערכים הקיימים בשדה
-      const fd = L && fieldsOf(L).find((x) => x.name === field.value);
-      const values = fd ? [...new Set(L.geojson.features.map((ft) => valueOf(fd, ft.properties?.[fd.name])).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he', { numeric: true })).slice(0, 200) : [];
-      q('#an-values').innerHTML = values.map((v) => `<option value="${esc(v)}">`).join('');
-      q('[data-val]').value = '';
-    });
+    addCond();
 
     q('[data-run]').addEventListener('click', async () => {
       const key = target.value, w = where.value, out = q('[data-out]'), btn = q('[data-run]');
@@ -181,33 +219,103 @@ export function initAnalysis(ctx) {
         L = data;
         const dist = Math.max(0, +q('[data-dist]').value || 0);
         const areas = await searchAreas(turf, w, dist, q('[data-src]').value);
-        const fd = fieldsOf(L).find((x) => x.name === field.value), op = q('[data-op]').value, val = q('[data-val]').value.trim();
-        const match = L.geojson.features.filter((ft) => {
-          if (fd && val !== '' && !test(valueOf(fd, ft.properties?.[fd.name]), op, val)) return false;
-          if (!areas) return true;
+        const fields = fieldsOf(L);
+        const rules = [...conds.children].map((row) => ({ name: row.querySelector('[data-field]').value, op: row.querySelector('[data-op]').value, val: row.querySelector('[data-val]').value.trim(), val2: row.querySelector('[data-val2]').value.trim() }))
+          .filter((r) => r.name && (/empty/.test(r.op) || r.val !== ''));
+        const read = (ft, name) => (name === '__size' ? String(sizeOf(turf, L, ft)) : valueOf(fields.find((x) => x.name === name), ft.properties?.[name]));
+        const any = q('[data-logic]').value === 'or';
+        const not = w !== 'all' && q('[data-not]').checked;
+        const inArea = (ft) => {
           if (!ft.geometry) return false;
           const bb = turf.bbox(ft);
           return areas.some((a) => bb[0] <= a.bb[2] && bb[2] >= a.bb[0] && bb[1] <= a.bb[3] && bb[3] >= a.bb[1] && turf.booleanIntersects(ft, a.ft));
+        };
+        let match = L.geojson.features.filter((ft) => {
+          if (rules.length && !rules[any ? 'some' : 'every']((r) => test(read(ft, r.name), r.op, r.val, r.val2))) return false;
+          return !areas || inArea(ft) !== not;
         });
+        const sortBy = sortSel.value, limit = +q('[data-limit]').value;
+        if (sortBy) {
+          const dir = q('[data-dir]').value === 'asc' ? 1 : -1;
+          match = match.map((ft) => [read(ft, sortBy), ft]).sort(([x], [y]) => (x === '' ? 1 : y === '' ? -1 : dir * x.localeCompare(y, 'he', { numeric: true }))).map((p) => p[1]);
+        }
+        if (limit > 0) match = match.slice(0, limit);
         results = { cfg: byKey(key), L, features: match };
         setData('an-area', areas && w !== 'view' ? [...areas.map((a) => a.ft), ...(w === 'point' ? [f(shape)] : [])] : []);
         setData('an-res', match.filter((ft) => ft.geometry));
         hint.textContent = '';
         report(turf, out, fieldsOf(L).find((x) => x.name === group.value));
+        statistics(turf, out, statSel.value, statSel.selectedOptions[0]?.textContent);
+        const zk = q('[data-zones]').value;
+        if (zk) await zonal(turf, out, await load(zk), byKey(zk), statSel.value, statSel.selectedOptions[0]?.textContent);
+        else setData('an-zones', []);
       } catch (e) { console.warn(e); hint.textContent = `${t('החישוב נכשל')}: ${e.message}`; }
       btn.disabled = false;
     });
     syncRows();
   }
 
-  const test = (v, op, val) => {
+  const compare = (v, val) => (!isNaN(v) && !isNaN(val) ? +v - +val : v.toLowerCase().localeCompare(val.toLowerCase(), 'he', { numeric: true }));
+  const test = (v, op, val, val2) => {
     const a = v.toLowerCase(), b = val.toLowerCase();
+    const same = (x) => a === x || (a !== '' && !isNaN(a) && +a === +x);
+    if (op === 'empty' || op === 'nempty') return (v === '') === (op === 'empty');
     if (op === 'has') return a.includes(b);
-    if (op === 'eq' || op === 'ne') return (a === b || (a !== '' && !isNaN(a) && +a === +b)) === (op === 'eq');
+    if (op === 'starts') return a.startsWith(b);
+    if (op === 'in') return b.split(',').map((x) => x.trim()).filter(Boolean).some(same);
+    if (op === 'eq' || op === 'ne') return same(b) === (op === 'eq');
     if (v === '') return false;
-    const c = !isNaN(v) && !isNaN(val) ? +v - +val : a.localeCompare(b, 'he', { numeric: true });
-    return op === 'gt' ? c > 0 : c < 0;
+    const c = compare(v, val);
+    if (op === 'between') { const d = compare(v, val2 || val); return (c >= 0 && d <= 0) || (c <= 0 && d >= 0); }
+    return op === 'gt' ? c > 0 : op === 'gte' ? c >= 0 : op === 'lt' ? c < 0 : c <= 0;
   };
+
+  // גודל של ישות: שטח בדונמים או אורך בק"מ
+  const SIZE = { esriGeometryPolygon: 'שטח (דונם)', esriGeometryPolyline: 'אורך (ק"מ)' };
+  const sizeOf = (turf, L, ft) => (!ft.geometry ? 0 : L.meta.geometryType === 'esriGeometryPolygon' ? +(turf.area(ft) / 1000).toFixed(3) : +turf.length(ft, { units: 'kilometers' }).toFixed(3));
+  const numbers = (turf, list, name) => list.map((ft) => (name === '__size' ? sizeOf(turf, results.L, ft) : ft.properties?.[name])).filter((v) => v !== null && v !== '' && !isNaN(v)).map(Number);
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+  // סכום, ממוצע, חציון, קיצון והתפלגות של שדה מספרי
+  function statistics(turf, out, name, label) {
+    if (!name) return;
+    const v = numbers(turf, results.features, name).sort((a, b) => a - b);
+    if (!v.length) return;
+    const n = v.length, median = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+    const rows = [['סכום', sum(v)], ['ממוצע', sum(v) / n], ['חציון', median], ['מינימום', v[0]], ['מקסימום', v[n - 1]]];
+    const bins = Math.min(10, new Set(v).size), step = (v[n - 1] - v[0]) / bins || 1;
+    const hist = Array.from({ length: bins }, () => 0);
+    v.forEach((x) => { hist[Math.min(bins - 1, Math.floor((x - v[0]) / step))]++; });
+    const top = Math.max(...hist);
+    out.insertAdjacentHTML('beforeend', `<div class="rs-title" data-i18n-skip>${esc(label)}</div>${rows.map(([k, x]) => `<div class="rs-stat"><span>${t(k)}</span><b dir="ltr">${num(x, 2)}</b></div>`).join('')}
+      <div class="an-hist" dir="ltr">${hist.map((c, i) => `<i style="height:${(c / top) * 100}%" title="${num(v[0] + i * step, 2)} – ${num(v[0] + (i + 1) * step, 2)}: ${c}"></i>`).join('')}</div><div class="an-hist-x" dir="ltr"><span>${num(v[0], 2)}</span><span>${num(v[n - 1], 2)}</span></div>`);
+  }
+
+  // ספירה (וסכום) של התוצאות בכל פוליגון של שכבת אזורים, עם צביעה לפי הכמות
+  async function zonal(turf, out, Z, cfg, statName, statLabel) {
+    if (Z.meta.geometryType !== 'esriGeometryPolygon') { out.insertAdjacentHTML('beforeend', `<div class="acct-msg">${t('שכבת האזורים צריכה להיות שכבת פוליגונים.')}</div>`); return; }
+    const zones = Z.geojson.features.filter((z) => z.geometry), found = results.features.filter((ft) => ft.geometry);
+    if (zones.length * found.length > 5e7) throw new Error(t('יותר מדי ישויות לספירה לפי אזורים'));
+    const items = found.map((ft) => ({ ft, at: ft.geometry.type === 'Point' ? ft : turf.pointOnFeature(ft) })); // קו או שטח משויכים לאזור של נקודה עליהם
+    const nameField = ctx.nameField?.(Z.meta)?.name || fieldsOf(Z).find((x) => x.type === 'esriFieldTypeString')?.name;
+    const rows = zones.map((z, i) => { // כל פוליגון הוא אזור
+      const [w, s, e, n] = turf.bbox(z); // סינון מהיר לפי המלבן החוסם לפני הבדיקה המדויקת
+      const inside = items.filter(({ at: { geometry: { coordinates: [x, y] } } }) => x >= w && x <= e && y >= s && y <= n).filter((x) => turf.booleanPointInPolygon(x.at, z)).map((x) => x.ft);
+      return { z, name: String(z.properties?.[nameField] ?? `${i + 1}`), n: inside.length, total: statName ? sum(numbers(turf, inside, statName)) : null };
+    }).sort((a, b) => b.n - a.n);
+    const max = rows[0]?.n || 1;
+    const colour = (n) => `hsl(270, ${n ? 55 : 0}%, ${n ? 85 - (n / max) * 50 : 92}%)`;
+    setData('an-zones', rows.map((r) => ({ type: 'Feature', geometry: r.z.geometry, properties: { c: colour(r.n), t: r.n ? String(r.n) : '' } })));
+    setData('an-res', []);
+    out.insertAdjacentHTML('beforeend', `<div class="rs-title"><span>${t('לפי אזור')}</span></div><div class="an-groups">${rows.filter((r) => r.n).slice(0, 60).map((r) => `<div class="an-g"><span data-i18n-skip>${esc(r.name)}</span><b>${num(r.n)}${statName ? ` · ${num(r.total, 2)}` : ''}</b><i style="width:${(r.n / max) * 100}%"></i></div>`).join('')}</div>
+      <div class="acct-row"><button type="button" class="acct-more" data-zcsv>${t('טבלת אזורים (CSV)')}</button></div>`);
+    out.querySelector('[data-zcsv]').addEventListener('click', () => {
+      const cell = (v) => `"${String(v).replace(/^([=+@])/, "'$1").replace(/"/g, '""')}"`;
+      const lines = [[cfg.title, t('כמות'), ...(statName ? [statLabel] : [])], ...rows.map((r) => [r.name, r.n, ...(statName ? [r.total] : [])])];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'zones.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+  }
 
   // אזורי החיפוש (פוליגונים); null = ללא הגבלה מרחבית
   async function searchAreas(turf, w, dist, srcKey) {

@@ -935,4 +935,37 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 סימנים וצורות|Markers and shapes|علامات وأشكال
 עצים וצמחים|Trees and plants|أشجار ونباتات
 בחירת אייקון מציגה אותו על עמוד בתלת-ממד.|A picked icon appears on a pole in 3D.|يظهر الرمز المختار على عمود بثلاثة أبعاد.
+להפך: רק מה שלא עונה על תנאי המיקום|Invert: only what does not match the location|العكس: ما لا يطابق شرط الموقع
+סינון לפי ערכים|Filter by values|تصفية حسب القيم
++ תנאי נוסף|+ Another condition|+ شرط آخر
+כל התנאים|All conditions|كل الشروط
+אחד התנאים לפחות|Any condition|أي شرط
+סיכום, סטטיסטיקה ומיון|Summary, statistics and sorting|التلخيص والإحصاء والفرز
+סיכום לפי שדה|Group by field|تجميع حسب حقل
+סטטיסטיקה לשדה מספרי|Statistics of a numeric field|إحصاء حقل رقمي
+מיון לפי|Sort by|فرز حسب
+מהגדול לקטן|Largest first|من الأكبر
+מהקטן לגדול|Smallest first|من الأصغر
+רק הראשונים (מספר)|Only the first (number)|الأوائل فقط (عدد)
+ספירה לפי אזורים|Count by areas|العد حسب المناطق
+שכבת האזורים (פוליגונים)|Areas layer (polygons)|طبقة المناطق (مضلعات)
+סופר כמה תוצאות יש בכל אזור וצובע את המפה.|Counts results in each area and colours the map.|يعدّ النتائج في كل منطقة ويلوّن الخريطة.
+מתחיל ב־|starts with|يبدأ بـ
+אחד מתוך (פסיקים)|one of (commas)|أحد القيم (بفواصل)
+גדול או שווה|at least|أكبر أو يساوي
+קטן או שווה|at most|أصغر أو يساوي
+בין (שני ערכים)|between (two values)|بين قيمتين
+ריק|is empty|فارغ
+לא ריק|is not empty|غير فارغ
+עד ערך|to value|إلى قيمة
+הסרת תנאי|Remove condition|إزالة الشرط
+שטח (דונם)|Area (dunam)|المساحة (دونم)
+אורך (ק"מ)|Length (km)|الطول (كم)
+סכום|Sum|المجموع
+חציון|Median|الوسيط
+לפי אזור|By area|حسب المنطقة
+טבלת אזורים (CSV)|Areas table (CSV)|جدول المناطق (CSV)
+כמות|Count|العدد
+שכבת האזורים צריכה להיות שכבת פוליגונים.|The areas layer must be a polygon layer.|يجب أن تكون طبقة المناطق مضلعات.
+יותר מדי ישויות לספירה לפי אזורים|Too many features to count by areas|عناصر كثيرة جدًا للعد
 `;
