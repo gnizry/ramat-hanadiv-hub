@@ -21,7 +21,7 @@ const GROUPS = [
     ['[data-t="goto"]', 'gps-on', 'מעבר לנקודה לפי מספרים'],
     ['[data-t="draw"]', 'pencil', 'סימון והוספת טקסט על המפה'],
     ['[data-t="swipe"]', 'compare', 'וילון בין שנים שונות'],
-    ['[data-cad="open"]', 'file-cad', 'הוספת DWG/DXF וייצוא לאוטוקאד'],
+    ['[data-cad="open"]', 'file-cad', 'אוטוקאד, SHP, KML, GPX, Excel וייצוא'],
     ['[data-t="export"]', 'download', 'הורדת מה שמוצג כקובץ'],
   ]],
 ];

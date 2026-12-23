@@ -1031,4 +1031,15 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 שטחי מרעה|Grazing areas|مناطق الرعي
 שבילי אופניים|Bike trails|مسارات الدراجات
 נקודות ניטור ארוך טווח|Long-term monitoring points|نقاط الرصد طويل الأمد
+קבצים ושרטוטים|Files and drawings|الملفات والرسومات
+הוספת קבצים|Add files|إضافة ملفات
+אוטוקאד (DWG, DXF), ‏SHP בקובץ zip, ‏KML/KMZ, ‏GPX, ‏GeoJSON, ‏CSV ו-Excel. אפשר גם לגרור אל המפה.|AutoCAD (DWG, DXF), zipped SHP, KML/KMZ, GPX, GeoJSON, CSV and Excel. You can also drag onto the map.|أوتوكاد و SHP و KML و GPX و GeoJSON و CSV و Excel.
+מערכת הקואורדינטות של שרטוטי אוטוקאד|Coordinate system of AutoCAD drawings|نظام إحداثيات رسومات أوتوكاد
+לא נמצאו בקובץ אובייקטים שאפשר להציג.|No displayable objects in the file.|لا توجد عناصر للعرض.
+לא נמצאו עמודות קואורדינטות (lat/lon או X/Y).|No coordinate columns (lat/lon or X/Y).|لا توجد أعمدة إحداثيات.
+היקף|Perimeter|المحيط
+נקודות ציון|Waypoints|نقاط
+מסלולים|Tracks|مسارات
+נתיבים|Routes|طرق
+אוטוקאד, SHP, KML, GPX, Excel וייצוא|AutoCAD, SHP, KML, GPX, Excel and export|أوتوكاد و SHP و KML و GPX و Excel
 `;

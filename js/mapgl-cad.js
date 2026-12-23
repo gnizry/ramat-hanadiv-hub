@@ -1,7 +1,9 @@
-// שרטוטי אוטוקאד במפה: כמה קבצי DWG/DXF יחד, ניהול שכבות, צבע ושקיפות, פרטים בלחיצה, המרה וייצוא.
+// קבצים ושרטוטים במפה: אוטוקאד, SHP, KML, GPX, Excel ועוד, כמה יחד, ניהול שכבות, צבע ושקיפות, פרטים בלחיצה, המרה וייצוא.
 // הקבצים נקראים בדפדפן בלבד ולא נשלחים לשום שרת. אם המשתמש בוחר, השרטוטים נשמרים בדפדפן (IndexedDB).
 import { t, lang } from './i18n.js';
 import { CAD_CRS, readDrawing, downloadDrawing } from './cad.js';
+import { GEO_EXT, readGeoFile } from './geofiles.js';
+import { PALETTE } from './style.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, d = 1) => v.toLocaleString(lang === 'en' ? 'en-US' : 'he-IL', { maximumFractionDigits: d });
@@ -40,14 +42,14 @@ function areaOf(c) { // מ"ר, לקו סגור
 export function initCad(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.insertAdjacentHTML('beforeend', '<button data-cad="open">שרטוט אוטוקאד</button>');
+  menu.insertAdjacentHTML('beforeend', '<button data-cad="open">קבצים ושרטוטים</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel cad-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
   // { id, name, crs, on, open, opacity, width, labels, layers: [{ name, features, on, color }] } – הראשון ברשימה מצויר למעלה
   let drawings = [], serial = Date.now();
 
   const ids = (d) => KINDS.map((k) => `${d.id}-${k}`);
-  const all = (d) => ({ type: 'FeatureCollection', features: d.on ? d.layers.flatMap((l, i) => (l.on ? l.features.map((f) => ({ ...f, properties: { ...f.properties, color: l.color, layer: i } })) : [])) : [] });
+  const all = (d) => ({ type: 'FeatureCollection', features: d.on ? d.layers.flatMap((l, i) => (l.on ? l.features.map((f, j) => ({ ...f, properties: { ...f.properties, color: l.color, layer: i, fid: j } })) : [])) : [] });
   const save = (d) => { if (keep.get()) store('readwrite', (s) => s.put(d)).catch((e) => console.warn('cad save', e)); };
   const forget = (id) => store('readwrite', (s) => s.delete(id)).catch(() => {});
 
@@ -94,6 +96,7 @@ export function initCad(ctx) {
     if (!l) return;
     // הגאומטריה שחוזרת מהמפה חתוכה לאריחים, לכן מחפשים את האובייקט המקורי: הקו שהכי קרוב ללחיצה
     const segment = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p.x - a.x - k * dx, p.y - a.y - k * dy); };
+    const own = l.features[hit.properties.fid];
     let full = null, near = 12;
     for (const f of hit.geometry.type === 'Point' ? [] : l.features) {
       if (f.geometry.type !== 'LineString') continue;
@@ -101,7 +104,9 @@ export function initCad(ctx) {
       for (let i = 1; i < pts.length; i++) { const dist = segment(e.point, pts[i - 1], pts[i]); if (dist < near) { near = dist; full = f.geometry.coordinates; } }
     }
     const rows = [[t('קובץ'), d.name], [t('שכבה'), l.name]];
-    if (hit.properties.text) rows.push([t('טקסט'), hit.properties.text]);
+    if (hit.properties.text && !own?.properties.attrs) rows.push([t('טקסט'), hit.properties.text]);
+    if (own?.geometry.type === 'Polygon') { const ring = own.geometry.coordinates[0]; rows.push([t('היקף'), `${num(lengthOf(ring))} ${t('מ׳')}`], [t('שטח'), `${num(areaOf(ring) / 1000, 2)} ${t('דונם')}`]); }
+    if (own?.properties.attrs) rows.push(...Object.entries(own.properties.attrs).filter(([, v]) => v != null && v !== '' && typeof v !== 'object').slice(0, 14));
     if (full) { rows.push([t('אורך'), `${num(lengthOf(full))} ${t('מ׳')}`]); if (closed(full)) rows.push([t('שטח'), `${num(areaOf(full) / 1000, 2)} ${t('דונם')}`]); }
     new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat)
       .setHTML(`<div class="rh-pop">${rows.map(([k, v]) => `<div><b>${esc(k)}:</b> <span data-i18n-skip>${esc(v)}</span></div>`).join('')}</div>`).addTo(map);
@@ -157,15 +162,16 @@ export function initCad(ctx) {
       message(`${t('קורא את השרטוט…')} ${file.name}`);
       try {
         if (file.size > 60e6) throw new Error('big');
-        const { layers, crs, skipped } = await readDrawing(await file.arrayBuffer(), /\.dwg$/i.test(file.name), q('[data-crs]').value);
+        const drawing = /\.(dwg|dxf)$/i.test(file.name);
+        const { layers, crs, skipped } = drawing ? await readDrawing(await file.arrayBuffer(), /\.dwg$/i.test(file.name), q('[data-crs]').value) : await readGeoFile(file);
         const d = { id: `cad-${++serial}`, name: file.name, crs, on: true, open: !drawings.length, opacity: 1, width: 2, labels: true,
-          layers: [...layers].map(([name, features]) => ({ name, features, on: true, color: features[0].properties.color })) };
+          layers: [...layers].map(([name, features], i) => ({ name, features, on: true, color: features[0].properties.color || PALETTE[(drawings.length + i + 2) % PALETTE.length] })) };
         drawings.unshift(d); drawings.forEach((x, i) => { x.order = i; });
         paint(d); drawings.forEach(save);
-        done.push(`${file.name}: ${t(CAD_CRS[crs])}${skipped ? ` (${skipped} ${t('אובייקטים לא נתמכים דולגו')})` : ''}`);
+        done.push(`${file.name}: ${t(CAD_CRS[crs] || crs)}${skipped ? ` (${skipped} ${t('אובייקטים לא נתמכים דולגו')})` : ''}`);
       } catch (e) {
         console.warn(e);
-        failed.push(`${file.name}: ${t(e.message === 'crs' ? 'לא זוהתה מערכת הקואורדינטות. בחרו אותה מהרשימה והוסיפו שוב.' : e.message === 'empty' ? 'לא נמצאו בשרטוט אובייקטים שאפשר להציג.' : e.message === 'big' ? 'הקובץ גדול מדי (מעל 60MB).' : 'לא ניתן לקרוא את הקובץ.')}`);
+        failed.push(`${file.name}: ${t(e.message === 'crs' ? 'לא זוהתה מערכת הקואורדינטות. בחרו אותה מהרשימה והוסיפו שוב.' : e.message === 'empty' ? 'לא נמצאו בקובץ אובייקטים שאפשר להציג.' : e.message === 'columns' ? 'לא נמצאו עמודות קואורדינטות (lat/lon או X/Y).' : e.message === 'big' ? 'הקובץ גדול מדי (מעל 60MB).' : 'לא ניתן לקרוא את הקובץ.')}`);
       }
       list();
     }
@@ -174,14 +180,14 @@ export function initCad(ctx) {
   }
 
   async function saveAs(d, format) {
-    const name = `${d.name.replace(/\.(dwg|dxf)$/i, '')}`;
+    const name = `${d.name.replace(/\.[^.]+$/, '')}`;
     const layers = d.layers.filter((l) => l.on);
     if (!layers.length) return message(t('אין שכבות דולקות לייצוא.'));
     message(t('מכין קובץ…'));
     try {
       if (format === 'geojson') {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'FeatureCollection', features: layers.flatMap((l) => l.features.map((f) => ({ ...f, properties: { layer: l.name, ...f.properties } }))) })], { type: 'application/geo+json' }));
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'FeatureCollection', features: layers.flatMap((l) => l.features.map((f, j) => ({ ...f, properties: { layer: l.name, ...f.properties } }))) })], { type: 'application/geo+json' }));
         a.download = `${name}.geojson`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       } else await downloadDrawing(layers.map((l) => ({ name: l.name, color: l.color, features: l.features.map((f) => (f.properties.text ? { ...f, properties: { title: f.properties.text } } : f)) })), format, name);
       message(t('הקובץ ירד.'));
@@ -198,7 +204,7 @@ export function initCad(ctx) {
   }
 
   // --- גרירת קבצים אל המפה -------------------------------------------------------------------
-  const isCad = (f) => /\.(dwg|dxf)$/i.test(f.name);
+  const isCad = (f) => /\.(dwg|dxf)$/i.test(f.name) || GEO_EXT.test(f.name);
   area.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   area.addEventListener('drop', (e) => {
     const files = [...e.dataTransfer.files].filter(isCad);
@@ -210,10 +216,10 @@ export function initCad(ctx) {
     menu.hidden = true;
     if (!panel.hidden) return;
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
-    panel.innerHTML = `<div class="acct-head"><b>שרטוט אוטוקאד</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <label class="acct-more an-run cad-pick">הוספת קובצי DWG או DXF<input type="file" accept=".dwg,.dxf" multiple data-file hidden></label>
-      <div class="acct-msg">אפשר גם לגרור קבצים אל המפה.</div>
-      <label class="an-l">מערכת הקואורדינטות של הקבצים שיתווספו<select data-crs>${Object.entries(CAD_CRS).map(([v, text]) => `<option value="${v}">${text}</option>`).join('')}</select></label>
+    panel.innerHTML = `<div class="acct-head"><b>קבצים ושרטוטים</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
+      <label class="acct-more an-run cad-pick">הוספת קבצים<input type="file" accept=".dwg,.dxf,.zip,.kml,.kmz,.gpx,.geojson,.json,.csv,.xlsx" multiple data-file hidden></label>
+      <div class="acct-msg">אוטוקאד (DWG, DXF), ‏SHP בקובץ zip, ‏KML/KMZ, ‏GPX, ‏GeoJSON, ‏CSV ו-Excel. אפשר גם לגרור אל המפה.</div>
+      <label class="an-l">מערכת הקואורדינטות של שרטוטי אוטוקאד<select data-crs>${Object.entries(CAD_CRS).map(([v, text]) => `<option value="${v}">${text}</option>`).join('')}</select></label>
       <label class="an-check"><input type="checkbox" data-keep ${keep.get() ? 'checked' : ''}> לשמור את השרטוטים בדפדפן הזה לפעם הבאה</label>
       <div class="acct-msg" data-msg>הקבצים נקראים בדפדפן שלכם בלבד ולא נשלחים לשום שרת.</div>
       <div class="cad-tools" data-bar hidden><button type="button" data-fit>התמקדות בכולם</button><button type="button" data-clear>הסרת כל השרטוטים</button></div>
