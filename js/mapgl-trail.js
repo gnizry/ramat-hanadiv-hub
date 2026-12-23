@@ -51,6 +51,7 @@ export function initTrailProfile(ctx) {
     msg.textContent = t('טוען…');
     const L = await ctx.load(cfg);
     if (!isLines(L)) { msg.textContent = t('בשכבה זו אין קווים.'); return; }
+    await ctx.turnOn(cfg); // כדי שהשביל שנבחר ייראה על המפה
     key = k; lines = new Map();
     L.geojson.features.forEach((ft, i) => {
       const name = nameOf(cfg, L, ft) || `${t('קטע')} ${i + 1}`;

@@ -993,6 +993,8 @@ ctx.remount = async (key) => {
 ctx.syncTrees = syncTrees;
 ctx.restack = restack;
 // טעינת נתוני שכבה (גם כשהיא כבויה): לכלי הניתוח
+// הדלקת שכבה מתוך כלי (אם כבויה): מסומנת גם ברשימת השכבות
+ctx.turnOn = async (cfg) => { const key = layerKey(cfg); if (mounted.has(key)) return; sidebar.setChecked(key, true); await setLayerVisible(cfg, true); };
 ctx.load = async (cfg) => { const key = layerKey(cfg); if (!cache.has(key)) cache.set(key, await loadLayer(cfg)); return cache.get(key); };
 // רקע כהה (תצלום לוויין/אוויר או מפת לילה): משמש את ההדפסה לבחירת צבע קווי הגריד
 ctx.isDarkBackground = () => ['google-sat', 'imagery', 'he-dark', 'he-night', 'esri-dgray'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000);
