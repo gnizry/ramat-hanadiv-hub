@@ -193,9 +193,10 @@ async function loadLayer(cfg) {
   // מידע על השירות כולו: אם יש בו עוד שכבות (למשל שכבה פוליגונלית, קווית וכו' באותו שירות) מציעים גם אותן
   const svc = await j(`${url}?f=json`).catch(() => ({}));
   if (lid == null) lid = svc.layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
-  const siblings = cfg.user && cfg.layerId == null && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name })) : [];
+  const siblings = cfg.user && cfg.layerId == null && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name, visible: x.defaultVisibility !== false })) : [];
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
+  else if (cfg.user && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
   const features = [];
   for (let off = 0; off < 200000; off += 2000) {
@@ -221,7 +222,13 @@ function colorSpec(L, cfg, base, n) {
   }
   const r = L.meta.drawingInfo?.renderer;
   const dense = n > 1500;
-  if (cfg.webMapId && r) { // סימול מקורי ממפת הרשת
+  if (cfg.user && r?.type === 'simple' && L.meta.geometryType === 'esriGeometryPolygon' && r.symbol?.type === 'esriSFS') {
+    // פוליגון עם סימול פשוט: מילוי ושקיפות כמו בפריט (גם בלי מילוי), וקו מתאר בצבעו ובעוביו
+    const fc = r.symbol.color, o = r.symbol.outline;
+    const line = o?.color ? hex(o.color) : (fc ? shade(hex(fc), 0.25) : base);
+    return { color: fc ? hex(fc) : line, fillAlpha: fc ? Math.max(0.15, (fc[3] ?? 255) / 255) : 0, outline: line, outlineWidth: Math.max(1, (o?.width ?? 1) * 1.3) };
+  }
+  if ((cfg.webMapId || cfg.user) && r) { // סימול מקורי ממפת הרשת או מהפריט
     if (r.type === 'uniqueValue' && r.uniqueValueInfos?.length) {
       const args = []; r.uniqueValueInfos.forEach((u, i) => args.push(String(u.value), cfg.colors?.[u.value] || u.color || PALETTE[i % PALETTE.length]));
       return { color: ['match', ['to-string', ['get', r.field1]], ...args, NEUTRAL], field: r.field1, uv: r.uniqueValueInfos.map((u) => String(u.value)), uvLabels: r.uniqueValueInfos.map((u) => u.label || String(u.value)), uvColors: args.filter((_, i) => i % 2) };
@@ -370,8 +377,8 @@ async function mount(cfg) {
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b3a42', 'line-width': 0.9 } });
     add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 11.5), layout: { 'text-field': ['to-string', ['coalesce', ['get', cfg.labelField || cfg.unitField], '']], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 10, 16, 13], 'text-max-width': 7, 'text-optional': true }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 } });
   } else if (gt === 'esriGeometryPolygon') {
-    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
-    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25), 'line-width': 1.2, 'line-opacity': 0.9 } });
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25)), 'line-width': cs.outlineWidth ?? 1.2, 'line-opacity': 0.9 } });
   } else if (gt === 'esriGeometryPolyline') {
     const bw = cfg.lineWidth || 2.5;
     const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
@@ -786,6 +793,7 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
   const cfg = { title: item.title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true };
   cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
+  if (!turnOn && active.has(layerKey(cfg))) await setLayerVisible(cfg, true); // נשמר בכתובת מקודם: טוענים גם בפועל
   if (turnOn) {
     const key = layerKey(cfg);
     sidebar.setChecked(key, true); sidebar.openCategory(catId); await setLayerVisible(cfg, true);
@@ -813,6 +821,13 @@ function addSiblings(cfg, L) {
     return layerKey(c);
   });
   sidebar.arrange(keys);
+  // כמו ב-Map Viewer: הוספת פריט מדליקה את כל שכבותיו (לפי ברירת המחדל שלהן). מפתח שנשמר בכתובת מקודם נטען גם הוא, כדי שלא יופיע מסומן בלי להופיע במפה
+  const parentOn = active.has(layerKey(cfg));
+  all.forEach((sb, i) => {
+    const key = keys[i], c = allLayers.find((l) => layerKey(l) === key);
+    if (key === layerKey(cfg) || !(active.has(key) || (parentOn && sb.visible))) return;
+    sidebar.setChecked(key, true); setLayerVisible(c, true);
+  });
 }
 ctx.removeUserLayer = (cfg) => {
   const key = layerKey(cfg);
