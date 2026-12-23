@@ -61,9 +61,11 @@ export function initTrip(ctx) {
     if (!map.getSource('trip')) {
       map.addSource('trip', { type: 'geojson', data });
       map.addLayer({ id: 'trip-case', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 8 } });
-      map.addLayer({ id: 'trip-line', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#c2255c', 'line-width': 4.5, 'line-dasharray': ['case', ['get', 'free'], ['literal', [1, 2]], ['literal', [1, 0]]] } });
+      const dash = { id: 'trip-line', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' } };
+      map.addLayer({ ...dash, filter: ['!', ['get', 'free']], paint: { 'line-color': '#c2255c', 'line-width': 4.5 } });
+      map.addLayer({ ...dash, id: 'trip-free', filter: ['get', 'free'], paint: { 'line-color': '#c2255c', 'line-width': 4, 'line-dasharray': [1, 2] } });
     } else map.getSource('trip').setData(data);
-    ['trip-case', 'trip-line'].forEach((l) => map.moveLayer(l));
+    ['trip-case', 'trip-line', 'trip-free'].forEach((l) => map.moveLayer(l));
     markers.forEach((m) => m.remove());
     markers = stops.map((p, i) => {
       const el = document.createElement('div'); el.className = 'trip-pin'; el.textContent = i + 1;

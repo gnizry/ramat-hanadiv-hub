@@ -537,7 +537,7 @@ function popupHtml(cfg, L, props) {
   return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}</div>`;
 }
 map.on('click', (e) => {
-  if (window.__measuring) return; // במצב מדידה לא פותחים חלון מידע
+  if (window.__measuring || window.__drawing) return; // במצב מדידה לא פותחים חלון מידע
   const live = [...mounted].filter((k) => cache.get(k).kind === 'feature' && cache.get(k).ids && cache.get(k).popup !== false);
   const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn|mask|glow)$/.test(id)));
   const pad = 6;
