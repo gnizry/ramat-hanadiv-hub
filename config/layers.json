@@ -94,8 +94,7 @@
         {
           "title": "אזורי הגנים",
           "itemId": "95c14edb4eeb4467b0ea6a1dc1d6348e",
-          "outlineWidth": 0.3,
-          "fillAlpha": 0.55
+          "style": "garden"
         },
         {
           "title": "שבילי הגנים",
@@ -265,18 +264,6 @@
         {
           "title": "סקר צומח חורשת הברושים 2018",
           "itemId": "01ca8141ccec4d7abdf390cebad4f8e9"
-        },
-        {
-          "title": "אפקט הדבורה – כתמי פריחה",
-          "itemId": "28a8160c7b5046faa5a86c28c548d18e"
-        },
-        {
-          "title": "אפקט הדבורה – תחנות",
-          "itemId": "aaec518ca5e843d59f396db9aede6b99"
-        },
-        {
-          "title": "אפקט הדבורה – שאלון",
-          "itemId": "b78248f2739b4fdfafb8225e63cf8abc"
         }
       ],
       "color": "#7c9a2e",

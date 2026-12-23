@@ -8,7 +8,7 @@ export const SHAPES_HE = { off: 'סמל דו-ממדי', auto: 'דגם לפי מ�
 const SHAPE = {
   broad: { h: 6, d: 4.2, c: '#5f9a45' }, oak: { h: 6, d: 5.5, c: '#4c7a37' }, pine: { h: 9, d: 5, c: '#3d7d55' },
   cypress: { h: 10, d: 1.8, c: '#2f6445' }, palm: { h: 9, d: 4.5, c: '#6fa23c' }, olive: { h: 4, d: 4, c: '#93a577' },
-  shrub: { h: 1.4, d: 1.6, c: '#72a356' }, ball: { h: 8, d: 4, c: '#0e7c86' }, column: { h: 10, d: 2.5, c: '#0e7c86' },
+  shrub: { h: 1.8, d: 2.1, c: '#72a356' }, ball: { h: 8, d: 4, c: '#0e7c86' }, column: { h: 10, d: 2.5, c: '#0e7c86' },
 };
 // מינים עם צבע אופייני (פריחה)
 const BLOOM = [[/כליל|cercis/i, '#c0508f'], [/ז.?קרנדה|סיגלון|jacaranda/i, '#8a78c8'], [/שקד|amygdalus|prunus dulcis/i, '#d9a7b8'], [/צאלון|delonix|אדמונית|erythrina/i, '#c2502f']];
@@ -62,42 +62,134 @@ function treeOf(props, mode, cfg) {
 let THREE, ctx, layer, sets = [], gen = 0, last = null, origin = null;
 const LAYER_ID = 'rh-trees';
 
-// צורות בגודל יחידה: גובה 1, קוטר צמרת 1, ציר Z למעלה
+// צורות בגודל יחידה: גובה 1, קוטר צמרת 1, ציר Z למעלה.
+// כל עץ: גזע עם ענפים, "ליבה" כהה ועלווה של כרטיסי עלים (תמונה שקופה), וצל רך על הקרקע.
+const geoCache = new Map();
 function geometries(shape) {
+  if (!geoCache.has(shape)) geoCache.set(shape, buildShape(shape));
+  const g = geoCache.get(shape);
+  return { trunk: g.trunk.clone(), core: g.core?.clone(), leaves: g.leaves?.clone() };
+}
+function buildShape(shape) {
+  let seed = [...shape].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 2147483646 || 1;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const aspect = SHAPE[shape].h / SHAPE[shape].d; // הצורה נמתחת לגובה: מקטינים את ציר Z של הכרטיסים בהתאם
   const up = (g) => g.rotateX(Math.PI / 2);
-  const cyl = (rt, rb, h, z, seg = 6) => up(new THREE.CylinderGeometry(rt, rb, h, seg)).translate(0, 0, z);
-  const blob = (r, x, y, z, sz = 1, det = 1) => new THREE.IcosahedronGeometry(r, det).scale(1, 1, sz).translate(x, y, z);
-  const merge = (list) => {
+  const merge = (list, names = ['position', 'normal']) => {
     const parts = list.map((g) => (g.index ? g.toNonIndexed() : g));
     const out = new THREE.BufferGeometry();
-    for (const a of ['position', 'normal']) {
+    for (const a of names) {
       const arr = new Float32Array(parts.reduce((n, g) => n + g.attributes[a].array.length, 0));
       let o = 0; parts.forEach((g) => { arr.set(g.attributes[a].array, o); o += g.attributes[a].array.length; });
       out.setAttribute(a, new THREE.BufferAttribute(arr, 3));
     }
     return out;
   };
-  // בצורות "מקובצות" הצמרת בנויה מכמה גושים; הגובה בתוך הגוש נמדד ביחס לקוטר (sz מתקן זאת)
-  switch (shape) {
-    case 'cypress': return { trunk: cyl(0.07, 0.09, 0.14, 0.07), crown: merge([up(new THREE.ConeGeometry(0.5, 0.62, 9)).translate(0, 0, 0.69), up(new THREE.CylinderGeometry(0.5, 0.3, 0.26, 9)).translate(0, 0, 0.25)]) };
-    case 'pine': return { trunk: cyl(0.04, 0.06, 0.7, 0.35), crown: merge([blob(0.5, 0, 0, 0.75, 0.34), blob(0.34, 0.12, 0.08, 0.86, 0.36), blob(0.3, -0.18, -0.1, 0.68, 0.34)]) };
-    case 'palm': {
-      const fronds = [];
-      for (let i = 0; i < 9; i++) {
-        const f = new THREE.ConeGeometry(0.09, 0.52, 4).rotateZ(-Math.PI / 2).scale(1, 0.22, 1).translate(0.25, 0, 0);
-        f.rotateY(0.38).rotateZ((i / 9) * Math.PI * 2); // נוטים מעט כלפי מטה
-        fronds.push(f.translate(0, 0, 0.93));
-      }
-      return { trunk: cyl(0.035, 0.055, 0.92, 0.46), crown: merge([...fronds, blob(0.09, 0, 0, 0.93, 0.7, 0)]) };
-    }
-    case 'oak': return { trunk: cyl(0.07, 0.1, 0.4, 0.2), crown: merge([blob(0.42, 0, 0, 0.64, 0.75), blob(0.28, 0.24, 0.08, 0.56, 0.75), blob(0.28, -0.2, -0.14, 0.57, 0.75), blob(0.25, -0.05, 0.2, 0.75, 0.75)]) };
-    case 'olive': return { trunk: cyl(0.08, 0.13, 0.36, 0.18), crown: merge([blob(0.34, 0.14, 0, 0.62, 0.8), blob(0.33, -0.17, 0.05, 0.6, 0.8), blob(0.26, 0.02, -0.18, 0.72, 0.85)]) };
-    case 'shrub': return { trunk: cyl(0.04, 0.05, 0.2, 0.1), crown: merge([blob(0.46, 0, 0, 0.5, 0.9, 0), blob(0.3, 0.18, 0.12, 0.45, 1, 0)]) };
-    case 'ball': return { trunk: cyl(0.03, 0.03, 0.72, 0.36), crown: blob(0.5, 0, 0, 0.78, 0.62, 2) };
-    case 'column': return { trunk: cyl(0.5, 0.5, 0.02, 0.01, 12), crown: cyl(0.4, 0.4, 1, 0.5, 12) };
-    default: return { trunk: cyl(0.05, 0.08, 0.45, 0.22), crown: blob(0.5, 0, 0, 0.66, 0.68) };
+  // ענף/גזע בין שתי נקודות, מתחדד
+  const limb = (from, to, r0, r1) => {
+    const d = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)), len = d.length();
+    const g = new THREE.CylinderGeometry(r1, r0, len, 6, 1, true).translate(0, len / 2, 0);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+    return g.translate(...from);
+  };
+  // צבע לקודקודים: בהיר למעלה ובחוץ, כהה למטה ובפנים
+  const shade = (geo, z0, z1, lo, hi) => {
+    const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) { const k = lo + (hi - lo) * Math.max(0, Math.min(1, (pos.getZ(i) - z0) / (z1 - z0 || 1))); col.set([k, k, k], i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return geo;
+  };
+
+  // גושי עלווה: [x, y, z, חצי-רוחב, חצי-גובה, מספר כרטיסים, גודל כרטיס]
+  let clumps = [], trunk = [];
+  const spread = (n, r, z, rr, hr, cards, size) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + rnd() * 0.7, k = r * (0.75 + rnd() * 0.4); return [Math.cos(a) * k, Math.sin(a) * k, z + (rnd() - 0.5) * 0.12, rr * (0.8 + rnd() * 0.4), hr * (0.8 + rnd() * 0.4), cards, size]; });
+  if (shape === 'cypress') {
+    trunk = [limb([0, 0, 0], [0, 0, 0.2], 0.09, 0.07)];
+    for (let i = 0; i < 9; i++) { const k = i / 8, r = 0.46 * Math.sin(Math.PI * (0.18 + 0.78 * k)) + 0.04; clumps.push([(rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.1, 0.16 + 0.77 * k, r, 0.085, 16, 0.34]); }
+  } else if (shape === 'pine') {
+    trunk = [limb([0, 0, 0], [0.03, 0, 0.55], 0.06, 0.04), limb([0.03, 0, 0.55], [0.2, 0.1, 0.77], 0.035, 0.015), limb([0.03, 0, 0.5], [-0.22, -0.1, 0.7], 0.035, 0.015), limb([0.03, 0, 0.55], [0, 0, 0.84], 0.035, 0.015)];
+    clumps = [[0, 0, 0.86, 0.34, 0.1, 30, 0.26], ...spread(5, 0.3, 0.76, 0.22, 0.08, 18, 0.24), ...spread(3, 0.22, 0.65, 0.16, 0.06, 10, 0.2)];
+  } else if (shape === 'palm') {
+    trunk = [limb([0, 0, 0], [0.02, 0, 0.45], 0.06, 0.045), limb([0.02, 0, 0.45], [0, 0, 0.9], 0.045, 0.035)];
+  } else if (shape === 'oak') {
+    trunk = [limb([0, 0, 0], [0, 0, 0.3], 0.11, 0.075), limb([0, 0, 0.26], [0.22, 0.08, 0.55], 0.06, 0.025), limb([0, 0, 0.26], [-0.2, -0.12, 0.56], 0.06, 0.025), limb([0, 0, 0.28], [-0.03, 0.18, 0.66], 0.055, 0.02)];
+    clumps = [[0, 0, 0.72, 0.3, 0.2, 40, 0.28], ...spread(6, 0.28, 0.58, 0.22, 0.15, 22, 0.25)];
+  } else if (shape === 'olive') {
+    trunk = [limb([0, 0, 0], [0.05, 0.02, 0.24], 0.14, 0.09), limb([0.04, 0, 0.2], [0.2, 0, 0.55], 0.07, 0.025), limb([0.03, 0, 0.2], [-0.18, 0.06, 0.55], 0.07, 0.025), limb([0.03, 0, 0.2], [0, -0.18, 0.62], 0.06, 0.02)];
+    clumps = [[0, 0, 0.72, 0.26, 0.18, 26, 0.24], ...spread(5, 0.26, 0.6, 0.2, 0.15, 18, 0.22)];
+  } else if (shape === 'shrub') {
+    trunk = [limb([0, 0, 0], [0.1, 0, 0.3], 0.04, 0.015), limb([0, 0, 0], [-0.08, 0.06, 0.3], 0.04, 0.015)];
+    clumps = [[0, 0, 0.52, 0.32, 0.42, 26, 0.34], ...spread(4, 0.24, 0.34, 0.22, 0.26, 10, 0.3)];
+  } else if (shape === 'ball' || shape === 'column') {
+    const trunkG = shape === 'ball' ? up(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 6)).translate(0, 0, 0.36) : up(new THREE.CylinderGeometry(0.5, 0.5, 0.02, 12)).translate(0, 0, 0.01);
+    const core = shape === 'ball' ? new THREE.IcosahedronGeometry(0.5, 2).scale(1, 1, 0.62).translate(0, 0, 0.78) : up(new THREE.CylinderGeometry(0.4, 0.4, 1, 12)).translate(0, 0, 0.5);
+    return { trunk: merge([trunkG]), core: shade(merge([core]), 0, 1, 0.95, 1.05) };
+  } else {
+    trunk = [limb([0, 0, 0], [0, 0, 0.36], 0.075, 0.05), limb([0, 0, 0.3], [0.2, 0.06, 0.6], 0.04, 0.015), limb([0, 0, 0.3], [-0.18, -0.1, 0.6], 0.04, 0.015), limb([0, 0, 0.32], [0, 0.1, 0.72], 0.04, 0.012)];
+    clumps = [[0, 0, 0.78, 0.28, 0.2, 36, 0.27], [0, 0, 0.6, 0.3, 0.2, 20, 0.27], ...spread(5, 0.25, 0.62, 0.22, 0.17, 20, 0.25)];
   }
+
+  // כרטיסי עלים: ריבועים בזוויות אקראיות, עם נורמל שיוצא ממרכז העלווה (תאורה רכה כמו של צמרת)
+  const P = [], N = [], U = [], C = [];
+  const zs = clumps.map((c) => c[2]), zMin = Math.min(...zs) - 0.2, zMax = Math.max(...zs) + 0.2;
+  const quad = (corners, normals, shades) => { for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...corners[i]); N.push(...normals[i]); U.push(...[[0, 0], [1, 0], [1, 1], [0, 1]][i]); C.push(shades[i], shades[i], shades[i]); } };
+  const mid = clumps.length ? (zMin + zMax) / 2 : 0;
+  for (const [cx, cy, cz, rx, rz, cards, size] of clumps) {
+    for (let i = 0; i < cards; i++) {
+      const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 0.55 + rnd() * 0.45, f = Math.sqrt(1 - u * u);
+      const dir = new THREE.Vector3(f * Math.cos(a), f * Math.sin(a), u);
+      const at = [cx + dir.x * rx * r, cy + dir.y * rx * r, cz + dir.z * rz * r];
+      const t1 = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(dir).normalize(), t2 = new THREE.Vector3().crossVectors(dir, t1).add(dir.clone().multiplyScalar(rnd() - 0.5)).normalize();
+      const s = size * (0.75 + rnd() * 0.5) / 2;
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i1, i2]) => [at[0] + (t1.x * i1 + t2.x * i2) * s, at[1] + (t1.y * i1 + t2.y * i2) * s, at[2] + ((t1.z * i1 + t2.z * i2) * s) / aspect]);
+      const nrm = new THREE.Vector3(at[0], at[1], (at[2] - mid) * aspect * 0.8).normalize().add(dir).add(new THREE.Vector3(0, 0, 0.5)).normalize().toArray();
+      const k = 0.62 + 0.55 * Math.max(0, Math.min(1, (at[2] - zMin) / (zMax - zMin))) + (rnd() - 0.5) * 0.25;
+      quad(corners, [nrm, nrm, nrm, nrm], [k, k, k, k]);
+    }
+  }
+  if (shape === 'palm') { // כפות תמרים: רצועות מקומרות שיוצאות מראש הגזע ונשמטות
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + rnd() * 0.3, lift = i % 2 ? 0.1 : 0.045, c = Math.cos(a), s = Math.sin(a);
+      const pt = (t, side) => { const r = 0.52 * t, w = 0.085 * Math.sin(Math.PI * Math.min(0.92, t * 0.85 + 0.08)); return [c * r - s * w * side, s * r + c * w * side, 0.9 + lift * Math.sin(Math.PI * t * 0.8) * 1.4 - 0.11 * t * t - Math.abs(side) * 0.012]; };
+      for (let j = 0; j < 4; j++) {
+        const t0 = j / 4, t1 = (j + 1) / 4, k = 0.8 + rnd() * 0.3;
+        for (const side of [-1, 1]) quad([pt(t0, 0), pt(t1, 0), pt(t1, side), pt(t0, side)], Array(4).fill([c * 0.3, s * 0.3, 0.9]), [k, k, k * 0.9, k * 0.9]);
+      }
+    }
+    clumps = [[0, 0, 0.89, 0.07, 0.04]];
+  }
+  const leaves = new THREE.BufferGeometry();
+  leaves.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  leaves.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  leaves.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  leaves.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  // ליבה: גושים קטנים בתוך העלווה, שלא תיראה שקופה מרחוק
+  const core = merge(clumps.map(([x, y, z, rx, rz]) => new THREE.IcosahedronGeometry(1, 1).scale(rx * 0.62, rx * 0.62, rz * 0.62).translate(x, y, z)));
+  return { trunk: merge(trunk), core: shade(core, zMin, zMax, 0.55, 0.85), leaves };
 }
+
+// תמונת צביר עלים (גווני אפור, הצבע מגיע מהעץ) וצל עגול רך
+function leafTexture(narrow) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 120; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 50, v = Math.round(185 + rnd() * 70);
+    g.save(); g.translate(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); g.rotate(a + rnd() - 0.5);
+    g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(0, 0, 12, narrow ? 3.5 : 6.5, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+function shadowTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+  r.addColorStop(0, 'rgba(20,30,10,.42)'); r.addColorStop(0.6, 'rgba(20,30,10,.25)'); r.addColorStop(1, 'rgba(20,30,10,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(cv);
+}
+let textures;
+const tex = () => (textures ||= { leaf: leafTexture(false), needle: leafTexture(true), shadow: shadowTexture() });
 
 function makeLayer() {
   let renderer, scene, camera;
@@ -108,7 +200,7 @@ function makeLayer() {
       renderer.autoClear = false;
       camera = new THREE.Camera();
       scene = new THREE.Scene();
-      scene.add(new THREE.HemisphereLight('#ffffff', '#8a7d62', 3));
+      scene.add(new THREE.HemisphereLight('#ffffff', '#8a7d62', 2.8));
       const sun = new THREE.DirectionalLight('#fff4dc', 1.6); sun.position.set(-0.5, 0.7, 1); scene.add(sun);
       this.scene = scene;
     },
@@ -134,12 +226,15 @@ function place() {
   for (const set of sets) {
     set.trees.forEach((t, i) => {
       t.z = ((map.queryTerrainElevation(t.lngLat) || 0) - base) * u;
-      t.sh = t.h * k * set.size; t.sd = t.d * k * set.size;
+      const v = 0.86 + ((i * 7919) % 29) / 100; // גיוון קל בגודל
+      t.sh = t.h * k * set.size * v; t.sd = t.d * k * set.size * (0.86 + ((i * 3571) % 31) / 100);
       q.setFromAxisAngle(up, (i * 2.4) % (Math.PI * 2));
       M.compose(p.set(t.x, t.y, t.z), q, s.set(t.sd * u, t.sd * u, t.sh * u));
-      set.trunk.setMatrixAt(i, M); set.crown.setMatrixAt(i, M);
+      set.meshes.forEach((m) => m.setMatrixAt(i, M));
+      M.compose(p.set(t.x + t.sd * u * 0.12, t.y + t.sd * u * 0.1, t.z + 0.25 * u), q.identity(), s.set(t.sd * u * 1.25, t.sd * u * 1.25, 1));
+      set.shadow.setMatrixAt(i, M);
     });
-    set.trunk.instanceMatrix.needsUpdate = set.crown.instanceMatrix.needsUpdate = true;
+    for (const m of [...set.meshes, set.shadow]) m.instanceMatrix.needsUpdate = true;
   }
   placedAt = k;
   map.triggerRepaint();
@@ -147,7 +242,7 @@ function place() {
 let placedAt = 1;
 
 function clear() {
-  for (const set of sets) for (const m of [set.trunk, set.crown]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); m.dispose(); }
+  for (const set of sets) for (const m of [...set.meshes, set.shadow]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); m.dispose(); }
   sets = [];
 }
 // שכבות הדו-ממד של שכבה שמוצגת כדגמים מוסתרות (תוויות נשארות)
@@ -189,15 +284,30 @@ async function rebuild() {
     }
     for (const [shape, trees] of byShape) {
       const g = geometries(shape);
-      const mk = (geo) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: shape !== 'ball' && shape !== 'column', transparent: (o2.opacity ?? 1) < 1, opacity: o2.opacity ?? 1 }), trees.length); m.frustumCulled = false; return m; };
-      const trunk = mk(g.trunk), crown = mk(g.crown);
+      const faded = (o2.opacity ?? 1) < 1;
+      const mk = (geo, material) => { const m = new THREE.InstancedMesh(geo, material, trees.length); m.frustumCulled = false; return m; };
+      const lambert = (extra) => new THREE.MeshLambertMaterial({ transparent: faded, opacity: o2.opacity ?? 1, ...extra });
+      const solid = shape === 'ball' || shape === 'column';
+      const trunk = mk(g.trunk, lambert({ flatShading: true }));
+      const core = mk(g.core, lambert({ vertexColors: true, flatShading: !solid }));
+      const meshes = [trunk, core];
+      if (g.leaves) {
+        const material = lambert({ vertexColors: true, map: shape === 'pine' || shape === 'olive' || shape === 'cypress' ? tex().needle : tex().leaf, alphaTest: shape === 'palm' ? 0 : 0.4, side: THREE.DoubleSide });
+        if (shape === 'palm') material.map = null;
+        // גם הצד האחורי של עלה מואר לפי הנורמל של הצמרת (בלי להפוך אותו)
+        material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); };
+        meshes.push(mk(g.leaves, material));
+      }
       const col = new THREE.Color();
       trees.forEach((t, i) => {
-        trunk.setColorAt(i, col.set(shape === 'ball' || shape === 'column' ? '#4a5a60' : '#7a5a3c'));
-        crown.setColorAt(i, col.set(t.color).offsetHSL(0, 0, ((i * 37) % 11 - 5) * 0.008)); // גיוון קל בין עצים
+        trunk.setColorAt(i, col.set(solid ? '#4a5a60' : shape === 'olive' ? '#8a7a68' : '#7a5a3c'));
+        col.set(t.color).offsetHSL((((i * 53) % 13) - 6) * 0.003, 0, (((i * 37) % 11) - 5) * 0.012); // גיוון קל בין עצים
+        meshes.slice(1).forEach((m) => m.setColorAt(i, col));
       });
-      layer.scene.add(trunk, crown);
-      sets.push({ key, trees, trunk, crown, size: o2.size || 1 });
+      const shadow = mk(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex().shadow, transparent: true, depthWrite: false, opacity: o2.opacity ?? 1 }));
+      shadow.renderOrder = -1;
+      layer.scene.add(shadow, ...meshes);
+      sets.push({ key, trees, meshes, shadow, size: o2.size || 1 });
     }
     hide2d(key, true);
   }
@@ -234,7 +344,7 @@ export function debugTree(i = 0) {
   const t = sets[0]?.trees[i]; if (!t || !last) return null;
   const v = new THREE.Vector4(origin.x + t.x, origin.y + t.y, last.z + t.z, 1).applyMatrix4(last.m);
   const c = ctx.map.getCanvas(), p = ctx.map.project(t.lngLat);
-  return { mine: [(v.x / v.w + 1) / 2 * c.clientWidth, (1 - v.y / v.w) / 2 * c.clientHeight], map: [p.x, p.y], count: sets.reduce((n, s) => n + s.trees.length, 0), shapes: sets.map((s) => `${s.crown.geometry.attributes.position.count}:${s.trees.length}`) };
+  return { mine: [(v.x / v.w + 1) / 2 * c.clientWidth, (1 - v.y / v.w) / 2 * c.clientHeight], map: [p.x, p.y], count: sets.reduce((n, s) => n + s.trees.length, 0), shapes: sets.map((s) => `${s.meshes.at(-1).geometry.attributes.position.count}:${s.trees.length}`) };
 }
 
 export function initTrees(c) {

@@ -9,7 +9,7 @@ const TILE = 'sentinel-s2-l2a-cogs/36/S/XB/';
 const BOUNDARY = 'abbaafda33bc457998158d8bf818107f';
 // חלון הצפייה (UTM 36N, מטרים): רמת הנדיב וסביבתה, כולל חוף הים
 const WIN = (() => {
-  const [x0, y0] = toGrid('utm', 34.895, 32.515), [x1, y1] = toGrid('utm', 34.985, 32.590);
+  const [x0, y0] = toGrid('utm', 34.890, 32.500), [x1, y1] = toGrid('utm', 34.985, 32.590);
   const snap = (v) => Math.round(v / 20) * 20;
   return [snap(x0), snap(y0), snap(x1), snap(y1)];
 })();
@@ -153,14 +153,28 @@ export function initRemote(ctx) {
   }
 
   // --- ציור על המפה -------------------------------------------------------------------------
+  // התצלום מוגש למפה כאריחים (ולא כמקור תמונה בודד, שנחתך בתצוגת תלת-ממד)
+  let picture = null, version = 0;
+  const merc = CORNERS.map((c) => maplibregl.MercatorCoordinate.fromLngLat(c));
+  maplibregl.addProtocol('rsimg', async ({ url }) => {
+    const [z, x, y] = url.split('/').slice(-3).map(Number);
+    const n = 256 * 2 ** z, tile = new OffscreenCanvas(256, 256), g = tile.getContext('2d');
+    const [tl, tr, , bl] = merc; // המרה אפינית מפיקסל בתצלום לפיקסל באריח
+    g.imageSmoothingEnabled = false;
+    g.setTransform(((tr.x - tl.x) * n) / W, ((tr.y - tl.y) * n) / W, ((bl.x - tl.x) * n) / H, ((bl.y - tl.y) * n) / H, tl.x * n - x * 256, tl.y * n - y * 256);
+    if (picture) g.drawImage(picture, 0, 0);
+    return { data: await createImageBitmap(tile) };
+  });
   function show(canvas) {
-    const url = canvas.toDataURL('image/png');
+    picture = canvas;
+    const tiles = [`rsimg://${++version}/{z}/{x}/{y}`];
     const opacity = +panel.querySelector('[data-op]').value / 100;
-    if (map.getSource('rs')) map.getSource('rs').updateImage({ url, coordinates: CORNERS });
+    if (map.getSource('rs')) map.getSource('rs').setTiles(tiles);
     else {
-      map.addSource('rs', { type: 'image', url, coordinates: CORNERS });
+      const lngs = CORNERS.map((c) => c[0]), lats = CORNERS.map((c) => c[1]);
+      map.addSource('rs', { type: 'raster', tiles, tileSize: 256, maxzoom: 16, bounds: [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)] });
       // מתחת לשכבות האטלס (קווים, נקודות ושמות) ומעל מפת הרקע
-      const before = map.getStyle().layers.find((l) => l.source && /^(s\d|src|ly|an-|draw)/i.test(l.source) && l.source !== 'rs')?.id
+      const before = map.getStyle().layers.find((l) => l.source && /^(src|an-|draw)/i.test(l.source))?.id
         || map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
       map.addLayer({ id: 'rs', type: 'raster', source: 'rs', paint: { 'raster-opacity': opacity, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, before);
     }

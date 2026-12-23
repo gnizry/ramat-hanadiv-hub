@@ -14,6 +14,7 @@ import { buildOptions, reapplyOptions, colorFor } from './mapgl-options.js';
 import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure } from './mapgl-measure.js';
+import { gardenPattern, gardenSpec } from './mapgl-garden.js';
 import { initAnalysis } from './mapgl-analysis.js';
 import { initRemote } from './mapgl-remote.js';
 import { initAccount } from './mapgl-account.js';
@@ -235,6 +236,7 @@ async function loadLayer(cfg) {
 
 // --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------
 function colorSpec(L, cfg, base, n) {
+  if (cfg.style === 'garden') return gardenSpec(); // אזורי הגנים: צבע ומרקם לפי סוג השטח
   if (cfg.unitField) {
     // שכבת יחידות (קרקע/גאולוגיה/נוף): צבע לכל ערך של השדה, לפי cfg.colors (ערך→צבע), ואחרת מהפלטה
     const vals = [...new Set(L.geojson.features.map((f) => f.properties?.[cfg.unitField]).filter((v) => v != null && v !== ''))].map(String);
@@ -388,6 +390,9 @@ async function mount(cfg) {
     add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.85, 'line-width': 2.6 } });
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b3a42', 'line-width': 0.9 } });
     add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 11.5), layout: { 'text-field': ['to-string', ['coalesce', ['get', cfg.labelField || cfg.unitField], '']], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 10, 16, 13], 'text-max-width': 7, 'text-optional': true }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 } });
+  } else if (gt === 'esriGeometryPolygon' && cfg.style === 'garden') {
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-pattern': gardenPattern(map), 'fill-opacity': cfg.fillAlpha ?? 0.95 } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.3, 19, 1.4], 'line-opacity': 0.75 } });
   } else if (gt === 'esriGeometryPolygon') {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25)), 'line-width': cfg.outlineWidth ?? cs.outlineWidth ?? 1.2, 'line-opacity': 0.9 } });
