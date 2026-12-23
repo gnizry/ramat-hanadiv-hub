@@ -1,7 +1,8 @@
 // אפשרויות לכל שכבה בדף MapLibre: שקיפות, סימבולוגיה (צבע / לפי שדה / מספרי), גודל, אייקון,
 // הצגת פופאפ, ותוויות לפי שדה לבחירה. ההגדרות נשמרות על השכבה ומוחלות מחדש אחרי החלפת מפת רקע.
 import { PALETTES, tint, shade, mix } from './style.js';
-import { GLYPH_NAMES, pinSymbol } from './icons.js';
+import { GLYPH_NAMES, pinSymbol, glyphWords } from './icons.js';
+import { altQuery } from './keyboard.js';
 import { showTable } from './mapgl-table.js';
 import { SHAPES_HE, symbolOf } from './mapgl-trees.js';
 
@@ -257,8 +258,29 @@ export function buildOptions(ctx, cfg, root) {
         if (v) { L2.opts.icon = v; if (ctx.getMode() === '3d') L2.opts.symbol3d = 'off'; } else delete L2.opts.icon;
         await remount();
       });
-      icons.querySelectorAll('button').forEach((b) => { if (!b.dataset.v) b.className = 'so-def'; else b.title = b.ariaLabel = GLYPH_HE[b.dataset.v] || b.dataset.v; });
-      c.append(icons);
+      icons.querySelectorAll('button').forEach((b) => {
+        const n = b.dataset.v;
+        if (!n) { b.className = 'so-def'; return; }
+        const words = glyphWords(n); // "מילים בעברית  english"
+        b.title = b.ariaLabel = GLYPH_HE[n] || words.replace(/[a-z].*$/i, '').trim() || n;
+        b.dataset.k = `${GLYPH_HE[n] || ''} ${words} ${n}`.toLowerCase();
+      });
+      // חיפוש בעברית או באנגלית, גם בהקלדה בפריסת מקלדת לא נכונה וגם ברבים ("ציפורים")
+      const search = h('<input type="search" class="so-search" placeholder="חיפוש סמל: עץ, ציפור..." aria-label="חיפוש סמל">');
+      const none = h('<p class="opts-note" hidden>לא נמצא סמל מתאים.</p>');
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        const stem = q.replace(/(ים|ות)$/, '');
+        const tries = [q, stem.length >= 3 ? stem : '', altQuery(q)].filter(Boolean);
+        const buttons = [...icons.querySelectorAll('button')];
+        // התאמה לתחילת מילה; רק אם אין, התאמה בכל מקום
+        let hit = (b) => !q || tries.some((t) => ` ${b.dataset.k || ''}`.includes(` ${t}`));
+        if (!buttons.some((b) => b.dataset.v && hit(b))) hit = (b) => tries.some((t) => (b.dataset.k || '').includes(t));
+        let found = 0;
+        buttons.forEach((b) => { b.hidden = b.dataset.v ? !hit(b) : !!q; if (!b.hidden) found++; });
+        none.hidden = found > 0;
+      });
+      c.append(search, icons, none);
       const d3 = h(`<label class="so-row"><span>בתלת-ממד</span><select>${Object.entries(SHAPES_HE).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`);
       const sel = d3.querySelector('select'); sel.value = symbolOf(cfg, L);
       sel.addEventListener('change', () => { need().opts.symbol3d = sel.value; ctx.syncTrees(); if (sel.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });

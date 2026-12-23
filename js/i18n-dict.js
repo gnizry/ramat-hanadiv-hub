@@ -896,4 +896,7 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 טווחים|Ranges|نطاقات
 צבע מותאם|Custom color|لون مخصص
 בחירת אייקון מציגה את השכבה כסמלים שטוחים.|Picking an icon shows the layer as flat symbols.|اختيار رمز يعرض الطبقة كرموز مسطحة.
+חיפוש סמל: עץ, ציפור...|Search symbol: tree, bird...|ابحث عن رمز: شجرة، طائر...
+חיפוש סמל|Search symbol|ابحث عن رمز
+לא נמצא סמל מתאים.|No matching symbol.|لا يوجد رمز مطابق.
 `;
