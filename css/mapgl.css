@@ -478,13 +478,32 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rep-page td { padding: 2px 8px; border-bottom: 1px solid #eef2f4; }
 .rep-page td:last-child { text-align: end; white-space: nowrap; }
 .rep-note { color: #60757d; font-size: 11px; }
+.rep-opts { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; max-width: 800px; margin: 0 auto 10px; background: #fff; border-radius: 14px; padding: 8px 14px; font-size: 13px; }
+.rep-opts label { display: flex; align-items: center; gap: 4px; }
+.rep-author { display: block; font: inherit; font-size: 12px; border: 0; border-bottom: 1px dashed #cfdbe0; margin-top: 3px; }
+.rep-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+.rep-chart { break-inside: avoid; }
+.rep-chart h3 { display: block; margin-bottom: 4px; }
+.rep-chart div { display: grid; grid-template-columns: 76px 1fr 40px; gap: 6px; align-items: center; font-size: 11.5px; margin: 2px 0; }
+.rep-chart i { height: 8px; background: #eef2f4; border-radius: 4px; overflow: hidden; }
+.rep-chart u { display: block; height: 100%; background: #2f8fa8; }
+.rep-chart em { font-style: normal; text-align: end; }
+.rep-names { font-size: 11.5px; color: #45606a; margin: 3px 8px; }
+.rep-notes textarea { width: 100%; box-sizing: border-box; font: inherit; border: 1px dashed #cfdbe0; border-radius: 8px; padding: 8px; resize: vertical; }
+.hide-map [data-sec="map"], .hide-facts [data-sec="facts"], .hide-terrain [data-sec="terrain"], .hide-rain [data-sec="rain"], .hide-layers [data-sec="layers"], .hide-notes [data-sec="notes"], .hide-names .rep-names { display: none; }
 @media print {
+  /* דף המפה קבוע בגודל המסך; בזמן הדפסת דוח משחררים אותו כדי שהדוח יתפרס על כמה עמודים ולא ייחתך */
+  html:has(body.rep-open), body.rep-open { position: static !important; display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
   body.rep-open > *:not(.rep-overlay) { display: none !important; }
-  body.rep-open, body.rep-open html { height: auto !important; overflow: visible !important; }
-  .rep-overlay { position: static; background: none; padding: 0; overflow: visible; }
-  .rep-bar { display: none; }
-  .rep-page { max-width: none; padding: 0; }
-  .rep-page h1 input::placeholder { color: transparent; }
+  .rep-overlay { position: static !important; background: none; padding: 0; overflow: visible; }
+  .rep-bar, .rep-opts { display: none !important; }
+  .rep-page { max-width: none; padding: 0; margin: 0; border-radius: 0; }
+  .rep-page input::placeholder, .rep-page textarea::placeholder { color: transparent; }
+  .rep-page input, .rep-page textarea { border: 0; }
+  .rep-notes:has(textarea:placeholder-shown) { display: none; }
+  .rep-map { max-height: 110mm; }
+  .rep-page h2, .rep-page h3 { break-after: avoid; }
+  .rep-fact, .rep-page tr { break-inside: avoid; }
   .rep-page * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 

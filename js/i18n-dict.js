@@ -1297,4 +1297,17 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 הורדת האגן (GeoJSON)|Download catchment (GeoJSON)|تنزيل الحوض
 ניקוי האגן|Clear catchment|مسح الحوض
 לחצו בפינה אחת ואחר כך בפינה הנגדית.|Click one corner and then the opposite one.|انقر زاوية ثم المقابلة.
+Word|Word|Word
+נתונים כלליים|Key figures|بيانات عامة
+תרשימי שטח|Terrain charts|رسوم التضاريس
+גשם חודשי|Monthly rain|المطر الشهري
+שמות הפריטים|Item names|أسماء العناصر
+הערות|Notes|ملاحظات
+כיוון הדף|Page orientation|اتجاه الصفحة
+עורך הדוח (לא חובה)|Report author (optional)|معد التقرير (اختياري)
+התפלגות שיפועים|Slope distribution|توزيع الميول
+התפלגות גבהים (מ׳)|Elevation distribution (m)|توزيع الارتفاعات (م)
+כיווני מדרון|Slope aspect|اتجاه المنحدرات
+גשם חודשי (מ"מ)|Monthly rain (mm)|المطر الشهري (مم)
+כאן אפשר להוסיף הערות והמלצות|Add notes and recommendations here|أضف ملاحظات وتوصيات
 `;

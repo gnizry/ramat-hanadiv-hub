@@ -2,6 +2,7 @@
 // מה יש בשטח לפי שכבות האטלס, מדד הצמחייה מתצלום לוויין וגשם בשנה האחרונה. הכל מחושב בדפדפן.
 import { elev, terrainAt } from './mapgl-profile.js';
 import { areaIndex } from './mapgl-remote.js';
+import { toGrid } from './geo-grid.js';
 import { t, lang } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,19 +42,23 @@ const top = (map, k = 6) => [...map].sort((a, b) => b[1] - a[1]).slice(0, k);
 function categoryField(L, features) {
   const r = L.meta?.drawingInfo?.renderer;
   const tried = [L.cfg?.lineLabels, L.cfg?.unitField, r?.field1, ...(L.meta?.fields || []).filter((f) => f.type === 'esriFieldTypeString' && !HIDDEN.test(f.name)).map((f) => f.name)].filter(Boolean);
-  return tried.find((name) => { const n = new Set(features.map((f) => f.properties?.[name]).filter((v) => v != null && v !== '')).size; return n > 1 && n <= Math.max(12, features.length / 3) && n <= 60; });
+  const coded = (name) => L.meta?.fields?.find((f) => f.name === name)?.domain?.codedValues;
+  return tried.find((name) => { if (!coded(name) && features.every((f) => /^\d*$/.test(String(f.properties?.[name] ?? '')))) return false; const n = new Set(features.map((f) => f.properties?.[name]).filter((v) => v != null && v !== '')).size; return n > 1 && n <= Math.max(12, features.length / 3) && n <= 60; });
 }
 
 // מה יש בתוך השטח משכבה אחת; מחזיר null אם אין כלום
 function summarize(title, L, features, rings, cells, areaDunam) {
   const field = categoryField(L, features);
-  const key = (f) => (field ? String(f.properties?.[field] ?? '—') : '');
+  const codes = L.meta?.fields?.find((f) => f.name === field)?.domain?.codedValues;
+  const key = (f) => { const v = f.properties?.[field]; return field ? String(codes?.find((c) => c.code === v)?.name ?? v ?? '—') : ''; };
   const counts = new Map(), add = (k, v) => counts.set(k, (counts.get(k) || 0) + v);
   const kind = features[0]?.geometry?.type || '';
   if (/Point/.test(kind)) {
     features.forEach((f) => pointsOf(f.geometry || {}).forEach((p) => { if (inPoly(p, rings)) add(key(f), 1); }));
     const total = [...counts.values()].reduce((s, v) => s + v, 0);
-    return total ? { title, total: `${num(total)} ${t('נקודות')}`, rows: field ? top(counts).map(([k, v]) => [k, num(v)]) : [] } : null;
+    const nameField = (L.meta?.fields || []).find((f) => f.name === L.meta.displayField || (f.type === 'esriFieldTypeString' && /name|title|שם|heb/i.test(f.name + f.alias)))?.name;
+    const names = nameField ? [...new Set(features.filter((f) => pointsOf(f.geometry || {}).some((p) => inPoly(p, rings))).map((f) => String(f.properties?.[nameField] ?? '').trim()).filter(Boolean))] : [];
+    return total ? { title, total: `${num(total)} ${t('נקודות')}`, rows: field ? top(counts).map(([k, v]) => [k, num(v)]) : [], names } : null;
   }
   if (/Line/.test(kind)) {
     features.forEach((f) => linesOf(f.geometry || {}).forEach((l) => { const m = lengthInside(l, rings); if (m) add(key(f), m); }));
@@ -164,7 +169,13 @@ export function initReport(ctx) {
         const h = await Promise.all(sample.map((p) => elev(...p)));
         const s = await Promise.all(sample.filter((_, i) => i % 3 === 0).map((p) => terrainAt(...p)));
         const slopes = s.map((x) => x.slope).filter(Number.isFinite);
-        return { min: Math.min(...h), max: Math.max(...h), avg: h.reduce((a, b) => a + b, 0) / h.length, slope: slopes.reduce((a, b) => a + b, 0) / slopes.length, steep: slopes.filter((v) => v > 15).length / slopes.length };
+        const min = Math.min(...h), max = Math.max(...h), share = (list, test) => list.filter(test).length / (list.length || 1);
+        const step = Math.max(1, Math.ceil((max - min) / 6));
+        const heights = Array.from({ length: Math.ceil((max - min + 0.001) / step) }, (_, i) => [`${Math.round(min + i * step)}–${Math.round(min + (i + 1) * step)}`, share(h, (v) => v >= min + i * step && v < min + (i + 1) * step)]);
+        const classes = [['0–5°', 0, 5], ['5–10°', 5, 10], ['10–15°', 10, 15], ['15–25°', 15, 25], ['25°+', 25, 91]].map(([k, a, b]) => [k, share(slopes, (v) => v >= a && v < b)]);
+        const aspects = new Map(); s.forEach((x) => x.aspect != null && aspects.set(x.aspectName, (aspects.get(x.aspectName) || 0) + 1));
+        const n = [...aspects.values()].reduce((a, b) => a + b, 0);
+        return { min, max, avg: h.reduce((a, b) => a + b, 0) / h.length, slope: slopes.reduce((a, b) => a + b, 0) / slopes.length, steep: share(slopes, (v) => v > 15), heights, classes, aspects: top(aspects, 8).map(([k, v]) => [k, v / n]) };
       } catch (e) { console.warn(e); return null; }
     })();
 
@@ -189,11 +200,12 @@ export function initReport(ctx) {
         const c = rings[0][0];
         const r = await (await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${c[1].toFixed(3)}&longitude=${c[0].toFixed(3)}&start_date=${day(start)}&end_date=${day(end)}&daily=precipitation_sum&timezone=auto`)).json();
         const v = r.daily.precipitation_sum.filter((x) => x != null);
-        return { total: v.reduce((a, b) => a + b, 0), days: v.filter((x) => x >= 1).length, from: day(start), to: day(end) };
+        const months = new Map(); r.daily.time.forEach((d, i) => months.set(d.slice(0, 7), (months.get(d.slice(0, 7)) || 0) + (r.daily.precipitation_sum[i] || 0)));
+        return { total: v.reduce((a, b) => a + b, 0), days: v.filter((x) => x >= 1).length, from: day(start), to: day(end), months: [...months] };
       })().catch(() => null),
     ]);
     say('');
-    render({ image, dunam, perimeter, center: rings[0][0], terrain, sections, failed, ndvi, rain, checked: chosen.length });
+    render({ image, dunam, perimeter, polygon: rings, center: [rings[0].reduce((a, p) => a + p[0], 0) / rings[0].length, rings[0].reduce((a, p) => a + p[1], 0) / rings[0].length], terrain, sections, failed, ndvi, rain, checked: chosen.length });
   }
 
   function render(d) {
@@ -201,23 +213,56 @@ export function initReport(ctx) {
     const o = document.createElement('div'); o.className = 'rep-overlay';
     const fact = (k, v) => `<div class="rep-fact"><small>${k}</small><b>${v}</b></div>`;
     const date = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL');
-    o.innerHTML = `<div class="rep-bar"><button type="button" data-print>הדפסה / שמירה כ-PDF</button><button type="button" data-csv>הורדה כ-CSV</button><button type="button" data-close>סגירה</button></div>
-      <article class="rep-page">
-        <header><img src="assets/logo-ramat-hanadiv.png" alt=""><div><h1><span>דוח אזור</span> <input data-title placeholder="שם האזור (לא חובה)"></h1><small>אטלס רמת הנדיב · ${date}</small></div></header>
-        <img class="rep-map" src="${d.image}" alt="מפת האזור">
-        <div class="rep-facts">
+    const bars = (title, rows, fmt = (v) => `${num(v * 100)}%`) => {
+      const max = Math.max(...rows.map((r) => r[1]), 1e-9);
+      return `<div class="rep-chart"><h3>${title}</h3>${rows.map(([k, v]) => `<div><span data-i18n-skip dir="auto">${esc(k)}</span><i><u style="width:${(v / max) * 100}%"></u></i><em>${fmt(v)}</em></div>`).join('')}</div>`;
+    };
+    const PARTS = [['map', 'מפה', true], ['facts', 'נתונים כלליים', true], ['terrain', 'תרשימי שטח', !!d.terrain], ['rain', 'גשם חודשי', !!d.rain], ['layers', 'מה יש בשטח', true], ['names', 'שמות הפריטים', d.sections.some((x) => x.names?.length)], ['notes', 'הערות', true]].filter((x) => x[2]);
+    const [lon, lat] = d.center, [ix, iy] = toGrid('itm', lon, lat);
+    o.innerHTML = `<div class="rep-bar"><button type="button" data-print>הדפסה / שמירה כ-PDF</button><button type="button" data-word>Word</button><button type="button" data-csv>CSV</button><button type="button" data-geo>GeoJSON</button><button type="button" data-close>סגירה</button></div>
+      <div class="rep-opts">${PARTS.map(([k, label]) => `<label><input type="checkbox" data-part="${k}" ${k === 'names' ? '' : 'checked'}> <span>${label}</span></label>`).join('')}<label><span>כיוון הדף</span> <select data-orient><option value="portrait">לאורך</option><option value="landscape">לרוחב</option></select></label></div>
+      <article class="rep-page hide-names">
+        <header><img src="assets/logo-ramat-hanadiv.png" alt=""><div><h1><span>דוח אזור</span> <input data-title placeholder="שם האזור (לא חובה)"></h1><small>אטלס רמת הנדיב · ${date} · <span data-i18n-skip>ITM ${Math.round(ix)} / ${Math.round(iy)}</span></small><input class="rep-author" data-author placeholder="עורך הדוח (לא חובה)"></div></header>
+        <div data-sec="map"><img class="rep-map" src="${d.image}" alt="מפת האזור"></div>
+        <div class="rep-facts" data-sec="facts">
           ${fact('שטח', `${num(d.dunam, 1)} <span>דונם</span>`)}${fact('היקף', `${num(d.perimeter)} <span>מ׳</span>`)}
-          ${d.terrain ? fact('גובה (מינ׳–מקס׳)', `${num(d.terrain.min)}–${num(d.terrain.max)} <span>מ׳</span>`) + fact('גובה ממוצע', `${num(d.terrain.avg)} <span>מ׳</span>`) + fact('שיפוע ממוצע', `${num(d.terrain.slope, 1)}°`) + fact('שטח תלול (מעל 15°)', `${num(d.terrain.steep * 100)}%`) : ''}
+          ${d.terrain ? fact('גובה (מינ׳–מקס׳)', `<bdi dir="ltr">${num(d.terrain.min)}–${num(d.terrain.max)}</bdi> <span>מ׳</span>`) + fact('גובה ממוצע', `${num(d.terrain.avg)} <span>מ׳</span>`) + fact('שיפוע ממוצע', `${num(d.terrain.slope, 1)}°`) + fact('שטח תלול (מעל 15°)', `${num(d.terrain.steep * 100)}%`) : ''}
           ${d.ndvi ? fact('צמחייה (NDVI ממוצע)', `${num(d.ndvi.mean, 2)} <small data-i18n-skip>${d.ndvi.date}</small>`) : ''}
           ${d.rain ? fact('גשם בשנה האחרונה', `${num(d.rain.total)} <span>מ"מ</span> · ${d.rain.days} <span>ימי גשם</span>`) : ''}
         </div>
-        <h2>מה יש בשטח</h2>
-        ${d.sections.length ? d.sections.map((s) => `<section><h3><span>${esc(s.title)}</span><b>${s.total}</b></h3>${s.rows.length ? `<table>${s.rows.map(([k, v]) => `<tr><td data-i18n-skip>${esc(k)}</td><td>${v}</td></tr>`).join('')}</table>` : ''}</section>`).join('') : `<p>${d.checked ? 'לא נמצאו בשטח ישויות מהשכבות שנבחרו.' : 'לא נבחרו שכבות לדוח.'}</p>`}
-        ${d.failed.length ? `<p class="rep-note"><span>שכבות שלא נטענו:</span> ${esc(d.failed.join(', '))}</p>` : ''}
+        ${d.terrain ? `<div class="rep-charts" data-sec="terrain">${bars('התפלגות שיפועים', d.terrain.classes)}${bars('התפלגות גבהים (מ׳)', d.terrain.heights)}${bars('כיווני מדרון', d.terrain.aspects)}</div>` : ''}
+        ${d.rain ? `<div data-sec="rain">${bars('גשם חודשי (מ"מ)', d.rain.months.map(([m, v]) => [`${m.slice(5)}/${m.slice(2, 4)}`, v]), (v) => num(v))}</div>` : ''}
+        <div data-sec="layers"><h2>מה יש בשטח</h2>
+        ${d.sections.length ? d.sections.map((s) => `<section><h3><span>${esc(s.title)}</span><b>${s.total}</b></h3>${s.rows.length ? `<table>${s.rows.map(([k, v]) => `<tr><td data-i18n-skip>${esc(k)}</td><td>${v}</td></tr>`).join('')}</table>` : ''}${s.names?.length ? `<p class="rep-names" data-i18n-skip>${esc(s.names.slice(0, 60).join(' · '))}${s.names.length > 60 ? ' …' : ''}</p>` : ''}</section>`).join('') : `<p>${d.checked ? 'לא נמצאו בשטח ישויות מהשכבות שנבחרו.' : 'לא נבחרו שכבות לדוח.'}</p>`}
+        ${d.failed.length ? `<p class="rep-note"><span>שכבות שלא נטענו:</span> ${esc(d.failed.join(', '))}</p>` : ''}</div>
+        <div data-sec="notes" class="rep-notes"><h2>הערות</h2><textarea data-notes rows="4" placeholder="כאן אפשר להוסיף הערות והמלצות"></textarea></div>
         <p class="rep-note">החישובים מקורבים ומבוססים על שכבות האטלס, מודל גבהים פתוח (כ-10 מ׳), תצלום Sentinel-2 ונתוני Open-Meteo. אינם תחליף למדידה.</p>
       </article>`;
     document.body.append(o);
     document.body.classList.add('rep-open');
+    // גודל וכיוון הדף בהדפסה (גובר על הגדרת ההדפסה של המפה)
+    const page = document.createElement('style');
+    const orient = () => { page.textContent = `@page { size: A4 ${o.querySelector('[data-orient]').value}; margin: 10mm; }`; };
+    o.append(page); orient();
+    o.querySelector('[data-orient]').addEventListener('change', orient);
+    const article = o.querySelector('.rep-page');
+    o.querySelectorAll('[data-part]').forEach((c) => c.addEventListener('change', () => article.classList.toggle(`hide-${c.dataset.part}`, !c.checked)));
+    const notes = o.querySelector('[data-notes]');
+    notes.addEventListener('input', () => { notes.style.height = 'auto'; notes.style.height = `${notes.scrollHeight + 4}px`; });
+    // עותק נקי של הדוח: בלי חלקים שהוסתרו, ושדות הקלט כטקסט
+    const clean = () => {
+      const copy = article.cloneNode(true);
+      o.querySelectorAll('[data-part]').forEach((c) => { if (!c.checked) copy.querySelectorAll(c.dataset.part === 'names' ? '.rep-names' : `[data-sec="${c.dataset.part}"]`).forEach((x) => x.remove()); });
+      const fields = article.querySelectorAll('input, textarea');
+      copy.querySelectorAll('input, textarea').forEach((x, i) => { const span = document.createElement(x.tagName === 'TEXTAREA' ? 'p' : 'span'); span.textContent = fields[i].value; x.replaceWith(span); });
+      copy.querySelectorAll('.rep-chart i').forEach((x) => x.remove()); // ב-Word העמודות אינן מוצגות, רק הערכים
+      copy.querySelectorAll('.rep-chart div').forEach((x) => x.querySelector('em').before(': '));
+      copy.querySelectorAll('img').forEach((x) => { if (!x.src.startsWith('data:')) x.remove(); else { x.width = 620; x.removeAttribute('class'); } });
+      return copy.innerHTML;
+    };
+    const save = (name, type, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+    o.querySelector('[data-word]').addEventListener('click', () => save('area-report.doc', 'application/msword', `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:2px 6px}h3{background:#e8f1f3;font-size:12pt}.rep-fact small{display:block;color:#666}</style></head><body dir="${document.documentElement.dir || 'rtl'}">${clean()}</body></html>`));
+    o.querySelector('[data-geo]').addEventListener('click', () => save('area.geojson', 'application/geo+json', JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: o.querySelector('[data-title]').value, area_dunam: +d.dunam.toFixed(1), perimeter_m: Math.round(d.perimeter) }, geometry: { type: 'Polygon', coordinates: d.polygon } }] })));
     const close = () => { o.remove(); document.body.classList.remove('rep-open'); };
     o.querySelector('[data-close]').addEventListener('click', close);
     o.querySelector('[data-print]').addEventListener('click', () => window.print());
