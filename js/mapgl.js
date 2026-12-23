@@ -723,6 +723,8 @@ ctx.remount = async (key) => {
   syncTrees();
 };
 ctx.syncTrees = syncTrees;
+// רקע כהה (תצלום לוויין/אוויר או מפת לילה): משמש את ההדפסה לבחירת צבע קווי הגריד
+ctx.isDarkBackground = () => ['google-sat', 'imagery', 'he-dark', 'he-night', 'esri-dgray'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000);
 ctx.colorFor = (key, props) => colorFor(cache.get(key), props);
 initTrees(ctx);
 window.__rh.debugTree = debugTree;

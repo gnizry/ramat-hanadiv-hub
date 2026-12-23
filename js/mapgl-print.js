@@ -28,7 +28,7 @@ export function initPrint(ctx) {
         <label>גודל דף<select id="pr-paper"><option>A4</option><option>A3</option><option>A5</option><option>A2</option></select></label>
         <label>פריסה<select id="pr-orient"><option value="l">לרוחב</option><option value="p">לאורך</option></select></label>
         <label>רזולוציה<select id="pr-dpi"><option value="96">96 (מסך)</option><option value="150" selected>150</option><option value="300">300 (הדפסה)</option></select></label>
-        <label>סוג קובץ<select id="pr-fmt"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="pdf">PDF</option><option value="print">הדפסה ישירה</option></select></label>
+        <label>סוג קובץ<select id="pr-fmt"><option value="pdf" selected>PDF</option><option value="png">PNG</option><option value="jpg">JPEG</option><option value="print">הדפסה ישירה</option></select></label>
       </div>
       <div class="pr-grid">
         <label>קנה מידה<select id="pr-scale-n"><option value="0">לפי המסך</option>${[500, 1000, 2000, 2500, 5000, 10000, 25000, 50000].map((n) => `<option value="${n}">1:${n.toLocaleString('en')}</option>`).join('')}</select></label>
@@ -43,9 +43,18 @@ export function initPrint(ctx) {
         <label><input type="checkbox" id="pr-date" checked> תאריך ומקור</label>
       </div>
       <p class="pr-note">המסגרת על המפה מראה בדיוק מה ייכלל. הזיזו והגדילו את המפה כדי לבחור את האזור.</p>
-      <div class="pr-actions"><button type="button" id="pr-go" class="pr-primary">ייצוא</button><button type="button" id="pr-cancel">סגירה</button></div>
+      <div class="pr-actions"><button type="button" id="pr-view" class="pr-primary">תצוגה מקדימה</button><button type="button" id="pr-go">ייצוא</button><button type="button" id="pr-cancel">סגירה</button></div>
     </div>`;
   document.body.appendChild(dlg);
+  // חלון התצוגה המקדימה: העמוד המוכן, בדיוק כפי שייוצא או יודפס
+  const pv = document.createElement('div');
+  pv.className = 'pr-preview'; pv.hidden = true;
+  pv.innerHTML = `
+    <div class="pr-preview__box" role="dialog" aria-label="תצוגה מקדימה">
+      <div class="pr-preview__page"></div>
+      <div class="pr-actions"><button type="button" id="pr-pv-go" class="pr-primary"></button><button type="button" id="pr-pv-back">חזרה לעריכה</button></div>
+    </div>`;
+  document.body.appendChild(pv);
   const frame = document.createElement('div');
   frame.className = 'pr-frame'; frame.hidden = true;
   $('.map-area').appendChild(frame);
@@ -112,7 +121,7 @@ export function initPrint(ctx) {
       const src = map.getCanvas();
       c.width = src.width; c.height = src.height;
       c.getContext('2d').drawImage(src, 0, 0);
-      c.view = { zoom: map.getZoom(), pitch: map.getPitch(), lat: map.getCenter().lat, bearing: map.getBearing() };
+      c.view = { zoom: map.getZoom(), pitch: map.getPitch(), lat: map.getCenter().lat, bearing: map.getBearing(), dark: ctx.isDarkBackground() };
       if (o.grid) c.grid = buildGrid(o.grid, o.gridStep, fw, fh);
       return c;
     } finally {
@@ -168,7 +177,7 @@ export function initPrint(ctx) {
     g.drawImage(mapCanvas, X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
     g.strokeStyle = '#2b3a40'; g.lineWidth = X(0.3); g.strokeRect(X(L.mapX), X(L.mapY), X(L.mapW), X(L.mapH));
     const R = L.mapX + L.mapW, B = L.mapY + L.mapH;
-    if (mapCanvas.grid) drawGrid(g, mapCanvas.grid, X, L, fw, mapCanvas.height / (mapCanvas.width / fw), font);
+    if (mapCanvas.grid) drawGrid(g, mapCanvas.grid, X, L, fw, mapCanvas.height / (mapCanvas.width / fw), font, mapCanvas.view.dark);
     // חץ צפון (מסתובב עם כיוון המפה)
     if (o.north) {
       const cx = L.mapX + 10, cy = L.mapY + 14;
@@ -177,7 +186,8 @@ export function initPrint(ctx) {
       g.fillStyle = '#0a3a4c'; g.beginPath(); g.moveTo(0, -X(6)); g.lineTo(X(3), X(4)); g.lineTo(0, X(2)); g.closePath(); g.fill();
       g.fillStyle = '#8a9aa0'; g.beginPath(); g.moveTo(0, -X(6)); g.lineTo(-X(3), X(4)); g.lineTo(0, X(2)); g.closePath(); g.fill();
       g.restore();
-      g.fillStyle = '#0a3a4c'; g.font = font(3.2, 700); g.textAlign = 'center'; g.fillText('צפון', X(cx), X(cy + 11.5));
+      g.fillStyle = '#0a3a4c'; g.font = font(3.2, 700); g.textAlign = 'center';
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = X(0.8); g.lineJoin = 'round'; g.strokeText('צפון', X(cx), X(cy + 11.5)); g.fillText('צפון', X(cx), X(cy + 11.5));
     }
     // קנה מידה (רק בתצוגה מלמעלה)
     if (o.scale && mapCanvas.view.pitch < 10) {
@@ -206,16 +216,17 @@ export function initPrint(ctx) {
     return c;
   }
 
-  function drawGrid(g, G, X, L, fw, fh, font) {
+  function drawGrid(g, G, X, L, fw, fh, font, dark) {
     const sc = X(L.mapW) / fw, ox = X(L.mapX), oy = X(L.mapY);
     const P = (p) => [ox + p[0] * sc, oy + p[1] * sc];
-    // קווי הגריד: הילה לבנה רחבה ושקופה מתחת לקו כהה, כך שהם נראים גם על רקע בהיר וגם על צילום אוויר
+    // צבע הקווים לפי הרקע: על תצלום לוויין (או רקע כהה) צהוב בהיר עם הילה כהה, על רקע בהיר כחול עם הילה לבנה
+    const [halo, line] = dark ? ['rgba(0,0,0,.45)', '#fff36b'] : ['rgba(255,255,255,.75)', '#1d4ed8'];
     g.save();
     g.beginPath(); g.rect(ox, oy, X(L.mapW), X(L.mapH)); g.clip();
     const path = (ln) => { g.beginPath(); ln.pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); };
     g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = X(0.55); G.lines.forEach((ln) => { path(ln); g.stroke(); });
-    g.strokeStyle = 'rgba(8,28,36,.85)'; g.lineWidth = X(0.17); G.lines.forEach((ln) => { path(ln); g.stroke(); });
+    g.strokeStyle = halo; g.lineWidth = X(0.6); G.lines.forEach((ln) => { path(ln); g.stroke(); });
+    g.strokeStyle = line; g.lineWidth = X(0.24); G.lines.forEach((ln) => { path(ln); g.stroke(); });
     g.restore();
     // תוויות בהיקף המסגרת (מחוץ למפה): למעלה ולמטה אופקיות, בצדדים מסובבות
     const txt = (v) => (G.geo ? `${v.toFixed(G.step < 0.01 ? 4 : 3)}°` : String(Math.round(v)));
@@ -310,31 +321,64 @@ export function initPrint(ctx) {
     return new Blob(parts, { type: 'application/pdf' });
   }
 
-  $('#pr-go').addEventListener('click', async () => {
+  // מצלם את המפה ומרכיב את העמוד לפי ההגדרות שבחלון
+  async function renderPage() {
     const o = opts(), L = layout(o), f = updateFrame();
-    const printWin = o.fmt === 'print' ? window.open('', '_blank') : null; // נפתח מיד, כדי שחוסם החלונות לא יפריע
-    $('#pr-go').disabled = true;
     frame.hidden = true; dlg.hidden = true;
-    try {
-      const px = o.dpi / 25.4;
-      const mapC = await captureMap(f.w, f.h, L.mapW * px, o, L);
-      await logoImg.decode?.().catch(() => {});
-      const page = compose(mapC, o, L, f.w);
-      const base = 'ramat-hanadiv-map';
-      if (o.fmt === 'png') download(await toBlob(page, 'image/png'), `${base}.png`);
-      else if (o.fmt === 'jpg') download(await toBlob(page, 'image/jpeg', 0.92), `${base}.jpg`);
-      else if (o.fmt === 'pdf') download(await pdfFromCanvas(page, L.W, L.H), `${base}.pdf`);
-      else if (printWin) {
-        const url = URL.createObjectURL(await toBlob(page, 'image/jpeg', 0.92));
-        printWin.document.write(`<!doctype html><title>${o.title || 'מפה'}</title><style>@page{size:${o.paper} ${o.land ? 'landscape' : 'portrait'};margin:0}html,body{margin:0}img{width:100%;display:block}</style><img src="${url}">`);
-        printWin.document.close();
-        printWin.onload = () => setTimeout(() => printWin.print(), 300);
-        setTimeout(() => printWin.print(), 1500);
-      }
-    } catch (e) {
-      console.warn('print failed', e);
-      printWin?.close();
-      alert('לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.');
-    } finally { $('#pr-go').disabled = false; }
+    const mapC = await captureMap(f.w, f.h, L.mapW * (o.dpi / 25.4), o, L);
+    await logoImg.decode?.().catch(() => {});
+    return { page: compose(mapC, o, L, f.w), o, L };
+  }
+  // חלון ההדפסה נפתח מיד עם הלחיצה, כדי שחוסם החלונות לא יפריע
+  const openPrintWin = (o) => (o.fmt === 'print' ? window.open('', '_blank') : null);
+  async function output({ page, o, L }, printWin) {
+    const base = 'ramat-hanadiv-map';
+    if (o.fmt === 'png') download(await toBlob(page, 'image/png'), `${base}.png`);
+    else if (o.fmt === 'jpg') download(await toBlob(page, 'image/jpeg', 0.92), `${base}.jpg`);
+    else if (o.fmt === 'pdf') download(await pdfFromCanvas(page, L.W, L.H), `${base}.pdf`);
+    else if (printWin) {
+      const url = URL.createObjectURL(await toBlob(page, 'image/jpeg', 0.92));
+      printWin.document.write(`<!doctype html><title>${o.title || 'מפה'}</title><style>@page{size:${o.paper} ${o.land ? 'landscape' : 'portrait'};margin:0}html,body{margin:0}img{width:100%;display:block}</style><img src="${url}">`);
+      printWin.document.close();
+      printWin.onload = () => setTimeout(() => printWin.print(), 300);
+      setTimeout(() => printWin.print(), 1500);
+    }
+  }
+  const fail = (e, printWin) => {
+    console.warn('print failed', e);
+    printWin?.close();
+    alert('לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.');
+  };
+  const setBusy = (v) => { $('#pr-go').disabled = v; $('#pr-view').disabled = v; };
+
+  $('#pr-go').addEventListener('click', async () => {
+    const printWin = openPrintWin(opts());
+    setBusy(true);
+    try { await output(await renderPage(), printWin); }
+    catch (e) { fail(e, printWin); }
+    finally { setBusy(false); }
   });
+
+  // --- תצוגה מקדימה ---
+  let ready = null; // העמוד שמוצג בתצוגה המקדימה
+  const closePreview = (back) => {
+    pv.hidden = true; ready = null; $('.pr-preview__page', pv).replaceChildren();
+    if (back) open(); else close();
+  };
+  $('#pr-view').addEventListener('click', async () => {
+    setBusy(true);
+    try {
+      ready = await renderPage();
+      $('.pr-preview__page', pv).replaceChildren(ready.page);
+      $('#pr-pv-go').textContent = ready.o.fmt === 'print' ? 'הדפסה' : `הורדת ${{ pdf: 'PDF', png: 'PNG', jpg: 'JPEG' }[ready.o.fmt]}`;
+      pv.hidden = false;
+    } catch (e) { fail(e); open(); }
+    finally { setBusy(false); }
+  });
+  $('#pr-pv-back').addEventListener('click', () => closePreview(true));
+  $('#pr-pv-go').addEventListener('click', async () => {
+    const r = ready, printWin = openPrintWin(r.o);
+    try { await output(r, printWin); } catch (e) { fail(e, printWin); }
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pv.hidden) closePreview(true); });
 }
