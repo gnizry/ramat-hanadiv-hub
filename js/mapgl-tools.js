@@ -222,7 +222,7 @@ export function initTools(ctx) {
     const box = document.createElement('div'); box.className = 'cmp-box'; box.innerHTML = '<div class="cmp-map"></div><div class="cmp-bar" role="slider" aria-label="וילון השוואה"><span></span></div><div class="cmp-lbl"></div>';
     area.appendChild(box); $('.cmp-lbl', box).textContent = cfg.title;
     const m2 = new maplibregl.Map({ container: $('.cmp-map', box), interactive: false, attributionControl: false, center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: 0,
-      style: { version: 8, sources: { r: { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}), tiles: [L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`] } }, layers: [{ id: 'r', type: 'raster', source: 'r' }] } });
+      style: { version: 8, sources: { r: { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}), tiles: [L.tileUrl || (L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] } }, layers: [{ id: 'r', type: 'raster', source: 'r' }] } });
     let frac = 0.5;
     const place = () => { box.style.setProperty('--x', `${frac * 100}%`); };
     const sync = () => m2.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: 0 });

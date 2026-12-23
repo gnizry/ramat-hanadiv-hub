@@ -1,5 +1,6 @@
 // הוספת שכבות מ-ArcGIS Online: חיפוש בשכבות ציבוריות (גם לאורח), וכניסת משתמש (OAuth) לשכבות הארגון והשכבות המשותפות איתו.
 import { altQuery } from './keyboard.js';
+import { renderCatalog, renderUrlForm } from './add-sources.js';
 import { getSession, signIn, signInPassword, signOut } from './auth.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
@@ -12,7 +13,7 @@ export function initAccount(ctx, site) {
   const { sidebar } = ctx;
   const bar = document.querySelector('.toolbar');
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'tool__btn'; btn.id = 'add-layers-btn'; btn.title = 'הוספת שכבות מ-ArcGIS Online';
+  btn.type = 'button'; btn.className = 'tool__btn'; btn.id = 'add-layers-btn'; btn.title = 'הוספת שכבות';
   btn.innerHTML = '<calcite-icon icon="add-layer" scale="s"></calcite-icon><span>הוספת שכבות</span>';
   bar.appendChild(btn);
 
@@ -20,7 +21,7 @@ export function initAccount(ctx, site) {
   panel.className = 'acct-panel'; panel.hidden = true;
   document.querySelector('.map-area').appendChild(panel);
   const added = new Set(); // מזהי פריטים שהוספו בחיפוש
-  let scope = 'org', start = 1, query = '', total = 0;
+  let tab = 'agol', scope = 'org', start = 1, query = '', total = 0;
 
   const sess = () => getSession();
   const authed = () => !!sess()?.token;
@@ -40,7 +41,10 @@ export function initAccount(ctx, site) {
   function render() {
     const s = sess();
     panel.innerHTML = `
-      <div class="acct-head"><b>הוספת שכבות מ-ArcGIS Online</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
+      <div class="acct-head"><b>הוספת שכבות</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
+      <div class="src-tabs" role="tablist">${[['agol', 'ArcGIS Online'], ['catalog', 'מקורות נוספים'], ['url', 'לפי כתובת']].map(([v, x]) => `<button type="button" role="tab" data-tab="${v}" aria-selected="${tab === v}">${x}</button>`).join('')}</div>
+      <div data-other ${tab === 'agol' ? 'hidden' : ''}></div>
+      <div data-agol ${tab === 'agol' ? '' : 'hidden'}>
       <div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b> <button type="button" data-out>יציאה</button>` : `אורח: מוצגות שכבות ציבוריות בלבד. ${clientId ? '<button type="button" data-in>התחברות עם משתמש רמת הנדיב</button>' : ''}`}</div>
       ${!s && !clientId ? `<form class="acct-login" data-login><input name="u" placeholder="שם משתמש ArcGIS Online" autocomplete="username" required style="direction:ltr"><input name="p" type="password" placeholder="סיסמה" autocomplete="current-password" required style="direction:ltr"><button type="submit" class="acct-more">כניסה</button><small>הסיסמה נשלחת ישירות ל-ArcGIS Online ואינה נשמרת באתר. אין תמיכה באימות דו-שלבי.</small></form>` : ''}
       <div class="acct-row">
@@ -49,7 +53,7 @@ export function initAccount(ctx, site) {
       </div>
       <div class="acct-msg" data-msg></div>
       <ul class="acct-list" data-list></ul>
-      <button type="button" class="acct-more" data-more hidden>עוד תוצאות</button>`;
+      <button type="button" class="acct-more" data-more hidden>עוד תוצאות</button></div>`;
     q('[data-scope]').value = scope;
     q('.tbl-x').addEventListener('click', () => { panel.hidden = true; });
     q('[data-in]')?.addEventListener('click', async () => {
@@ -63,7 +67,10 @@ export function initAccount(ctx, site) {
     q('[data-scope]').addEventListener('change', (e) => { scope = e.target.value; run(true); });
     let t; q('[data-q]').addEventListener('input', (e) => { clearTimeout(t); query = e.target.value.trim(); t = setTimeout(() => run(true), 350); });
     q('[data-more]').addEventListener('click', () => run(false));
-    run(true);
+    panel.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+    if (tab === 'catalog') renderCatalog(ctx, q('[data-other]'));
+    else if (tab === 'url') renderUrlForm(ctx, q('[data-other]'));
+    else run(true);
   }
 
   let shown = ''; // הטקסט שלפיו מוצגות התוצאות (אולי אחרי המרת פריסה)

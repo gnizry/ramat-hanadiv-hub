@@ -1006,4 +1006,29 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 אובייקטים|objects|عناصر
 קובץ|File|ملف
 אורך|Length|الطول
+מקורות נוספים|More sources|مصادر أخرى
+לפי כתובת|By URL|حسب العنوان
+כתובת השירות|Service URL|عنوان الخدمة
+שם לשכבה (לא חובה)|Layer name (optional)|اسم الطبقة (اختياري)
+רק באזור רמת הנדיב|Ramat Hanadiv area only|منطقة رمات هنديڤ فقط
+הוספה|Add|إضافة
+בודק את הכתובת…|Checking the address…|جارٍ فحص العنوان…
+בחרו שכבה מהשירות:|Choose a layer from the service:|اختر طبقة من الخدمة:
+נוסף. השכבה מופיעה תחת "שכבות שהוספתי".|Added. See "Layers I added".|تمت الإضافة.
+לא ניתן לטעון את הכתובת. ייתכן שהשירות אינו ציבורי או חוסם גישה מאתרים אחרים.|Could not load this address. The service may be private or block other sites.|تعذّر تحميل العنوان.
+המידע באחריות הגוף המפרסם. שכבות ארציות מוצגות באזור רמת הנדיב וסביבתו.|Data is the publisher's responsibility. National layers are shown around Ramat Hanadiv.|البيانات على مسؤولية الجهة الناشرة.
+נתמכים: ArcGIS REST (FeatureServer / MapServer), ‏WMS ו-GeoJSON (כולל WFS עם פלט GeoJSON).|Supported: ArcGIS REST, WMS and GeoJSON (including WFS GeoJSON output).|المدعوم: ArcGIS REST و WMS و GeoJSON.
+רשות הטבע והגנים|Nature and Parks Authority|سلطة الطبيعة والحدائق
+קק"ל|KKL-JNF|الصندوق القومي اليهودي
+מערכות אקולוגיות|Ecosystems|الأنظمة البيئية
+נחלים|Streams|الأودية
+נחלים בתמ"א 1|Streams (national plan 1)|الأودية (المخطط 1)
+אתרי מורשת עולמית מוכרזים|World Heritage sites|مواقع التراث العالمي
+שטחי שריפות ביערות|Forest burn scars|مناطق الحرائق في الغابات
+מוקדי שריפה (נקודות)|Fire points|بؤر الحرائق
+יער בניהול קק"ל|KKL-managed forest|غابات بإدارة الصندوق
+ייעודי תכנון בתוכניות היער|Forest plan designations|استخدامات مخططات الغابات
+שטחי מרעה|Grazing areas|مناطق الرعي
+שבילי אופניים|Bike trails|مسارات الدراجات
+נקודות ניטור ארוך טווח|Long-term monitoring points|نقاط الرصد طويل الأمد
 `;

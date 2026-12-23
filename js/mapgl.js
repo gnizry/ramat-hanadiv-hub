@@ -205,9 +205,31 @@ async function webMapLayer(cfg) {
   if (!found) throw new Error('השכבה לא נמצאה במפת הרשת');
   return found;
 }
+// שכבה ממקור חיצוני לפי כתובת (לא פריט של ArcGIS Online): GeoJSON, ‏WMS, או שירות ArcGIS
+async function loadExternal(cfg) {
+  const { url, type } = cfg.ext;
+  if (type === 'wms') {
+    const q = new URLSearchParams({ service: 'WMS', version: '1.1.1', request: 'GetMap', layers: cfg.ext.layer, styles: '', format: 'image/png', transparent: 'true', srs: 'EPSG:3857', width: 256, height: 256 });
+    return { kind: 'raster', url, tileUrl: `${url}${url.includes('?') ? '&' : '?'}${q}&bbox={bbox-epsg-3857}`, bounds: cfg.ext.bounds };
+  }
+  if (type === 'geojson') {
+    const g = await j(url);
+    const features = (g.features || []).filter((f) => f.geometry);
+    if (!features.length) throw new Error('אין ישויות בשכבה');
+    const t = features[0].geometry.type;
+    const geometryType = /Polygon/.test(t) ? 'esriGeometryPolygon' : /Line/.test(t) ? 'esriGeometryPolyline' : 'esriGeometryPoint';
+    const fields = Object.keys(features[0].properties || {}).map((name) => ({ name, alias: name, type: typeof features[0].properties[name] === 'number' ? 'esriFieldTypeDouble' : 'esriFieldTypeString' }));
+    features.forEach((f, i) => { f.properties = { ...f.properties }; f.properties.OBJECTID ??= i + 1; });
+    return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID' }, siblings: [], geojson: { type: 'FeatureCollection', features } };
+  }
+  return null;
+}
 async function loadLayer(cfg) {
+  if (cfg.ext && cfg.ext.type !== 'arcgis') return loadExternal(cfg);
   const wl = cfg.webMapId ? await webMapLayer(cfg) : null;
-  const item = wl ? { url: wl.url, type: 'Feature Service' } : await j(`${PORTAL}/${cfg.itemId}?f=json`);
+  // שירות לפי כתובת: MapServer בלי מספר שכבה מוצג כתמונה, אחרת נטענות הישויות
+  const direct = cfg.ext && { url: cfg.ext.url, type: /\/MapServer\/?$/i.test(cfg.ext.url) ? 'Map Service' : 'Feature Service' };
+  const item = direct || (wl ? { url: wl.url, type: 'Feature Service' } : await j(`${PORTAL}/${cfg.itemId}?f=json`));
   let url = item.url.replace(/\/$/, '');
   if (item.type === 'Map Service') {
     const m = await j(`${url}?f=json`).catch(() => ({}));
@@ -223,7 +245,7 @@ async function loadLayer(cfg) {
   // מידע על השירות כולו: אם יש בו עוד שכבות (למשל שכבה פוליגונלית, קווית וכו' באותו שירות) מציעים גם אותן
   const svc = await j(`${url}?f=json`).catch(() => ({}));
   if (lid == null) lid = svc.layers?.[0]?.id ?? 0; // כמו Layer.fromPortalItem: השכבה הראשונה בשירות
-  const siblings = cfg.user && cfg.layerId == null && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name, visible: x.defaultVisibility !== false })) : [];
+  const siblings = cfg.user && cfg.layerId == null && !m && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name, visible: x.defaultVisibility !== false })) : [];
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
   else if (cfg.user && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
@@ -232,7 +254,7 @@ async function loadLayer(cfg) {
   for (let off = 0; off < 200000; off += 2000) {
     // קווי גובה (50 ס"מ, כבדים מאוד): רק כל 5 מטר, בפישוט קל של הגאומטריה
     const where = cfg.style === 'contours' ? 'Elevation - 5 * FLOOR(Elevation / 5) = 0' : cfg.where || '1=1'; // cfg.where: סינון קבוע לשכבה
-    const q = new URLSearchParams({ where, outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
+    const q = new URLSearchParams({ where, ...(cfg.clip ? { geometry: cfg.clip.join(), geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' } : {}), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
     const g = await j(`${url}/${lid}/query?${q}`);
     features.push(...(g.features || []));
     if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
@@ -328,7 +350,7 @@ async function mount(cfg) {
 
   if (L.kind === 'raster') {
     map.addSource(sid, { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
-      tiles: [(L.priv ? withToken : (u) => u)(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
+      tiles: [L.tileUrl || (L.priv ? withToken : (u) => u)(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
     add({ id: `${sid}-r`, type: 'raster', paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
@@ -919,7 +941,7 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
   const cat = USER_CATS[catId];
   sidebar.addCategory(cat);
   if (allLayers.some((l) => l.itemId === item.id)) return;
-  const cfg = { title: item.title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true };
+  const cfg = { title: item.title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true, ...(item.ext ? { ext: item.ext, clip: item.clip } : {}) };
   cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
   if (!turnOn && active.has(layerKey(cfg))) await setLayerVisible(cfg, true); // נשמר בכתובת מקודם: טוענים גם בפועל

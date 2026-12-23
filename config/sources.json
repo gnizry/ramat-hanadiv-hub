@@ -1,0 +1,69 @@
+{
+ "note": "מקורות מידע נוספים להוספת שכבות. שכבה = כתובת שירות ציבורי (ArcGIS REST / WMS / GeoJSON). שכבות ווקטוריות נחתכות לאזור (clip).",
+ "clip": [
+  34.75,
+  32.35,
+  35.2,
+  32.75
+ ],
+ "groups": [
+  {
+   "title": "רשות הטבע והגנים",
+   "layers": [
+    {
+     "title": "מערכות אקולוגיות",
+     "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/RTGEcoSystems/FeatureServer/0"
+    },
+    {
+     "title": "נחלים",
+     "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/israel_rivers/FeatureServer/1"
+    },
+    {
+     "title": "נחלים בתמ\"א 1",
+     "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/StreamsTMA1_2020/FeatureServer/0"
+    },
+    {
+     "title": "שביל ישראל",
+     "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/שכבות_תצוגה_שביל_ישראל_2/FeatureServer/1"
+    },
+    {
+     "title": "אתרי מורשת עולמית מוכרזים",
+     "url": "https://services1.arcgis.com/hWUp5lYOh3Fi9WoQ/arcgis/rest/services/RTGMoreshet/FeatureServer/0"
+    }
+   ]
+  },
+  {
+   "title": "קק\"ל",
+   "layers": [
+    {
+     "title": "שטחי שריפות ביערות",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/FireScarsPublicView/FeatureServer/0"
+    },
+    {
+     "title": "מוקדי שריפה (נקודות)",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/FirePolygonsToPointsPublicView/FeatureServer/3"
+    },
+    {
+     "title": "יער בניהול קק\"ל",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/yaar_VIEW_OD/FeatureServer/0"
+    },
+    {
+     "title": "ייעודי תכנון בתוכניות היער",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/KKLOpenDataPlanDesignations/FeatureServer/11"
+    },
+    {
+     "title": "שטחי מרעה",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/GrazingAllocationPublicView/FeatureServer/0"
+    },
+    {
+     "title": "שבילי אופניים",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/KklBikeTrails/FeatureServer/0"
+    },
+    {
+     "title": "נקודות ניטור ארוך טווח",
+     "url": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/LTMPoints/FeatureServer/0"
+    }
+   ]
+  }
+ ]
+}

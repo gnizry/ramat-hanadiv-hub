@@ -446,3 +446,12 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .cad-layer button { border: 0; background: none; cursor: pointer; color: #60757d; font-size: 14px; padding: 0 3px; }
 .an-panel .so-range input { padding: 0; border: 0; }
 .an-panel input[type=checkbox] { width: auto; padding: 0; flex: none; }
+
+/* הוספת שכבות: לשוניות ומקורות נוספים */
+.src-tabs { display: flex; gap: 4px; margin: 6px 0; }
+.src-tabs button { flex: 1; border: 1px solid #cfdbe0; background: #fff; border-radius: 8px; padding: 5px; font: inherit; font-size: 12px; color: #0b566f; cursor: pointer; }
+.src-tabs button[aria-selected="true"] { background: #0b566f; color: #fff; border-color: #0b566f; }
+.src-group { border-bottom: 1px solid #eef2f4; padding: 4px 0; }
+.src-group summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
+.src-group summary small { color: #60757d; font-weight: 400; }
+[data-agol][hidden], [data-other][hidden] { display: none; }

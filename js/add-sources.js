@@ -1,0 +1,83 @@
+// הוספת שכבות ממקורות נוספים: רשימה מומלצת (config/sources.json) והוספה לפי כתובת (ArcGIS REST, ‏WMS, ‏GeoJSON).
+import { t } from './i18n.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// מזהה יציב לפי הכתובת, כדי שאותה שכבה לא תתווסף פעמיים
+const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
+let config;
+const load = () => (config ||= fetch('config/sources.json').then((r) => r.json()));
+
+function addExternal(ctx, title, ext, clip) {
+  const id = `ext-${hash(`${ext.url}|${ext.layer || ''}`)}`;
+  return ctx.addUserLayer('added', { id, title, ext, clip }, true);
+}
+const has = (ctx, ext) => ctx.allLayers.some((l) => l.itemId === `ext-${hash(`${ext.url}|${ext.layer || ''}`)}`);
+
+export async function renderCatalog(ctx, box) {
+  box.textContent = t('טוען…');
+  const cfg = await load();
+  box.replaceChildren();
+  for (const g of cfg.groups) {
+    const el = document.createElement('details'); el.className = 'src-group';
+    el.innerHTML = `<summary>${esc(g.title)} <small>${g.layers.length}</small></summary><ul class="acct-list"></ul>`;
+    for (const l of g.layers) {
+      const ext = { type: l.type || 'arcgis', url: l.url, layer: l.layer };
+      const li = document.createElement('li');
+      li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button">${has(ctx, ext) ? 'נוספה' : 'הוסף'}</button>`;
+      const b = li.querySelector('button'); b.disabled = has(ctx, ext);
+      b.addEventListener('click', () => { b.disabled = true; b.textContent = t('נוספה'); addExternal(ctx, `${l.title} (${g.title})`, ext, l.clip === false ? undefined : cfg.clip); });
+      el.querySelector('ul').append(li);
+    }
+    box.append(el);
+  }
+  box.insertAdjacentHTML('beforeend', '<div class="acct-msg">המידע באחריות הגוף המפרסם. שכבות ארציות מוצגות באזור רמת הנדיב וסביבתו.</div>');
+}
+
+export function renderUrlForm(ctx, box) {
+  box.innerHTML = `<form class="acct-login">
+      <label class="an-l">כתובת השירות<input name="url" type="url" required placeholder="https://…" style="direction:ltr"></label>
+      <label class="an-l">שם לשכבה (לא חובה)<input name="title"></label>
+      <label class="an-check"><input type="checkbox" name="clip" checked> רק באזור רמת הנדיב</label>
+      <button type="submit" class="acct-more">הוספה</button>
+      <small>נתמכים: ArcGIS REST (FeatureServer / MapServer), ‏WMS ו-GeoJSON (כולל WFS עם פלט GeoJSON).</small>
+    </form><div class="acct-msg" data-msg></div><ul class="acct-list" data-wms></ul>`;
+  const form = box.querySelector('form'), msg = box.querySelector('[data-msg]'), list = box.querySelector('[data-wms]');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); list.replaceChildren();
+    const url = form.url.value.trim(), title = form.title.value.trim();
+    const clip = form.clip.checked ? (await load()).clip : undefined;
+    const name = title || decodeURIComponent(url.split('?')[0].replace(/\/(FeatureServer|MapServer)(\/\d+)?\/?$/i, '').split('/').filter(Boolean).pop() || 'layer');
+    msg.textContent = t('בודק את הכתובת…');
+    try {
+      if (/\/(FeatureServer|MapServer)(\/\d+)?\/?(\?.*)?$/i.test(url)) {
+        const clean = url.split('?')[0];
+        const meta = await (await fetch(`${clean}?f=json`)).json();
+        if (meta.error) throw new Error(meta.error.message);
+        await addExternal(ctx, title || meta.name || name, { type: 'arcgis', url: clean }, clip);
+      } else if (/wms/i.test(url)) {
+        const base = url.split('?')[0];
+        const xml = new DOMParser().parseFromString(await (await fetch(`${base}?service=WMS&request=GetCapabilities`)).text(), 'text/xml');
+        const layers = [...xml.querySelectorAll('Layer')].map((l) => {
+          const q = (s) => l.querySelector(`:scope > ${s}`);
+          const b = q('LatLonBoundingBox'), g = q('EX_GeographicBoundingBox');
+          const bounds = b ? ['minx', 'miny', 'maxx', 'maxy'].map((a) => +b.getAttribute(a)) : g ? ['westBoundLongitude', 'southBoundLatitude', 'eastBoundLongitude', 'northBoundLatitude'].map((n) => +g.querySelector(n).textContent) : undefined;
+          return { layer: q('Name')?.textContent, title: q('Title')?.textContent, bounds };
+        }).filter((l) => l.layer);
+        if (!layers.length) throw new Error('no layers');
+        for (const l of layers.slice(0, 200)) {
+          const li = document.createElement('li');
+          li.innerHTML = `<div><strong data-i18n-skip>${esc(l.title || l.layer)}</strong></div><button type="button">הוסף</button>`;
+          const b = li.querySelector('button');
+          b.addEventListener('click', () => { b.disabled = true; b.textContent = t('נוספה'); addExternal(ctx, l.title || l.layer, { type: 'wms', url: base, layer: l.layer, bounds: l.bounds }); });
+          list.append(li);
+        }
+        msg.textContent = t('בחרו שכבה מהשירות:');
+        return;
+      } else await addExternal(ctx, name, { type: 'geojson', url });
+      msg.textContent = t('נוסף. השכבה מופיעה תחת "שכבות שהוספתי".');
+    } catch (err) {
+      console.warn(err);
+      msg.textContent = t('לא ניתן לטעון את הכתובת. ייתכן שהשירות אינו ציבורי או חוסם גישה מאתרים אחרים.');
+    }
+  });
+}
