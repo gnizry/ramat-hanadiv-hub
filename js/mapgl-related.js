@@ -117,102 +117,133 @@ function saveView(L, rel, v) { try { const all = JSON.parse(localStorage.getItem
 
 // חץ "קדימה" (שמאלה בעברית) כ-SVG: תווים כמו ‹ מתהפכים אוטומטית בטקסט מימין לשמאל ומצביעים לכיוון ההפוך
 const FORWARD = '<svg class="rh-fwd" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-// כפתורי "ירידה" לרשומות הקשורות של כל רשומה (הבן, הנכד וכן הלאה): גלויים מיד, ולחיצה אחת מוסיפה רמה לניווט
-async function addKidButtons(ctx, box, path, popup, wrap, headOf) {
-  const top = path[path.length - 1], T = tableSource(top.L, top.r);
-  const oidName = T.meta.objectIdField || 'OBJECTID';
-  const oids = top.recs.map((x) => x[oidName] ?? x.OBJECTID);
-  const rels = await getRelations(ctx, T).catch(() => []);
-  for (const c of rels) {
-    const counts = await countRelated(ctx, T, c, oids.filter((o) => o != null)).catch(() => null);
-    if (!wrap.isConnected) return;
-    wrap.querySelectorAll('.rh-kids').forEach((el) => {
-      const i = +el.dataset.i, n = counts ? (counts.get(oids[i]) ?? 0) : null;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'rh-kid';
-      b.innerHTML = `<bdi data-nk="${esc(nameKey(T, c))}">${esc(relName(T, c))}</bdi><i>${n == null ? '?' : n}</i>${FORWARD}`;
-      b.disabled = n === 0;
-      b.addEventListener('click', async () => {
-        b.disabled = true;
-        let recs;
-        try { recs = await fetchRecords(ctx, T, c, oids[i]); } catch { b.querySelector('i').textContent = 'שגיאה'; b.disabled = false; return; }
-        top.open = i; // לאן לחזור
-        const content = box.closest('.maplibregl-popup-content');
-        renderRecs(ctx, box, [...path, { L: T, r: c, recs, oid: oids[i], crumb: headOf(top.recs[i], i) }], popup);
-        if (content) content.scrollTop = 0;
-        fitPopup(ctx, popup);
-      });
-      el.appendChild(b);
-    });
-  }
-  if (rels.length) fitPopup(ctx, popup); // הכפתורים הגדילו את התוכן
+// עץ הרמות בפופאפ: כל טבלת בן נפתחת במקומה, מוזחת פנימה מתחת לרשומה שלה, כך שרואים תמיד את כל הרמות שנפתחו.
+// "צומת" = טבלה אחת פתוחה: { L, r (הקשר), recs, det (רשומות עם פרטים פתוחים), kids (ענפים פתוחים), counts }
+const newNode = (L, r, recs) => ({ L, r, recs, det: new Set(), kids: new Map(), counts: null });
+const oidField = (T) => T.meta.objectIdField || 'OBJECTID';
+
+// בוחר מספרי הרשומות בכל טבלת בן, פעם אחת לכל צומת
+function loadCounts(ctx, node) {
+  node.counts ||= (async () => {
+    const T = tableSource(node.L, node.r);
+    const rels = await getRelations(ctx, T).catch(() => []);
+    const oids = node.recs.map((x) => x[oidField(T)] ?? x.OBJECTID);
+    const maps = await Promise.all(rels.map((c) => countRelated(ctx, T, c, oids.filter((o) => o != null)).catch(() => null)));
+    return { T, rels, oids, maps };
+  })();
+  return node.counts;
 }
 
-// מצייר את הרשומות בתוך הפופאפ: אקורדיון (כותרת + פרטים בלחיצה) או גריד לרוחב, עם בוחר שדות ושביל ניווט בין הרמות
-function renderRecs(ctx, box, path, popup) {
-  const { L, r, recs } = path[path.length - 1];
-  const redraw = () => renderRecs(ctx, box, path, popup);
+// מצייר צומת (סרגל תצוגה, בוחר שדות, רשומות/גריד) לתוך box. ענפים שכבר נפתחו נשמרים
+function renderNode(ctx, box, node, popup, depth = 0) {
+  const { L, r, recs } = node;
+  const redraw = () => renderNode(ctx, box, node, popup, depth);
   const v = getView(L, r), fs = visFields(r);
   const hasKids = (r.meta.relationships || []).some((x) => !x.role || x.role === 'esriRelRoleOrigin');
   const lab = (n) => { const f = fs.find((x) => x.name === n); return f?.alias || n; };
   const val = (x, n) => { const f = fs.find((y) => y.name === n); return f ? fmt(f, x[n]) : ''; };
-  const wrap = box.querySelector('.rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
   const headOf = (x, i) => v.title.map((n) => val(x, n)).filter(Boolean).join(' · ') || `רשומה ${i + 1}`;
-  // ירידה לעומק: מסתירים את פרטי הישות ומציגים כפתור "חזרה", מסלול (ישות › רשומה › רשומה) ושם הרמה הנוכחית
-  const pop = box.closest('.rh-pop'), deep = path.length > 1;
-  pop?.classList.toggle('rh-drilled', deep);
-  box.classList.toggle('rh-active', deep);
-  const feature = pop?.querySelector('h3')?.textContent || 'ישות';
-  const prev = path[path.length - 2];
-  const nk = (p) => `<span data-nk="${esc(nameKey(p.L, p.r))}">${esc(relName(p.L, p.r))}</span>`;
-  const nav = !deep ? '' : `<div class="rh-nav">
-    <button type="button" class="rh-back" data-lv="${path.length - 2}"><span aria-hidden="true">→</span> חזרה אל ${nk(prev)}</button>
-    <div class="rh-level">${nk({ L, r })} <i>(${recs.length})</i></div>
-    <div class="rh-of">של <b>${esc(path[path.length - 1].crumb)}</b></div>
-    ${path.length > 2 ? `<ol class="rh-trail"><li><button type="button" data-lv="0">${esc(feature)}</button></li>${path.slice(1).map((p, i) => `<li><button type="button" data-lv="${i + 1}" ${i + 1 === path.length - 1 ? 'disabled' : ''}>${esc(p.crumb)}</button></li>`).join('')}</ol>` : ''}
-  </div>`;
-  const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button><button type="button" data-cfg title="בחירת שדות">⚙ ${v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות'}</button></div>`;
+  const wrap = box.querySelector(':scope > .rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
+  const bar = `<div class="rh-vbar"><button type="button" data-m="acc" class="${v.mode === 'acc' ? 'on' : ''}">רשומות</button><button type="button" data-m="grid" class="${v.mode === 'grid' ? 'on' : ''}">גריד</button>${depth === 0 && hasKids ? '<button type="button" data-fold title="סגירת כל הרמות הפתוחות">⊟ כווץ הכול</button>' : ''}<button type="button" data-cfg title="בחירת שדות">⚙ ${v.mode === 'grid' ? 'עמודות' : 'כותרת ושדות'}</button></div>`;
   let body;
   if (v.mode === 'grid') {
     const cols = v.grid.filter((n) => fs.some((f) => f.name === n));
     body = `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${cols.map((n) => `<th>${esc(lab(n))}</th>`).join('')}</tr></thead><tbody>${recs.map((x, i) => `<tr data-i="${i}">${hasKids ? `<td><div class="rh-kids" data-i="${i}"></div></td>` : ''}${cols.map((n) => `<td>${esc(val(x, n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   } else {
     body = recs.map((x, i) => {
-      const head = headOf(x, i);
       const det = v.details.map((n) => (val(x, n) === '' ? '' : `<dt>${esc(lab(n))}</dt><dd>${esc(val(x, n))}</dd>`)).join('');
-      return `<div class="rh-card" data-i="${i}"><details class="rh-acc"><summary>${esc(head)}</summary>${det ? `<dl class="rh-rec">${det}</dl>` : '<p class="rh-none">אין פרטים נוספים</p>'}</details>${hasKids ? `<div class="rh-kids" data-i="${i}"></div>` : ''}</div>`;
+      return `<div class="rh-card" data-i="${i}"><details class="rh-acc" ${node.det.has(i) ? 'open' : ''}><summary>${esc(headOf(x, i))}</summary>${det ? `<dl class="rh-rec">${det}</dl>` : '<p class="rh-none">אין פרטים נוספים</p>'}</details>${hasKids ? `<div class="rh-kids" data-i="${i}"></div>` : ''}</div>`;
     }).join('');
   }
   // בוחר שדות: במצב אקורדיון לכל שדה כותרת/פרטים/הסתר; במצב גריד תיבת סימון לכל שדה
   const picker = `<div class="rh-pick" hidden>${v.mode === 'grid' ? '' : '<small>לכל שדה בוחרים היכן יופיע. אפשר כמה שדות בכותרת.</small>'}${v.mode === 'grid'
     ? fs.map((f) => `<label><input type="checkbox" data-g="${esc(f.name)}" ${v.grid.includes(f.name) ? 'checked' : ''}> ${esc(f.alias || f.name)}</label>`).join('')
     : fs.map((f) => { const cur = v.title.includes(f.name) ? 't' : v.details.includes(f.name) ? 'd' : 'h'; return `<label>${esc(f.alias || f.name)} <select data-a="${esc(f.name)}"><option value="t" ${cur === 't' ? 'selected' : ''}>כותרת</option><option value="d" ${cur === 'd' ? 'selected' : ''}>פרטים</option><option value="h" ${cur === 'h' ? 'selected' : ''}>הסתר</option></select></label>`; }).join('')}</div>`;
-  const keepOpen = wrap.querySelector('.rh-pick:not([hidden])');
-  wrap.innerHTML = `${nav}${bar}${picker}${body}`;
-  if (keepOpen) wrap.querySelector('.rh-pick').hidden = false;
+  const keepOpen = wrap.querySelector(':scope > .rh-pick:not([hidden])');
+  wrap.innerHTML = `${bar}${picker}${body}`;
+  const $ = (q) => wrap.querySelector(`:scope > ${q}`);
+  if (keepOpen) $('.rh-pick').hidden = false;
   const content = wrap.closest('.maplibregl-popup-content');
   if (content) requestAnimationFrame(() => fitGrids(content));
-  wrap.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
-    renderRecs(ctx, box, path.slice(0, +b.dataset.lv + 1), popup); fitPopup(ctx, popup);
-  }));
-  if (hasKids) addKidButtons(ctx, box, path, popup, wrap, headOf);
-  const last = path[path.length - 1].open; // הרשומה שממנה ירדנו: מסומנת וגוללים אליה
-  if (last != null) {
-    const el = wrap.querySelector(v.mode === 'grid' ? `.rh-grid tr[data-i="${last}"]` : `.rh-card[data-i="${last}"]`);
-    el?.classList.add('rh-from');
-    requestAnimationFrame(() => el?.scrollIntoView({ block: 'nearest' }));
-  }
-  wrap.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
+  // רק האלמנטים של הצומת הזה (לא של ענפים מקוננים)
+  const own = v.mode === 'grid' ? ':scope > .rh-gridw > .rh-grid > tbody > tr' : ':scope > .rh-card';
+  wrap.querySelectorAll(own).forEach((row) => {
+    const d = row.querySelector(':scope > details');
+    d?.addEventListener('toggle', () => { node.det[d.open ? 'add' : 'delete'](+row.dataset.i); });
+  });
+  if (hasKids) addKids(ctx, wrap, node, popup, depth, own, headOf);
+  $('.rh-vbar').querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
     saveView(L, r, { ...v, mode: b.dataset.m }); redraw();
     // במעבר לגריד גוללים את הפופאפ כך שכל הגריד (כולל פס הגלילה האופקי) ייראה
-    if (b.dataset.m === 'grid' && content) requestAnimationFrame(() => { fitGrids(content); const g = wrap.querySelector('.rh-gridw'); const d = g.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom + 8; if (d > 0) content.scrollTop += d; });
+    if (b.dataset.m === 'grid' && content && depth === 0) requestAnimationFrame(() => { fitGrids(content); const g = $('.rh-gridw'); const d = g.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom + 8; if (d > 0) content.scrollTop += d; });
   }));
-  wrap.querySelector('[data-cfg]').addEventListener('click', () => { const pk = wrap.querySelector('.rh-pick'); pk.hidden = !pk.hidden; });
-  wrap.querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => { saveView(L, r, { ...v, grid: [...wrap.querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g) }); redraw(); }));
-  wrap.querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => {
-    const sel = [...wrap.querySelectorAll('[data-a]')];
+  $('.rh-vbar').querySelector('[data-fold]')?.addEventListener('click', () => { node.kids.clear(); redraw(); });
+  $('.rh-vbar').querySelector('[data-cfg]').addEventListener('click', () => { const pk = $('.rh-pick'); pk.hidden = !pk.hidden; });
+  $('.rh-pick').querySelectorAll('[data-g]').forEach((c) => c.addEventListener('change', () => { saveView(L, r, { ...v, grid: [...$('.rh-pick').querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g) }); redraw(); }));
+  $('.rh-pick').querySelectorAll('[data-a]').forEach((c) => c.addEventListener('change', () => {
+    const sel = [...$('.rh-pick').querySelectorAll('[data-a]')];
     saveView(L, r, { ...v, title: sel.filter((x) => x.value === 't').map((x) => x.dataset.a), details: sel.filter((x) => x.value === 'd').map((x) => x.dataset.a) });
     redraw();
   }));
+}
+
+// כפתורי פתיחה/סגירה של טבלאות הבן ליד כל רשומה, והענפים שכבר פתוחים
+async function addKids(ctx, wrap, node, popup, depth, own, headOf) {
+  const { T, rels, oids, maps } = await loadCounts(ctx, node);
+  if (!wrap.isConnected) return;
+  wrap.querySelectorAll(own).forEach((row) => {
+    const i = +row.dataset.i, holder = row.querySelector(':scope > .rh-kids, :scope > td > .rh-kids');
+    if (!holder) return;
+    holder.innerHTML = '';
+    rels.forEach((c, k) => {
+      const n = maps[k] ? (maps[k].get(oids[i]) ?? 0) : null, key = `${i}:${c.id}`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rh-kid'; b.dataset.key = key;
+      b.innerHTML = `<bdi data-nk="${esc(nameKey(T, c))}">${esc(relName(T, c))}</bdi><i>${n == null ? '?' : n}</i>${FORWARD}`;
+      b.disabled = n === 0;
+      b.setAttribute('aria-expanded', String(node.kids.has(key)));
+      b.addEventListener('click', async () => {
+        if (node.kids.has(key)) node.kids.delete(key);
+        else {
+          b.disabled = true;
+          try { node.kids.set(key, newNode(T, c, await fetchRecords(ctx, T, c, oids[i]))); } catch { b.querySelector('i').textContent = 'שגיאה'; return; } finally { b.disabled = false; }
+          widenPopup(wrap);
+        }
+        b.setAttribute('aria-expanded', String(node.kids.has(key)));
+        drawBranch(ctx, row, node, key, popup, depth, headOf(node.recs[i], i));
+        fitPopup(ctx, popup);
+      });
+      holder.appendChild(b);
+      if (node.kids.has(key)) drawBranch(ctx, row, node, key, popup, depth, headOf(node.recs[i], i));
+    });
+  });
+}
+
+// ענף פתוח: בתוך הכרטיס (תצוגת רשומות) או בשורה נוספת מתחת לשורה (גריד). סגור = מוסר
+function drawBranch(ctx, row, node, key, popup, depth, title) {
+  const host = row.tagName === 'TR' ? row.parentElement : row;
+  const sel = `.rh-branch[data-key="${key}"]`;
+  const old = [...host.querySelectorAll(row.tagName === 'TR' ? `:scope > tr > td > div${sel}` : `:scope > ${sel}`)][0];
+  (old?.closest('tr.rh-kidrow') || old)?.remove();
+  const child = node.kids.get(key);
+  if (!child) return;
+  const el = document.createElement('div'); el.className = 'rh-branch'; el.dataset.key = key; el.dataset.depth = String((depth % 4) + 1);
+  el.innerHTML = `<div class="rh-bhead"><bdi data-nk="${esc(nameKey(child.L, child.r))}">${esc(relName(child.L, child.r))}</bdi> <i>(${child.recs.length})</i><span> של ${esc(title)}</span></div>`;
+  if (row.tagName === 'TR') {
+    const tr = document.createElement('tr'); tr.className = 'rh-kidrow';
+    const td = document.createElement('td'); td.colSpan = row.children.length; td.appendChild(el); tr.appendChild(td);
+    let after = row; while (after.nextElementSibling?.classList.contains('rh-kidrow')) after = after.nextElementSibling;
+    after.after(tr);
+    // הענף ברוחב הנראה של הגריד (לא ברוחב כל הטבלה) ונשאר במקומו בגלילה אופקית
+    el.style.width = (row.closest('.rh-gridw').clientWidth - 2) + 'px';
+  } else row.appendChild(el);
+  renderNode(ctx, el, child, popup, depth + 1);
+}
+
+// עץ צריך מקום: בפתיחת ענף ראשון מרחיבים פופאפ צר (אם המשתמש לא קבע גודל בעצמו)
+function widenPopup(el) {
+  const c = el.closest('.maplibregl-popup-content');
+  if (!c || c.style.width || c.offsetWidth >= 460) return;
+  c.style.boxSizing = 'border-box'; c.style.maxWidth = 'none'; c.style.width = Math.min(480, innerWidth - 24) + 'px';
 }
 
 // אחרי שהתוכן גדל: MapLibre בוחר מחדש את כיוון הפופאפ, ואם הוא עדיין חורג מהמפה מזיזים אותה
@@ -230,7 +261,7 @@ function fitPopup(ctx, popup) {
 // גובה הגריד בפופאפ מוגבל לשטח הגלוי, כדי שפס הגלילה האופקי שבתחתיתו ייראה בלי לגלול לסוף
 export function fitGrids(content) {
   const view = content.style.height ? content.clientHeight : Math.round(innerHeight * 0.7);
-  content.querySelectorAll('.rh-gridw').forEach((g) => {
+  content.querySelectorAll('.rh-relitem > .rh-recs > .rh-gridw').forEach((g) => {
     const top = g.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop;
     const room = view - top - 16;
     g.style.maxHeight = Math.max(120, room >= 120 ? room : view - 70) + 'px';
@@ -253,7 +284,7 @@ export async function addRelated(ctx, popup, L, props, title) {
       try { recs = await fetchRecords(ctx, L, r, oid); } catch (e) { a.querySelector('span').textContent = `שגיאה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 50)})`; return; }
       a.querySelector('span').textContent = `${recs.length} רשומות`;
       a.title = 'פתיחה בטבלה'; a.addEventListener('click', (e) => { e.preventDefault(); if (recs.length) showRelatedTable(ctx, L, r, oid, title); });
-      if (recs.length && popup.isOpen()) { renderRecs(ctx, item, [{ L, r, recs, oid }], popup); fitPopup(ctx, popup); }
+      if (recs.length && popup.isOpen()) { renderNode(ctx, item, newNode(L, r, recs), popup); fitPopup(ctx, popup); }
     });
   } catch { /* אין הרשאה או אין קשרים */ }
 }

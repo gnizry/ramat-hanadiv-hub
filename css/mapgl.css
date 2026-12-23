@@ -190,17 +190,6 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .tbl-panel[hidden] { display: none; }
 
 /* ניווט עומק בין טבלאות מקושרות בפופאפ */
-.rh-drilled > :not(.rh-rel), .rh-drilled .rh-rel > h4, .rh-drilled .rh-relitem:not(.rh-active), .rh-drilled .rh-active > .rh-relhead { display: none; }
-.rh-drilled .rh-rel { border-top: 0; margin: 0; padding: 0; }
-.rh-nav { position: sticky; top: -38px; z-index: 3; background: #fff; padding: 4px 0 6px; margin-bottom: 4px; border-bottom: 1px solid #e3ebee; }
-.rh-back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: #0e6b87; color: #fff; border-radius: 999px; padding: 6px 16px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.rh-back:hover { background: #0b5670; }
-.rh-trail { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 8px 0 4px; padding: 0; font-size: 12px; }
-.rh-trail li + li::before { content: '›'; /* בטקסט מימין לשמאל מוצג הפוך, כלומר מצביע שמאלה */ color: #8a9aa1; padding: 0 4px; }
-.rh-trail button { border: 0; background: none; padding: 0; font: inherit; color: #0e6b87; cursor: pointer; text-decoration: underline; overflow-wrap: anywhere; }
-.rh-trail button:disabled { color: #14262e; font-weight: 700; text-decoration: none; cursor: default; }
-.rh-level { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
-.rh-level i { font-style: normal; font-weight: 400; color: #5b6b73; }
 .maplibregl-popup-close-button { z-index: 5; }
 .rh-card { margin-bottom: 6px; border: 1px solid #e3ebee; border-radius: 12px; }
 .rh-card .rh-acc { border: 0; margin: 0; box-shadow: none; }
@@ -211,8 +200,21 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-kid:disabled { opacity: .45; cursor: default; }
 .rh-kid i { font-style: normal; background: #fff; color: #0e6b87; border-radius: 999px; padding: 0 7px; }
 .rh-fwd { width: 12px; height: 12px; flex: 0 0 auto; }
-.rh-grid .rh-kids { margin: 0; flex-wrap: nowrap; }
-.rh-from, .rh-grid tr.rh-from td { background: #fff4cc; }
-.rh-card.rh-from { border-color: #e0b100; }
-.rh-of { font-size: 12px; color: #5b6b73; overflow-wrap: anywhere; }
-.rh-back { text-align: start; max-width: 100%; margin-bottom: 6px; }
+.rh-grid td > .rh-kids { margin: 0; flex-wrap: nowrap; }
+
+/* עץ רמות: כל ענף מוזח פנימה עם פס צבע לפי העומק */
+.rh-branch { box-sizing: border-box; margin: 4px 0 6px; margin-inline-start: 10px; padding-inline-start: 8px; border-inline-start: 3px solid #0e6b87; }
+.rh-card > .rh-branch { margin-inline-end: 6px; }
+.rh-branch[data-depth="2"] { border-color: #b5473a; }
+.rh-branch[data-depth="3"] { border-color: #7a5cc0; }
+.rh-branch[data-depth="4"] { border-color: #c28a00; }
+.rh-bhead { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.rh-bhead i { font-style: normal; font-weight: 400; }
+.rh-bhead span { font-weight: 400; color: #5b6b73; }
+.rh-branch .rh-gridw { max-height: 240px; }
+.rh-grid tr.rh-kidrow > td { padding: 0; white-space: normal; border-top: 0; }
+.rh-grid tr.rh-kidrow > td > .rh-branch { position: sticky; inset-inline-start: 0; margin-inline-start: 0; }
+.rh-grid .rh-kidrow th { position: static; }
+.rh-fwd { transition: transform .15s; }
+.rh-kid[aria-expanded="true"] { background: #0e6b87; color: #fff; }
+.rh-kid[aria-expanded="true"] .rh-fwd { transform: rotate(-90deg); }
