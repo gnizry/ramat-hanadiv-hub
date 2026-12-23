@@ -117,7 +117,26 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
     // הוספת קטגוריה/שכבה בזמן ריצה (שכבות הארגון והשכבות שהמשתמש מוסיף אחרי כניסה)
     addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) addCat({ ...cat, layers: [] }); },
     addLayer(catId, layer) { list.querySelector(`details[data-cat="${catId}"]`)?._addLi(layer); },
-    removeLayer(key) { const e = inputs.get(key); if (!e) return; e.li.remove(); updateCount(e.cat); inputs.delete(key); },
+    removeLayer(key) { const e = inputs.get(key); if (!e) return; this.removeTableItems(key); e.li.remove(); updateCount(e.cat); inputs.delete(key); },
+    // פריט "טבלה מקושרת" ברשימה: פותח את הטבלה, ואפשר לשנות את שמו (עריכה במקום); מוצג מתחת לשכבת האב
+    addTableItem(afterKey, { key, title, onOpen, onRename }) {
+      const parent = inputs.get(afterKey); if (!parent || list.querySelector(`li[data-key="${key}"]`)) return;
+      const li = document.createElement('li'); li.className = 'tbl-item'; li.dataset.key = key; li.dataset.title = title;
+      li.innerHTML = '<button type="button" class="tbl-open"><calcite-icon icon="table" scale="s"></calcite-icon><span></span></button><button type="button" class="tbl-ren" title="שינוי שם" aria-label="שינוי שם">✎</button>';
+      const span = li.querySelector('span'); span.textContent = title;
+      li.querySelector('.tbl-open').addEventListener('click', () => onOpen());
+      li.querySelector('.tbl-ren').addEventListener('click', () => {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = span.textContent; inp.className = 'tbl-name';
+        span.replaceWith(inp); inp.focus(); inp.select();
+        const done = (save) => { const v = inp.value.trim(); const sp = document.createElement('span'); sp.textContent = save && v ? v : span.textContent; inp.replaceWith(sp); if (save && v) { li.dataset.title = v; onRename?.(v); } li.querySelector('.tbl-open').append(); };
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
+        inp.addEventListener('blur', () => done(true));
+      });
+      // אחרי שכבת האב ואחרי פריטי טבלה קודמים שלה
+      let at = parent.li; while (at.nextElementSibling?.classList.contains('tbl-item')) at = at.nextElementSibling;
+      at.after(li);
+    },
+    removeTableItems(key) { const e = inputs.get(key); let n = e?.li.nextElementSibling; while (n?.classList.contains('tbl-item')) { const x = n; n = n.nextElementSibling; x.remove(); } },
     removeCategory(id) { list.querySelector(`details[data-cat="${id}"]`)?.remove(); },
     // עדכון מתג מבחוץ, למשל שכבות שבהן מתג אחד מכבה את האחרים בקטגוריה
     setChecked(key, on) {

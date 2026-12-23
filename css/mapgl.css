@@ -141,3 +141,10 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-rel a { display: block; font-size: 13px; padding: 2px 0; color: #0e6b87; }
 .rel-n { color: #0e6b87; font-weight: 600; text-decoration: underline; }
 .tbl-dock.rel-dock { z-index: 7; height: 30%; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+.rh-recs { margin: 2px 0 6px; max-height: 190px; overflow: auto; }
+.rh-rec { margin: 0 0 6px; padding: 6px 8px; background: #f2f7f8; border-radius: 8px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; }
+.rh-rec dt { color: #5b6b73; } .rh-rec dd { margin: 0; }
+.tbl-item { display: flex; align-items: center; gap: 4px; padding-inline-start: 22px; }
+.tbl-item .tbl-open { flex: 1; text-align: start; background: none; border: 0; font: inherit; font-size: 13px; color: #0e6b87; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 4px 0; }
+.tbl-item .tbl-ren { border: 0; background: none; cursor: pointer; color: #5b6b73; }
+.tbl-item .tbl-name { flex: 1; font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid #cfdde2; border-radius: 6px; }

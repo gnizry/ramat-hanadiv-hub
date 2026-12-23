@@ -1,7 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
-import { addRelated } from './mapgl-related.js';
+import { addRelated, addTableItems } from './mapgl-related.js';
 import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
@@ -427,6 +427,7 @@ async function setLayerVisible(cfg, on) {
       try { cache.set(key, await loadLayer(cfg)); }
       catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
       sidebar.setStatus(key, '');
+      if (cache.get(key).kind === 'feature') addTableItems(ctx, sidebar, key, cache.get(key), cfg);
     }
     if (!active.has(key) || mounted.has(key)) return;
     await styleReady();

@@ -3,7 +3,22 @@
 // - בטבלת השכבה: עמודה לכל קשר עם מספר הרשומות הקשורות (קישור)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
-let recDock;
+// שמות שהמשתמש נתן לטבלאות מקושרות (נשמרים בדפדפן)
+const NAMES = 'rh.tblnames';
+const nameKey = (L, rel) => `${L.url}/${rel.tableId}`;
+export const relName = (L, rel) => { try { return JSON.parse(localStorage.getItem(NAMES) || '{}')[nameKey(L, rel)] || rel.name; } catch { return rel.name; } };
+const setRelName = (L, rel, v) => { try { const o = JSON.parse(localStorage.getItem(NAMES) || '{}'); o[nameKey(L, rel)] = v; localStorage.setItem(NAMES, JSON.stringify(o)); } catch { /* אחסון חסום */ } };
+
+// מוסיף לרשימת השכבות פריט לכל טבלה מקושרת של השכבה
+export async function addTableItems(ctx, sidebar, layerKey, L, cfg) {
+  if (!(L.meta.relationships || []).length) return;
+  const rels = await getRelations(ctx, L).catch(() => []);
+  rels.forEach((r) => sidebar.addTableItem(layerKey, {
+    key: `${layerKey}::t${r.id}`, title: relName(L, r),
+    onOpen: () => showRelatedTable(ctx, L, r, null, cfg.title),
+    onRename: (v) => setRelName(L, r, v),
+  }));
+}
 
 // הקשרים של השכבה (רק בכיוון origin) עם מטא-דאטה של הטבלה המקושרת; נשמר במטמון על אובייקט השכבה
 export function getRelations(ctx, L) {
@@ -16,6 +31,8 @@ export function getRelations(ctx, L) {
   return L.relations;
 }
 
+// טבלה מקושרת כ"מקור" בעצמה: אותו מבנה כמו שכבה, כדי שאפשר יהיה לעקוב אחרי קשרים נוספים שלה (טבלה בתוך טבלה)
+const tableSource = (L, rel) => ({ url: L.url, lid: rel.tableId, meta: rel.meta });
 const oidOf = (L, props) => props[L.meta.objectIdField || 'OBJECTID'] ?? props.OBJECTID ?? props.FID;
 
 // מספר רשומות קשורות לכל אחת מהישויות (בקבוצות, כדי לא לחרוג מאורך כתובת)
@@ -32,6 +49,15 @@ export async function countRelated(ctx, L, rel, oids) {
 }
 
 async function fetchRecords(ctx, L, rel, oid) {
+  if (oid == null) { // כל רשומות הטבלה
+    const out = [];
+    for (let off = 0; off < 100000; off += 1000) {
+      const r = await ctx.j(`${L.url}/${rel.tableId}/query?where=1%3D1&outFields=*&returnGeometry=false&resultOffset=${off}&resultRecordCount=1000&f=json`);
+      out.push(...(r.features || []).map((f) => f.attributes));
+      if (!r.exceededTransferLimit) break;
+    }
+    return out;
+  }
   const r = await ctx.j(`${L.url}/${L.lid}/queryRelatedRecords?objectIds=${oid}&relationshipId=${rel.id}&outFields=*&returnGeometry=false&f=json`);
   return (r.relatedRecordGroups?.[0]?.relatedRecords || []).map((x) => x.attributes);
 }
@@ -43,21 +69,38 @@ const fmt = (f, v) => {
   return typeof v === 'number' && !Number.isInteger(v) ? v.toLocaleString('he-IL', { maximumFractionDigits: 2 }) : String(v);
 };
 
-// טבלת הרשומות הקשורות של ישות אחת (מוצגת מעל טבלת השכבה)
+// טבלת הרשומות הקשורות של ישות אחת (או כל רשומות הטבלה כש-oid ריק). מוצגת מעל הקודמות: טבלה בתוך טבלה נפתחת מעל הטבלה שממנה הגיעו
+const docks = [];
 export async function showRelatedTable(ctx, L, rel, oid, label) {
-  recDock?.remove();
+  const T = tableSource(L, rel);
   const fields = (rel.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
-  recDock = document.createElement('div'); recDock.className = 'tbl-dock rel-dock';
-  recDock.innerHTML = `<div class="tbl-head"><b>${esc(rel.name)}</b><span class="tbl-count">${esc(label || '')} · טוען…</span><button type="button" class="tbl-x" aria-label="סגירה" style="margin-inline-start:auto">×</button></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
-  document.querySelector('.map-area').appendChild(recDock);
-  const dock = recDock;
-  dock.querySelector('.tbl-x').addEventListener('click', () => { dock.remove(); if (recDock === dock) recDock = null; });
+  const dock = document.createElement('div'); dock.className = 'tbl-dock rel-dock';
+  dock.style.zIndex = 7 + docks.length; dock.style.bottom = `${12 + docks.length * 22}px`;
+  dock.innerHTML = `<div class="tbl-head"><b>${esc(relName(L, rel))}</b><span class="tbl-count">${esc(label || '')} · טוען…</span><button type="button" class="tbl-x" aria-label="סגירה" style="margin-inline-start:auto">×</button></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
+  document.querySelector('.map-area').appendChild(dock); docks.push(dock);
+  dock.querySelector('.tbl-x').addEventListener('click', () => { dock.remove(); const i = docks.indexOf(dock); if (i >= 0) docks.splice(i); });
+  const cnt = dock.querySelector('.tbl-count');
   try {
     const recs = await fetchRecords(ctx, L, rel, oid);
-    dock.querySelector('.tbl-count').textContent = `${label || ''} · ${recs.length} רשומות`;
-    dock.querySelector('thead').innerHTML = '<tr>' + fields.map((f) => `<th>${esc(f.alias || f.name)}</th>`).join('') + '</tr>';
-    dock.querySelector('tbody').innerHTML = recs.map((a) => '<tr>' + fields.map((f) => `<td>${esc(fmt(f, a[f.name]))}</td>`).join('') + '</tr>').join('');
-  } catch (e) { dock.querySelector('.tbl-count').textContent = 'שגיאה בטעינת רשומות קשורות'; }
+    const rels = await getRelations(ctx, T).catch(() => []); // קשרים של הטבלה עצמה
+    const oids = recs.map((x) => x[T.meta.objectIdField || 'OBJECTID']).filter((x) => x != null);
+    const counts = rels.map(() => new Map());
+    const paint = () => {
+      dock.querySelector('thead').innerHTML = '<tr>' + fields.map((f) => `<th>${esc(f.alias || f.name)}</th>`).join('') + rels.map((r) => `<th>${esc(relName(T, r))} (רשומות)</th>`).join('') + '</tr>';
+      const tb = dock.querySelector('tbody'); tb.innerHTML = '';
+      recs.forEach((x) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = fields.map((f) => `<td>${esc(fmt(f, x[f.name]))}</td>`).join('') + rels.map((r, k) => { const n = counts[k].get(x[T.meta.objectIdField || 'OBJECTID']); return `<td><a href="#" class="rel-n" data-k="${k}">${n ?? '…'}</a></td>`; }).join('');
+        tr.querySelectorAll('.rel-n').forEach((a) => a.addEventListener('click', (e) => {
+          e.preventDefault(); if (Number(a.textContent) > 0) showRelatedTable(ctx, T, rels[+a.dataset.k], x[T.meta.objectIdField || 'OBJECTID'], `${label || ''} › ${relName(L, rel)}`);
+        }));
+        tb.appendChild(tr);
+      });
+    };
+    cnt.textContent = `${label || ''} · ${recs.length} רשומות`;
+    paint();
+    rels.forEach(async (r, k) => { counts[k] = await countRelated(ctx, T, r, oids).catch(() => new Map()); oids.forEach((o) => { if (!counts[k].has(o)) counts[k].set(o, 0); }); if (dock.isConnected) paint(); });
+  } catch (e) { cnt.textContent = 'שגיאה בטעינת רשומות קשורות'; }
 }
 
 // בחלונית הישות: שורה לכל קשר עם מספר הרשומות
@@ -68,13 +111,21 @@ export async function addRelated(ctx, popup, L, props, title) {
     const rels = await getRelations(ctx, L);
     if (!rels.length || !popup.isOpen()) return;
     const box = document.createElement('div'); box.className = 'rh-rel';
-    box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<a href="#" data-r="${r.id}">${esc(r.name)}: <span>…</span></a>`).join('');
+    box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<a href="#" data-r="${r.id}">${esc(relName(L, r))}: <span>…</span></a>`).join('');
     popup.getElement()?.querySelector('.rh-pop')?.appendChild(box);
     rels.forEach(async (r) => {
       const a = box.querySelector(`[data-r="${r.id}"]`);
       const n = (await countRelated(ctx, L, r, [oid]).catch(() => new Map())).get(oid) ?? 0;
       a.querySelector('span').textContent = `${n} רשומות`;
       a.addEventListener('click', (e) => { e.preventDefault(); if (n) showRelatedTable(ctx, L, r, oid, title); });
+      if (!n || !popup.isOpen()) return;
+      // הרשומות עצמן בתוך הפופאפ (עד 5; השאר בטבלה)
+      const recs = await fetchRecords(ctx, L, r, oid).catch(() => []);
+      const fs = (r.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry');
+      const wrap = document.createElement('div'); wrap.className = 'rh-recs';
+      wrap.innerHTML = recs.slice(0, 5).map((x) => '<dl class="rh-rec">' + fs.map((f) => (x[f.name] == null || x[f.name] === '' ? '' : `<dt>${esc(f.alias || f.name)}</dt><dd>${esc(fmt(f, x[f.name]))}</dd>`)).join('') + '</dl>').join('') + (recs.length > 5 ? `<a href="#" class="rh-more">עוד ${recs.length - 5} בטבלה…</a>` : '');
+      wrap.querySelector('.rh-more')?.addEventListener('click', (e) => { e.preventDefault(); showRelatedTable(ctx, L, r, oid, title); });
+      a.after(wrap);
     });
   } catch { /* אין הרשאה או אין קשרים */ }
 }
