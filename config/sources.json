@@ -8,6 +8,75 @@
  ],
  "groups": [
   {
+   "title": "תצפיות טבע (iNaturalist)",
+   "layers": [
+    {
+     "title": "ציפורים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Aves",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "צמחים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Plantae",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "יונקים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Mammalia",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "זוחלים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Reptilia",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "דו-חיים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Amphibia",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "חרקים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Insecta",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "עכבישנים",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Arachnida",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    },
+    {
+     "title": "פטריות",
+     "url": "https://api.inaturalist.org/v1/observations",
+     "layer": "Fungi",
+     "type": "inat",
+     "clip": false,
+     "note": "תצפיות ציבור מאומתות באזור רמת הנדיב"
+    }
+   ]
+  },
+  {
    "title": "רשות הטבע והגנים",
    "layers": [
     {

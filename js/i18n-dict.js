@@ -1310,4 +1310,18 @@ Word|Word|Word
 כיווני מדרון|Slope aspect|اتجاه المنحدرات
 גשם חודשי (מ"מ)|Monthly rain (mm)|المطر الشهري (مم)
 כאן אפשר להוסיף הערות והמלצות|Add notes and recommendations here|أضف ملاحظات وتوصيات
+תצפיות טבע (iNaturalist)|Nature observations (iNaturalist)|مشاهدات طبيعية (iNaturalist)
+ציפורים|Birds|طيور
+צמחים|Plants|نباتات
+יונקים|Mammals|ثدييات
+זוחלים|Reptiles|زواحف
+דו-חיים|Amphibians|برمائيات
+חרקים|Insects|حشرات
+עכבישנים|Arachnids|عنكبيات
+פטריות|Fungi|فطريات
+תצפיות ציבור מאומתות באזור רמת הנדיב|Verified public observations around Ramat Hanadiv|مشاهدات موثقة حول رمات هنديف
+שם מדעי|Scientific name|الاسم العلمي
+דיוק המיקום|Location accuracy|دقة الموقع
+קישור לתצפית|Observation link|رابط المشاهدة
+מיקום מעורפל להגנה על המין|Location obscured to protect the species|الموقع مبهم لحماية النوع
 `;

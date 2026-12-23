@@ -217,17 +217,32 @@ async function loadExternal(cfg) {
     const q = new URLSearchParams({ service: 'WMS', version: '1.1.1', request: 'GetMap', layers: cfg.ext.layer, styles: '', format: 'image/png', transparent: 'true', srs: 'EPSG:3857', width: 256, height: 256 });
     return { kind: 'raster', url, tileUrl: `${url}${url.includes('?') ? '&' : '?'}${q}&bbox={bbox-epsg-3857}`, bounds: cfg.ext.bounds };
   }
-  if (type === 'geojson') {
-    const g = await j(url);
+  if (type === 'geojson' || type === 'inat') {
+    const g = type === 'inat' ? await inatFeatures(url, cfg.ext.layer) : await j(url);
     const features = (g.features || []).filter((f) => f.geometry);
     if (!features.length) throw new Error('אין ישויות בשכבה');
     const t = features[0].geometry.type;
     const geometryType = /Polygon/.test(t) ? 'esriGeometryPolygon' : /Line/.test(t) ? 'esriGeometryPolyline' : 'esriGeometryPoint';
-    const fields = Object.keys(features[0].properties || {}).map((name) => ({ name, alias: name, type: typeof features[0].properties[name] === 'number' ? 'esriFieldTypeDouble' : 'esriFieldTypeString' }));
+    const ALIAS = type === 'inat' ? { name: 'שם', scientific: 'שם מדעי', date: 'תאריך', accuracy: 'דיוק המיקום', link: 'קישור לתצפית' } : {};
+    const fields = Object.keys(features[0].properties || {}).map((name) => ({ name, alias: ALIAS[name] || name, type: typeof features[0].properties[name] === 'number' ? 'esriFieldTypeDouble' : 'esriFieldTypeString' }));
     features.forEach((f, i) => { f.properties = { ...f.properties }; f.properties.OBJECTID ??= i + 1; });
     return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID' }, siblings: [], geojson: { type: 'FeatureCollection', features } };
   }
   return null;
+}
+// תצפיות טבע של הציבור מ-iNaturalist (ברמת מחקר) באזור רמת הנדיב. layer = קבוצה (למשל Aves). ללא שמות צופים
+async function inatFeatures(url, group) {
+  const features = [];
+  for (let page = 1; page <= 5; page++) {
+    const q = new URLSearchParams({ swlat: 32.525, swlng: 34.915, nelat: 32.575, nelng: 34.975, quality_grade: 'research', geo: 'true', per_page: 200, page, order_by: 'observed_on', locale: lang === 'en' ? 'en' : lang === 'ar' ? 'ar' : 'he', ...(group ? { iconic_taxa: group } : {}) });
+    const r = await (await fetch(`${url}?${q}`)).json();
+    for (const o of r.results || []) {
+      if (!o.geojson) continue;
+      features.push({ type: 'Feature', geometry: o.geojson, properties: { name: o.taxon?.preferred_common_name || o.taxon?.name || '', scientific: o.taxon?.name || '', date: o.observed_on || '', accuracy: o.obscured ? 'מיקום מעורפל להגנה על המין' : '', link: o.uri } });
+    }
+    if (page * 200 >= (r.total_results || 0)) break;
+  }
+  return { features };
 }
 const TRAILS_AR = { 'The vultures trail': 'مسار النسور', 'The manor trail': 'مسار القصر', 'The spring trail': 'مسار النبع', 'Connecting trail': 'درب واصل' };
 async function loadLayer(cfg) {
