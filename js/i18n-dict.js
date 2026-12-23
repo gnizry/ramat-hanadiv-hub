@@ -869,4 +869,21 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 הטווח ארוך: מוצגות 80 נקודות לכל היותר.|Long range: at most 80 points are shown.|نطاق طويل: تُعرض 80 نقطة كحد أقصى.
 לחיצה על נקודה מציגה את התצלום שלה במפה.|Click a point to show its image on the map.|انقر على نقطة لعرض صورتها على الخريطة.
 התאריך ישן מדי להצגה במפה.|This date is too old to show on the map.|التاريخ قديم جدًا لعرضه.
+מה נמצא איפה|Find things|ماذا يوجد وأين
+גובה ונוף|Height and views|الارتفاع والمشهد
+שיתוף וכלי מפה|Share and map tools|المشاركة وأدوات الخريطة
+מה יש סביב נקודה שתבחרו|What is around a point you pick|ما حول نقطة تختارها
+האתרים הקרובים אליכם ומרחקם|Closest sites and their distance|أقرب المواقع ومسافتها
+חיפוש לפי מרחק, שטח או ערך|Search by distance, area or value|بحث حسب المسافة أو المساحة أو القيمة
+איפה מרוכזות הנקודות|Where points cluster|أين تتركز النقاط
+עליות וירידות בשביל קיים|Climbs and descents of a trail|صعود ونزول المسار
+האם רואים מנקודה לנקודה|Can one point see another|هل تُرى نقطة من أخرى
+כל השטח שרואים מנקודה|All ground visible from a point|كل ما يُرى من نقطة
+צמחייה, לחות ושריפות לאורך זמן|Vegetation, moisture and fire over time|النبات والرطوبة والحرائق عبر الزمن
+תחזית והיסטוריית משקעים|Forecast and rainfall history|التوقعات وتاريخ الأمطار
+קישור וקוד QR למפה הזו|Link and QR code for this view|رابط ورمز QR لهذه الخريطة
+מעבר לנקודה לפי מספרים|Go to a point by numbers|الانتقال إلى نقطة بالأرقام
+סימון והוספת טקסט על המפה|Mark and write on the map|التعليم والكتابة على الخريطة
+וילון בין שנים שונות|Swipe between years|مقارنة بين السنوات
+הורדת מה שמוצג כקובץ|Download what is shown|تنزيل المعروض كملف
 `;

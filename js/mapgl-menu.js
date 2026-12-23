@@ -1,14 +1,41 @@
-// סידור תפריט "כלים": קבוצות עם כותרת, בשתי עמודות, כך שהכל נכנס למסך.
+// תפריט "כלים": רשימה בקבוצות, לכל כלי אייקון, שם ושורת הסבר. נפתח צמוד לסרגל הכלים ולא מסתיר את החיפוש.
 const GROUPS = [
-  ['חקירה וניתוח', ['[data-ex="here"]', '[data-ex="near"]', '[data-ex="heat"]', '[data-an="query"]']],
-  ['שטח ונוף', ['[data-tr="open"]', '[data-sg="los"]', '[data-sg="view"]']],
-  ['לוויין ומזג אוויר', ['[data-rs="open"]', '[data-wx="open"]']],
-  ['כלי מפה', ['[data-t="share"]', '[data-t="goto"]', '[data-t="draw"]', '[data-t="swipe"]', '[data-t="export"]']],
+  ['מה נמצא איפה', [
+    ['[data-ex="here"]', 'information', 'מה יש סביב נקודה שתבחרו'],
+    ['[data-ex="near"]', 'pin-tear', 'האתרים הקרובים אליכם ומרחקם'],
+    ['[data-an="query"]', 'filter', 'חיפוש לפי מרחק, שטח או ערך'],
+    ['[data-ex="heat"]', 'heat-chart', 'איפה מרוכזות הנקודות'],
+  ]],
+  ['גובה ונוף', [
+    ['[data-tr="open"]', 'altitude', 'עליות וירידות בשביל קיים'],
+    ['[data-sg="los"]', 'line-of-sight', 'האם רואים מנקודה לנקודה'],
+    ['[data-sg="view"]', 'view-visible', 'כל השטח שרואים מנקודה'],
+  ]],
+  ['לוויין ומזג אוויר', [
+    ['[data-rs="open"]', 'satellite-3', 'צמחייה, לחות ושריפות לאורך זמן'],
+    ['[data-wx="open"]', 'partly-cloudy', 'תחזית והיסטוריית משקעים'],
+  ]],
+  ['שיתוף וכלי מפה', [
+    ['[data-t="share"]', 'share', 'קישור וקוד QR למפה הזו'],
+    ['[data-t="goto"]', 'gps-on', 'מעבר לנקודה לפי מספרים'],
+    ['[data-t="draw"]', 'pencil', 'סימון והוספת טקסט על המפה'],
+    ['[data-t="swipe"]', 'compare', 'וילון בין שנים שונות'],
+    ['[data-t="export"]', 'download', 'הורדת מה שמוצג כקובץ'],
+  ]],
 ];
 export function arrangeToolsMenu() {
   const menu = document.querySelector('#tools-menu');
-  GROUPS.forEach(([title, selectors]) => {
+  GROUPS.forEach(([title, items]) => {
     const head = document.createElement('div'); head.className = 'menu__head'; head.textContent = title;
-    menu.append(head, ...selectors.map((s) => menu.querySelector(s)).filter(Boolean));
+    menu.append(head);
+    items.forEach(([selector, icon, about]) => {
+      const button = menu.querySelector(selector);
+      if (!button) return;
+      menu.append(button); // קודם מעבירים ורק אז מוסיפים אייקון, אחרת calcite זורק שגיאה
+      const name = button.textContent;
+      button.innerHTML = `<calcite-icon icon="${icon}" scale="s" preload></calcite-icon><b></b><small></small>`;
+      button.querySelector('b').textContent = name;
+      button.querySelector('small').textContent = about;
+    });
   });
 }
