@@ -87,6 +87,7 @@ export function initHydro(ctx) {
       say(t('לחצו על כל נקודה במפה לקבלת אגן הניקוז שלה.'));
       q('[data-after]').hidden = false;
       sim = rainSimulator(map, q('[data-sim]'), {
+        loadLayer: (id) => ctx.load(ctx.allLayers.find((l) => l.id === id)),
         grid: d, terrain: (factor) => ask({ type: 'terrain', factor }),
         // בזמן הסימולציה מסתירים את תתי-האגנים והשקעים, כדי שהמים יהיו ברורים
         onStart: () => { q('[data-basins]').checked = false; q('[data-pond]').checked = false; basin = null; paint(); report(); },
@@ -253,7 +254,7 @@ export function initHydro(ctx) {
       </div>
       <div data-out></div>
       <div data-sim></div>
-      <div class="rs-src">אומדן ראשוני: אינו כולל מעבירי מים, תעלות, שינויים מאז 2012 או חידור משתנה. לתכנון יש להיעזר בהידרולוג.</div>`;
+      <div class="rs-src">אומדן ראשוני: אינו כולל מעבירי מים, תעלות, שינויים מאז 2012. מפת האגנים והזרימה אינה מביאה בחשבון חידור משתנה. לתכנון יש להיעזר בהידרולוג.</div>`;
     panel.hidden = false; window.__drawing = true;
     q('.tbl-x').addEventListener('click', close);
     q('[data-park]').addEventListener('click', () => { pts = null; park().catch((e) => { console.warn(e); say(t('החישוב נכשל.')); }); });

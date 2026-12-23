@@ -6,7 +6,7 @@ onmessage = ({ data: m }) => run(m);
 async function run({ W, H, cell, z, rain, infil, hours, frames }) {
   const n = W * H, g = 9.81, nMan = 0.06;
   const h = new Float32Array(n), qx = new Float32Array(n), qy = new Float32Array(n), out = new Float32Array(n);
-  const valid = new Uint8Array(n), edge = new Uint8Array(n);
+  const valid = new Uint8Array(n), edge = new Uint8Array(n), peak = new Uint16Array(n); // peak: עומק מרבי לתא (מ"מ)
   for (let i = 0; i < n; i++) valid[i] = Number.isNaN(z[i]) ? 0 : 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
@@ -15,6 +15,8 @@ async function run({ W, H, cell, z, rain, infil, hours, frames }) {
   const area = cell * cell, total = hours * 3600, every = total / frames;
   let t = 0, next = every, hmax = 0.01, rained = 0, soaked = 0, left = 0, leftAt = 0, tAt = 0, last = performance.now();
   // שטף על פאה בין תא i לתא j (מ"ר לשנייה, חיובי מ-i ל-j)
+  // קצב החידור: אחיד (מספר) או לכל תא (מערך), במ"מ לשעה
+  const rate = typeof infil === 'number' ? () => infil : (i) => infil[i];
   const flux = (q, i, j, dt) => {
     if (!valid[i] || !valid[j]) return 0;
     const zi = z[i], zj = z[j], wi = zi + h[i], wj = zj + h[j];
@@ -27,11 +29,10 @@ async function run({ W, H, cell, z, rain, infil, hours, frames }) {
   while (t < total - 1e-6) {
     const dt = Math.min(0.7 * cell / Math.sqrt(g * Math.max(hmax, 0.05)), next - t, 6);
     const r = (rain[Math.min(rain.length - 1, Math.floor(t / 3600))] || 0) / 1000 / 3600; // מ' לשנייה
-    const f = infil / 1000 / 3600;
     for (let i = 0; i < n; i++) {
       if (!valid[i]) continue;
       h[i] += r * dt; rained += r * dt;
-      const s = Math.min(h[i], f * dt); h[i] -= s; soaked += s;
+      const s = Math.min(h[i], (rate(i) / 3.6e6) * dt); h[i] -= s; soaked += s;
     }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x;
@@ -55,6 +56,7 @@ async function run({ W, H, cell, z, rain, infil, hours, frames }) {
         const lost = Math.min(d, (d * Math.sqrt(g * d) * dt) / cell * 0.5); d -= lost; left += lost;
       }
       h[i] = d; if (d > hmax) hmax = d;
+      const mm = Math.min(65535, d * 1000); if (mm > peak[i]) peak[i] = mm;
     }
     t += dt;
     if (t >= next - 1e-6) {
@@ -67,5 +69,5 @@ async function run({ W, H, cell, z, rain, infil, hours, frames }) {
       if (performance.now() - last > 100) { await new Promise((ok) => setTimeout(ok, 0)); last = performance.now(); }
     }
   }
-  postMessage({ done: true });
+  postMessage({ done: true, peak }, [peak.buffer]);
 }

@@ -1408,4 +1408,13 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 גודל המקרא|Legend size|حجم المفتاح
 שכבות במקרא|Layers in the legend|الطبقات في المفتاح
 מקרא שבתוך המפה אפשר לגרור בעכבר או באצבע.|A legend inside the map can be dragged.|يمكن سحب المفتاح الموجود داخل الخريطة.
+דיפרנציאלי, לפי שכבות הנגר של רמת הנדיב|Variable, from Ramat Hanadiv runoff layers|متغيّر، حسب طبقات الجريان في رمات هنديف
+אחיד: חורש צפוף|Uniform: dense woodland|موحّد: حرش كثيف
+אחיד: שיחייה ובתה|Uniform: shrubland|موحّد: شجيرات
+אחיד: שטח פתוח או סלעי|Uniform: open or rocky ground|موحّد: أرض مكشوفة أو صخرية
+אחיד: קרקע חשופה, שרופה או רוויה|Uniform: bare, burnt or saturated soil|موحّد: تربة عارية أو محروقة أو مشبعة
+אחיד: אזור בנוי וסלול|Uniform: built and paved|موحّد: منطقة مبنية ومعبّدة
+היכן נקוו מים (עומק מרבי לאורך האירוע)|Where water ponded (maximum depth)|أين تجمّعت المياه (أقصى عمق)
+אתרי ההיקוות הגדולים (לחיצה מקרבת):|Largest ponding spots (click to zoom):|أكبر مواقع التجمّع (انقر للتقريب):
+לא נקוו מים בעומק של מעל 20 ס״מ.|No water deeper than 20 cm ponded.|لم تتجمّع مياه بعمق يزيد عن 20 سم.
 `;
