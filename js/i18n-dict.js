@@ -1436,4 +1436,5 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 דקל מניפה|Fan palm|نخيل مروحي
 דקל ננסי|Dwarf fan palm|نخيل قزم
 מתקנים למבקרים|Visitor facilities|مرافق للزوار
+שום הגלגל|Allium schubertii|ثوم شوبرت
 `;
