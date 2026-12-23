@@ -288,3 +288,19 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .lg-sw { width: 26px; height: 18px; flex: none; }
 .lg-sw--pin { height: 24px; object-fit: contain; }
 .lg-single b { display: inline; margin: 0; font-size: 13px; }
+
+/* ניתוח ושאילתות */
+.an-panel { max-height: calc(100% - 90px); overflow-y: auto; }
+.an-l { display: grid; gap: 3px; font-size: 12.5px; font-weight: 600; }
+.an-panel select, .an-panel input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid #cfdde2; border-radius: 9px; background: #fff; min-width: 0; width: 100%; }
+.an-d summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.an-cond { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.an-cond input { grid-column: 1 / -1; }
+.an-run { background: #0f5a6e !important; color: #fff !important; }
+.an-total { margin: 4px 0 6px; font-size: 14px; }
+.an-total b { font-size: 20px; }
+.an-groups { display: grid; gap: 5px; margin-bottom: 8px; }
+.an-g { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 12.5px; }
+.an-g i { grid-column: 1 / -1; height: 4px; border-radius: 3px; background: #e0a800; }
+.an-panel [hidden] { display: none !important; }
+.an-panel [data-out] .acct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

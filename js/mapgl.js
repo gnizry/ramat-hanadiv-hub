@@ -14,6 +14,7 @@ import { buildOptions, reapplyOptions, colorFor } from './mapgl-options.js';
 import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure } from './mapgl-measure.js';
+import { initAnalysis } from './mapgl-analysis.js';
 import { initAccount } from './mapgl-account.js';
 import { initTools } from './mapgl-tools.js';
 import { withToken } from './auth.js';
@@ -769,6 +770,8 @@ ctx.remount = async (key) => {
   syncTrees();
 };
 ctx.syncTrees = syncTrees;
+// טעינת נתוני שכבה (גם כשהיא כבויה): לכלי הניתוח
+ctx.load = async (cfg) => { const key = layerKey(cfg); if (!cache.has(key)) cache.set(key, await loadLayer(cfg)); return cache.get(key); };
 // רקע כהה (תצלום לוויין/אוויר או מפת לילה): משמש את ההדפסה לבחירת צבע קווי הגריד
 ctx.isDarkBackground = () => ['google-sat', 'imagery', 'he-dark', 'he-night', 'esri-dgray'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000);
 ctx.colorFor = (key, props) => colorFor(cache.get(key), props);
@@ -960,6 +963,7 @@ ctx.loadLayer = loadLayer;
 ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLACES).catch(() => null); return (await placesP)?.geojson.features || []; }; ctx.saveHash = saveHash;
 initAccount(ctx, site);
 initTools(ctx);
+initAnalysis(ctx);
 initMeasure(ctx);
 initPrint(ctx);
 $('.toolbar').appendChild($('#reset-btn')); // איפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

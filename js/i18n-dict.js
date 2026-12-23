@@ -613,4 +613,44 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 תוויות גובה|Elevation labels|تسميات الارتفاع
 ~ 5 מ'| 5 m| 5 م
 נוף|Landscape|منظر
+ניתוח ושאילתות|Analysis and queries|التحليل والاستعلامات
+מה לחפש?|What to search for?|عمّا تبحث؟
+איפה?|Where?|أين؟
+בכל מקום|Anywhere|في كل مكان
+בתוך התצוגה הנוכחית|In the current view|ضمن العرض الحالي
+במרחק מנקודה שאבחר במפה|Near a point I pick on the map|بالقرب من نقطة أختارها
+במרחק מישויות של שכבה אחרת|Near features of another layer|بالقرب من عناصر طبقة أخرى
+בתוך שטח שאשרטט|Inside an area I draw|داخل مساحة أرسمها
+ליד מה?|Near what?|بالقرب من ماذا؟
+מרחק (מטרים)|Distance (metres)|المسافة (بالأمتار)
+בחירת נקודה במפה|Pick a point on the map|اختيار نقطة على الخريطة
+שרטוט שטח במפה|Draw an area on the map|رسم مساحة على الخريطة
+סיום השטח|Finish area|إنهاء المساحة
+לחצו במפה על פינות השטח, ולחיצה כפולה לסיום.|Click the corners on the map; double-click to finish.|انقر على زوايا المساحة، ونقرة مزدوجة للإنهاء.
+לחצו על נקודה במפה.|Click a point on the map.|انقر على نقطة في الخريطة.
+השטח נקלט.|Area set.|تم تحديد المساحة.
+הנקודה נקלטה.|Point set.|تم تحديد النقطة.
+סינון לפי ערך בשדה|Filter by field value|تصفية حسب قيمة حقل
+שדה…|Field…|حقل…
+שווה ל־|equals|يساوي
+שונה מ־|not equal to|لا يساوي
+מכיל|contains|يحتوي
+גדול מ־|greater than|أكبر من
+קטן מ־|less than|أصغر من
+ערך|Value|القيمة
+סיכום לפי שדה (לא חובה)|Summarise by field (optional)|تلخيص حسب حقل (اختياري)
+ניקוי|Clear|مسح
+בחרו שכבה…|Choose a layer…|اختر طبقة…
+שכבות דולקות|Visible layers|الطبقات المعروضة
+בחרו שכבה לחיפוש.|Choose a layer to search.|اختر طبقة للبحث.
+בחרו קודם נקודה במפה.|Pick a point on the map first.|اختر نقطة على الخريطة أولاً.
+שרטטו קודם שטח במפה.|Draw an area on the map first.|ارسم مساحة على الخريطة أولاً.
+בחרו את השכבה שלידה מחפשים.|Choose the layer to search near.|اختر الطبقة التي تبحث بالقرب منها.
+מחשב…|Calculating…|جارٍ الحساب…
+החישוב נכשל|Calculation failed|فشل الحساب
+ישויות נמצאו|features found|عنصرًا وُجد
+תוצאות|results|النتائج
+התמקדות|Zoom to|تكبير
+בשכבה זו יש יותר מדי ישויות למדידת מרחק|This layer has too many features for distance search|في هذه الطبقة عناصر كثيرة جدًا لقياس المسافة
+לשכבה הזו אין נתונים לשאילתה (שכבת תמונה)|This layer has no data to query (image layer)|لا توجد بيانات للاستعلام في هذه الطبقة (طبقة صور)
 `;
