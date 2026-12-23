@@ -341,3 +341,6 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 #tools-menu .menu__head { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: #6b7f86; padding: 6px 6px 0; }
 #tools-menu button { white-space: normal; text-align: start; }
 .toolbar:has(#tools-menu:not([hidden])) { z-index: 9; overflow: visible; }
+.rs-query { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin: 6px 0; }
+.rs-custom { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rs-panel details > * + * { margin-top: 6px; }

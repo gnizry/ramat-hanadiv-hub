@@ -3,6 +3,7 @@
 // הקריאה היא רק של החלון שמעל רמת הנדיב מתוך כל קובץ (Cloud Optimized GeoTIFF), והחישוב בדפדפן.
 import { toGrid, fromGrid } from './geo-grid.js';
 import { t, lang } from './i18n.js';
+import { PRESETS, trendRange, collectSeries, slopePerYear, labelOf, trendChart, rainFor } from './mapgl-trend.js';
 import { setOverlay, removeOverlay } from './mapgl-overlay.js';
 
 const BUCKET = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/';
@@ -84,7 +85,7 @@ function scenesOf(y, m) {
           if (!covers(j.geometry)) return null; // תצלום שלא מגיע עד רמת הנדיב (קצה המסלול)
           const p = j.properties;
           return { id, base: `${BUCKET}${TILE}${key}/${id}/`, date: p.datetime.slice(0, 10), cloud: p['eo:cloud_cover'] ?? 100,
-            offset: p['earthsearch:boa_offset_applied'] || parseFloat(p['s2:processing_baseline']) < 4 ? 0 : -1000 };
+            offset: 0 }; // הערכים במאגר הזה כבר מתוקנים (גם כשהדגל boa_offset_applied כבוי)
         } catch { return null; }
       }));
       // תצלום אחד לכל תאריך
@@ -122,6 +123,36 @@ function band(scene, name) {
   }
   return cache.get(url);
 }
+const files = new Map();
+const open_ = (url) => {
+  if (!files.has(url)) { files.set(url, loadLib().then((G) => G.fromUrl(url)).catch((e) => { files.delete(url); throw e; })); if (files.size > 300) files.delete(files.keys().next().value); }
+  return files.get(url);
+};
+// grid: { bbox: UTM, width, height }
+async function windowStats(scene, key, grid, keep, test) {
+  const idx = INDICES[key];
+  const read = async (name) => (await (await open_(`${scene.base}${name}.tif`)).readRasters({ bbox: grid.bbox, width: grid.width, height: grid.height, resampleMethod: 'nearest' }))[0];
+  const [scl, ...bands] = await Promise.all(['SCL', ...idx.bands].map(read));
+  const v = new Array(bands.length);
+  let sum = 0, n = 0, clouds = 0, all = 0, matched = 0, min = Infinity, max = -Infinity;
+  for (let i = 0; i < keep.length; i++) {
+    if (!keep[i]) continue;
+    all++;
+    const c = scl[i];
+    if (c === 3 || c === 8 || c === 9 || c === 10) { clouds++; continue; }
+    if (c === 6 && !idx.water) continue;
+    let ok = true;
+    for (let k = 0; k < bands.length; k++) { if (!bands[k][i]) ok = false; v[k] = (bands[k][i] + scene.offset) / 10000; }
+    if (!ok) continue;
+    const value = idx.calc(...v);
+    if (Number.isNaN(value)) continue;
+    sum += value; n++; min = Math.min(min, value); max = Math.max(max, value);
+    if (test?.(value)) matched++;
+  }
+  if (!n || clouds / all > 0.3) return null;
+  return { mean: sum / n, min, max, matched: (matched / n) * all };
+}
+
 async function indexGrid(scene, key) {
   const idx = INDICES[key];
   const bands = (await Promise.all(idx.bands.map((n) => band(scene, n)))).map((r) => r[0]);
@@ -278,7 +309,7 @@ export function initRemote(ctx) {
   // --- החלונית --------------------------------------------------------------------------------
   function close() {
     run++; state = null; panel.hidden = true; drawing = null; pts = []; roi = { type: 'park' }; window.__drawing = false; map.getCanvas().style.cursor = ''; map.doubleClickZoom.enable(); removeRoi();
-    removeOverlay(map, 'rs');
+    removeOverlay(map, 'rs'); removeOverlay(map, 'rs-q');
   }
   menu.querySelector('[data-rs="open"]').addEventListener('click', () => {
     menu.hidden = true;
@@ -288,7 +319,7 @@ export function initRemote(ctx) {
 
   function monthOptions() {
     const now = new Date(), out = [];
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 108; i++) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       out.push(`<option value="${d.getFullYear()}/${d.getMonth() + 1}">${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}</option>`);
     }
@@ -308,9 +339,18 @@ export function initRemote(ctx) {
       <div class="acct-row" data-finish-row hidden><button type="button" class="acct-more" data-finish>סיום השרטוט</button></div>
       <div data-stats></div>
       <div data-profile></div>
+      <details class="an-d" data-query-box><summary>תחקור: איפה הערך מעל או מתחת לסף?</summary>
+        <div class="rs-query"><select data-qop><option value="">ללא</option><option value="gt">מעל</option><option value="lt">מתחת ל־</option><option value="between">בין</option></select>
+        <input data-q1 type="number" step="0.05" value="0.3" aria-label="ערך"><input data-q2 type="number" step="0.05" value="0.6" aria-label="ערך עליון" hidden></div>
+        <div data-qout></div></details>
       <label class="an-l">שקיפות<input data-op type="range" min="20" max="100" value="85"></label>
-      <button type="button" class="acct-more" data-trend>מגמה בשנה האחרונה</button>
-      <div data-chart></div>
+      <details class="an-d" data-trend-box><summary>מגמה לאורך זמן</summary>
+        <label class="an-l">תקופה<select data-period>${PRESETS.map(([k, name]) => `<option value="${k}"${k === 'months' ? ' selected' : ''}>${t(name)}</option>`).join('')}</select></label>
+        <div class="rs-custom" data-custom hidden><label class="an-l">מתאריך<input data-from type="date" min="2017-01-01"></label><label class="an-l">עד תאריך<input data-to type="date"></label>
+          <label class="an-l">נקודה לכל<select data-step><option value="day">תצלום</option><option value="week">שבוע</option><option value="month" selected>חודש</option><option value="year">שנה</option></select></label></div>
+        <label class="rs-check"><input type="checkbox" data-rain checked> להציג גם משקעים</label>
+        <button type="button" class="acct-more" data-trend>הצגת המגמה</button>
+        <div data-chart></div></details>
       <div class="rs-src" dir="ltr">Contains modified Copernicus Sentinel data · Earth Search / AWS</div>`;
     panel.hidden = false;
     const q = (s) => panel.querySelector(s);
@@ -349,7 +389,8 @@ export function initRemote(ctx) {
       q('[data-compare-row]').hidden = !(numeric && dated);
       q('[data-b-row]').hidden = !compare;
       q('[data-about]').textContent = t(idx.about || '');
-      q('[data-trend]').hidden = !(numeric && dated);
+      q('[data-trend-box]').hidden = !(numeric && dated);
+      q('[data-query-box]').hidden = !numeric;
       if (dated && (!scene || (compare && !other))) return;
       msg.textContent = t(dated ? 'טוען תצלום מהלוויין…' : 'טוען מודל גבהים…');
       try {
@@ -399,7 +440,7 @@ export function initRemote(ctx) {
     // סטטיסטיקה, התפלגות ופרופיל לאזור שנבחר
     async function analyze() {
       const box = q('[data-stats]'), prof = q('[data-profile]');
-      box.innerHTML = ''; prof.innerHTML = ''; q('[data-chart]').innerHTML = '';
+      box.innerHTML = ''; prof.innerHTML = ''; q('[data-chart]').innerHTML = ''; q('[data-qout]').innerHTML = ''; removeOverlay(map, 'rs-q'); trendRun++;
       if (!state || (roi.type !== 'park' && !roi.coords)) return;
       const { idx, grid, cloud, classes, before, scene, other } = state;
       if (!grid && !classes) { box.innerHTML = `<div class="acct-msg">${t('בתצלום אין ערכים מספריים. בחרו מדד כדי לנתח.')}</div>`; return; }
@@ -417,6 +458,7 @@ export function initRemote(ctx) {
         return;
       }
       const shown = before ? before.diff : grid;
+      query().catch(console.warn);
       const now = roiStats(grid, cloud, px);
       const row = (label, v) => `<div class="rs-stat"><span>${label}</span><b dir="ltr">${v}</b></div>`;
       let html = head;
@@ -476,36 +518,101 @@ export function initRemote(ctx) {
 `;
     }
 
-    // --- מגמה: תצלום בהיר אחד לכל חודש בשנה האחרונה, לאזור שנבחר ---
+    // --- תחקור: הדגשת הפיקסלים שעונים לתנאי ---
+    const condition = () => {
+      const op = q('[data-qop]').value, a = +q('[data-q1]').value, b = +q('[data-q2]').value;
+      if (!op) return null;
+      return op === 'gt' ? (v) => v > a : op === 'lt' ? (v) => v < a : (v) => v >= Math.min(a, b) && v <= Math.max(a, b);
+    };
+    async function query() {
+      const out = q('[data-qout]'), test = condition();
+      q('[data-q2]').hidden = q('[data-qop]').value !== 'between';
+      out.innerHTML = ''; removeOverlay(map, 'rs-q');
+      if (!test || !state?.grid || (roi.type !== 'park' && !roi.coords)) return;
+      const { px } = await roiPixels();
+      const shown = state.before ? state.before.diff : state.grid;
+      const hit = new Uint8Array(W * H);
+      let n = 0, total = 0;
+      for (const i of px) { const v = shown[i]; if (Number.isNaN(v)) continue; total++; if (test(v)) { n++; hit[i] = 1; } }
+      setOverlay(map, 'rs-q', paint((i) => (hit[i] ? [224, 0, 180] : null)), CORNERS, 0.9);
+      out.innerHTML = `<div class="rs-stat"><span><em style="background:#e000b4"></em>${t('עונים לתנאי')}</span><b>${total ? Math.round((n / total) * 100) : 0}%${roi.type === 'park' || roi.type === 'poly' ? ` · ${Math.round(n / 10).toLocaleString()} ${t('דונם')}` : ''}</b></div>`;
+    }
+
+    // --- מגמה לאורך זמן לאזור שנבחר ---
+    let trendRun = 0;
     async function trend() {
       const key = q('[data-idx]').value, idx = INDICES[key]; if (!idx.range || idx.topo) return;
-      const box = q('[data-chart]');
-      if (roi.type !== 'park' && !roi.coords) { box.innerHTML = `<div class="acct-msg">${t('שרטטו קודם את האזור על המפה.')}</div>`; return; }
-      box.innerHTML = `<div class="acct-msg">${t('אוסף תצלומים מהשנה האחרונה…')}</div>`;
-      const now = new Date(), series = [], area = roi;
+      const box = q('[data-chart]'), id = ++trendRun;
+      const alive = () => id === trendRun && !panel.hidden && box.isConnected;
+      const say = (text) => { box.innerHTML = `<div class="acct-msg">${text}</div>`; return alive(); };
+      if (roi.type !== 'park' && !roi.coords) { say(t('שרטטו קודם את האזור על המפה.')); return; }
+      say(t('מחפש תצלומים…'));
+      const range = trendRange(q('[data-period]').value, q('[data-from]').value, q('[data-to]').value, q('[data-step]').value);
+      if (!range.from || !range.to || range.from > range.to) { say(t('בחרו תאריך התחלה וסיום.')); return; }
       try {
         const { px } = await roiPixels();
-        const list = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1));
-        for (let i = 0; i < list.length; i += 3) { // שלושה חודשים במקביל
-          series.push(...(await Promise.all(list.slice(i, i + 3).map(async (date) => {
-            try {
-              const clear = (await scenesOf(date.getFullYear(), date.getMonth() + 1)).filter((s) => s.cloud < 40).sort((a, b) => a.cloud - b.cloud)[0];
-              if (!clear) return null;
-              const [grid, cloud] = await Promise.all([indexGrid(clear, key), cloudy(clear)]);
-              const st = roiStats(grid.map((v, j) => (cloud[j] === 2 && !idx.water ? NaN : v)), cloud, px);
-              return Number.isNaN(st.mean) || st.clouds > 0.3 ? null : { x: Date.parse(clear.date), v: st.mean };
-            } catch { return null; }
-          }))));
-          if (!box.isConnected || panel.hidden || area !== roi) return;
-          box.innerHTML = `<div class="acct-msg">${t('אוסף תצלומים מהשנה האחרונה…')} ${Math.min(i + 3, 12)}/12</div>`;
-        }
-        const data = series.filter(Boolean);
-        if (data.length < 2) { box.innerHTML = `<div class="acct-msg">${t('אין מספיק תצלומים בהירים לגרף.')}</div>`; return; }
-        const month = (ms) => { const dt = new Date(ms); return `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getFullYear()).slice(2)}`; };
-        lineChart(box, data, ramp(idx.stops), { title: `${t(idx.name)} · ${roiName()}`, d: 2, label: month, ticks: 4 });
-        box.insertAdjacentHTML('beforeend', `<button type="button" class="acct-more" data-csv>${t('הורדת המגמה (CSV)')}</button>`);
-        box.querySelector('[data-csv]').addEventListener('click', () => save(`${key}-trend.csv`, [['date', 'mean'], ...data.map((p) => [new Date(p.x).toISOString().slice(0, 10), p.v.toFixed(3)])]));
-      } catch (e) { console.warn(e); box.innerHTML = `<div class="acct-msg">${t('לא ניתן לטעון את התצלום. בדקו את החיבור ונסו שוב.')}</div>`; }
+        if (!px.length) { say(t('האזור מחוץ לתחום התצלום.')); return; }
+        // חלון סביב האזור, ברזולוציה שמתאימה לגודלו
+        const inside = new Uint8Array(W * H);
+        let c0 = W, c1 = 0, r0 = H, r1 = 0;
+        for (const i of px) { const c = i % W, r = (i - c) / W; inside[i] = 1; c0 = Math.min(c0, c); c1 = Math.max(c1, c); r0 = Math.min(r0, r); r1 = Math.max(r1, r); }
+        const k = px.length > 20000 ? 4 : px.length > 2000 ? 2 : 1;
+        const width = Math.ceil((c1 - c0 + 1) / k), height = Math.ceil((r1 - r0 + 1) / k);
+        const grid = { width, height, bbox: [WIN[0] + c0 * 10, WIN[3] - (r0 + height * k) * 10, WIN[0] + (c0 + width * k) * 10, WIN[3] - r0 * 10] };
+        const keep = new Uint8Array(width * height);
+        for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) keep[r * width + c] = inside[Math.min(H - 1, r0 + r * k + (k >> 1)) * W + Math.min(W - 1, c0 + c * k + (k >> 1))];
+        if (k === 1 || !keep.some(Boolean)) keep.fill(0), px.forEach((i) => { const c = Math.floor(((i % W) - c0) / k), r = Math.floor((Math.floor(i / W) - r0) / k); keep[r * width + c] = 1; });
+        const test = condition();
+        const series = await collectSeries(range, scenesOf, (scene) => windowStats(scene, key, grid, keep, test), say);
+        if (!series || !alive()) return;
+        if (series.points.length < 2) { say(t('אין מספיק תצלומים בהירים לגרף.')); return; }
+        let rain = null;
+        if (q('[data-rain]').checked) { rain = await rainFor(series.points, range, [34.945, 32.555]).catch(() => null); }
+        if (!alive()) return;
+        showSeries(box, series, range, idx, key, px.length, k, rain, test);
+      } catch (e) { console.warn(e); say(t('לא ניתן לטעון את התצלום. בדקו את החיבור ונסו שוב.')); }
+    }
+    function showSeries(box, { points, thinned }, range, idx, key, pixels, k, rain, test) {
+      const wantRain = q('[data-rain]').checked;
+      const withArea = test && (roi.type === 'park' || roi.type === 'poly');
+      // שטח שעונה לתנאי (דונם): כל פיקסל מוקטן הוא k² פיקסלים של 10 מטר
+      points.forEach((p) => { p.dunam = (p.matched * k * k) / 10; });
+      const draw = (measure) => {
+        const line = slopePerYear(points, measure);
+        const d = measure === 'mean' ? 2 : 0;
+        const vals = points.map((p) => p[measure]);
+        const change = vals[vals.length - 1] - vals[0];
+        const best = points.reduce((a, b) => (b[measure] > a[measure] ? b : a)), worst = points.reduce((a, b) => (b[measure] < a[measure] ? b : a));
+        q('[data-series]').innerHTML = `${trendChart({ points, key: measure, step: range.step, digits: d, rain, line, color: measure === 'mean' ? ramp(idx.stops) : () => [224, 0, 180] })}
+          <div class="rs-mini"><span>${t('שיא')}: <b dir="ltr">${best[measure].toFixed(d)}</b> (${labelOf(best, range.step)})</span><span>${t('שפל')}: <b dir="ltr">${worst[measure].toFixed(d)}</b> (${labelOf(worst, range.step)})</span>
+          <span>${t('שינוי מתחילה לסוף')}: <b dir="ltr">${change > 0 ? '+' : ''}${change.toFixed(d)}</b></span>${line ? `<span style="color:#ea580c">${t('מגמה לשנה')}: <b dir="ltr">${line.k > 0 ? '+' : ''}${line.k.toFixed(d ? 3 : 0)}</b></span>` : ''}</div>`;
+        q('[data-series]').querySelectorAll('[data-i]').forEach((c) => c.addEventListener('click', () => goTo(points[+c.dataset.i], range.step)));
+      };
+      box.innerHTML = `<div class="rs-title">${t(idx.name)} · ${roiName()}</div>
+        ${withArea ? `<select data-measure><option value="mean">${t('ממוצע')}</option><option value="dunam">${t('שטח שעונה לתנאי (דונם)')}</option></select>` : ''}
+        <div data-series></div>
+        ${wantRain && !rain ? `<div class="acct-msg">${t('נתוני המשקעים אינם זמינים כרגע.')}</div>` : ''}
+        ${thinned ? `<div class="acct-msg">${t('הטווח ארוך: מוצגות 80 נקודות לכל היותר.')}</div>` : ''}
+        ${range.step === 'year' ? '' : `<div class="acct-msg">${t('לחיצה על נקודה מציגה את התצלום שלה במפה.')}</div>`}
+        <button type="button" class="acct-more" data-csv>${t('הורדת המגמה (CSV)')}</button>`;
+      box.querySelector('[data-measure]')?.addEventListener('change', (e) => draw(e.target.value));
+      box.querySelector('[data-csv]').addEventListener('click', () => save(`${key}-trend.csv`, [['date', 'mean', 'min', 'max', ...(withArea ? ['matched_dunam'] : []), ...(rain ? ['rain_mm'] : [])],
+        ...points.map((p, i) => [p.year || p.date, p.mean.toFixed(3), p.min.toFixed(3), p.max.toFixed(3), ...(withArea ? [p.dunam.toFixed(0)] : []), ...(rain ? [rain[i]?.toFixed(1) ?? ''] : [])])]));
+      draw('mean');
+    }
+    // הצגת התצלום של נקודה בגרף (בלי לאבד את הגרף)
+    async function goTo(point, step) {
+      if (step === 'year') return;
+      const [y, m] = point.date.split('-');
+      q('[data-month="a"]').value = `${+y}/${+m}`;
+      if (q('[data-month="a"]').value !== `${+y}/${+m}`) { msg.textContent = t('התאריך ישן מדי להצגה במפה.'); return; }
+      await fillDays('a');
+      const scene = scenes.a.find((s) => s.date === point.date);
+      if (!scene) return;
+      q('[data-day="a"]').value = scene.id;
+      const chartHtml = [...q('[data-chart]').childNodes]; // הגרף נשמר בזמן החלפת התצלום
+      await render();
+      q('[data-chart]').replaceChildren(...chartHtml);
     }
 
     // --- בחירת אזור העניין ---
@@ -551,6 +658,10 @@ export function initRemote(ctx) {
     });
     q('[data-op]').addEventListener('input', (e) => { if (map.getLayer('rs')) map.setPaintProperty('rs', 'raster-opacity', e.target.value / 100); });
     q('[data-trend]').addEventListener('click', trend);
+    q('[data-period]').addEventListener('change', (e) => { q('[data-custom]').hidden = e.target.value !== 'custom'; });
+    q('[data-to]').value = new Date().toISOString().slice(0, 10);
+    q('[data-from]').value = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+    ['[data-qop]', '[data-q1]', '[data-q2]'].forEach((x) => q(x).addEventListener('change', () => query().catch(fail)));
     function fail(e) { console.warn(e); msg.textContent = t('לא ניתן לטעון את התצלום. בדקו את החיבור ונסו שוב.'); }
 
     q('[data-about]').textContent = t(INDICES.ndvi.about);

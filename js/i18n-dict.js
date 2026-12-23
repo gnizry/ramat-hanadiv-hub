@@ -838,4 +838,35 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 שרטטו קודם את האזור על המפה.|Draw the area on the map first.|ارسم المنطقة على الخريطة أولاً.
 הורדת המגמה (CSV)|Download trend (CSV)|تنزيل الاتجاه (CSV)
 לחצו במפה לאורך הקו, ולחיצה כפולה לסיום.|Click along the line; double-click to finish.|انقر على طول الخط، ونقرة مزدوجة للإنهاء.
+תחקור: איפה הערך מעל או מתחת לסף?|Query: where is the value above or below a threshold?|استعلام: أين القيمة فوق أو تحت الحد؟
+מעל|Above|فوق
+מתחת ל־|Below|تحت
+בין|Between|بين
+ערך עליון|Upper value|القيمة العليا
+עונים לתנאי|Matching the condition|مطابق للشرط
+מגמה לאורך זמן|Trend over time|الاتجاه عبر الزمن
+תקופה|Period|الفترة
+ימים (60 יום)|Days (60 days)|أيام (60 يومًا)
+שבועות (חצי שנה)|Weeks (six months)|أسابيع (نصف سنة)
+חודשים (שנתיים)|Months (two years)|أشهر (سنتان)
+שנים (מ-2018)|Years (since 2018)|سنوات (منذ 2018)
+טווח מותאם|Custom range|نطاق مخصص
+מתאריך|From|من تاريخ
+עד תאריך|To|إلى تاريخ
+נקודה לכל|One point per|نقطة لكل
+תצלום|Image|صورة
+שבוע|Week|أسبوع
+להציג גם משקעים|Also show rainfall|عرض الأمطار أيضًا
+הצגת המגמה|Show trend|عرض الاتجاه
+בחרו תאריך התחלה וסיום.|Choose start and end dates.|اختر تاريخ البداية والنهاية.
+קורא תצלומים…|Reading images…|جارٍ قراءة الصور…
+שטח שעונה לתנאי (דונם)|Matching area (dunams)|المساحة المطابقة (دونم)
+שיא|Peak|الذروة
+שפל|Low|أدنى مستوى
+שינוי מתחילה לסוף|Change start to end|التغير من البداية للنهاية
+מגמה לשנה|Trend per year|الاتجاه سنويًا
+נתוני המשקעים אינם זמינים כרגע.|Rainfall data is unavailable right now.|بيانات الأمطار غير متاحة حاليًا.
+הטווח ארוך: מוצגות 80 נקודות לכל היותר.|Long range: at most 80 points are shown.|نطاق طويل: تُعرض 80 نقطة كحد أقصى.
+לחיצה על נקודה מציגה את התצלום שלה במפה.|Click a point to show its image on the map.|انقر على نقطة لعرض صورتها على الخريطة.
+התאריך ישן מדי להצגה במפה.|This date is too old to show on the map.|التاريخ قديم جدًا لعرضه.
 `;
