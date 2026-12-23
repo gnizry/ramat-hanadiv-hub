@@ -1352,4 +1352,52 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 לתצפית ב-iNaturalist|View on iNaturalist|عرض في iNaturalist
 הקודם|Previous|السابق
 הבא|Next|التالي
+סימולטור גשם|Rain simulator|محاكي المطر
+מקור הגשם|Rain source|مصدر المطر
+תרחיש לפי עוצמה|Scenario by intensity|سيناريو حسب الشدة
+התחזית לשבוע הקרוב|Next week's forecast|توقعات الأسبوع القادم
+אירוע גשם מהעבר|Past rain event|حدث مطر سابق
+עוצמה|Intensity|الشدة
+גשם קל – 5 מ״מ לשעה|Light rain – 5 mm/h|مطر خفيف – 5 ملم/ساعة
+גשם בינוני – 15 מ״מ לשעה|Moderate rain – 15 mm/h|مطر متوسط – 15 ملم/ساعة
+גשם חזק – 35 מ״מ לשעה|Heavy rain – 35 mm/h|مطر غزير – 35 ملم/ساعة
+גשם קיצוני – 70 מ״מ לשעה|Extreme rain – 70 mm/h|مطر شديد – 70 ملم/ساعة
+משך|Duration|المدة
+שעה|1 hour|ساعة
+שעתיים|2 hours|ساعتان
+3 שעות|3 hours|3 ساعات
+6 שעות|6 hours|6 ساعات
+עונת החורף|Winter season|موسم الشتاء
+אירוע|Event|الحدث
+חידור לקרקע|Infiltration|التسرب إلى التربة
+קרקע חשופה, שרופה או רוויה|Bare, burnt or saturated soil|تربة مكشوفة أو محروقة أو مشبعة
+הפעלת הסימולציה|Run simulation|تشغيل المحاكاة
+סיום הסימולציה|End simulation|إنهاء المحاكاة
+טוען את נתוני הגשם…|Loading rain data…|جارٍ تحميل بيانات المطر…
+אין בתחזית אירוע גשם משמעותי. אפשר לבחור תרחיש או אירוע מהעבר.|No significant rain in the forecast. Pick a scenario or a past event.|لا يوجد مطر ملحوظ في التوقعات. اختاروا سيناريو أو حدثًا سابقًا.
+לא נמצאו אירועי גשם.|No rain events found.|لم يتم العثور على أحداث مطر.
+לא ניתן לטעון את נתוני הגשם כרגע.|Cannot load rain data right now.|تعذر تحميل بيانات المطر الآن.
+תא של|cell of|خلية بحجم
+מ״מ|mm|ملم
+שעות|hours|ساعات
+עוצמת גשם (מ״מ לשעה)|Rain intensity (mm/h)|شدة المطر (ملم/ساعة)
+גשם מצטבר (מ״מ)|Total rain (mm)|المطر التراكمي (ملم)
+מים על פני השטח (מ״ק)|Surface water (m³)|المياه على السطح (م³)
+שטח מוצף מעל 10 ס״מ (דונם)|Flooded over 10 cm (dunam)|مساحة مغمورة فوق 10 سم (دونم)
+יציאה מהשטח (מ״ק לשנייה)|Outflow (m³/s)|الخارج من المنطقة (م³/ث)
+עומק מרבי (ס״מ)|Max depth (cm)|أقصى عمق (سم)
+עד 3 ס״מ|up to 3 cm|حتى 3 سم
+3–10 ס״מ|3–10 cm|3–10 سم
+10–30 ס״מ|10–30 cm|10–30 سم
+30–100 ס״מ|30–100 cm|30–100 سم
+מעל מטר|over 1 m|أكثر من متر
+הדמיה מקורבת על רשת גסה: ללא מעבירי מים ותעלות, וחידור קבוע. נתוני הגשם: Open-Meteo (מודל, שמחליק שיאים מקומיים).|Approximate simulation on a coarse grid: no culverts or ditches, constant infiltration. Rain data: Open-Meteo (a model that smooths local peaks).|محاكاة تقريبية على شبكة خشنة: دون عبّارات أو قنوات، وتسرب ثابت. بيانات المطر: Open-Meteo (نموذج يخفف الذروات المحلية).
+החשכה סביב הפארק|Darken around the park|تعتيم حول الحديقة
+מוצגת|Shown|ظاهر
+ללא (קו הגבול בלבד)|Off (boundary line only)|بدون (خط الحدود فقط)
+חתך גבהים|Elevation profile|مقطع الارتفاع
+אורך קו שמשרטטים|Length of a line you draw|طول خط ترسمونه
+שטח והיקף של אזור|Area and perimeter|المساحة والمحيط
+גרף גבהים לאורך קו|Elevation graph along a line|رسم الارتفاع على طول خط
+חתך לכל השביל|Profile of the whole trail|مقطع المسار كله
 `;

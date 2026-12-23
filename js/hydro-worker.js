@@ -115,6 +115,13 @@ onmessage = ({ data: m }) => {
     const depth = new Float32Array(W * H);
     for (let i = 0; i < depth.length; i++) depth[i] = filled[i] - z[i] || 0;
     postMessage({ id: m.id, depth, cells: count });
+  } else if (m.type === 'terrain') {
+    // רשת גסה יותר לסימולציית הגשם: ממוצע של f×f תאים
+    const f = m.factor, w = Math.ceil(W / f), h = Math.ceil(H / f), sum = new Float64Array(w * h), num = new Uint16Array(w * h);
+    for (let i = 0; i < W * H; i++) if (!Number.isNaN(z[i])) { const j = Math.floor(((i / W) | 0) / f) * w + Math.floor((i % W) / f); sum[j] += z[i]; num[j]++; }
+    const out = new Float32Array(w * h);
+    for (let j = 0; j < w * h; j++) out[j] = num[j] >= (f * f) / 3 ? sum[j] / num[j] : NaN;
+    postMessage({ id: m.id, z: out, W: w, H: h });
   } else if (m.type === 'network') postMessage({ id: m.id, lines: streams(m.streamMin), basins: basins(m.basinMin) });
   else if (m.type === 'catchment') postMessage({ id: m.id, result: catchment(m.x, m.y, m.snap) });
 };

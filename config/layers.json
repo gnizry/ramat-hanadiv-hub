@@ -43,6 +43,7 @@
         {
           "title": "עמודי סימון שבילים",
           "itemId": "2c16168aa8194a94a9fcbda9f597458e",
+          "popupTitle": "עמוד סימון {MarkColor}",
           "icon": "post"
         },
         {

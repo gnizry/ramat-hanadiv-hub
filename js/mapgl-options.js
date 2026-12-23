@@ -205,6 +205,9 @@ export function buildOptions(ctx, cfg, root) {
       row.querySelector('input').addEventListener('input', (e) => { const L2 = need(); L2.opts.opacity = +e.target.value; applyOpacity(ctx, key); ctx.syncTrees(); });
       return row;
     };
+    if (cfg.itemId === 'abbaafda33bc457998158d8bf818107f') {
+      card('החשכה סביב הפארק').append(seg('so-seg', [['1', 'מוצגת'], ['', 'ללא (קו הגבול בלבד)']], ctx.shadeOn() ? '1' : '', (v) => { ctx.setShade(!!v); build(); }));
+    }
     if (L.kind !== 'feature') { card('מראה').append(opacity()); return; }
 
     const g = geomOf(L), flds = fieldsOf(L, ctx, cfg);

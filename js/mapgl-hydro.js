@@ -2,6 +2,7 @@
 // מקור הגבהים: מודל הגבהים של רמת הנדיב (2012, כ-1 מ'), ישירות משירות התמונה ב-ArcGIS Online.
 import { setOverlay, removeOverlay } from './mapgl-overlay.js';
 import { t, lang } from './i18n.js';
+import { rainSimulator } from './mapgl-rain.js';
 
 const DTM = 'https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHDTM2012_1m/ImageServer';
 const BOUNDARY = 'abbaafda33bc457998158d8bf818107f';
@@ -24,6 +25,7 @@ export function initHydro(ctx) {
   const q = (s) => panel.querySelector(s);
   let grid = null, net = null, basin = null, pts = null, worker = null, seq = 0, anim = 0, busy = false;
   const waiting = new Map();
+  let sim = null;
   const say = (s) => { const m = q('[data-msg]'); if (m) m.textContent = s; };
   const ask = (msg, transfer) => new Promise((ok, fail) => {
     if (!worker) {
@@ -84,6 +86,11 @@ export function initHydro(ctx) {
       await network();
       say(t('לחצו על כל נקודה במפה לקבלת אגן הניקוז שלה.'));
       q('[data-after]').hidden = false;
+      sim = rainSimulator(map, q('[data-sim]'), {
+        grid: d, terrain: (factor) => ask({ type: 'terrain', factor }),
+        // בזמן הסימולציה מסתירים את תתי-האגנים והשקעים, כדי שהמים יהיו ברורים
+        onStart: () => { q('[data-basins]').checked = false; q('[data-pond]').checked = false; basin = null; paint(); report(); },
+      });
       map.fitBounds([d.corners[3], d.corners[1]], { padding: 60, duration: 600 });
     } catch (e) { console.warn(e); say(t('החישוב נכשל.')); } finally { busy = false; }
   }
@@ -212,6 +219,7 @@ export function initHydro(ctx) {
   }
 
   function clear() {
+    sim?.destroy(); sim = null;
     cancelAnimationFrame(anim); grid = null; net = null; basin = null;
     ['hydro-basins', 'hydro-pond', 'hydro-catch'].forEach((id) => map.getSource(id) && removeOverlay(map, id));
     ['hydro-case', 'hydro-stream', 'hydro-flow', 'hydro-long', 'hydro-after', 'hydro-out'].forEach((l) => map.getLayer(l) && map.removeLayer(l));
@@ -244,6 +252,7 @@ export function initHydro(ctx) {
         <label class="an-l">כיסוי הקרקע<select data-c>${SOILS.map(([v, n], i) => `<option value="${v}"${i === 1 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       </div>
       <div data-out></div>
+      <div data-sim></div>
       <div class="rs-src">אומדן ראשוני: אינו כולל מעבירי מים, תעלות, שינויים מאז 2012 או חידור משתנה. לתכנון יש להיעזר בהידרולוג.</div>`;
     panel.hidden = false; window.__drawing = true;
     q('.tbl-x').addEventListener('click', close);

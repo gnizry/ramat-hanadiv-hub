@@ -13,7 +13,7 @@ import { pinSymbol } from './icons.js';
 import { buildOptions, reapplyOptions, colorFor } from './mapgl-options.js';
 import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
-import { initMeasure } from './mapgl-measure.js';
+import { initMeasure, featureTools } from './mapgl-measure.js';
 import { gardenPattern, gardenSpec } from './mapgl-garden.js';
 import { initAnalysis } from './mapgl-analysis.js';
 import { initExplore } from './mapgl-explore.js';
@@ -508,7 +508,7 @@ async function buildLayers(cfg) {
     });
     const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
     map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
-    map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, paint: maskPaint() }, before); ids.push(`${sid}-mask`);
+    map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, layout: { visibility: shadeOn() ? 'visible' : 'none' }, paint: maskPaint() }, before); ids.push(`${sid}-mask`);
     add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#3f8f92', 'line-opacity': 0.2, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 9], 'line-blur': 5 } });
     // קו נקודה-מקף (סימן גבול מקובל) על קו לבן דק, ותווית לאורך הגבול כשמתקרבים
     add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 3.4] } });
@@ -627,10 +627,12 @@ function popupHtml(cfg, L, props) {
   if (cfg.ext?.type === 'inat') return inatCard(cfg, props);
   const fields = L.meta.fields || [];
   const nf = nameField(L.meta);
-  const title = nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
+  // popupTitle בהגדרות השכבה: כותרת מתבנית עם {שם שדה}; שדה השם עובר לשורות הפרטים
+  const custom = cfg.popupTitle?.replace(/\{(\w+)\}/g, (_, name) => props[name] ?? '').trim();
+  const title = custom ? esc(custom) : nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
   const rows = [];
   fields.forEach((f) => {
-    if (HIDDEN.test(f.name) || f === nf) return;
+    if (HIDDEN.test(f.name) || (f === nf && !custom)) return;
     let v = props[f.name];
     if (v == null || v === '') return;
     const label = fieldLabel({ name: f.name, alias: f.alias }, cfg);
@@ -668,13 +670,16 @@ function showPopup(lngLat, items) {
     popup.setHTML(popupHtml(cfg, L, props));
     if (items.length > 1) {
       const nav = document.createElement('div'); nav.className = 'rh-pager';
-      nav.innerHTML = `<button type="button" data-d="-1" aria-label="הקודם">›</button><span>${at + 1} / ${items.length}</span><button type="button" data-d="1" aria-label="הבא">‹</button>`;
+      nav.innerHTML = `<button type="button" data-d="1" aria-label="הבא">‹</button><span>${at + 1} / ${items.length}</span><button type="button" data-d="-1" aria-label="הקודם">›</button>`;
       nav.querySelectorAll('button').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); at = (at + +b.dataset.d + items.length) % items.length; show(); }));
       popup.getElement()?.querySelector('.rh-pop')?.prepend(nav);
     }
     highlight(geometry);
-    addAttachments(popup, L, props);
     const nf = nameField(L.meta);
+    // שביל שמורכב מכמה ישויות עם אותו שם: אפשר לקבל חתך לכולו
+    const name = nf && props[nf.name];
+    featureTools(ctx, popup, popup.getElement()?.querySelector('.rh-pop'), geometry, String(name || ''), name ? L.geojson.features.filter((f) => f.properties?.[nf.name] === name && f.geometry).map((f) => f.geometry) : []);
+    addAttachments(popup, L, props);
     addRelated(ctx, popup, L, props, (nf && props[nf.name]) || cfg.title);
   };
   popup.addTo(map);
@@ -796,6 +801,12 @@ const contourSteps = () => { const i = +contourStyle.interval || 10; return { 10
 const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
 // צבע תוויות שמות המקומות: בהיר עם הילה כהה על תצלום אוויר, כהה עם הילה בהירה על רקע בהיר
 const placePaint = (img) => ({ 'text-color': img ? '#fff8e6' : '#2b2118', 'text-halo-color': img ? 'rgba(10,18,22,.85)' : 'rgba(255,255,255,.95)', 'text-halo-width': 1.7, 'text-halo-blur': 0.4 });
+// אפשר לכבות את ההחשכה סביב הפארק ולהשאיר את קו הגבול (נשמר בדפדפן)
+const shadeOn = () => { try { return localStorage.getItem('rh.shade') !== '0'; } catch { return true; } };
+function setShade(on) {
+  try { localStorage.setItem('rh.shade', on ? '1' : '0'); } catch { /* אחסון חסום */ }
+  mounted.forEach((k) => (cache.get(k).ids || []).filter((id) => id.endsWith('-mask')).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')));
+}
 // ההחשכה סביב הפארק: על תצלום אוויר (כהה מטבעו) צריך מסכה חזקה יותר כדי שתיראה כמו במפת ברירת המחדל
 const maskPaint = () => (['google-sat', 'imagery'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000)
   ? { 'fill-color': '#000d12', 'fill-opacity': 0.5 } : { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 });
@@ -953,7 +964,7 @@ bindMenu($('#bm-btn'), $('#bm-menu'));
 bindMenu($('#exag-btn'), $('#exag-menu'));
 
 // הקשר משותף למודולים של אפשרויות שכבה והדפסה
-const ctx = { j, map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
+const ctx = { shadeOn, setShade, j, map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
 // מצייר מחדש שכבה (למשל אחרי החלפת אייקון)
 ctx.remount = async (key) => {
   const cfg = allLayers.find((l) => layerKey(l) === key);
@@ -1172,7 +1183,7 @@ initTrip(ctx);
 initLidar(ctx);
 initField(ctx, site);
 initHydro(ctx);
-arrangeToolsMenu();
 initMeasure(ctx);
+arrangeToolsMenu();
 initPrint(ctx);
 $('.toolbar').appendChild($('#reset-btn')); // איפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

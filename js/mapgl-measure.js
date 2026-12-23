@@ -18,15 +18,52 @@ const fmtArea = (m2) => (m2 >= 1e6 ? `${(m2 / 1e6).toFixed(2)} קמ"ר` : m2 >= 
 
 import { showProfile, closeProfile } from './mapgl-profile.js';
 
+// חיבור מקטעים לקו רציף: בכל שלב מצרפים את המקטע שקצהו הקרוב ביותר לאחד מקצות הקו
+function chain(parts) {
+  const rest = parts.filter((p) => p.length > 1).sort((a, b) => length(b) - length(a));
+  const line = [...(rest.shift() || [])];
+  while (rest.length) {
+    let best = null;
+    rest.forEach((p, i) => {
+      [[dist(line.at(-1), p[0]), false, false], [dist(line.at(-1), p.at(-1)), false, true], [dist(line[0], p.at(-1)), true, false], [dist(line[0], p[0]), true, true]]
+        .forEach(([d, front, flip]) => { if (!best || d < best.d) best = { d, i, front, flip }; });
+    });
+    const [p] = rest.splice(best.i, 1), seg = best.flip ? [...p].reverse() : p;
+    if (best.front) line.unshift(...seg); else line.push(...seg);
+  }
+  return line;
+}
+const linesOf = (g) => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []);
+
+// מידות לישות שנבחרה בפופאפ: אורך וחתך גבהים לקו (גם לכל מקטעי השביל יחד), שטח והיקף לפוליגון
+export function featureTools(ctx, popup, host, geometry, name, siblings) {
+  if (!host || !geometry) return;
+  const box = document.createElement('div'); box.className = 'rh-geo';
+  const parts = linesOf(geometry);
+  if (parts.length) {
+    const sum = (list) => list.reduce((s, p) => s + length(p), 0);
+    const all = siblings.flatMap(linesOf);
+    const profile = (label, list) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+      b.addEventListener('click', () => { popup.remove(); showProfile(ctx, chain(list)); });
+      box.append(b);
+    };
+    box.innerHTML = `<div>אורך: <b>${fmtLen(sum(parts))}</b></div>`;
+    profile('חתך גבהים', parts);
+    if (all.length > parts.length) { box.insertAdjacentHTML('beforeend', `<div>כל "${name.replace(/[<>&]/g, '')}": <b>${fmtLen(sum(all))}</b></div>`); profile('חתך לכל השביל', all); }
+  } else if (/Polygon/.test(geometry.type)) {
+    const rings = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+    const m2 = rings.reduce((s, r) => s + area(r[0].slice(0, -1)) - r.slice(1).reduce((h, x) => h + area(x.slice(0, -1)), 0), 0);
+    box.innerHTML = `<div>שטח: <b>${fmtArea(m2)}</b> · היקף: <b>${fmtLen(rings.reduce((s, r) => s + length(r[0]), 0))}</b></div>`;
+  } else return;
+  host.append(box);
+}
+
 export function initMeasure(ctx) {
   const { map } = ctx;
-  const bar = document.querySelector('.toolbar');
-  const wrap = document.createElement('div');
-  wrap.className = 'tool';
-  wrap.innerHTML = `<button type="button" class="tool__btn" id="measure-btn" aria-haspopup="true" title="מדידה"><span>מדידה</span></button>
-    <div class="menu" id="measure-menu" hidden><button data-m="line">מרחק</button><button data-m="area">שטח</button><button data-m="profile">חתך גובה</button><button data-m="off">נקה</button></div>`;
-  bar.appendChild(wrap);
-  const btn = wrap.querySelector('#measure-btn'), menu = wrap.querySelector('#measure-menu');
+  // כפתורי המדידה יושבים בתפריט "כלים" (arrangeToolsMenu מקבץ אותם)
+  const menu = document.querySelector('#tools-menu');
+  menu.insertAdjacentHTML('beforeend', '<button data-ms="line">מדידת מרחק</button><button data-ms="area">מדידת שטח</button><button data-ms="profile">חתך גבהים</button>');
   const box = document.createElement('div'); box.className = 'ms-box'; box.hidden = true;
   document.querySelector('.map-area').appendChild(box);
 
@@ -51,6 +88,11 @@ export function initMeasure(ctx) {
     const n = pts.length;
     box.hidden = !kind;
     if (!kind) return;
+    requestAnimationFrame(() => {
+      if (!kind || box.querySelector('[data-stop]')) return;
+      box.insertAdjacentHTML('afterbegin', '<button type="button" class="tbl-x" data-stop aria-label="סגירה">×</button>');
+      box.querySelector('[data-stop]').addEventListener('click', stop);
+    });
     const L = length(pts);
     if (kind === 'profile') {
       box.innerHTML = `<b>חתך גובה</b><small>${done ? 'החתך מוצג למטה' : n > 1 ? 'לחיצה כפולה או הכפתור מציגים את החתך' : 'לחיצות מוסיפות נקודות לאורך הקו'}</small>${!done && n > 1 ? '<button type="button" class="acct-more" data-show>הצג חתך</button>' : ''}`;
@@ -62,21 +104,17 @@ export function initMeasure(ctx) {
       : `<b>מדידת מרחק</b><div>אורך: ${n > 1 ? fmtLen(L) : '—'}</div>`;
     box.innerHTML += `<small>${done ? 'המדידה הסתיימה' : 'לחיצה מוסיפה נקודה, לחיצה כפולה מסיימת'}</small>`;
   }
-  function stop() { kind = null; pts = []; done = false; window.__measuring = false; map.getCanvas().style.cursor = ''; refresh(); btn.classList.remove('is-on'); }
+  function stop() { kind = null; pts = []; done = false; window.__measuring = false; map.getCanvas().style.cursor = ''; closeProfile(); refresh(); }
   map.on('click', (e) => {
     if (!kind || done) return;
     pts.push([e.lngLat.lng, e.lngLat.lat]); refresh();
   });
   map.on('dblclick', (e) => { if (!kind) return; e.preventDefault(); done = true; refresh(); if (kind === 'profile' && pts.length > 1) showProfile(ctx, pts); });
-  btn.addEventListener('click', (e) => { e.stopPropagation(); const o = menu.hidden; if (o) document.querySelector('.map-shell')?.classList.contains('sidebar-open') && document.querySelector('#sidebar-toggle').click(); // סוגרים את רשימת השכבות כדי שהתפריט לא יוסתר
-     document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); menu.hidden = !o; });
-  menu.addEventListener('click', (e) => e.stopPropagation());
-  menu.addEventListener('click', (e) => {
-    const m = e.target.dataset?.m; if (!m) return;
-    menu.hidden = true; pts = []; done = false; closeProfile();
-    if (m === 'off') { stop(); return; }
-    kind = m; window.__measuring = true; map.getCanvas().style.cursor = 'crosshair'; btn.classList.add('is-on'); refresh();
-  });
+  menu.querySelectorAll('[data-ms]').forEach((b) => b.addEventListener('click', () => {
+    menu.hidden = true; document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
+    pts = []; done = false; closeProfile();
+    kind = b.dataset.ms; window.__measuring = true; map.getCanvas().style.cursor = 'crosshair'; refresh();
+  }));
   // אחרי החלפת מפת רקע (setStyle) מוסיפים שוב את שכבות המדידה
   map.on('style.load', () => { if (kind || pts.length) { ensure(); } });
 }

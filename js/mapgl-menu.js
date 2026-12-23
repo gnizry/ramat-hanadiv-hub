@@ -6,6 +6,11 @@ const GROUPS = [
     ['[data-an="query"]', 'filter', 'חיפוש לפי מרחק, שטח או ערך'],
     ['[data-ex="heat"]', 'heat-chart', 'איפה מרוכזות הנקודות'],
   ]],
+  ['מדידה', [
+    ['[data-ms="line"]', 'measure', 'אורך קו שמשרטטים'],
+    ['[data-ms="area"]', 'measure-area', 'שטח והיקף של אזור'],
+    ['[data-ms="profile"]', 'graph-time-series', 'גרף גבהים לאורך קו'],
+  ]],
   ['גובה ונוף', [
     ['[data-tr="open"]', 'altitude', 'עליות וירידות בשביל קיים'],
     ['[data-sg="los"]', 'line-of-sight', 'האם רואים מנקודה לנקודה'],
