@@ -1417,4 +1417,7 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 היכן נקוו מים (עומק מרבי לאורך האירוע)|Where water ponded (maximum depth)|أين تجمّعت المياه (أقصى عمق)
 אתרי ההיקוות הגדולים (לחיצה מקרבת):|Largest ponding spots (click to zoom):|أكبر مواقع التجمّع (انقر للتقريب):
 לא נקוו מים בעומק של מעל 20 ס״מ.|No water deeper than 20 cm ponded.|لم تتجمّع مياه بعمق يزيد عن 20 سم.
+חלק מהשכבות נקראות דרך|Some layers are read through|تُقرأ بعض الطبقات عبر
+, בהשראת|, inspired by|، بإلهام من
+. תודה!|. Thank you!|. شكرًا!
 `;

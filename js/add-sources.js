@@ -63,6 +63,8 @@ export async function renderCatalog(ctx, box) {
     box.append(el);
   }
   box.insertAdjacentHTML('beforeend', '<div class="acct-msg">המידע באחריות הגוף המפרסם. שכבות ארציות מוצגות באזור רמת הנדיב וסביבתו.</div>');
+  // קרדיט למיזמים שדרכם נקראות שכבות "מפה לעם"
+  box.insertAdjacentHTML('beforeend', '<div class="acct-msg">חלק מהשכבות נקראות דרך <a href="https://www.over.org.il" target="_blank" rel="noopener">גרסאות לעם</a>, בהשראת <a href="https://omap.org.il" target="_blank" rel="noopener">מפה לעם</a>. תודה!</div>');
 }
 
 export function renderUrlForm(ctx, box) {
