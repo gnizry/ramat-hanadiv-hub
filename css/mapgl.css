@@ -541,3 +541,11 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .l3d-bar [data-x] { margin-inline-start: auto; }
 .l3d-msg { position: absolute; bottom: 10px; inset-inline: 10px; text-align: center; font-size: 12.5px; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .ld-link { display: block; font-size: 12.5px; margin: 6px 0; color: #0b566f; }
+
+/* כמה קווי ראייה */
+.sg-check { display: flex; gap: 6px; align-items: center; font-size: 12.5px; margin: 6px 0; }
+.sg-line { display: flex; gap: 4px; align-items: center; border-radius: 8px; }
+.sg-line.is-on { background: #eaf3f5; }
+.sg-line button { border: 0; background: none; font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 6px; }
+.sg-line [data-show] { flex: 1; display: flex; gap: 10px; text-align: start; }
+.sg-line small { margin-inline-start: auto; color: #60757d; }

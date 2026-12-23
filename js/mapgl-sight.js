@@ -28,6 +28,7 @@ export function initSight(ctx) {
   menu.querySelector('[data-an="query"]').insertAdjacentHTML('afterend', '<button data-sg="los">קו ראייה</button><button data-sg="view">ניתוח נצפוּת</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel'; panel.hidden = true; area.appendChild(panel);
   let mode = null, pts = [], run = 0;
+  let lines = [], shown = -1; // כמה קווי ראייה יחד; shown = הקו שהחתך שלו מוצג
   const q = (s) => panel.querySelector(s);
   const feature = (geometry, properties = {}) => ({ type: 'Feature', properties, geometry });
 
@@ -37,13 +38,14 @@ export function initSight(ctx) {
       map.addSource('sight', { type: 'geojson', data });
       map.addLayer({ id: 'sight-ring', type: 'line', source: 'sight', filter: ['==', ['get', 'kind'], 'ring'], paint: { 'line-color': '#7c3aed', 'line-width': 1.5, 'line-dasharray': [3, 2] } });
       map.addLayer({ id: 'sight-line', type: 'line', source: 'sight', filter: ['==', ['get', 'kind'], 'seg'], paint: { 'line-color': ['case', ['get', 'seen'], '#16a34a', '#dc2626'], 'line-width': 4 } });
+      map.addLayer({ id: 'sight-no', type: 'symbol', source: 'sight', filter: ['has', 'no'], layout: { 'text-field': ['get', 'no'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, -1.3], 'text-allow-overlap': true }, paint: { 'text-color': '#2b0f45', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       map.addLayer({ id: 'sight-pt', type: 'circle', source: 'sight', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 7, 'circle-color': ['case', ['==', ['get', 'kind'], 'eye'], '#7c3aed', '#ea580c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
     } else map.getSource('sight').setData(data);
-    ['sight-ring', 'sight-line', 'sight-pt'].forEach((l) => map.moveLayer(l));
+    ['sight-ring', 'sight-line', 'sight-pt', 'sight-no'].forEach((l) => map.moveLayer(l));
   }
   function clear() {
-    run++; pts = [];
-    ['sight-ring', 'sight-line', 'sight-pt'].forEach((l) => map.getLayer(l) && map.removeLayer(l));
+    run++; pts = []; lines = []; shown = -1;
+    ['sight-ring', 'sight-line', 'sight-pt', 'sight-no'].forEach((l) => map.getLayer(l) && map.removeLayer(l));
     if (map.getSource('sight')) map.removeSource('sight');
     removeOverlay(map, 'sight-view');
   }
@@ -55,17 +57,19 @@ export function initSight(ctx) {
     mode = kind; window.__drawing = true; map.getCanvas().style.cursor = 'crosshair';
     const los = kind === 'los';
     panel.innerHTML = `<div class="acct-head"><b>${los ? 'קו ראייה' : 'ניתוח נצפוּת'}</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <div class="acct-msg">${los ? 'לחצו על נקודת התצפית ואחר כך על היעד.' : 'לחצו על נקודת התצפית. השטח הנראה ממנה ייצבע בירוק.'}</div>
+      <div class="acct-msg">${los ? 'לחצו על נקודת התצפית ואחר כך על היעד. כל זוג לחיצות מוסיף קו ראייה נוסף.' : 'לחצו על נקודת התצפית. השטח הנראה ממנה ייצבע בירוק.'}</div>
       <label class="an-l">גובה הצופה מעל הקרקע (מטרים)<input data-eye type="number" min="0" step="0.5" value="1.7"></label>
       ${los ? '<label class="an-l">גובה היעד מעל הקרקע (מטרים)<input data-target-h type="number" min="0" step="0.5" value="0"></label>'
     : '<label class="an-l">רדיוס<select data-radius><option value="500">500 מטר</option><option value="1000">1 ק"מ</option><option value="2000" selected>2 ק"מ</option><option value="3000">3 ק"מ</option><option value="5000">5 ק"מ</option></select></label>'}
+      ${los ? '<label class="sg-check"><input type="checkbox" data-fan> <span>אותה נקודת תצפית לכל הקווים (כל לחיצה מוסיפה יעד)</span></label><div data-lines></div>' : ''}
       <div data-out></div>
       <div class="acct-row"><button type="button" class="acct-more" data-clear>ניקוי</button></div>
       <div class="rs-src">החישוב לפי מודל גבהים של כ-10 מטר, בלי עצים ומבנים.</div>`;
     panel.hidden = false;
     q('.tbl-x').addEventListener('click', close);
-    q('[data-clear]').addEventListener('click', () => { clear(); q('[data-out]').innerHTML = ''; });
-    panel.querySelectorAll('input, select').forEach((el) => el.addEventListener('change', () => { if (pts.length === (los ? 2 : 1)) compute(); }));
+    q('[data-clear]').addEventListener('click', () => { clear(); q('[data-out]').innerHTML = ''; if (los) list(); });
+    panel.querySelectorAll('input:not([data-fan]), select').forEach((el) => el.addEventListener('change', () => { if (!los) { if (pts.length === 1) compute(); } else computeAll(); }));
+    q('[data-fan]')?.addEventListener('change', (e) => { pts = e.target.checked && lines.length ? [lines.at(-1).a] : []; });
   }
   menu.querySelector('[data-sg="los"]').addEventListener('click', () => open('los'));
   menu.querySelector('[data-sg="view"]').addEventListener('click', () => open('view'));
@@ -73,26 +77,67 @@ export function initSight(ctx) {
   map.on('click', (e) => {
     if (!mode || panel.hidden) return;
     const p = [e.lngLat.lng, e.lngLat.lat];
-    if (mode === 'view' || pts.length >= 2) { pts = []; }
+    if (mode === 'view') {
+      pts = [p]; q('[data-out]').innerHTML = '';
+      draw([feature({ type: 'Point', coordinates: p }, { kind: 'eye' })]);
+      return compute();
+    }
     pts.push(p);
-    q('[data-out]').innerHTML = '';
-    draw(pts.map((c, i) => feature({ type: 'Point', coordinates: c }, { kind: i ? 'target' : 'eye' })));
-    if (pts.length === (mode === 'los' ? 2 : 1)) compute();
+    if (pts.length === 2) {
+      lines.push({ a: pts[0], b: pts[1] });
+      pts = q('[data-fan]').checked ? [pts[0]] : [];
+      shown = lines.length - 1;
+      paintLines();
+      measure(lines[shown]);
+    } else paintLines();
   });
 
   async function compute() {
     const id = ++run, out = q('[data-out]');
     out.innerHTML = `<div class="acct-msg">${t('מחשב…')}</div>`;
-    try { await (mode === 'los' ? lineOfSight(id, out) : viewshed(id, out)); }
+    try { await viewshed(id, out); }
     catch (e) { console.warn(e); if (id === run) out.innerHTML = `<div class="acct-msg">${t('שגיאה בטעינת נתוני גובה')}</div>`; }
   }
 
-  async function lineOfSight(id, out) {
-    const [a, b] = pts, [mx, my] = metres(a[1]);
+  // --- קווי ראייה (אחד או יותר) ---------------------------------------------------------------
+  async function computeAll() { for (const l of [...lines]) await measure(l); }
+  async function measure(line) {
+    line.busy = true; list();
+    try { await lineOfSight(line); line.error = null; }
+    catch (e) { console.warn(e); line.error = t('שגיאה בטעינת נתוני גובה'); }
+    line.busy = false;
+    if (lines.includes(line)) { paintLines(); list(); }
+  }
+  function paintLines() {
+    const points = [];
+    const f = lines.flatMap((l, i) => [
+      ...(l.segs || [{ seen: true, line: [l.a, l.b] }]).map((g) => feature({ type: 'LineString', coordinates: g.line }, { kind: 'seg', seen: g.seen })),
+      feature({ type: 'Point', coordinates: l.b }, { kind: 'target', no: String(i + 1) }),
+    ]);
+    lines.forEach((l) => { if (!points.some((p) => p === l.a)) points.push(l.a); });
+    if (pts.length && !points.includes(pts[0])) points.push(pts[0]);
+    draw([...f, ...points.map((c) => feature({ type: 'Point', coordinates: c }, { kind: 'eye' }))]);
+  }
+  function list() {
+    const box = q('[data-lines]'); if (!box) return;
+    box.replaceChildren(...lines.map((l, i) => {
+      const row = document.createElement('div'); row.className = `sg-line${i === shown ? ' is-on' : ''}`;
+      const state = l.busy ? t('מחשב…') : l.error || (l.tooFar ? t('המרחק גדול מדי (עד 30 ק"מ)') : t(l.block ? 'היעד מוסתר' : 'היעד נראה'));
+      row.innerHTML = `<button type="button" data-show><b>${i + 1}</b><span style="color:${l.busy ? '' : l.block ? '#dc2626' : '#16a34a'}">${state}</span><small>${l.dist ? `${Math.round(l.dist).toLocaleString()} ${t('מטר')}` : ''}</small></button><button type="button" data-del aria-label="מחיקה">×</button>`;
+      row.querySelector('[data-show]').addEventListener('click', () => { shown = i; list(); });
+      row.querySelector('[data-del]').addEventListener('click', () => { lines.splice(i, 1); shown = Math.min(shown, lines.length - 1); paintLines(); list(); });
+      return row;
+    }));
+    const l = lines[shown];
+    q('[data-out]').innerHTML = l?.html || '';
+  }
+
+  async function lineOfSight(line) {
+    const { a, b } = line, [mx, my] = metres(a[1]);
     const dist = Math.hypot((b[0] - a[0]) * mx, (b[1] - a[1]) * my);
-    if (dist > 30000) { out.innerHTML = `<div class="acct-msg">${t('המרחק גדול מדי (עד 30 ק"מ)')}</div>`; return; }
+    line.dist = dist; line.tooFar = dist > 30000;
+    if (line.tooFar) return;
     const h = await loadDem(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]));
-    if (id !== run) return;
     const n = Math.max(2, Math.ceil(dist / 10));
     const eye = h(...a) + (+q('[data-eye]').value || 0), goal = h(...b) + (+q('[data-target-h]').value || 0) - drop(dist);
     const S = Array.from({ length: n + 1 }, (_, i) => { const k = i / n, p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; return { d: dist * k, p, z: h(...p) - drop(dist * k) }; });
@@ -106,11 +151,10 @@ export function initSight(ctx) {
     });
     const segs = [];
     S.forEach((s, i) => { if (!i) return; const last = segs[segs.length - 1]; if (last && last.seen === s.seen) last.line.push(s.p); else segs.push({ seen: s.seen, line: [S[i - 1].p, s.p] }); });
-    draw([...segs.map((g) => feature({ type: 'LineString', coordinates: g.line }, { kind: 'seg', seen: g.seen })), feature({ type: 'Point', coordinates: a }, { kind: 'eye' }), feature({ type: 'Point', coordinates: b }, { kind: 'target' })]);
     const W = 360, H = 140, P = 8, lo = Math.min(...S.map((s) => s.z), goal) - 5, hi = Math.max(...S.map((s) => s.z), eye, goal) + 5;
     const x = (d) => P + (d / dist) * (W - 2 * P), y = (z) => P + ((hi - z) / (hi - lo)) * (H - 2 * P);
-    out.innerHTML = `<div class="an-total" style="color:${block ? '#dc2626' : '#16a34a'}"><b>${t(block ? 'היעד מוסתר' : 'היעד נראה')}</b></div>
-      <div class="rs-mini"><span>${t('מרחק')}: <b>${Math.round(dist).toLocaleString()}</b> ${t('מטר')}</span>${block ? `<span>${t('חסימה ראשונה במרחק')} <b>${Math.round(block.d).toLocaleString()}</b> ${t('מטר')}</span>` : ''}</div>
+    line.segs = segs; line.block = block;
+    line.html = `${block ? `<div class="rs-mini"><span>${t('חסימה ראשונה במרחק')} <b>${Math.round(block.d).toLocaleString()}</b> ${t('מטר')}</span></div>` : ''}
       <svg viewBox="0 0 ${W} ${H}" dir="ltr" style="width:100%"><path d="M${x(0)},${H - P}${S.map((s) => `L${x(s.d).toFixed(1)},${y(s.z).toFixed(1)}`).join('')}L${x(dist)},${H - P}Z" fill="#c9bfa4"/>
       <line x1="${x(0)}" y1="${y(eye)}" x2="${x(dist)}" y2="${y(goal)}" stroke="${block ? '#dc2626' : '#16a34a'}" stroke-width="1.5" stroke-dasharray="${block ? '4 3' : ''}"/>
       <circle cx="${x(0)}" cy="${y(eye)}" r="4" fill="#7c3aed"/><circle cx="${x(dist)}" cy="${y(goal)}" r="4" fill="#ea580c"/>${block ? `<circle cx="${x(block.d)}" cy="${y(block.z)}" r="4" fill="#dc2626"/>` : ''}</svg>`;

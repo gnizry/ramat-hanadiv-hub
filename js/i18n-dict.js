@@ -1236,4 +1236,6 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 טוען את תצלום האוויר…|Loading aerial photo…|جارٍ تحميل الصورة الجوية…
 גרירה לסיבוב, כפתור ימני או שתי אצבעות להזזה, גלגלת לזום|Drag to rotate, right button or two fingers to pan, wheel to zoom|اسحب للتدوير والعجلة للتكبير
 לא ניתן להציג את התלת-ממד במכשיר הזה.|Cannot show 3D on this device.|تعذر العرض ثلاثي الأبعاد.
+לחצו על נקודת התצפית ואחר כך על היעד. כל זוג לחיצות מוסיף קו ראייה נוסף.|Click the observer and then the target. Each pair of clicks adds another line.|انقر نقطة المراقبة ثم الهدف. كل زوج يضيف خطًا.
+אותה נקודת תצפית לכל הקווים (כל לחיצה מוסיפה יעד)|Same observer for all lines (each click adds a target)|نفس نقطة المراقبة لكل الخطوط
 `;
