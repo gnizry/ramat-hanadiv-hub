@@ -39,6 +39,29 @@ const BASEMAPS = [
   { id: 'google', title: 'גוגל – מפה', raster: 'https://mt1.google.com/vt/lyrs=m&hl=iw&x={x}&y={y}&z={z}', attr: 'Map data © Google' },
   { id: 'google-sat', title: 'גוגל – לווין והיברידי', raster: 'https://mt1.google.com/vt/lyrs=y&hl=iw&x={x}&y={y}&z={z}', attr: 'Imagery © Google' },
   { id: 'imagery', title: 'תצלום אוויר', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
+  // מפות רקע של Esri בעברית (סגנונות וקטוריים ציבוריים, בלי מפתח) ומפות אריחים של Esri
+  { id: 'he-nav', title: 'Esri ניווט (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/20aa6023c1a441b78f8d3f795f8a6293/resources/styles/root.json' },
+  { id: 'he-topo', title: 'Esri טופוגרפית (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/bf36cbae639c40eb862ed66f264889ba/resources/styles/root.json' },
+  { id: 'he-topo-c', title: 'Esri טופוגרפית עם קווי גובה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/01a1fb56c8084c79b8abf00b49df19e1/resources/styles/root.json' },
+  { id: 'he-streets', title: 'Esri רחובות (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/8ba25b55d9f043e3aa2d865af2c864e3/resources/styles/root.json' },
+  { id: 'he-night', title: 'Esri רחובות – לילה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/fc3c8684653e48c8ab257b844c8a908c/resources/styles/root.json' },
+  { id: 'he-terrain', title: 'Esri שטח וריליף (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/db22a59dada84ac487d8c97f6c6ddb59/resources/styles/root.json' },
+  { id: 'he-light', title: 'Esri אפור בהיר (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/1e3219627d074d4d903868e17ce2139e/resources/styles/root.json' },
+  { id: 'he-dark', title: 'Esri אפור כהה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/5a04cc31597d4b1a83c75e0a6bf84aac/resources/styles/root.json' },
+  { id: 'he-natgeo', title: 'Esri נשיונל ג׳יאוגרפיק (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/cffb3e839d1d472bb189be7555932fe5/resources/styles/root.json' },
+  { id: 'he-pencil', title: 'Esri עיפרון צבעוני (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/80da1bde8b164f6fa7eab97ce0e0b52e/resources/styles/root.json' },
+  { id: 'he-news', title: 'Esri עיתון (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/4def7fd4ae174efd8ad0865627b5cc8f/resources/styles/root.json' },
+  { id: 'he-antique', title: 'Esri עתיק מודרני (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/1e9a5b762fc3479eb83de13f1878f1d3/resources/styles/root.json' },
+  { id: 'he-mid', title: 'Esri אמצע המאה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/658f035d66b646789b5b38d5be60295c/resources/styles/root.json' },
+  { id: 'he-nova', title: 'Esri נובה (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/4998b4067ec44c4f95ded6f6c1a6597b/resources/styles/root.json' },
+  { id: 'he-charted', title: 'Esri טריטוריה מוכרטת (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/333a46681c1c4a9eb63c1895b1d9937e/resources/styles/root.json' },
+  { id: 'he-osm', title: 'OpenStreetMap בסגנון Esri (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/dfa97303c62b4a6f9e43a8c238f317c2/resources/styles/root.json' },
+  { id: 'esri-topo', title: 'Esri טופוגרפית (אנגלית)', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attr: 'Esri' },
+  { id: 'esri-street', title: 'Esri רחובות (אנגלית)', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attr: 'Esri' },
+  { id: 'esri-gray', title: 'Esri אפור בהיר (אנגלית)', raster: 'https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', attr: 'Esri' },
+  { id: 'esri-dgray', title: 'Esri אפור כהה (אנגלית)', raster: 'https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', attr: 'Esri' },
+  { id: 'esri-natgeo', title: 'Esri נשיונל ג׳יאוגרפיק (אנגלית)', raster: 'https://services.arcgisonline.com/arcgis/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', attr: 'Esri' },
+  { id: 'esri-terrain', title: 'Esri שטח (אנגלית)', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', attr: 'Esri' },
 ];
 // אריחי הווקטור של Esri מגיעים דחוסים (gzip) בלי כותרת Content-Encoding, ו-MapLibre לא פותח אותם לבד.
 // פרוטוקול "esrigz://" מוריד ומפענח את האריח בדפדפן.
@@ -112,9 +135,9 @@ const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((
 // קריאה ל-ArcGIS: קודם בלי אסימון (שכבות ציבוריות לא צריכות אותו, ואסימון של ארגון אחר עלול להידחות), ורק אם הוחזרה שגיאת הרשאה חוזרים עם אסימון המשתמש
 const AUTH_ERR = [498, 499, 403, 401];
 const j = async (url) => {
-  const get = async (u) => { const r = await fetch(u); const d = r.ok ? await r.json() : { error: { code: r.status, message: 'HTTP ' + r.status } }; return d; };
+  const get = async (u) => { const r = await fetch(u); const t = await r.text(); try { const d = JSON.parse(t); if (r.ok || d?.error) return d; } catch (e) { /* לא JSON */ } return { error: { code: r.status, message: 'HTTP ' + r.status } }; };
   let d = await get(url);
-  if (d?.error && AUTH_ERR.includes(+d.error.code) && withToken(url) !== url) d = await get(withToken(url));
+  if (d?.error && (AUTH_ERR.includes(+d.error.code) || +d.error.code === 400) && withToken(url) !== url) d = await get(withToken(url));
   // שגיאת שירות של ArcGIS מגיעה לפעמים כ-200 עם error: מציגים אותה ולא מחזירים שכבה ריקה
   if (d && d.error) throw new Error(`ArcGIS ${d.error.code}: ${d.error.message || ''}`);
   return d;
