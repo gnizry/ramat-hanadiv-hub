@@ -570,16 +570,28 @@ async function setBasemap(id) {
   buildBasemapMenu();
   saveHash();
 }
+// בתפריט רקעים: ברירת המחדל והלווין המשולב של גוגל; השאר מאחורי "עוד מפות רקע"
+const MAIN_BASES = ['ofm-liberty', 'google-sat'];
+let moreBases = false;
 function buildBasemapMenu() {
   const menu = $('#basemap-menu');
   menu.innerHTML = '';
-  BASEMAPS.forEach((b) => {
+  const add = (b) => {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.textContent = b.title;
     btn.classList.toggle('is-on', b.id === basemapId);
     btn.addEventListener('click', () => { setBasemap(b.id); closeMenus(); });
     menu.appendChild(btn);
-  });
+  };
+  BASEMAPS.filter((b) => MAIN_BASES.includes(b.id)).forEach(add);
+  const showAll = moreBases || !MAIN_BASES.includes(basemapId);
+  if (showAll) { const sep = document.createElement('hr'); sep.style.cssText = 'border:0;border-top:1px solid #e3ebee;margin:4px 0'; menu.appendChild(sep); BASEMAPS.filter((b) => !MAIN_BASES.includes(b.id)).forEach(add); }
+  else {
+    const more = document.createElement('button');
+    more.type = 'button'; more.textContent = 'עוד מפות רקע…'; more.style.fontWeight = '600';
+    more.addEventListener('click', (e) => { e.stopPropagation(); moreBases = true; buildBasemapMenu(); });
+    menu.appendChild(more);
+  }
 }
 function closeMenus() { document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; }); document.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
 function bindMenu(btn, menu) {
