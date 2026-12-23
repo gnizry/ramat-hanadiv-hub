@@ -4,7 +4,7 @@
 .maplibregl-popup-content { font-family: "Heebo", "Segoe UI", sans-serif; direction: rtl; text-align: right; padding: 38px 14px 14px; border-radius: 14px; max-width: 300px; min-width: 150px; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
 .maplibregl-popup-close-button { left: 6px; right: auto; top: 6px; width: 28px; height: 28px; border-radius: 50%; font-size: 20px; line-height: 26px; color: #3a4a50; background: #eef3f4; }
 .maplibregl-popup-close-button:hover { background: #dde7ea; }
-.rh-pop { color: #14262e; line-height: 1.45; max-height: 260px; overflow: auto; }
+.rh-pop { color: #14262e; line-height: 1.45; } /* הגלילה היחידה של הפופאפ היא בתיבת התוכן (maplibregl-popup-content), כדי ששינוי הגודל יחול על כל התוכן */
 .rh-pop h3 { margin: 0 0 6px; font-size: 1rem; }
 .rh-chip { display: inline-block; color: #fff; font-size: .74rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin: 0 0 8px; }
 .rh-rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
@@ -141,14 +141,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-rel a { display: block; font-size: 13px; padding: 2px 0; color: #0e6b87; }
 .rel-n { color: #0e6b87; font-weight: 600; text-decoration: underline; }
 .tbl-dock.rel-dock { z-index: 7; height: 30%; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
-.rh-recs { margin: 2px 0 6px; max-height: 190px; overflow: auto; }
+.rh-recs { margin: 2px 0 6px; }
 .rh-rec { margin: 0 0 6px; padding: 6px 8px; background: #f2f7f8; border-radius: 8px; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; }
 .rh-rec dt { color: #5b6b73; } .rh-rec dd { margin: 0; }
 .tbl-item { display: flex; align-items: center; gap: 4px; padding-inline-start: 22px; }
 .tbl-item .tbl-open { flex: 1; text-align: start; background: none; border: 0; font: inherit; font-size: 13px; color: #0e6b87; cursor: pointer; display: flex; gap: 6px; align-items: center; padding: 4px 0; }
 .tbl-item .tbl-ren { border: 0; background: none; cursor: pointer; color: #5b6b73; }
 .tbl-item .tbl-name { flex: 1; font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid #cfdde2; border-radius: 6px; }
-.rh-recs { max-height: 240px; }
 .rh-vbar { display: flex; gap: 4px; margin: 4px 0; }
 .rh-vbar button { border: 1px solid #cfdde2; background: #fff; border-radius: 999px; font: inherit; font-size: 12px; padding: 2px 10px; cursor: pointer; }
 .rh-vbar button.on { background: #0e6b87; color: #fff; border-color: #0e6b87; }
@@ -170,7 +169,6 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-resize[data-c=tl] { top: 3px; left: 3px; cursor: nwse-resize; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; display: none; }
 .rh-resize[data-c=br] { bottom: 13px; right: 3px; cursor: nwse-resize; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
 .rh-resize[data-c=bl] { bottom: 13px; left: 3px; cursor: nesw-resize; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
-.rh-recs { max-height: none; }
 .maplibregl-popup-content { max-height: 70vh; overflow: auto; }
 
 /* טבלאות בלשוניות באותו חלון */

@@ -494,8 +494,8 @@ map.on('click', (e) => {
 function addPopupResize(popup) {
   popup.setMaxWidth('none');
   const root = popup.getElement(), content = root?.querySelector('.maplibregl-popup-content'); if (!content) return;
-  let sz = {}; try { sz = JSON.parse(localStorage.getItem('rh.popsize') || '{}'); } catch { /* אחסון חסום */ }
-  const apply = () => { content.style.boxSizing = 'border-box'; if (sz.w || sz.h) { content.style.maxWidth = 'none'; content.style.maxHeight = 'none'; } if (sz.w) content.style.width = sz.w + 'px'; if (sz.h) content.style.height = sz.h + 'px'; };
+  let sz = {}; try { sz = JSON.parse(localStorage.getItem('rh.popsize2') || '{}'); } catch { /* אחסון חסום */ }
+  const apply = () => { content.style.boxSizing = 'border-box'; if (sz.w || sz.h) { content.style.maxWidth = 'none'; content.style.maxHeight = 'none'; } if (sz.w) content.style.width = Math.min(sz.w, innerWidth - 24) + 'px'; if (sz.h) content.style.height = Math.min(sz.h, Math.round(innerHeight * 0.75)) + 'px'; }; // הגודל השמור לא יחרוג מהמסך
   apply();
   ['tl', 'tr', 'bl', 'br'].forEach((c) => {
     const h = document.createElement('div'); h.className = 'rh-resize'; h.dataset.c = c; h.title = 'גרירה להגדלה/הקטנה';
@@ -505,10 +505,10 @@ function addPopupResize(popup) {
       const x0 = e.clientX, y0 = e.clientY, w0 = content.offsetWidth, h0 = content.offsetHeight;
       const sx = c.endsWith('r') ? 1 : -1, sy = c.startsWith('t') ? -1 : 1; // כיוון הגדלה לפי הפינה
       const move = (ev) => {
-        sz = { w: Math.max(220, Math.min(innerWidth - 24, w0 + sx * (ev.clientX - x0) * 2)), h: Math.max(120, Math.min(innerHeight - 100, h0 + sy * (ev.clientY - y0))) };
+        sz = { w: Math.max(220, Math.min(innerWidth - 24, w0 + sx * (ev.clientX - x0) * 2)), h: Math.max(120, Math.min(Math.round(innerHeight * 0.75), h0 + sy * (ev.clientY - y0))) };
         apply();
       };
-      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); try { localStorage.setItem('rh.popsize', JSON.stringify(sz)); } catch { /* אחסון חסום */ } };
+      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); try { localStorage.setItem('rh.popsize2', JSON.stringify(sz)); } catch { /* אחסון חסום */ } };
       addEventListener('pointermove', move); addEventListener('pointerup', up);
     });
   });
