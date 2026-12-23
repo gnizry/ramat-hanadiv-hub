@@ -1087,4 +1087,46 @@ Excel – כל השכבות והטבלאות|Excel – all layers and tables|Exc
 שם המסלול|Route name|اسم المسار
 הורדת GPX|Download GPX|تنزيل GPX
 הופק:|Produced:|أُنتج:
+ליידר: מבנה הצומח|LiDAR: vegetation structure|ليدار: بنية الغطاء النباتي
+סיווג צומח וגבהים מענן הנקודות|Vegetation classes and heights from the point cloud|تصنيف النبات من السحابة النقطية
+שטח פתוח או חשוף|Open or bare|مفتوح أو مكشوف
+עשבוני ובתה|Herbaceous / batha|أعشاب وبثة
+שיחייה פתוחה|Open shrubland|شجيرات مفتوحة
+שיחייה צפופה|Dense shrubland|شجيرات كثيفة
+חורש פתוח|Open woodland|حرش مفتوح
+חורש צפוף|Dense woodland|حرش كثيف
+עצים גבוהים|Tall trees|أشجار عالية
+לוחצים על נקודת ההתחלה ועל נקודת הסיום של החתך.|Click the start and end of the section.|انقر بداية ونهاية المقطع.
+השטח גדול מדי. סמנו שטח קטן יותר.|The area is too large.|المنطقة كبيرة جدًا.
+קורא את ענן הנקודות…|Reading the point cloud…|قراءة السحابة النقطية…
+אין נקודות ליידר בשטח הזה.|No LiDAR points here.|لا توجد نقاط هنا.
+לא ניתן לקרוא את נתוני הליידר.|Could not read the LiDAR data.|تعذّرت قراءة البيانات.
+כיסוי צומח מעל חצי מטר|Vegetation cover above 0.5 m|غطاء نباتي فوق نصف متر
+גובה צומח ממוצע (מ׳)|Mean vegetation height (m)|متوسط الارتفاع (م)
+הגבוה ביותר (מ׳)|Highest (m)|الأعلى (م)
+מחלקה|Class|الصنف
+הורדת CSV|Download CSV|تنزيل CSV
+הורדת GeoJSON|Download GeoJSON|تنزيل GeoJSON
+תא|cell|خلية
+לחיצה על תא במפה מציגה את פרטיו.|Click a cell for details.|انقر خلية للتفاصيل.
+מעל 5 מ׳|Over 5 m|فوق 5 م
+2–5 מ׳|2–5 m|2–5 م
+0.5–2 מ׳|0.5–2 m|0.5–2 م
+קרקע ועשב|Ground and grass|أرض وعشب
+החתך מוגבל לאורך של קילומטר.|The section is limited to 1 km.|المقطع حتى 1 كم.
+חתך ענן נקודות|Point cloud section|مقطع السحابة النقطية
+צומח ומבנים|Vegetation and structures|نبات ومبانٍ
+קרקע|Ground|أرض
+ניתוח ענן הנקודות משנת 2012: מסמנים שטח ומקבלים סיווג אוטומטי של מבנה הצומח.|2012 point cloud: draw an area to classify vegetation structure.|سحابة 2012: ارسم منطقة لتصنيف النبات.
+גודל תא|Cell size|حجم الخلية
+3 מ׳|3 m|3 م
+5 מ׳|5 m|5 م
+10 מ׳|10 m|10 م
+20 מ׳|20 m|20 م
+חתך ענן נקודות לאורך קו|Point cloud section along a line|مقطع على طول خط
+תצוגה|View|عرض
+מבנה הצומח|Vegetation structure|بنية النبات
+גובה הצומח|Vegetation height|ارتفاع النبات
+אחוז כיסוי|Cover %|نسبة الغطاء
+הסיווג הוא הערכה אוטומטית לפי צפיפות הנקודות בכל שכבת גובה, ואינו מחליף סקר שדה. מבנים נספרים כאובייקטים גבוהים.|Automatic estimate from point heights; not a field survey. Buildings count as tall objects.|تقدير آلي وليس مسحًا ميدانيًا.
 `;

@@ -495,3 +495,18 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .trip-facts b { display: block; font-size: 17px; color: #17313a; }
 .trip-facts small { color: #60757d; font-size: 11px; }
 [data-actions][hidden] { display: none; }
+
+/* ליידר */
+.ld-ramp { height: 10px; border-radius: 5px; margin-top: 8px; }
+.ld-ends { display: flex; justify-content: space-between; font-size: 11px; color: #60757d; }
+.ld-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.ld-table th, .ld-table td { text-align: start; padding: 2px 4px; border-bottom: 1px solid #eef2f4; }
+.ld-table i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.ld-bar { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.ld-bar span { width: 66px; } .ld-bar i { height: 8px; background: #2f8f4e; border-radius: 4px; }
+.ld-dock { position: absolute; left: 12px; right: 12px; bottom: 26px; z-index: 6; background: #fff; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.2); padding: 8px 10px; }
+.ld-dock > div { display: flex; align-items: center; gap: 10px; }
+.ld-dock .tbl-x { margin-inline-start: auto; }
+.ld-dock canvas { width: 100%; display: block; }
+.ld-key::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-inline-end: 4px; }
+@media (min-width: 900px) { .ld-dock { left: 516px; right: 90px; } }

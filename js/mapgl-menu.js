@@ -21,6 +21,7 @@ const GROUPS = [
     ['[data-t="goto"]', 'gps-on', 'מעבר לנקודה לפי מספרים'],
     ['[data-t="draw"]', 'pencil', 'סימון והוספת טקסט על המפה'],
     ['[data-t="swipe"]', 'compare', 'וילון בין שנים שונות'],
+    ['[data-ld="open"]', 'point-cloud-layer', 'סיווג צומח וגבהים מענן הנקודות'],
     ['[data-trip="open"]', 'walking-distance', 'מסלול לאורך השבילים, זמן הליכה ו-GPX'],
     ['[data-rep="open"]', 'file-report', 'סיכום של שטח מסומן, להדפסה ו-PDF'],
     ['[data-cad="open"]', 'file-cad', 'אוטוקאד, SHP, KML, GPX, Excel וייצוא'],
