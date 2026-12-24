@@ -29,8 +29,6 @@ const SHAPE = {
   icon: { h: 9, d: 4.5 }, pin: { h: 7, d: 3.6 }, flag: { h: 8, d: 4.5 }, sign: { h: 5, d: 4 }, cone: { h: 5, d: 3.5 }, pyramid: { h: 5, d: 4.5 },
   cube: { h: 3.5, d: 3.5 }, diamond: { h: 7, d: 3 }, drop: { h: 6, d: 3.4 }, rock: { h: 2.2, d: 4 }, house: { h: 5.5, d: 5 }, tent: { h: 3.5, d: 5 },
 };
-// מינים עם צבע אופייני (פריחה)
-const BLOOM = [[/כליל|cercis/i, '#c0508f'], [/ז.?קרנדה|סיגלון|jacaranda/i, '#8a78c8'], [/שקד|amygdalus|prunus dulcis/i, '#d9a7b8'], [/צאלון|delonix|אדמונית|erythrina/i, '#c2502f']];
 // זיהוי צורה לפי שם המין (עברית / לטינית). הסדר חשוב
 const RULES = [
   ['datepalm', /תמר מצוי|phoenix dactylifera/i],
@@ -87,9 +85,8 @@ function treeOf(props, mode, cfg, measured) {
     else if (/funebris|בכות/i.test(text)) { d = 3.6; h = 8; color = '#557a48'; }
     else if (/horizontalis|אופקי/i.test(text)) { d = 4.5; }
   }
-  const bloom = mode === 'auto' && BLOOM.find(([re]) => re.test(text));
   if (MARKS.includes(shape)) return { shape, h: s.h, d: s.d, color: s.c };
-  return { shape, h, d, color: bloom ? bloom[1] : color };
+  return { shape, h, d, color };
 }
 
 // --- ציור ------------------------------------------------------------------------------------
