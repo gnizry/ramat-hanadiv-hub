@@ -1490,4 +1490,42 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 פטריה|Mushroom|فطر
 צבר|Prickly pear|صبّار
 עשב|Grass|عشب
+סקר פוטוגרמטרי 2025|Photogrammetric survey 2025|المسح الفوتوغرامتري 2025
+מה שמופה מצילום אווירי באוקטובר 2025|Mapped from aerial photography, October 2025|ما تم رسمه من التصوير الجوي في تشرين الأول 2025
+מבנים|Buildings|مبانٍ
+חורשות|Groves|أحراش
+חורש, קבוצות עצים ושיחים|Woodland, tree groups and shrubs|أحراج ومجموعات أشجار وشجيرات
+דרכי עפר|Dirt roads|طرق ترابية
+שבילים מרוצפים|Paved paths|ممرات مبلطة
+שבילים|Paths|مسارات
+מדרכות|Sidewalks|أرصفة
+שפת כביש|Road edges|حواف الطريق
+מדרגות|Stairs|أدراج
+גשר להולכי רגל|Footbridge|جسر للمشاة
+מדרונות|Slopes|منحدرات
+תעלות|Ditches|قنوات
+אדניות|Planters|أحواض زراعة
+ריהוט רחוב|Street furniture|أثاث الشارع
+מזרקות ובריכות נוי|Fountains and ornamental pools|نوافير وبرك زينة
+אנדרטאות ופסלים|Monuments and sculptures|نصب وتماثيل
+קירות תומכים|Retaining walls|جدران استنادية
+גדר חיה|Hedges|سياج نباتي
+מבנים ארעיים|Temporary structures|مبانٍ مؤقتة
+מבנים בבנייה|Buildings under construction|مبانٍ قيد البناء
+מבנים טכניים|Technical structures|منشآت تقنية
+אבני שפה|Curbstones|حجارة الرصيف
+גדרות|Fences|أسيجة
+גדרות אבן|Stone walls|أسيجة حجرية
+שערים|Gates|بوابات
+קווים עיליים|Overhead lines|خطوط علوية
+קווי מתח גבוה|High-voltage lines|خطوط الجهد العالي
+קווי מתח נמוך|Low-voltage lines|خطوط الجهد المنخفض
+עמודי מתח|Power poles|أعمدة الكهرباء
+עמודי תאורה|Lamp posts|أعمدة الإنارة
+עמודים|Poles|أعمدة
+מגופים|Valves|محابس
+קולטני ניקוז|Drain inlets|فتحات التصريف
+צוברי גז תת־קרקעיים|Underground gas tanks|خزانات غاز تحت الأرض
+נקודות גובה|Spot heights|نقاط الارتفاع
+צילום אוויר 2025|Aerial photo 2025|صورة جوية 2025
 `;

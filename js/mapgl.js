@@ -328,7 +328,7 @@ async function loadLayer(cfg) {
   const siblings = cfg.user && cfg.layerId == null && !m && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name, visible: x.defaultVisibility !== false })) : [];
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
-  else if (cfg.user && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
+  else if ((cfg.user || cfg.style === 'item') && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
   const st = cfg.ext?.style;
   if (st?.outline) meta.drawingInfo = { renderer: { type: 'simple', symbol: { type: 'esriSFS', color: null, outline: { color: null } } }, outline: st.outline };
   if (st?.rendererFrom) {
@@ -408,13 +408,13 @@ function colorSpec(L, cfg, base, n) {
   const dense = n > 1500;
   const only = L.meta.drawingInfo?.outline; // קווים כחולים: קו מתאר בלי מילוי
   if (only) return { color: only, fillAlpha: 0, outline: only, outlineWidth: 2 };
-  if (cfg.user && r?.type === 'simple' && L.meta.geometryType === 'esriGeometryPolygon' && r.symbol?.type === 'esriSFS') {
+  if ((cfg.user || cfg.style === 'item') && r?.type === 'simple' && L.meta.geometryType === 'esriGeometryPolygon' && r.symbol?.type === 'esriSFS') {
     // פוליגון עם סימול פשוט: מילוי ושקיפות כמו בפריט (גם בלי מילוי), וקו מתאר בצבעו ובעוביו
     const fc = r.symbol.color, o = r.symbol.outline;
     const line = o?.color ? hex(o.color) : (fc ? shade(hex(fc), 0.25) : base);
     return { color: fc ? hex(fc) : line, fillAlpha: fc ? Math.max(0.15, (fc[3] ?? 255) / 255) : 0, outline: line, outlineWidth: Math.max(1, (o?.width ?? 1) * 1.3) };
   }
-  if ((cfg.webMapId || cfg.user) && r) { // סימול מקורי ממפת הרשת או מהפריט
+  if ((cfg.webMapId || cfg.user || cfg.style === 'item') && r) { // סימול מקורי ממפת הרשת או מהפריט
     if (r.type === 'uniqueValue' && r.uniqueValueInfos?.length) {
       const args = []; r.uniqueValueInfos.forEach((u, i) => args.push(String(u.value), cfg.colors?.[u.value] || u.color || PALETTE[i % PALETTE.length]));
       return { color: ['match', ['to-string', ['get', r.field1]], ...args, NEUTRAL], field: r.field1, uv: r.uniqueValueInfos.map((u) => String(u.value)), uvLabels: r.uniqueValueInfos.map((u) => u.label || String(u.value)), uvColors: args.filter((_, i) => i % 2) };
@@ -1240,10 +1240,12 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.gl-search'))
 const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] } };
 ctx.sidebar = sidebar;
 ctx.addUserLayer = async (catId, item, turnOn) => {
-  const cat = USER_CATS[catId];
+  const cat = USER_CATS[catId] || categories.find((c) => c.id === catId);
   sidebar.addCategory(cat);
   if (allLayers.some((l) => l.itemId === item.id)) return;
-  const cfg = { title: item.title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true, ...(item.ext ? { ext: item.ext, clip: item.clip } : {}) };
+  // בקטגוריה קבועה (סקר 2025) שם הקטגוריה כבר אומר את זה, ולכן מורידים את הסיומת מהכותרת
+  const title = USER_CATS[catId] ? item.title : item.title.replace(/ – סקר פוטוגרמטרי 2025$/, '');
+  const cfg = { title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true, ...(item.ext ? { ext: item.ext, clip: item.clip } : {}) };
   cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
   if (!turnOn && active.has(layerKey(cfg))) await setLayerVisible(cfg, true); // נשמר בכתובת מקודם: טוענים גם בפועל
@@ -1308,6 +1310,8 @@ ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
   allLayers.filter((l) => l.category.id === c).forEach((l) => { setLayerVisible(l, false); allLayers.splice(allLayers.indexOf(l), 1); });
   USER_CATS[c].layers.length = 0; sidebar.removeCategory(c);
 });
+// שכבות שנוספו אחרי כניסה לתוך קטגוריה קבועה (שכבות הארגון של סקר 2025): מוסרות ביציאה
+ctx.removeSignedInLayers = (catId) => allLayers.filter((l) => l.category.id === catId && l.user).forEach((l) => ctx.removeUserLayer(l));
 ctx.loadLayer = loadLayer;
 ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLACES).catch(() => null); return (await placesP)?.geojson.features || []; }; ctx.saveHash = saveHash;
 initAccount(ctx, site);

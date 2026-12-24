@@ -937,12 +937,41 @@
       ]
     },
     {
+      "id": "survey",
+      "title": "סקר פוטוגרמטרי 2025",
+      "icon": "measure",
+      "description": "מה שמופה מצילום אווירי באוקטובר 2025",
+      "color": "#8a5a2b",
+      "map": ["מבנים", "דרכי עפר", "שבילים", "שבילים מרוצפים", "חורשות", "קירות תומכים"],
+      "layers": [
+        { "title": "מבנים", "itemId": "693e7e46588345d79728700cd7a8f141", "style": "item" },
+        { "title": "חורשות", "itemId": "163616dfc64b4bfd8dcc7d49980a370a", "style": "item" },
+        { "title": "חורש, קבוצות עצים ושיחים", "itemId": "08c1f16ac7fd420d8a9d4a8e7b1877fb", "style": "item" },
+        { "title": "דרכי עפר", "itemId": "98bcb4e7eed049e2b6b06719dcae4385", "style": "item" },
+        { "title": "שבילים מרוצפים", "itemId": "9d92eddd384a4f3dbbbb1d91d3672dc9", "style": "item" },
+        { "title": "שבילים", "itemId": "db10bd91b1664807a528d8dcf4a07df7", "style": "item" },
+        { "title": "מדרכות", "itemId": "0913873454a7426591151d826f5d8219", "style": "item" },
+        { "title": "שפת כביש", "itemId": "9e8ee8e253ab42b6adf9631122ce72ef", "style": "item" },
+        { "title": "מדרגות", "itemId": "c2bb7d1740b540568dfcd7d98817a8cc", "style": "item" },
+        { "title": "גשר להולכי רגל", "itemId": "7724fb913b284e2186bcd9fb49a8185d", "style": "item" },
+        { "title": "מדרונות", "itemId": "9cd4ceb8817247c4a7ad3ac63573f873", "style": "item" },
+        { "title": "תעלות", "itemId": "528f141cbb8d4671a12ee6b97b25bb6b", "style": "item" },
+        { "title": "אדניות", "itemId": "649ff5bb33144a068f77540e3cb3267c", "style": "item" },
+        { "title": "ריהוט רחוב", "itemId": "5bc9f9fa0a4b4836818c2a851545cf89", "style": "item" },
+        { "title": "מזרקות ובריכות נוי", "itemId": "32bac86975f140a0a426398a592e448e", "style": "item" },
+        { "title": "אנדרטאות ופסלים", "itemId": "54b6cbb28acd498bb3334f8707e4b75b", "style": "item" },
+        { "title": "קירות תומכים", "itemId": "88c8fca5526340aa8ab0d7a430dbeef2", "style": "item" },
+        { "title": "גדר חיה", "itemId": "519640d0af6746d69ae7b34e30d748a2", "style": "item" }
+      ]
+    },
+    {
       "id": "imagery",
       "title": "צילומי אוויר",
       "icon": "satellite-2",
       "description": "צילומי אוויר לאורך השנים",
       "exclusive": true,
       "layers": [
+        { "title": "צילום אוויר 2025", "itemId": "89cd3c41e30449278528af2d3a1e94fa", "download": false },
         {
           "title": "צילום אוויר 2024",
           "itemId": "b467e4f6b4814a56b374dc80f165a7cb",

@@ -105,12 +105,14 @@ export function initAccount(ctx, site) {
     try {
       const p = new URLSearchParams({ q: `orgid:${s.orgId} AND ${TYPES} AND (access:org OR access:shared OR access:private)`, num: '100', sortField: 'title', sortOrder: 'asc', f: 'json', token: s.token });
       const r = await (await fetch(`${SEARCH}?${p}`)).json();
-      (r.results || []).forEach((it) => ctx.addUserLayer('org-private', it, false));
+      // שכבות סקר 2025 של הארגון נכנסות לקטגוריה של הסקר, ליד השכבות הציבוריות שלו
+      (r.results || []).forEach((it) => ctx.addUserLayer(it.title.endsWith('– סקר פוטוגרמטרי 2025') ? 'survey' : 'org-private', it, false));
     } catch { /* ממשיכים בלי */ }
   }
   async function afterSignIn() { await loadOrgLayers(); if (!panel.hidden) render(); }
   function afterSignOut() {
     ctx.removeUserLayers(['org-private']);
+    ctx.removeSignedInLayers('survey');
     if (!panel.hidden) render();
   }
 
