@@ -1,11 +1,11 @@
 /* דף המדריך למשתמש */
 html { scroll-behavior: smooth; }
 .g-go { display: inline-block; margin-top: 6px; background: #fff; color: #0c566e; font-weight: 700; text-decoration: none; border-radius: 999px; padding: 9px 22px; }
-.g-toc { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 10px max(16px, calc((100% - 1040px) / 2)); background: rgba(255,255,255,.95); border-bottom: 1px solid #dde7ea; }
+.g-toc { position: sticky; top: var(--header-h); z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 10px max(16px, calc((100% - 1040px) / 2)); background: rgba(255,255,255,.95); border-bottom: 1px solid #dde7ea; }
 .g-toc a { flex: none; padding: 6px 14px; border-radius: 999px; border: 1px solid #cfdde2; color: #0c566e; text-decoration: none; font-size: 14px; }
 .g-toc a:hover, .g-toc a:focus-visible { background: #0c566e; color: #fff; }
 .g-body { max-width: 1040px; margin: 0 auto; padding: 8px 16px 48px; }
-.g-sec { scroll-margin-top: 64px; padding-top: 34px; }
+.g-sec { scroll-margin-top: calc(var(--header-h) + 64px); padding-top: 34px; }
 .g-sec h2 { margin: 0; color: #0c566e; font-size: 26px; border-inline-start: 6px solid #e8a33d; padding-inline-start: 12px; }
 .g-lead { margin: 8px 0 18px; color: #4a6069; }
 .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }

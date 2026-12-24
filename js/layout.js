@@ -3,7 +3,6 @@ import { languageSwitcher } from './i18n.js';
 const PAGES = [
   { id: 'home', label: 'דף הבית', href: 'index.html' },
   { id: 'map', label: 'אטלס<span class="nav-long"> רמת הנדיב</span>', href: 'map.html' },
-  { id: 'guide', label: 'מדריך', href: 'guide.html' },
   { id: 'apps', label: 'אפליקציות', href: 'apps.html' },
   { id: 'data', label: 'נתונים', href: 'data.html' },
   { id: 'about', label: 'אודות', href: 'about.html' },
@@ -21,7 +20,14 @@ export function renderLayout(current, site, { footer = true } = {}) {
       <nav class="nav" aria-label="ראשי">
         ${PAGES.map((p) => `<a href="${p.href}" ${p.id === current ? 'aria-current="page"' : ''}>${p.label}</a>`).join('')}
       </nav>`;
-    header.appendChild(languageSwitcher());
+    // אייקון עזרה: פותח את המדריך למשתמש (לא בתפריט הראשי)
+    const help = document.createElement('a');
+    help.className = 'help-link'; help.href = 'guide.html'; help.textContent = '?';
+    help.title = 'מדריך למשתמש'; help.setAttribute('aria-label', 'מדריך למשתמש');
+    if (current === 'guide') help.setAttribute('aria-current', 'page');
+    const end = document.createElement('div'); end.className = 'header-end';
+    end.append(help, languageSwitcher());
+    header.appendChild(end);
   }
   const foot = document.getElementById('site-footer');
   if (foot && footer) {

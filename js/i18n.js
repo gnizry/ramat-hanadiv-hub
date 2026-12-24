@@ -48,16 +48,28 @@ function translate(node) {
   node.childNodes.forEach(translate);
 }
 
-// בורר השפה בכותרת האתר
+// בורר השפה בכותרת האתר: גלובוס, וכל שפה כתובה בכתב שלה וגלויה תמיד,
+// כדי שגם מי שלא קורא את שפת הממשק יזהה איפה מחליפים. במסך צר מוצגים השמות הקצרים.
+const SHORT = { he: 'עב', en: 'EN', ar: 'ع' };
+const GLOBE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
 export function languageSwitcher() {
-  const sel = document.createElement('select');
-  sel.className = 'lang-select'; sel.setAttribute('aria-label', 'Language / שפה'); sel.dataset.i18nSkip = '';
-  Object.entries(LANGS).forEach(([v, name]) => sel.add(new Option(name, v, v === lang, v === lang)));
-  sel.addEventListener('change', () => {
-    try { localStorage.setItem('rh.lang', sel.value); } catch {}
-    const u = new URL(location.href); u.searchParams.set('lang', sel.value); location.replace(u);
+  const box = document.createElement('div');
+  box.className = 'lang-switch'; box.dir = 'ltr'; box.dataset.i18nSkip = '';
+  box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language / שפה / اللغة');
+  box.innerHTML = GLOBE;
+  Object.entries(LANGS).forEach(([v, name]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.lang = v; b.title = name; b.setAttribute('aria-label', name);
+    b.setAttribute('aria-pressed', String(v === lang));
+    b.innerHTML = `<span class="lang-long">${name}</span><span class="lang-short">${SHORT[v]}</span>`;
+    b.addEventListener('click', () => {
+      if (v === lang) return;
+      try { localStorage.setItem('rh.lang', v); } catch {}
+      const u = new URL(location.href); u.searchParams.set('lang', v); location.replace(u);
+    });
+    box.appendChild(b);
   });
-  return sel;
+  return box;
 }
 
 if (lang !== 'he') {

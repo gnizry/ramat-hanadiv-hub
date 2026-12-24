@@ -8,26 +8,28 @@
   <link rel="stylesheet" href="css/guide.css">
 </head>
 <body>
+  <!-- הקובץ נוצר על ידי tools/make-guide.py. לא לערוך כאן. -->
   <header id="site-header"></header>
-  <!-- תוכן המדריך בעברית בלבד, ולכן לא עובר תרגום -->
-  <main dir="rtl" lang="he" data-i18n-skip>
-    <section class="page-head"><h1>מדריך למשתמש</h1><p>כל מה שאפשר לעשות באטלס רמת הנדיב</p><p><a class="g-go" href="map.html">פתיחת האטלס</a></p></section>
-    <nav class="g-toc" aria-label="תוכן העניינים"><a href="#start">צעדים ראשונים</a><a href="#layers">שכבות</a><a href="#info">מידע על המפה</a><a href="#view">תצוגה ורקע</a><a href="#find">חיפוש וניתוח</a><a href="#measure">מדידה ונוף</a><a href="#nature">לוויין, מזג אוויר ומים</a><a href="#field">טיולים ושטח</a><a href="#out">הדפסה, שיתוף וקבצים</a><a href="#more">עוד באתר</a></nav>
-    <div class="g-body">
+  <main data-i18n-skip></main>
+  <footer id="site-footer"></footer>
+<template id="guide-he"><div lang="he" dir="rtl">
+<section class="page-head"><h1>מדריך למשתמש</h1><p>כל מה שאפשר לעשות באטלס רמת הנדיב</p><p><a class="g-go" href="map.html">פתיחת האטלס</a></p></section>
+<nav class="g-toc" aria-label="תוכן העניינים"><a href="#start">צעדים ראשונים</a><a href="#layers">שכבות</a><a href="#info">מידע על המפה</a><a href="#view">תצוגה ורקע</a><a href="#find">חיפוש וניתוח</a><a href="#measure">מדידה ונוף</a><a href="#nature">לוויין, מזג אוויר ומים</a><a href="#field">טיולים ושטח</a><a href="#out">הדפסה, שיתוף וקבצים</a><a href="#more">עוד באתר</a></nav>
+<div class="g-body">
 <section id="start" class="g-sec"><h2>צעדים ראשונים</h2><p class="g-lead">שלושה צעדים ואתם בפנים.</p>
 <ol class="g-steps"><li>פותחים את <a href="map.html">אטלס רמת הנדיב</a>.</li><li>בוחרים <b>מפה מוכנה</b> בראש חלונית השכבות, למשל "טיילו בפארק" או "גני הזיכרון".</li><li>לוחצים על כל דבר במפה כדי לקרוא עליו.</li></ol>
-<figure class="g-shot "><a href="assets/guide/layers.jpg" target="_blank" rel="noopener"><img src="assets/guide/layers.jpg" alt="האטלס עם חלונית השכבות" loading="lazy"></a><figcaption>חלונית השכבות וסרגל הכלים בצד ימין, מפת הרקע והמקרא בצד שמאל.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/layers.jpg" target="_blank" rel="noopener"><img src="assets/guide/layers.jpg" alt="חלונית השכבות וסרגל הכלים, מפת הרקע והמקרא." loading="lazy"></a><figcaption>חלונית השכבות וסרגל הכלים, מפת הרקע והמקרא.</figcaption></figure>
 </section>
 <section id="layers" class="g-sec"><h2>שכבות</h2><p class="g-lead">כל המידע של רמת הנדיב מסודר לפי נושאים. מדליקים רק את מה שצריך.</p>
 <div class="g-grid">
-<article class="g-card"><h3>מפות מוכנות</h3><p>לחיצה אחת מדליקה צירוף שכבות לנושא. "עוד..." מציג מפות נוספות.</p></article>
+<article class="g-card"><h3>מפות מוכנות</h3><p>לחיצה אחת מדליקה צירוף שכבות לנושא. הכפתור האחרון בשורה מציג מפות נוספות.</p></article>
 <article class="g-card"><h3>חיפוש שכבות</h3><p>כותבים חלק מהשם. "כבה הכול" מנקה את המפה.</p></article>
 <article class="g-card"><h3>הגדרות שכבה</h3><p>הכפתור עם המחוונים ליד שכבה דולקת: צבע לפי שדה, עובי, אטימות, אייקון, תוויות וחלונית מידע.</p></article>
 <article class="g-card"><h3>טבלה</h3><p>בהגדרות השכבה, "הצג כטבלה": חיפוש, מיון, ולחיצה על שורה מתמקדת בה במפה.</p></article>
-<article class="g-card"><h3>הוספת שכבות</h3><p>חיפוש שכבות ציבוריות ב-ArcGIS Online או הדבקת כתובת שירות. משתמשי הארגון יכולים להתחבר ולהוסיף גם שכבות פרטיות.</p><small>סרגל הכלים ← הוספת שכבות</small></article>
+<article class="g-card"><h3>הוספת שכבות</h3><p>חיפוש שכבות ציבוריות ב-ArcGIS Online או הדבקת כתובת שירות. משתמשי הארגון יכולים להתחבר ולהוסיף גם שכבות פרטיות.</p><small>סרגל הכלים</small></article>
 <article class="g-card"><h3>אורתופוטו להורדה</h3><p>ליד תצלומי אוויר שיש להם קובץ מקור מופיע כפתור הורדה.</p></article>
 </div>
-<figure class="g-shot "><a href="assets/guide/options.jpg" target="_blank" rel="noopener"><img src="assets/guide/options.jpg" alt="הגדרות שכבה" loading="lazy"></a><figcaption>הגדרות של שכבה דולקת: צבע, מראה, תוויות ופופאפ.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/options.jpg" target="_blank" rel="noopener"><img src="assets/guide/options.jpg" alt="הגדרות של שכבה דולקת: צבע, מראה, תוויות ופופאפ." loading="lazy"></a><figcaption>הגדרות של שכבה דולקת: צבע, מראה, תוויות ופופאפ.</figcaption></figure>
 </section>
 <section id="info" class="g-sec"><h2>מידע על המפה</h2><p class="g-lead">הכול לחיץ.</p>
 <div class="g-grid">
@@ -36,7 +38,7 @@
 <article class="g-card"><h3>מידע בנקודה</h3><p>קליק ימני (בנייד: לחיצה ארוכה): קואורדינטות בשלוש מערכות, גובה, שיפוע ומפנה. לחיצה על ערך מעתיקה אותו.</p></article>
 <article class="g-card"><h3>מקרא</h3><p>הכפתור "מקרא" מציג את הסמלים של השכבות הדולקות.</p></article>
 </div>
-<figure class="g-shot "><a href="assets/guide/popup.jpg" target="_blank" rel="noopener"><img src="assets/guide/popup.jpg" alt="חלונית מידע על אתר היסטורי" loading="lazy"></a><figcaption>חלונית מידע על אתר היסטורי.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/popup.jpg" target="_blank" rel="noopener"><img src="assets/guide/popup.jpg" alt="חלונית מידע על אתר היסטורי." loading="lazy"></a><figcaption>חלונית מידע על אתר היסטורי.</figcaption></figure>
 </section>
 <section id="view" class="g-sec"><h2>תצוגה ורקע</h2><p class="g-lead">מסתכלים על הפארק בדרך שנוחה לכם.</p>
 <div class="g-grid">
@@ -47,9 +49,9 @@
 <article class="g-card"><h3>חיפוש מקום</h3><p>תיבת החיפוש שמעל המפה.</p></article>
 <article class="g-card"><h3>תצוגת רחוב</h3><p>גוררים את האיש הכתום אל המפה. התצוגה נפתחת בלשונית חדשה, ולכן צריך לאשר חלונות קופצים אם הדפדפן חוסם. גני הזיכרון ושביל ישראל ממופים בתצוגת רחוב. "איפה יש כיסוי?" פותח את Google Maps עם קווי הכיסוי.</p></article>
 <article class="g-card"><h3>המיקום שלי ואיפוס</h3><p>כפתור המיקום ממרכז עליכם. "איפוס" מחזיר את המפה למצב ההתחלתי.</p></article>
-<article class="g-card"><h3>שפה</h3><p>עברית, אנגלית או ערבית, בבורר בראש הדף.</p></article>
+<article class="g-card"><h3>שפה</h3><p>עברית, אנגלית או ערבית: ליד סמל הגלובוס בראש הדף. סימן השאלה שלידו פותח את המדריך הזה.</p></article>
 </div>
-<figure class="g-shot "><a href="assets/guide/3d.jpg" target="_blank" rel="noopener"><img src="assets/guide/3d.jpg" alt="גני הזיכרון בתלת־ממד" loading="lazy"></a><figcaption>גני הזיכרון בתלת־ממד עם עצים.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/3d.jpg" target="_blank" rel="noopener"><img src="assets/guide/3d.jpg" alt="גני הזיכרון בתלת־ממד עם עצים." loading="lazy"></a><figcaption>גני הזיכרון בתלת־ממד עם עצים.</figcaption></figure>
 </section>
 <section id="find" class="g-sec"><h2>חיפוש וניתוח</h2><p class="g-lead">שואלים את המפה שאלות.</p>
 <div class="g-grid">
@@ -58,20 +60,22 @@
 <article class="g-card"><h3>ניתוח ושאילתות</h3><p>סינון שכבה לפי ערך, מרחק או שטח משורטט, סיכומים, טבלה וייצוא.</p><small>כלים ← מה נמצא איפה</small></article>
 <article class="g-card"><h3>מפת צפיפות</h3><p>איפה מרוכזות הנקודות בשכבה.</p><small>כלים ← מה נמצא איפה</small></article>
 </div>
-<figure class="g-shot "><a href="assets/guide/tools.jpg" target="_blank" rel="noopener"><img src="assets/guide/tools.jpg" alt="תפריט הכלים" loading="lazy"></a><figcaption>כל הכלים מרוכזים בתפריט "כלים", בקבוצות ועם הסבר קצר.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/tools.jpg" target="_blank" rel="noopener"><img src="assets/guide/tools.jpg" alt="כל הכלים מרוכזים בתפריט "כלים", בקבוצות ועם הסבר קצר." loading="lazy"></a><figcaption>כל הכלים מרוכזים בתפריט "כלים", בקבוצות ועם הסבר קצר.</figcaption></figure>
 </section>
 <section id="measure" class="g-sec"><h2>מדידה ונוף</h2><p class="g-lead">לוחצים להוספת נקודות, ולחיצה כפולה לסיום.</p>
 <div class="g-grid">
-<article class="g-card"><h3>מרחק ושטח</h3><p>אורך של קו, או שטח והיקף של אזור.</p><small>כלים ← מדידה</small></article>
+<article class="g-card"><h3>מדידת מרחק</h3><p>אורך של קו שמשרטטים.</p><small>כלים ← מדידה</small></article>
+<article class="g-card"><h3>מדידת שטח</h3><p>שטח והיקף של אזור.</p><small>כלים ← מדידה</small></article>
 <article class="g-card"><h3>חתך גבהים</h3><p>גרף גבהים לאורך קו שמשרטטים. אפשר גם מלחיצה על קו קיים.</p><small>כלים ← מדידה</small></article>
-<article class="g-card"><h3>חתך לאורך שביל</h3><p>עליות וירידות בשביל קיים.</p><small>כלים ← גובה ונוף</small></article>
-<article class="g-card"><h3>קו ראייה ונצפוּת</h3><p>האם רואים מנקודה לנקודה, ואיזה שטח רואים מנקודה. החישוב לא כולל עצים ומבנים.</p><small>כלים ← גובה ונוף</small></article>
+<article class="g-card"><h3>חתך גובה לאורך שביל</h3><p>עליות וירידות בשביל קיים.</p><small>כלים ← גובה ונוף</small></article>
+<article class="g-card"><h3>קו ראייה</h3><p>האם רואים מנקודה לנקודה. החישוב לא כולל עצים ומבנים.</p><small>כלים ← גובה ונוף</small></article>
+<article class="g-card"><h3>ניתוח נצפוּת</h3><p>כל השטח שרואים מנקודה. בלי עצים ומבנים.</p><small>כלים ← גובה ונוף</small></article>
 </div>
-<figure class="g-shot "><a href="assets/guide/profile.jpg" target="_blank" rel="noopener"><img src="assets/guide/profile.jpg" alt="חתך גבהים" loading="lazy"></a><figcaption>חתך גבהים בגני הזיכרון.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/profile.jpg" target="_blank" rel="noopener"><img src="assets/guide/profile.jpg" alt="חתך גבהים בגני הזיכרון." loading="lazy"></a><figcaption>חתך גבהים בגני הזיכרון.</figcaption></figure>
 </section>
 <section id="nature" class="g-sec"><h2>לוויין, מזג אוויר ומים</h2><p class="g-lead">כלים לניטור ולתכנון. התוצאות הן הערכה ולא מדידה בשטח.</p>
 <div class="g-grid">
-<article class="g-card"><h3>חישה מרחוק</h3><p>תצלומי Sentinel-2: צמחייה, לחות ושריפות, השוואה בין תאריכים ומגמה לאורך זמן.</p><small>כלים ← לוויין ומזג אוויר</small></article>
+<article class="g-card"><h3>חישה מרחוק (לוויין)</h3><p>תצלומי Sentinel-2: צמחייה, לחות ושריפות, השוואה בין תאריכים ומגמה לאורך זמן.</p><small>כלים ← לוויין ומזג אוויר</small></article>
 <article class="g-card"><h3>מפת מזג אוויר</h3><p>מפה מונפשת של תחזית, היסטוריה ותצלומי לוויין.</p><small>כלים ← לוויין ומזג אוויר</small></article>
 <article class="g-card"><h3>מזג אוויר ומשקעים</h3><p>תחזית והיסטוריית גשם ממודל, לא מתחנה ברמת הנדיב.</p><small>כלים ← לוויין ומזג אוויר</small></article>
 <article class="g-card"><h3>מדד סכנת שריפה</h3><p>הערכה יומית ושבועית. אינה תחליף להנחיות כבאות והצלה.</p><small>כלים ← לוויין ומזג אוויר</small></article>
@@ -86,34 +90,241 @@
 <article class="g-card"><h3>דיווח מהשטח</h3><p>מפגע או תצפית עם תמונה ומיקום. <b>הדיווח נשמר במכשיר שלכם ולא נשלח לרמת הנדיב</b>, ואפשר לשתף או לייצא אותו.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 <article class="g-card"><h3>חירום וביטחון</h3><p>קטגוריה ברשימת השכבות עם מפת חירום בלחיצה אחת: נקודות דיווח, דרכי רכב, שערים והידרנטים.</p></article>
 </div>
-<figure class="g-shot g-phone"><a href="assets/guide/phone.jpg" target="_blank" rel="noopener"><img src="assets/guide/phone.jpg" alt="האטלס בטלפון" loading="lazy"></a><figcaption>בטלפון סרגל הכלים בתחתית. גוללים אותו לצדדים כדי להגיע לכל הכפתורים.</figcaption></figure>
+<figure class="g-shot g-phone"><a href="assets/guide/phone.jpg" target="_blank" rel="noopener"><img src="assets/guide/phone.jpg" alt="בטלפון סרגל הכלים בתחתית. גוללים אותו לצדדים כדי להגיע לכל הכפתורים." loading="lazy"></a><figcaption>בטלפון סרגל הכלים בתחתית. גוללים אותו לצדדים כדי להגיע לכל הכפתורים.</figcaption></figure>
 </section>
 <section id="out" class="g-sec"><h2>הדפסה, שיתוף וקבצים</h2><p class="g-lead">מוציאים את המפה החוצה, או מביאים אליה מידע משלכם.</p>
 <div class="g-grid">
-<article class="g-card"><h3>הדפסה וייצוא</h3><p>PDF, PNG או JPEG עם כותרת, מקרא, חץ צפון, קנה מידה וגריד קואורדינטות, בגדלים A5 עד A2.</p><small>סרגל הכלים ← הדפסה</small></article>
+<article class="g-card"><h3>הדפסה וייצוא</h3><p>PDF, PNG או JPEG עם כותרת, מקרא, חץ צפון, קנה מידה וגריד קואורדינטות, בגדלים A5 עד A2.</p><small>הדפסה</small></article>
 <article class="g-card"><h3>דוח אזור</h3><p>מסמנים שטח ומקבלים סיכום להדפסה: שטח, גבהים, מה יש בו, צמחייה וגשם.</p><small>כלים ← שיתוף וכלי מפה</small></article>
-<article class="g-card"><h3>שיתוף וקישור</h3><p>קישור וקוד QR ששומרים את המיקום, התצוגה והשכבות הדולקות.</p><small>כלים ← שיתוף וכלי מפה</small></article>
+<article class="g-card"><h3>שיתוף וקישור (QR)</h3><p>קישור וקוד QR ששומרים את המיקום, התצוגה והשכבות הדולקות.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 <article class="g-card"><h3>ציור והערות</h3><p>נקודות, טקסט, קווים וצורות על המפה, עם עריכה וייצוא.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 <article class="g-card"><h3>השוואת תצלומי אוויר</h3><p>וילון שגוררים בין שנים שונות.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 <article class="g-card"><h3>קפיצה לקואורדינטות</h3><p>גיאוגרפי, ITM או UTM.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 <article class="g-card"><h3>קבצים ושרטוטים</h3><p>פתיחת AutoCAD (DWG, DXF), Shapefile (ZIP), KML, GPX, GeoJSON, CSV ו-Excel. הקבצים נקראים בדפדפן ולא נשלחים לשום שרת.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 <article class="g-card"><h3>ייצוא השכבות הגלויות</h3><p>הורדת מה שדולק כ-GeoJSON או KML.</p><small>כלים ← שיתוף וכלי מפה</small></article>
 </div>
-<figure class="g-shot "><a href="assets/guide/print.jpg" target="_blank" rel="noopener"><img src="assets/guide/print.jpg" alt="חלונית ההדפסה" loading="lazy"></a><figcaption>המסגרת על המפה מראה מה ייכנס לדף.</figcaption></figure>
+<figure class="g-shot"><a href="assets/guide/print.jpg" target="_blank" rel="noopener"><img src="assets/guide/print.jpg" alt="המסגרת על המפה מראה מה ייכנס לדף." loading="lazy"></a><figcaption>המסגרת על המפה מראה מה ייכנס לדף.</figcaption></figure>
 </section>
-<section id="more" class="g-sec"><h2>עוד באתר</h2><p class="g-lead"></p>
+<section id="more" class="g-sec"><h2>עוד באתר</h2>
 <div class="g-grid">
 <article class="g-card"><h3><a href="data.html">נתונים</a></h3><p>הורדת שכבות בפורמטים פתוחים, עם תצוגה מקדימה.</p></article>
 <article class="g-card"><h3><a href="apps.html">אפליקציות</a></h3><p>מפות סיפור ויישומים נוספים של רמת הנדיב.</p></article>
 <article class="g-card"><h3><a href="about.html">אודות</a></h3><p>מקורות המידע, רישיונות וקרדיטים.</p></article>
 </div>
 </section>
-    </div>
-  </main>
-  <footer id="site-footer"></footer>
+</div>
+</div></template>
+<template id="guide-en"><div lang="en" dir="ltr">
+<section class="page-head"><h1>User guide</h1><p>Everything you can do in the Ramat Hanadiv Atlas</p><p><a class="g-go" href="map.html?lang=en">Open the atlas</a></p></section>
+<nav class="g-toc" aria-label="Contents"><a href="#start">Getting started</a><a href="#layers">Layers</a><a href="#info">Information on the map</a><a href="#view">View and base map</a><a href="#find">Search and analysis</a><a href="#measure">Measuring and views</a><a href="#nature">Satellite, weather and water</a><a href="#field">Hiking and field work</a><a href="#out">Printing, sharing and files</a><a href="#more">More on the site</a></nav>
+<div class="g-body">
+<section id="start" class="g-sec"><h2>Getting started</h2><p class="g-lead">Three steps and you are in.</p>
+<ol class="g-steps"><li>Open the <a href="map.html?lang=en">Ramat Hanadiv Atlas</a>.</li><li>Pick a <b>ready-made map</b> at the top of the layers panel, for example "Explore the park" or "Memorial Gardens".</li><li>Click anything on the map to read about it.</li></ol>
+<figure class="g-shot"><a href="assets/guide/en/layers.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/layers.jpg" alt="The layers panel, the toolbar, the base map button and the legend." loading="lazy"></a><figcaption>The layers panel, the toolbar, the base map button and the legend.</figcaption></figure>
+</section>
+<section id="layers" class="g-sec"><h2>Layers</h2><p class="g-lead">All Ramat Hanadiv information is arranged by topic. Turn on only what you need.</p>
+<div class="g-grid">
+<article class="g-card"><h3>Ready-made maps</h3><p>One click turns on a set of layers for a topic. The last button in the row shows more maps.</p></article>
+<article class="g-card"><h3>Layer search</h3><p>Type part of the name. "Turn all off" clears the map.</p></article>
+<article class="g-card"><h3>Layer settings</h3><p>The sliders button next to a visible layer: color by field, width, opacity, icon, labels and pop-up.</p></article>
+<article class="g-card"><h3>Table</h3><p>In the layer settings, "Show as table": search, sort, and click a row to zoom to it.</p></article>
+<article class="g-card"><h3>Add layers</h3><p>Search public ArcGIS Online layers or paste a service address. Organization users can sign in and add private layers too.</p><small>Toolbar</small></article>
+<article class="g-card"><h3>Orthophoto download</h3><p>Aerial photos that have a source file show a download button.</p></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/en/options.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/options.jpg" alt="Settings of a visible layer: color, appearance, labels and pop-up." loading="lazy"></a><figcaption>Settings of a visible layer: color, appearance, labels and pop-up.</figcaption></figure>
+</section>
+<section id="info" class="g-sec"><h2>Information on the map</h2><p class="g-lead">Everything is clickable.</p>
+<div class="g-grid">
+<article class="g-card"><h3>Pop-up</h3><p>Click a point, line or area. When features overlap, page through them with the arrows. Photos and attachments appear in the pop-up.</p></article>
+<article class="g-card"><h3>Related tables</h3><p>In monitoring layers you can open related records, search, sort and choose fields.</p></article>
+<article class="g-card"><h3>Point info</h3><p>Right-click (on a phone: long press): coordinates in three systems, height, slope and aspect. Click a value to copy it.</p></article>
+<article class="g-card"><h3>Legend</h3><p>The "Legend" button shows the symbols of the visible layers.</p></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/en/popup.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/popup.jpg" alt="Pop-up of a historic site." loading="lazy"></a><figcaption>Pop-up of a historic site.</figcaption></figure>
+</section>
+<section id="view" class="g-sec"><h2>View and base map</h2><p class="g-lead">See the park the way that suits you.</p>
+<div class="g-grid">
+<article class="g-card"><h3>2D and 3D</h3><p>3D shows the terrain and the trees. Drag with the right button (on a phone: two fingers) to tilt and rotate.</p></article>
+<article class="g-card"><h3>Terrain exaggeration</h3><p>In 3D, the "Height" button makes hills and valleys stand out.</p></article>
+<article class="g-card"><h3>Contours</h3><p>Turn them on or off. The gear below sets the interval, color and labels.</p></article>
+<article class="g-card"><h3>Base map</h3><p>The "Base" button switches between map and satellite. More base maps are at the bottom of the layer list.</p></article>
+<article class="g-card"><h3>Place search</h3><p>The search box above the map.</p></article>
+<article class="g-card"><h3>Street View</h3><p>Drag the orange person onto the map. The view opens in a new tab, so allow pop-ups if your browser blocks it. The Memorial Gardens and the Israel Trail are covered. "Where is coverage?" opens Google Maps with the coverage lines.</p></article>
+<article class="g-card"><h3>My location and reset</h3><p>The location button centers on you. "Reset" returns the map to its starting state.</p></article>
+<article class="g-card"><h3>Language</h3><p>Hebrew, English or Arabic, next to the globe icon at the top of the page. The question mark beside it opens this guide.</p></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/en/3d.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/3d.jpg" alt="The Memorial Gardens in 3D with trees." loading="lazy"></a><figcaption>The Memorial Gardens in 3D with trees.</figcaption></figure>
+</section>
+<section id="find" class="g-sec"><h2>Search and analysis</h2><p class="g-lead">Ask the map questions.</p>
+<div class="g-grid">
+<article class="g-card"><h3>What's here?</h3><p>Pick a point and get everything around it in the visible layers.</p><small>Tools → Find things</small></article>
+<article class="g-card"><h3>Nearest</h3><p>The sites closest to you and their distance.</p><small>Tools → Find things</small></article>
+<article class="g-card"><h3>Analysis and queries</h3><p>Filter a layer by value, distance or a drawn area, with summaries, table and export.</p><small>Tools → Find things</small></article>
+<article class="g-card"><h3>Density map</h3><p>Where the points of a layer are concentrated.</p><small>Tools → Find things</small></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/en/tools.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/tools.jpg" alt="All tools are in the "Tools" menu, grouped and with a short description." loading="lazy"></a><figcaption>All tools are in the "Tools" menu, grouped and with a short description.</figcaption></figure>
+</section>
+<section id="measure" class="g-sec"><h2>Measuring and views</h2><p class="g-lead">Click to add points, double-click to finish.</p>
+<div class="g-grid">
+<article class="g-card"><h3>Measure distance</h3><p>The length of a line you draw.</p><small>Tools → Measure</small></article>
+<article class="g-card"><h3>Measure area</h3><p>Area and perimeter of a region.</p><small>Tools → Measure</small></article>
+<article class="g-card"><h3>Elevation profile</h3><p>A height graph along a line you draw, or from a click on an existing line.</p><small>Tools → Measure</small></article>
+<article class="g-card"><h3>Elevation profile along a trail</h3><p>Ascents and descents of an existing trail.</p><small>Tools → Height and views</small></article>
+<article class="g-card"><h3>Line of sight</h3><p>Can one point be seen from another? Trees and buildings are not included.</p><small>Tools → Height and views</small></article>
+<article class="g-card"><h3>Viewshed analysis</h3><p>All the ground visible from a point. Trees and buildings are not included.</p><small>Tools → Height and views</small></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/en/profile.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/profile.jpg" alt="An elevation profile in the Memorial Gardens." loading="lazy"></a><figcaption>An elevation profile in the Memorial Gardens.</figcaption></figure>
+</section>
+<section id="nature" class="g-sec"><h2>Satellite, weather and water</h2><p class="g-lead">Tools for monitoring and planning. Results are estimates, not field measurements.</p>
+<div class="g-grid">
+<article class="g-card"><h3>Remote sensing (satellite)</h3><p>Sentinel-2 images: vegetation, moisture and fires, date comparison and trend over time.</p><small>Tools → Satellite and weather</small></article>
+<article class="g-card"><h3>Weather map</h3><p>An animated map of forecast, history and satellite images.</p><small>Tools → Satellite and weather</small></article>
+<article class="g-card"><h3>Weather and rainfall</h3><p>Forecast and rainfall history from a model, not from a station at Ramat Hanadiv.</p><small>Tools → Satellite and weather</small></article>
+<article class="g-card"><h3>Fire danger index</h3><p>A daily and weekly estimate. It does not replace Fire and Rescue instructions.</p><small>Tools → Satellite and weather</small></article>
+<article class="g-card"><h3>Catchments and runoff</h3><p>Flow channels, the catchment of any point, runoff estimate and rain simulation.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>LiDAR: vegetation structure</h3><p>Vegetation height, cover and point cloud sections, from a 2012 scan.</p><small>Tools → Share and map tools</small></article>
+</div>
+</section>
+<section id="field" class="g-sec"><h2>Hiking and field work</h2><p class="g-lead">From the screen to the trail.</p>
+<div class="g-grid">
+<article class="g-card"><h3>Trip planner</h3><p>Click along the way and the route follows the trails: length, climb, walking time and a GPX file.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Field mode</h3><p>Your location, what is nearby, track recording and saving the area for weak reception.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Field report</h3><p>A hazard or sighting with photo and location. <b>The report is saved on your device and is not sent to Ramat Hanadiv</b>; you can share or export it.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Emergency & security</h3><p>A category in the layer list with a one-click emergency map: reporting points, vehicle roads, gates and hydrants.</p></article>
+</div>
+<figure class="g-shot g-phone"><a href="assets/guide/en/phone.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/phone.jpg" alt="On a phone the toolbar is at the bottom. Scroll it sideways to reach all the buttons." loading="lazy"></a><figcaption>On a phone the toolbar is at the bottom. Scroll it sideways to reach all the buttons.</figcaption></figure>
+</section>
+<section id="out" class="g-sec"><h2>Printing, sharing and files</h2><p class="g-lead">Take the map with you, or bring your own data into it.</p>
+<div class="g-grid">
+<article class="g-card"><h3>Print and export</h3><p>PDF, PNG or JPEG with title, legend, north arrow, scale and coordinate grid, in sizes A5 to A2.</p><small>Print</small></article>
+<article class="g-card"><h3>Area report</h3><p>Mark an area and get a printable summary: size, heights, what is inside, vegetation and rain.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Share link (QR)</h3><p>A link and QR code that keep the location, view and visible layers.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Draw & annotate</h3><p>Points, text, lines and shapes on the map, with editing and export.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Compare aerial photos</h3><p>A swipe curtain between different years.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Go to coordinates</h3><p>Geographic, ITM or UTM.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Files and drawings</h3><p>Open AutoCAD (DWG, DXF), Shapefile (ZIP), KML, GPX, GeoJSON, CSV and Excel. Files are read in your browser and are not sent to any server.</p><small>Tools → Share and map tools</small></article>
+<article class="g-card"><h3>Export visible layers</h3><p>Download what is visible as GeoJSON or KML.</p><small>Tools → Share and map tools</small></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/en/print.jpg" target="_blank" rel="noopener"><img src="assets/guide/en/print.jpg" alt="The frame on the map shows what will be on the page." loading="lazy"></a><figcaption>The frame on the map shows what will be on the page.</figcaption></figure>
+</section>
+<section id="more" class="g-sec"><h2>More on the site</h2>
+<div class="g-grid">
+<article class="g-card"><h3><a href="data.html?lang=en">Data</a></h3><p>Download layers in open formats, with a preview.</p></article>
+<article class="g-card"><h3><a href="apps.html?lang=en">Apps</a></h3><p>Story maps and other Ramat Hanadiv apps.</p></article>
+<article class="g-card"><h3><a href="about.html?lang=en">About</a></h3><p>Data sources, licenses and credits.</p></article>
+</div>
+</section>
+</div>
+</div></template>
+<template id="guide-ar"><div lang="ar" dir="rtl">
+<section class="page-head"><h1>دليل المستخدم</h1><p>كل ما يمكن فعله في أطلس رمات هنديف</p><p><a class="g-go" href="map.html?lang=ar">افتحوا الأطلس</a></p></section>
+<nav class="g-toc" aria-label="المحتويات"><a href="#start">الخطوات الأولى</a><a href="#layers">الطبقات</a><a href="#info">المعلومات على الخريطة</a><a href="#view">العرض والخلفية</a><a href="#find">البحث والتحليل</a><a href="#measure">القياس والمشهد</a><a href="#nature">الأقمار الصناعية والطقس والمياه</a><a href="#field">الرحلات والميدان</a><a href="#out">الطباعة والمشاركة والملفات</a><a href="#more">المزيد في الموقع</a></nav>
+<div class="g-body">
+<section id="start" class="g-sec"><h2>الخطوات الأولى</h2><p class="g-lead">ثلاث خطوات وتبدؤون.</p>
+<ol class="g-steps"><li>افتحوا <a href="map.html?lang=ar">أطلس رمات هنديف</a>.</li><li>اختاروا <b>خريطة جاهزة</b> في أعلى لوحة الطبقات، مثل "تجوّلوا في المنتزه" أو "حدائق الذكرى".</li><li>انقروا على أي شيء في الخريطة لتقرؤوا عنه.</li></ol>
+<figure class="g-shot"><a href="assets/guide/ar/layers.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/layers.jpg" alt="لوحة الطبقات وشريط الأدوات وزر الخلفية ومفتاح الخريطة." loading="lazy"></a><figcaption>لوحة الطبقات وشريط الأدوات وزر الخلفية ومفتاح الخريطة.</figcaption></figure>
+</section>
+<section id="layers" class="g-sec"><h2>الطبقات</h2><p class="g-lead">كل معلومات رمات هنديف مرتبة حسب المواضيع. شغّلوا ما تحتاجونه فقط.</p>
+<div class="g-grid">
+<article class="g-card"><h3>خرائط جاهزة</h3><p>نقرة واحدة تشغّل مجموعة طبقات لموضوع. الزر الأخير في الصف يعرض خرائط أخرى.</p></article>
+<article class="g-card"><h3>البحث عن طبقة</h3><p>اكتبوا جزءًا من الاسم. "إيقاف الكل" يفرغ الخريطة.</p></article>
+<article class="g-card"><h3>إعدادات الطبقة</h3><p>زر أشرطة التمرير بجانب طبقة ظاهرة: لون حسب حقل، السمك، الشفافية، الأيقونة، التسميات ونافذة المعلومات.</p></article>
+<article class="g-card"><h3>جدول</h3><p>في إعدادات الطبقة، "عرض كجدول": بحث وفرز، والنقر على صف يقرّب إليه في الخريطة.</p></article>
+<article class="g-card"><h3>إضافة طبقات</h3><p>ابحثوا عن طبقات عامة في ArcGIS Online أو ألصقوا عنوان خدمة. يمكن لمستخدمي المؤسسة تسجيل الدخول وإضافة طبقات خاصة.</p><small>شريط الأدوات</small></article>
+<article class="g-card"><h3>تنزيل الصور الجوية</h3><p>تظهر بجانب الصور الجوية التي لها ملف مصدر أيقونة تنزيل.</p></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/ar/options.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/options.jpg" alt="إعدادات طبقة ظاهرة: اللون والمظهر والتسميات ونافذة المعلومات." loading="lazy"></a><figcaption>إعدادات طبقة ظاهرة: اللون والمظهر والتسميات ونافذة المعلومات.</figcaption></figure>
+</section>
+<section id="info" class="g-sec"><h2>المعلومات على الخريطة</h2><p class="g-lead">كل شيء قابل للنقر.</p>
+<div class="g-grid">
+<article class="g-card"><h3>نافذة المعلومات</h3><p>انقروا على نقطة أو خط أو مساحة. عند تراكب العناصر تنقّلوا بالأسهم. تظهر الصور والمرفقات في النافذة.</p></article>
+<article class="g-card"><h3>الجداول المرتبطة</h3><p>في طبقات الرصد يمكن فتح السجلات المرتبطة والبحث والفرز واختيار الحقول.</p></article>
+<article class="g-card"><h3>معلومات النقطة</h3><p>النقر بالزر الأيمن (في الهاتف: ضغط مطوّل): الإحداثيات بثلاثة أنظمة، الارتفاع والميل والاتجاه. النقر على قيمة ينسخها.</p></article>
+<article class="g-card"><h3>مفتاح الخريطة</h3><p>زر "مفتاح الخريطة" يعرض رموز الطبقات الظاهرة.</p></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/ar/popup.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/popup.jpg" alt="نافذة معلومات عن موقع تاريخي." loading="lazy"></a><figcaption>نافذة معلومات عن موقع تاريخي.</figcaption></figure>
+</section>
+<section id="view" class="g-sec"><h2>العرض والخلفية</h2><p class="g-lead">شاهدوا المنتزه بالطريقة المريحة لكم.</p>
+<div class="g-grid">
+<article class="g-card"><h3>2D و‑3D</h3><p>يعرض الوضع ثلاثي الأبعاد التضاريس والأشجار. اسحبوا بالزر الأيمن (في الهاتف: بإصبعين) للإمالة والتدوير.</p></article>
+<article class="g-card"><h3>تضخيم الارتفاع</h3><p>في الوضع ثلاثي الأبعاد، زر "الارتفاع" يبرز التلال والأودية.</p></article>
+<article class="g-card"><h3>خطوط الارتفاع</h3><p>شغّلوها أو أطفئوها. الترس أسفلها يحدد الفاصل واللون والتسميات.</p></article>
+<article class="g-card"><h3>خريطة الخلفية</h3><p>زر "الخلفية" يبدّل بين الخريطة وصورة القمر الصناعي. خلفيات أخرى في أسفل قائمة الطبقات.</p></article>
+<article class="g-card"><h3>البحث عن مكان</h3><p>مربع البحث أعلى الخريطة.</p></article>
+<article class="g-card"><h3>عرض الشارع</h3><p>اسحبوا الشخص البرتقالي إلى الخريطة. يُفتح العرض في علامة تبويب جديدة، فاسمحوا بالنوافذ المنبثقة إذا حظرها المتصفح. حدائق الذكرى ومسار إسرائيل مغطاة. "أين توجد تغطية؟" يفتح خرائط Google مع خطوط التغطية.</p></article>
+<article class="g-card"><h3>موقعي وإعادة الضبط</h3><p>زر الموقع يمركز الخريطة عليكم. "إعادة ضبط" يعيد الخريطة إلى حالتها الأولى.</p></article>
+<article class="g-card"><h3>اللغة</h3><p>العبرية أو الإنجليزية أو العربية، بجانب رمز الكرة الأرضية في أعلى الصفحة. علامة الاستفهام بجانبه تفتح هذا الدليل.</p></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/ar/3d.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/3d.jpg" alt="حدائق الذكرى بالأبعاد الثلاثة مع الأشجار." loading="lazy"></a><figcaption>حدائق الذكرى بالأبعاد الثلاثة مع الأشجار.</figcaption></figure>
+</section>
+<section id="find" class="g-sec"><h2>البحث والتحليل</h2><p class="g-lead">اطرحوا أسئلة على الخريطة.</p>
+<div class="g-grid">
+<article class="g-card"><h3>ماذا يوجد هنا؟</h3><p>اختاروا نقطة لتحصلوا على كل ما حولها في الطبقات الظاهرة.</p><small>أدوات ← ماذا يوجد وأين</small></article>
+<article class="g-card"><h3>الأقرب</h3><p>أقرب المواقع إليكم ومسافاتها.</p><small>أدوات ← ماذا يوجد وأين</small></article>
+<article class="g-card"><h3>التحليل والاستعلامات</h3><p>تصفية طبقة حسب قيمة أو مسافة أو مساحة مرسومة، مع ملخصات وجدول وتصدير.</p><small>أدوات ← ماذا يوجد وأين</small></article>
+<article class="g-card"><h3>خريطة الكثافة</h3><p>أين تتركز نقاط الطبقة.</p><small>أدوات ← ماذا يوجد وأين</small></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/ar/tools.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/tools.jpg" alt="كل الأدوات في قائمة "أدوات"، في مجموعات مع شرح قصير." loading="lazy"></a><figcaption>كل الأدوات في قائمة "أدوات"، في مجموعات مع شرح قصير.</figcaption></figure>
+</section>
+<section id="measure" class="g-sec"><h2>القياس والمشهد</h2><p class="g-lead">انقروا لإضافة نقاط، ونقرة مزدوجة للإنهاء.</p>
+<div class="g-grid">
+<article class="g-card"><h3>قياس المسافة</h3><p>طول خط ترسمونه.</p><small>أدوات ← قياس</small></article>
+<article class="g-card"><h3>قياس المساحة</h3><p>مساحة ومحيط منطقة.</p><small>أدوات ← قياس</small></article>
+<article class="g-card"><h3>مقطع الارتفاع</h3><p>رسم بياني للارتفاع على طول خط ترسمونه، أو بالنقر على خط موجود.</p><small>أدوات ← قياس</small></article>
+<article class="g-card"><h3>مقطع ارتفاع على طول مسار</h3><p>الصعود والنزول في مسار موجود.</p><small>أدوات ← الارتفاع والمشهد</small></article>
+<article class="g-card"><h3>خط الرؤية</h3><p>هل تُرى نقطة من أخرى؟ الحساب لا يشمل الأشجار والمباني.</p><small>أدوات ← الارتفاع والمشهد</small></article>
+<article class="g-card"><h3>تحليل مجال الرؤية</h3><p>كل المساحة المرئية من نقطة، دون الأشجار والمباني.</p><small>أدوات ← الارتفاع والمشهد</small></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/ar/profile.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/profile.jpg" alt="مقطع ارتفاع في حدائق الذكرى." loading="lazy"></a><figcaption>مقطع ارتفاع في حدائق الذكرى.</figcaption></figure>
+</section>
+<section id="nature" class="g-sec"><h2>الأقمار الصناعية والطقس والمياه</h2><p class="g-lead">أدوات للرصد والتخطيط. النتائج تقديرية وليست قياسات ميدانية.</p>
+<div class="g-grid">
+<article class="g-card"><h3>الاستشعار عن بعد (أقمار صناعية)</h3><p>صور Sentinel-2: الغطاء النباتي والرطوبة والحرائق، مقارنة بين تواريخ واتجاه عبر الزمن.</p><small>أدوات ← الأقمار الصناعية والطقس</small></article>
+<article class="g-card"><h3>خريطة الطقس</h3><p>خريطة متحركة للتوقعات والتاريخ وصور الأقمار الصناعية.</p><small>أدوات ← الأقمار الصناعية والطقس</small></article>
+<article class="g-card"><h3>الطقس والأمطار</h3><p>التوقعات وتاريخ الأمطار من نموذج، وليس من محطة في رمات هنديف.</p><small>أدوات ← الأقمار الصناعية والطقس</small></article>
+<article class="g-card"><h3>مؤشر خطر الحريق</h3><p>تقدير يومي وأسبوعي. لا يغني عن تعليمات الإطفاء والإنقاذ.</p><small>أدوات ← الأقمار الصناعية والطقس</small></article>
+<article class="g-card"><h3>أحواض وجريان</h3><p>مجاري الجريان وحوض تصريف أي نقطة وتقدير الجريان ومحاكاة المطر.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>ليدار: بنية الغطاء النباتي</h3><p>ارتفاع الغطاء النباتي ونسبته ومقطع سحابة النقاط، من مسح عام 2012.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+</div>
+</section>
+<section id="field" class="g-sec"><h2>الرحلات والميدان</h2><p class="g-lead">من الشاشة إلى المسار.</p>
+<div class="g-grid">
+<article class="g-card"><h3>مخطط الرحلة</h3><p>انقروا على طول الطريق ليتبع المسار الدروب: الطول والصعود وزمن المشي وملف GPX.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>وضع ميداني</h3><p>موقعكم وما هو قريب وتسجيل المسار وحفظ المنطقة عند ضعف الشبكة.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>بلاغ ميداني</h3><p>خطر أو مشاهدة مع صورة وموقع. <b>يُحفظ البلاغ في جهازكم ولا يُرسل إلى رمات هنديف</b>، ويمكن مشاركته أو تصديره.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>الطوارئ والأمن</h3><p>فئة في قائمة الطبقات مع خريطة طوارئ بنقرة واحدة: نقاط الإبلاغ وطرق المركبات والبوابات وصنابير الإطفاء.</p></article>
+</div>
+<figure class="g-shot g-phone"><a href="assets/guide/ar/phone.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/phone.jpg" alt="في الهاتف يكون شريط الأدوات في الأسفل. مرّروه جانبيًا للوصول إلى كل الأزرار." loading="lazy"></a><figcaption>في الهاتف يكون شريط الأدوات في الأسفل. مرّروه جانبيًا للوصول إلى كل الأزرار.</figcaption></figure>
+</section>
+<section id="out" class="g-sec"><h2>الطباعة والمشاركة والملفات</h2><p class="g-lead">أخرجوا الخريطة، أو أضيفوا إليها بياناتكم.</p>
+<div class="g-grid">
+<article class="g-card"><h3>الطباعة والتصدير</h3><p>PDF أو PNG أو JPEG مع عنوان ومفتاح وسهم الشمال ومقياس وشبكة إحداثيات، بمقاسات A5 حتى A2.</p><small>طباعة</small></article>
+<article class="g-card"><h3>تقرير المنطقة</h3><p>حددوا مساحة لتحصلوا على ملخص للطباعة: المساحة والارتفاعات والمحتوى والنبات والمطر.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>مشاركة الرابط (QR)</h3><p>رابط ورمز QR يحفظان الموقع والعرض والطبقات الظاهرة.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>رسم وملاحظات</h3><p>نقاط ونص وخطوط وأشكال على الخريطة، مع التحرير والتصدير.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>مقارنة الصور الجوية</h3><p>ستارة تُسحب للمقارنة بين سنوات مختلفة.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>الانتقال إلى إحداثيات</h3><p>جغرافية أو ITM أو UTM.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>الملفات والرسومات</h3><p>افتحوا AutoCAD (DWG, DXF) وShapefile (ZIP) وKML وGPX وGeoJSON وCSV وExcel. تُقرأ الملفات في المتصفح ولا تُرسل إلى أي خادم.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+<article class="g-card"><h3>تصدير الطبقات الظاهرة</h3><p>تنزيل ما هو ظاهر بصيغة GeoJSON أو KML.</p><small>أدوات ← المشاركة وأدوات الخريطة</small></article>
+</div>
+<figure class="g-shot"><a href="assets/guide/ar/print.jpg" target="_blank" rel="noopener"><img src="assets/guide/ar/print.jpg" alt="الإطار على الخريطة يبيّن ما سيدخل في الصفحة." loading="lazy"></a><figcaption>الإطار على الخريطة يبيّن ما سيدخل في الصفحة.</figcaption></figure>
+</section>
+<section id="more" class="g-sec"><h2>المزيد في الموقع</h2>
+<div class="g-grid">
+<article class="g-card"><h3><a href="data.html?lang=ar">البيانات</a></h3><p>تنزيل الطبقات بصيغ مفتوحة مع معاينة.</p></article>
+<article class="g-card"><h3><a href="apps.html?lang=ar">التطبيقات</a></h3><p>خرائط قصصية وتطبيقات أخرى لرمات هنديف.</p></article>
+<article class="g-card"><h3><a href="about.html?lang=ar">حول</a></h3><p>مصادر البيانات والتراخيص والإسناد.</p></article>
+</div>
+</section>
+</div>
+</div></template>
   <script type="module">
     import { loadConfig } from './js/config.js';
     import { renderLayout } from './js/layout.js';
+    import { lang } from './js/i18n.js';
+    document.querySelector('main').append(document.getElementById(`guide-${lang}`).content.cloneNode(true));
+    document.title = {'he': 'מדריך למשתמש – רמת הנדיב', 'en': 'User guide – Ramat Hanadiv', 'ar': 'دليل المستخدم – رمات هنديف'}[lang];
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
     const { site } = await loadConfig();
     renderLayout('guide', site);
   </script>

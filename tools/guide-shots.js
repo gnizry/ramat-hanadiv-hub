@@ -1,0 +1,66 @@
+// צילומי המסך של המדריך למשתמש, בשלוש שפות: node tools/guide-shots.js [he en ar]
+// לפני ההרצה מפעילים שרת מקומי: python3 -m http.server 8766
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const OUT = path.join(__dirname, '..', 'assets', 'guide');
+// שמות כפתורים בממשק, לפי שפה (כמו ב-js/i18n-dict.js)
+const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: { gardens: 'Memorial Gardens', print: 'Print' }, ar: { gardens: 'حدائق الذكرى', print: 'طباعة' } };
+
+(async () => {
+  const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const langs = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(UI);
+  for (const lang of langs) {
+    const dir = lang === 'he' ? OUT : path.join(OUT, lang);
+    fs.mkdirSync(dir, { recursive: true });
+    const url = `http://localhost:8766/map.html?lang=${lang}`;
+    const wait = (p, ms) => p.waitForTimeout(ms);
+    const open = async (opts) => {
+      const p = await (await br.newContext(opts)).newPage();
+      p.on('pageerror', (e) => console.log(lang, 'page error:', e.message));
+      await p.goto(url);
+      await p.waitForFunction(() => window.__rh?.ctx?.allLayers, null, { timeout: 60000 });
+      await wait(p, 6000);
+      return p;
+    };
+    const desktop = () => open({ viewport: { width: 1200, height: 750 } });
+    const turnOn = (p, title) => p.evaluate(async (t) => { const x = window.__rh.ctx; await x.turnOn(x.allLayers.find((l) => l.title === t)); }, title);
+    const shot = async (p, name, ms = 4000) => { await wait(p, ms); await p.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 82 }); console.log(lang, name); };
+    const step = async (name, fn) => { let p; try { p = await desktop(); await fn(p); } catch (e) { console.log(lang, 'FAIL', name, e.message.split('\n')[0]); } await p?.context().close(); };
+
+    await step('layers', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await shot(p, 'layers', 8000); });
+    await step('tools', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await p.locator('#tools-btn').click(); await shot(p, 'tools', 2000); });
+    await step('options', async (p) => {
+      await turnOn(p, 'שבילי טיול מסומנים'); await wait(p, 2000);
+      await p.locator('.opts-btn:visible').first().click(); await shot(p, 'options');
+    });
+    await step('popup', async (p) => {
+      const title = 'אתרים היסטוריים וארכיאולוגיים';
+      await turnOn(p, title); await wait(p, 4000);
+      const [x, y] = await p.evaluate((t) => {
+        const { map, ctx } = window.__rh, l = ctx.allLayers.find((i) => i.title === t);
+        const all = ctx.cache.get(ctx.layerKey(l)).geojson.features;
+        const f = all.find((i) => /מצבת זכרון/.test(JSON.stringify(i.properties))) || all[0];
+        let c = f.geometry.coordinates; while (Array.isArray(c[0])) c = c[0];
+        map.jumpTo({ center: c, zoom: 17, pitch: 0 });
+        const q = map.project(c), r = map.getCanvas().getBoundingClientRect();
+        return [r.x + q.x, r.y + q.y];
+      }, title);
+      await wait(p, 5000); await p.mouse.click(x, y - 12); await shot(p, 'popup');
+    });
+    await step('3d', async (p) => {
+      await p.getByRole('button', { name: UI[lang].gardens }).first().click(); await wait(p, 5000);
+      await p.evaluate(() => { const m = window.__rh.map; m.easeTo({ zoom: m.getZoom() + 1.2, pitch: 60, bearing: -20, duration: 0 }); });
+      await shot(p, '3d', 12000);
+    });
+    await step('profile', async (p) => {
+      await p.locator('#tools-btn').click(); await p.locator('[data-ms="profile"]').click(); await wait(p, 1000);
+      await p.mouse.click(300, 500); await p.mouse.click(420, 380); await p.mouse.dblclick(520, 330); await shot(p, 'profile', 7000);
+    });
+    await step('print', async (p) => { await p.getByRole('button', { name: UI[lang].print }).first().click(); await shot(p, 'print', 5000); });
+    try {
+      const m = await open({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await shot(m, 'phone', 2000);
+    } catch (e) { console.log(lang, 'FAIL phone', e.message.split('\n')[0]); }
+  }
+  await br.close();
+})();
