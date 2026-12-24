@@ -4,11 +4,17 @@
 import { pinSymbol } from './icons.js';
 
 export const SHAPES_HE = { off: 'סמל דו-ממדי', auto: 'דגם לפי מין', broad: 'עץ רחב', oak: 'אלון', pine: 'אורן', cypress: 'ברוש', palm: 'דקל קנרי', datepalm: 'תמר', fanpalm: 'דקל מניפה', dwarfpalm: 'דקל ננסי', olive: 'זית', shrub: 'שיח', ball: 'כדור על עמוד', column: 'עמודה',
+  bench: 'ספסל', picnic: 'שולחן פיקניק', trash: 'פח אשפה', hydrant: 'הידרנט', tap: 'ברז מים', watertank: 'מגדל מים', tower: 'מגדל תצפית', gate: 'שער', ruins: 'עמודים עתיקים', cairn: 'גלעד אבנים', beehive: 'כוורת', trailcam: 'מצלמת שביל',
+  flower: 'פרח', mushroom: 'פטריה', cactus: 'צבר', grass: 'עשב',
   icon: 'סמל השכבה על עמוד', pin: 'סיכת מפה', flag: 'דגל', sign: 'שלט', cone: 'קונוס', pyramid: 'פירמידה', cube: 'קובייה', diamond: 'יהלום', drop: 'טיפה', rock: 'סלע', house: 'בית', tent: 'אוהל' };
-export const PLANT_SHAPES = ['broad', 'oak', 'pine', 'cypress', 'palm', 'datepalm', 'fanpalm', 'dwarfpalm', 'olive', 'shrub'];
+export const PLANT_SHAPES = ['broad', 'oak', 'pine', 'cypress', 'palm', 'datepalm', 'fanpalm', 'dwarfpalm', 'olive', 'shrub', 'cactus', 'grass'];
 const PALMS = ['palm', 'datepalm', 'fanpalm', 'dwarfpalm'];
 // דגמים שאינם צמחים: צבועים בצבע השכבה, בגודל אחיד. FACING – פונים תמיד אל הצופה
-const MARKS = ['ball', 'column', 'icon', 'pin', 'flag', 'sign', 'cone', 'pyramid', 'cube', 'diamond', 'drop', 'rock', 'house', 'tent'];
+// חפצים ודגמים נוספים, בנויים מגופים פשוטים (OBJECTS – כולל צמחים שאינם מכרטיסי עלים)
+const OBJECTS = ['bench', 'picnic', 'trash', 'hydrant', 'tap', 'watertank', 'tower', 'gate', 'ruins', 'cairn', 'beehive', 'trailcam', 'flower', 'mushroom', 'cactus', 'grass'];
+// צבע החלק הקבוע בדגם (רגליים, גזע, עמוד)
+const BASE_COLOR = { bench: '#4a5a60', picnic: '#5b4632', flower: '#4f7d3a', mushroom: '#e9dfc8', cactus: '#b7486a', grass: '#8a7a4a', cairn: '#8d877c', ruins: '#b8ab8e', beehive: '#5b4632', tower: '#7a5a3c' };
+const MARKS = ['bench', 'picnic', 'trash', 'hydrant', 'tap', 'watertank', 'tower', 'gate', 'ruins', 'cairn', 'beehive', 'trailcam', 'flower', 'mushroom', 'ball', 'column', 'icon', 'pin', 'flag', 'sign', 'cone', 'pyramid', 'cube', 'diamond', 'drop', 'rock', 'house', 'tent'];
 const FACING = ['icon', 'flag', 'sign'];
 
 // גובה וקוטר צמרת במטרים, צבע צמרת
@@ -17,6 +23,9 @@ const SHAPE = {
   cypress: { h: 10, d: 1.8, c: '#4b7d55' },
   palm: { h: 9, d: 6, c: '#5c8a3a' }, datepalm: { h: 11, d: 4.8, c: '#86996c' }, fanpalm: { h: 10, d: 3.4, c: '#86a544' }, dwarfpalm: { h: 2.6, d: 2.8, c: '#739457' }, olive: { h: 4, d: 4, c: '#93a577' },
   shrub: { h: 1.8, d: 2.1, c: '#72a356' }, ball: { h: 8, d: 4, c: '#0e7c86' }, column: { h: 10, d: 2.5, c: '#0e7c86' },
+  bench: { h: 1.6, d: 3, c: '#a9713d' }, picnic: { h: 1.5, d: 3.2, c: '#a9713d' }, trash: { h: 2, d: 1.3, c: '#3f7d4a' }, hydrant: { h: 2.2, d: 1.5, c: '#d2392f' }, tap: { h: 2.2, d: 1.6, c: '#2f7fc1' },
+  watertank: { h: 9, d: 5, c: '#9fb4c0' }, tower: { h: 12, d: 5, c: '#a9713d' }, gate: { h: 3.5, d: 5, c: '#6b4f36' }, ruins: { h: 6, d: 5, c: '#d8cba9' }, cairn: { h: 2.4, d: 2.2, c: '#b3ab9d' }, beehive: { h: 2.2, d: 2, c: '#e0b23c' }, trailcam: { h: 3, d: 1.4, c: '#56663f' },
+  flower: { h: 2.6, d: 2, c: '#d0508f' }, mushroom: { h: 2.2, d: 2.4, c: '#c4452f' }, cactus: { h: 3, d: 2.6, c: '#5f8f4e' }, grass: { h: 1.4, d: 1.8, c: '#93a94f' },
   icon: { h: 9, d: 4.5 }, pin: { h: 7, d: 3.6 }, flag: { h: 8, d: 4.5 }, sign: { h: 5, d: 4 }, cone: { h: 5, d: 3.5 }, pyramid: { h: 5, d: 4.5 },
   cube: { h: 3.5, d: 3.5 }, diamond: { h: 7, d: 3 }, drop: { h: 6, d: 3.4 }, rock: { h: 2.2, d: 4 }, house: { h: 5.5, d: 5 }, tent: { h: 3.5, d: 5 },
 };
@@ -157,6 +166,65 @@ function buildShape(shape) {
   } else if (shape === 'shrub') {
     trunk = [limb([0, 0, 0], [0.1, 0, 0.3], 0.04, 0.015), limb([0, 0, 0], [-0.08, 0.06, 0.3], 0.04, 0.015)];
     clumps = [[0, 0, 0.52, 0.32, 0.42, 26, 0.34], ...spread(4, 0.24, 0.34, 0.22, 0.26, 10, 0.3)];
+  } else if (OBJECTS.includes(shape)) {
+    // בקופסה של יחידה אחת: רוחב ועומק 1 = קוטר, גובה 1 = גובה
+    const box = (w, dp, h, x, y, z) => new THREE.BoxGeometry(w, dp, h).translate(x, y, z);
+    const cyl = (r0, r1, h, x, y, z, n = 10) => up(new THREE.CylinderGeometry(r1, r0, h, n)).translate(x, y, z + h / 2);
+    const ball = (r, x, y, z, sz = 1) => new THREE.IcosahedronGeometry(r, 1).scale(1, 1, sz).translate(x, y, z);
+    const rock = (r, x, y, z, sz) => new THREE.DodecahedronGeometry(r, 0).rotateZ(x * 9 + z * 5).scale(1, 0.9, sz).translate(x, y, z);
+    const corners = (f) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => f(i, j));
+    let base, body;
+    if (shape === 'bench') {
+      base = corners((i, j) => box(0.06, 0.06, 0.42, i * 0.42, j * 0.14, 0.21));
+      body = [box(1, 0.36, 0.1, 0, 0, 0.46), box(1, 0.07, 0.3, 0, 0.19, 0.83), box(0.05, 0.05, 0.4, -0.42, 0.19, 0.65), box(0.05, 0.05, 0.4, 0.42, 0.19, 0.65)];
+    } else if (shape === 'picnic') {
+      base = corners((i, j) => box(0.06, 0.07, 0.75, i * 0.34, j * 0.2, 0.37));
+      body = [box(0.86, 0.5, 0.11, 0, 0, 0.8), box(0.86, 0.18, 0.09, 0, -0.41, 0.45), box(0.86, 0.18, 0.09, 0, 0.41, 0.45)];
+    } else if (shape === 'trash') {
+      base = [cyl(0.36, 0.36, 0.06, 0, 0, 0, 14), cyl(0.47, 0.47, 0.08, 0, 0, 0.8, 14), box(0.2, 0.07, 0.07, 0, 0, 0.97)];
+      body = [cyl(0.36, 0.44, 0.74, 0, 0, 0.06, 14), cyl(0.44, 0.16, 0.07, 0, 0, 0.88, 14)];
+    } else if (shape === 'hydrant') {
+      base = [cyl(0.4, 0.4, 0.09, 0, 0, 0, 12), box(0.96, 0.2, 0.13, 0, 0, 0.5)];
+      body = [cyl(0.27, 0.27, 0.6, 0, 0, 0.09, 12), cyl(0.34, 0.34, 0.07, 0, 0, 0.67, 12), ball(0.28, 0, 0, 0.75, 0.7), cyl(0.07, 0.07, 0.08, 0, 0, 0.92, 8)];
+    } else if (shape === 'tap') {
+      base = [cyl(0.3, 0.3, 0.07, 0, 0, 0), cyl(0.08, 0.08, 0.72, 0, 0, 0.07)];
+      body = [box(0.55, 0.16, 0.13, 0.2, 0, 0.78), box(0.14, 0.14, 0.16, 0.42, 0, 0.67), box(0.34, 0.1, 0.06, 0, 0, 0.93), cyl(0.05, 0.05, 0.1, 0, 0, 0.82), ball(0.09, 0.42, 0, 0.45, 1.5)];
+    } else if (shape === 'watertank') {
+      base = [...corners((i, j) => cyl(0.04, 0.04, 0.55, i * 0.24, j * 0.24, 0, 6)), box(0.56, 0.04, 0.02, 0, -0.24, 0.28), box(0.56, 0.04, 0.02, 0, 0.24, 0.28), cyl(0.44, 0.44, 0.03, 0, 0, 0.53, 14)];
+      body = [cyl(0.4, 0.4, 0.33, 0, 0, 0.56, 14), cyl(0.43, 0.03, 0.11, 0, 0, 0.89, 14)];
+    } else if (shape === 'tower') {
+      base = [...corners((i, j) => cyl(0.045, 0.04, 0.68, i * 0.28, j * 0.28, 0, 6)), ...[0.22, 0.45].flatMap((z) => [box(0.58, 0.03, 0.025, 0, -0.28, z), box(0.58, 0.03, 0.025, 0, 0.28, z), box(0.03, 0.58, 0.025, -0.28, 0, z), box(0.03, 0.58, 0.025, 0.28, 0, z)]), ...corners((i, j) => box(0.04, 0.04, 0.18, i * 0.32, j * 0.32, 0.81))];
+      body = [box(0.78, 0.78, 0.04, 0, 0, 0.68), box(0.74, 0.03, 0.07, 0, -0.36, 0.76), box(0.74, 0.03, 0.07, 0, 0.36, 0.76), box(0.03, 0.74, 0.07, -0.36, 0, 0.76), box(0.03, 0.74, 0.07, 0.36, 0, 0.76), up(new THREE.ConeGeometry(0.6, 0.14, 4)).rotateZ(Math.PI / 4).translate(0, 0, 0.95)];
+    } else if (shape === 'gate') {
+      base = [box(0.09, 0.12, 0.95, -0.46, 0, 0.475), box(0.09, 0.12, 0.95, 0.46, 0, 0.475), box(1.04, 0.14, 0.06, 0, 0, 0.98)];
+      body = [...[-0.3, -0.15, 0, 0.15, 0.3].map((x) => box(0.06, 0.04, 0.66, x, 0, 0.41)), box(0.82, 0.05, 0.07, 0, 0, 0.22), box(0.82, 0.05, 0.07, 0, 0, 0.64)];
+    } else if (shape === 'ruins') {
+      base = [box(0.96, 0.5, 0.07, 0, 0, 0.035), cyl(0.12, 0.12, 0.1, 0.02, 0.3, 0.02, 8).rotateZ(0.5)];
+      body = [-0.3, 0.3].flatMap((x, i) => { const top = i ? 0.62 : 0.92; return [box(0.26, 0.26, 0.05, x, 0, 0.095), cyl(0.1, 0.085, top - 0.12, x, 0, 0.12, 10), box(0.25, 0.25, 0.06, x, 0, top + 0.03)]; }).concat(box(0.5, 0.2, 0.08, -0.13, 0, 1.0));
+    } else if (shape === 'cairn') {
+      base = [rock(0.48, 0, 0, 0.16, 0.45)];
+      body = [rock(0.36, 0.04, 0, 0.42, 0.5), rock(0.27, -0.03, 0.02, 0.65, 0.55), rock(0.18, 0.02, 0, 0.84, 0.7)];
+    } else if (shape === 'beehive') {
+      base = [...corners((i, j) => box(0.08, 0.08, 0.2, i * 0.34, j * 0.3, 0.1)), box(0.34, 0.03, 0.05, 0, -0.38, 0.27), box(0.94, 0.86, 0.09, 0, 0, 0.92)];
+      body = [box(0.82, 0.74, 0.3, 0, 0, 0.36), box(0.82, 0.74, 0.3, 0, 0, 0.69)];
+    } else if (shape === 'trailcam') {
+      base = [cyl(0.13, 0.11, 0.72, 0, 0.12, 0, 8), cyl(0.17, 0.17, 0.06, 0, -0.22, 0.75, 14).translate(0, 0, 0)];
+      body = [box(0.62, 0.32, 0.34, 0, -0.04, 0.78), box(0.7, 0.42, 0.05, 0, -0.06, 0.975), ball(0.09, 0, -0.22, 0.68, 0.5)];
+    } else if (shape === 'flower') {
+      base = [cyl(0.04, 0.035, 0.7, 0, 0, 0, 6), rock(0.2, 0.18, 0, 0.28, 0.12), rock(0.18, -0.17, 0.05, 0.42, 0.12)];
+      body = [...[0, 1, 2, 3, 4, 5].map((i) => ball(0.19, Math.cos(i * 1.047) * 0.27, Math.sin(i * 1.047) * 0.27, 0.8, 0.4)), ball(0.17, 0, 0, 0.86, 0.75)];
+    } else if (shape === 'mushroom') {
+      base = [cyl(0.19, 0.14, 0.6, 0, 0, 0, 10), ...[[0.2, 0.1, 0.9], [-0.18, 0.18, 0.87], [-0.05, -0.24, 0.89], [0.02, 0.02, 0.985]].map(([x, y, z]) => ball(0.055, x, y, z, 0.6))];
+      body = [cyl(0.5, 0.46, 0.08, 0, 0, 0.56, 16), up(new THREE.SphereGeometry(0.46, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)).scale(1, 1, 0.78).translate(0, 0, 0.63)];
+    } else if (shape === 'cactus') {
+      const pad = (x, z, r, tilt) => new THREE.IcosahedronGeometry(r, 1).scale(1, 0.3, 1.15).rotateY(tilt).translate(x, 0, z);
+      base = [[-0.36, 0.83], [0.02, 0.99], [0.36, 0.72]].map(([x, z]) => ball(0.07, x, 0, z, 1.2));
+      body = [pad(0, 0.24, 0.24, 0), pad(-0.22, 0.54, 0.2, -0.5), pad(0.2, 0.55, 0.17, 0.55), pad(0.02, 0.77, 0.18, 0.1), pad(-0.36, 0.7, 0.11, -0.3)];
+    } else { // grass
+      base = [cyl(0.2, 0.16, 0.1, 0, 0, 0, 8)];
+      body = Array.from({ length: 26 }, (_, i) => { const a = i * 2.39996, lean = 0.1 + rnd() * 0.45, h = 0.55 + rnd() * 0.45; return up(new THREE.ConeGeometry(0.045, h, 4)).translate(0, 0, h / 2).rotateY(lean).rotateZ(a).translate(Math.cos(a) * 0.08, Math.sin(a) * 0.08, 0); });
+    }
+    return { trunk: merge(base), core: shade(merge(body), 0, 1, 0.82, 1.08) };
   } else if (shape === 'ball' || shape === 'column') {
     const trunkG = shape === 'ball' ? up(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 6)).translate(0, 0, 0.36) : up(new THREE.CylinderGeometry(0.5, 0.5, 0.02, 12)).translate(0, 0, 0.01);
     const core = shape === 'ball' ? new THREE.IcosahedronGeometry(0.5, 2).scale(1, 1, 0.62).translate(0, 0, 0.78) : up(new THREE.CylinderGeometry(0.4, 0.4, 1, 12)).translate(0, 0, 0.5);
@@ -402,7 +470,7 @@ async function rebuild() {
       // צביעה לפי שדה (מתפריט השכבה) גוברת על צבע המין
       if (o2.mode === 'field' && o2.field) t.color = ctx.colorFor(key, f.properties) || t.color;
       else if (o2.color && o2.color !== L.base) t.color = o2.color;
-      else if (MARKS.includes(mode)) t.color = L.base;
+      else if (MARKS.includes(mode) && !OBJECTS.includes(mode)) t.color = L.base;
       if (!byShape.has(t.shape)) byShape.set(t.shape, []);
       byShape.get(t.shape).push(t);
     }
@@ -411,7 +479,7 @@ async function rebuild() {
       const faded = (o2.opacity ?? 1) < 1;
       const mk = (geo, material) => { const m = new THREE.InstancedMesh(geo, material, trees.length); m.frustumCulled = false; return m; };
       const lambert = (extra) => new THREE.MeshLambertMaterial({ transparent: faded, opacity: o2.opacity ?? 1, ...extra });
-      const solid = MARKS.includes(shape);
+      const solid = MARKS.includes(shape) || OBJECTS.includes(shape);
       const trunk = mk(g.trunk, lambert({ flatShading: true }));
       const core = mk(g.core, lambert({ vertexColors: true, flatShading: !solid }));
       const meshes = [trunk, core];
@@ -428,7 +496,7 @@ async function rebuild() {
       }
       const col = new THREE.Color();
       trees.forEach((t, i) => {
-        trunk.setColorAt(i, col.set(solid ? '#4a5a60' : shape === 'olive' ? '#8a7a68' : '#7a5a3c'));
+        trunk.setColorAt(i, col.set(BASE_COLOR[shape] || (solid ? '#4a5a60' : shape === 'olive' ? '#8a7a68' : '#7a5a3c')));
         col.set(t.color).offsetHSL((((i * 53) % 13) - 6) * 0.003, 0, (((i * 37) % 11) - 5) * 0.012); // גיוון קל בין עצים
         meshes.slice(1, shape === 'icon' ? 2 : undefined).forEach((m) => m.setColorAt(i, col));
       });

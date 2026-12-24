@@ -676,3 +676,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .sv-hint small { display: block; margin-top: 6px; font-size: 11px; opacity: .8; }
 .sv-hint button { position: absolute; top: 2px; inset-inline-end: 6px; border: 0; background: none; color: #fff; font-size: 16px; cursor: pointer; }
 .sv-hint:has(button) { padding-inline-end: 28px; }
+
+/* בורר צורת הסמל (מעל בורר האייקונים) */
+.so-icons.so-markers { grid-template-columns: repeat(6, minmax(34px, 1fr)); }
+.so-sub { font-size: 11.5px; font-weight: 700; color: #60757d; margin-top: 4px; }

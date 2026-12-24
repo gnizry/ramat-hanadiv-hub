@@ -1,7 +1,7 @@
 // אפשרויות לכל שכבה בדף MapLibre: שקיפות, סימבולוגיה (צבע / לפי שדה / מספרי), גודל, אייקון,
 // הצגת פופאפ, ותוויות לפי שדה לבחירה. ההגדרות נשמרות על השכבה ומוחלות מחדש אחרי החלפת מפת רקע.
 import { PALETTES, tint, shade, mix } from './style.js';
-import { GLYPH_NAMES, pinSymbol, glyphWords } from './icons.js';
+import { GLYPH_NAMES, MARKERS, pinSymbol, glyphWords } from './icons.js';
 import { altQuery } from './keyboard.js';
 import { showTable } from './mapgl-table.js';
 import { SHAPES_HE, PLANT_SHAPES, symbolOf } from './mapgl-trees.js';
@@ -95,7 +95,7 @@ async function applyStyle(ctx, key) {
       if (own) {
         // סיכות עם אייקון: תמונה לכל צבע
         const g0 = o.icon || L.cfg?.icon || 'dot';
-        const pin = (c) => ctx.ensurePin(c, g0);
+        const pin = (c) => ctx.ensurePin(c, g0, o.marker);
         let img;
         if (plan.kind === 'single') img = await pin(plan.cols[0]);
         else if (plan.kind === 'cat') img = ['match', ['to-string', ['get', plan.field]], ...(await Promise.all(plan.values.map(async (v, i) => [v, await pin(plan.cols[i])]))).flat(), await pin(plan.other)];
@@ -265,6 +265,13 @@ export function buildOptions(ctx, cfg, root) {
     if (g === 'point' && cfg.style !== 'places') {
       const c = card('סמל');
       const colour = o.color || cfg.color || L.base;
+      // צורת הרקע של הסמל
+      const shapes = seg('so-icons so-markers', Object.entries(MARKERS).map(([v, m]) => [v === 'circle' ? '' : v, `<img alt="" src="${pinSymbol(colour, o.icon || cfg.icon || 'dot', 30, v).url}">`]), o.marker || '', async (v) => {
+        const L2 = need();
+        if (v) L2.opts.marker = v; else delete L2.opts.marker;
+        await remount();
+      });
+      shapes.querySelectorAll('button').forEach((b) => { b.title = b.ariaLabel = MARKERS[b.dataset.v || 'circle'].he; });
       const icons = seg('so-icons', [['', 'ברירת מחדל']].concat(GLYPH_NAMES.map((n) => [n, `<img alt="" loading="lazy" src="${pinSymbol(colour, n, 30).url}">`])), o.icon || '', async (v) => {
         const L2 = need();
         if (v) { L2.opts.icon = v; if (ctx.getMode() === '3d' && symbolOf(cfg, L2) !== 'off') L2.opts.symbol3d = 'icon'; } else delete L2.opts.icon;
@@ -292,7 +299,7 @@ export function buildOptions(ctx, cfg, root) {
         buttons.forEach((b) => { b.hidden = b.dataset.v ? !hit(b) : !!q; if (!b.hidden) found++; });
         none.hidden = found > 0;
       });
-      c.append(search, icons, none);
+      c.append(h('<div class="so-sub">צורה</div>'), shapes, h('<div class="so-sub">אייקון</div>'), search, icons, none);
       const d3 = h(`<label class="so-row"><span>בתלת-ממד</span><select>${shapeOptions()}</select></label>`);
       const sel = d3.querySelector('select'); sel.value = symbolOf(cfg, L);
       sel.addEventListener('change', () => { need().opts.symbol3d = sel.value; ctx.syncTrees(); if (sel.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });

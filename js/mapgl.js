@@ -409,10 +409,10 @@ function colorSpec(L, cfg, base, n) {
 }
 
 // תמונת סיכה (עיגול לבן + אייקון צבעוני) כתמונת מפה
-async function ensurePin(color, glyph) {
-  const id = `pin|${color}|${glyph}`;
+async function ensurePin(color, glyph, marker = '') {
+  const id = `pin|${color}|${glyph}|${marker}`;
   if (map.hasImage(id)) return id;
-  const sym = pinSymbol(color, glyph, 28);
+  const sym = pinSymbol(color, glyph, 28, marker);
   const img = new Image(28, 28);
   img.src = sym.url;
   await img.decode();
@@ -601,27 +601,29 @@ async function buildLayers(cfg) {
     // נקודות
     const own = L.opts?.icon; // אייקון שנבחר בהגדרות השכבה
     const glyph = (g) => own || g;
+    const shape = L.opts?.marker || ''; // צורת הסמל שנבחרה
+    const makePin = (c, g) => ensurePin(c, g, shape);
     if (dense) {
       add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': shade(base, 0.15), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 100, 16, 1000, 21, 10000, 27] } });
       add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     }
     const single = dense ? { filter: ['!', ['has', 'point_count']] } : {}; // באיגוד: רק הנקודות הבודדות
-    if (dense && !own) {
+    if (dense && !own && !shape) {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, ...single, paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
-    } else if (own || cfg.icon || cfg.icons) {
+    } else if (own || shape || cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr;
       if (cfg.iconField) {
         // אייקון וצבע לפי ערך בשדה (למשל: מחצבה מול אתר מים)
         const args = [];
-        for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await ensurePin(cfg.iconColors?.[icon] || base, glyph(icon)));
-        imageExpr = ['match', ['to-string', ['get', cfg.iconField]], ...args, await ensurePin(cfg.iconColors?.[cfg.icon] || base, glyph(cfg.icon || 'dot'))];
+        for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await makePin(cfg.iconColors?.[icon] || base, glyph(icon)));
+        imageExpr = ['match', ['to-string', ['get', cfg.iconField]], ...args, await makePin(cfg.iconColors?.[cfg.icon] || base, glyph(cfg.icon || 'dot'))];
       } else if (cs.uv) {
         const args = [];
-        for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await ensurePin(cs.uvColors[i], glyph(cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot')));
-        imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await ensurePin(NEUTRAL, glyph(cfg.icon || 'dot'))];
-      } else imageExpr = await ensurePin(typeof cs.color === 'string' ? cs.color : base, glyph(cfg.icon || 'dot'));
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...single, layout: { 'icon-image': imageExpr, 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 16, 1.2, 19, 1.5] } });
+        for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await makePin(cs.uvColors[i], glyph(cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot')));
+        imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await makePin(NEUTRAL, glyph(cfg.icon || 'dot'))];
+      } else imageExpr = await makePin(typeof cs.color === 'string' ? cs.color : base, glyph(cfg.icon || 'dot'));
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 16, 1.2, 19, 1.5] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }

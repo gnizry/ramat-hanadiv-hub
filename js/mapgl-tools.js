@@ -88,7 +88,7 @@ export function initTools(ctx) {
     if (type === 'esriGeometryPolyline') return `<svg class="lg-sw" viewBox="0 0 26 18"><path d="M2 13 C8 3, 16 17, 24 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
     if (type === 'esriGeometryPolygon') return `<svg class="lg-sw" viewBox="0 0 26 18"><path d="M3 5 L12 2 L23 6 L21 15 L6 16 Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
     const icon = L.opts?.icon || cfg.icon;
-    if (icon && (L.opts?.icon || !L.dense)) return `<img class="lg-sw lg-sw--pin" alt="" src="${pinSymbol(color, icon, 30).url}">`;
+    if ((icon || L.opts?.marker) && (L.opts?.icon || L.opts?.marker || !L.dense)) return `<img class="lg-sw lg-sw--pin" alt="" src="${pinSymbol(color, icon || 'dot', 30, L.opts?.marker).url}">`;
     return `<svg class="lg-sw" viewBox="0 0 26 18"><circle cx="13" cy="9" r="6" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="9" r="7.2" fill="none" stroke="#000" stroke-opacity=".2"/></svg>`;
   }
   function legend() {

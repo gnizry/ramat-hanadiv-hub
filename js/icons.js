@@ -74,13 +74,29 @@ function hydrantSvg(color, size) {
     <path d="M9 12.6h12" stroke="#000" stroke-opacity=".22" stroke-width="1.1"/></svg>`;
 }
 const cache = new Map();
+// צורות לרקע הסמל (בחירה בהגדרות השכבה). כולן בתוך ריבוע 30x30; y = מרכז האייקון, k = יחס גודל האייקון
+export const MARKERS = {
+  circle: { he: 'עיגול', y: 15, k: 1, d: 'M15 2a13 13 0 1 1 0 26a13 13 0 1 1 0-26z' },
+  square: { he: 'ריבוע', y: 15, k: 1, d: 'M8 3h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z' },
+  pin: { he: 'סיכת מפה', y: 11.5, k: 0.8, d: 'M15 29.2C11 23.6 4.6 18 4.6 11.6a10.4 10.4 0 0 1 20.8 0C25.4 18 19 23.6 15 29.2z' },
+  diamond: { he: 'מעוין', y: 15, k: 0.85, d: 'M15 1.6L28.4 15L15 28.4L1.6 15z' },
+  hexagon: { he: 'משושה', y: 15, k: 0.95, d: 'M15 1.6L26.6 8.3v13.4L15 28.4L3.4 21.7V8.3z' },
+  plain: { he: 'בלי רקע', y: 15, k: 1.45 },
+};
+function markerSvg(color, box, body, size, m) {
+  const g = 17 * m.k, at = `translate(${15 - g / 2} ${m.y - g / 2}) scale(${g / box})`;
+  const art = m.d
+    ? `<path d="${m.d}" transform="translate(0 1.1)" fill="#000" opacity=".22"/><path d="${m.d}" fill="${color}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><g transform="${at}" fill="#fff">${body}</g>`
+    : `<g transform="${at}" fill="#fff" stroke="#fff" stroke-width="${box / 7}" stroke-linejoin="round">${body}</g><g transform="${at}" fill="${color}">${body}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">${art}</svg>`;
+}
 // סמל נקודה (PictureMarkerSymbol) מ-SVG בצבע נתון
-export function pinSymbol(color, glyph = "dot", size = 26) {
-  const key = `${color}|${glyph}|${size}`;
+export function pinSymbol(color, glyph = "dot", size = 26, marker = '') {
+  const key = `${color}|${glyph}|${size}|${marker}`;
   if (cache.has(key)) return cache.get(key);
   const [box, body] = GLYPHS[glyph] || GLYPHS.dot;
   const k = 17 / box; // האייקון תופס 17 יחידות מתוך עיגול בקוטר 26
-  const svg = glyph === 'hydrant' ? hydrantSvg(color, size) : `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
+  const svg = MARKERS[marker] && marker !== 'circle' ? markerSvg(color, box, body, size, MARKERS[marker]) : glyph === 'hydrant' && !marker ? hydrantSvg(color, size) : `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
     <circle cx="15" cy="16.3" r="13" fill="#000" opacity=".22"/>
     <circle cx="15" cy="15" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
     <g transform="translate(6.5 6.5) scale(${k})" fill="#fff">${body}</g></svg>`;

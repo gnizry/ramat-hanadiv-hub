@@ -1473,4 +1473,20 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 מדריך|Guide|الدليل
 גני הזיכרון ושביל ישראל ממופים בתצוגת רחוב.|The Memorial Gardens and the Israel Trail are covered by Street View.|حدائق الذكرى ومسار إسرائيل مغطاة بعرض الشارع.
 מדריך למשתמש|User guide|دليل المستخدم
+צורה|Shape|الشكل
+ריבוע|Square|مربع
+מעוין|Diamond|معيّن
+בלי רקע|No background|بدون خلفية
+שולחן פיקניק|Picnic table|طاولة نزهة
+פח אשפה|Trash bin|سلة قمامة
+ברז מים|Water tap|صنبور ماء
+מגדל מים|Water tower|برج مياه
+מגדל תצפית|Watchtower|برج مراقبة
+עמודים עתיקים|Ancient columns|أعمدة أثرية
+גלעד אבנים|Stone cairn|كومة حجارة
+כוורת|Beehive|خلية نحل
+מצלמת שביל|Trail camera|كاميرا رصد
+פטריה|Mushroom|فطر
+צבר|Prickly pear|صبّار
+עשב|Grass|عشب
 `;
