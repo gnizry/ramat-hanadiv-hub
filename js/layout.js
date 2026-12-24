@@ -3,6 +3,7 @@ import { languageSwitcher } from './i18n.js';
 const PAGES = [
   { id: 'home', label: 'דף הבית', href: 'index.html' },
   { id: 'map', label: 'אטלס<span class="nav-long"> רמת הנדיב</span>', href: 'map.html' },
+  { id: 'guide', label: 'מדריך', href: 'guide.html' },
   { id: 'apps', label: 'אפליקציות', href: 'apps.html' },
   { id: 'data', label: 'נתונים', href: 'data.html' },
   { id: 'about', label: 'אודות', href: 'about.html' },

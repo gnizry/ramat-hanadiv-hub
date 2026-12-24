@@ -37,6 +37,7 @@ export function initStreetView(map) {
     btn.setAttribute('aria-pressed', 'true');
     map.getCanvas().style.cursor = 'crosshair';
     hint = area.appendChild(Object.assign(document.createElement('div'), { className: 'sv-hint', textContent: t('לחצו על נקודה במפה לתצוגת רחוב (Esc לביטול)') }));
+    hint.appendChild(Object.assign(document.createElement('div'), { textContent: t('גני הזיכרון ושביל ישראל ממופים בתצוגת רחוב.') }));
     const link = hint.appendChild(Object.assign(document.createElement('a'), { textContent: t('איפה יש כיסוי?'), target: '_blank', rel: 'noopener' }));
     const view = () => { link.href = coverageUrl(); }; // לפי המבט הנוכחי, גם אם המפה זזה
     link.addEventListener('pointerdown', view); link.addEventListener('focus', view); view();

@@ -1470,4 +1470,6 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 אם לא נפתחת לשונית, אשרו בדפדפן חלונות קופצים (pop-ups) לאתר הזה.|If no tab opens, allow pop-ups for this site in your browser.|إذا لم تُفتح علامة تبويب، اسمحوا بالنوافذ المنبثقة لهذا الموقع.
 הדפדפן חסם את החלון.|The browser blocked the window.|حظر المتصفح النافذة.
 פתיחת תצוגת הרחוב|Open street view|فتح عرض الشارع
+מדריך|Guide|الدليل
+גני הזיכרון ושביל ישראל ממופים בתצוגת רחוב.|The Memorial Gardens and the Israel Trail are covered by Street View.|حدائق الذكرى ومسار إسرائيل مغطاة بعرض الشارع.
 `;
