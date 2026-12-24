@@ -1528,4 +1528,9 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 צוברי גז תת־קרקעיים|Underground gas tanks|خزانات غاز تحت الأرض
 נקודות גובה|Spot heights|نقاط الارتفاع
 צילום אוויר 2025|Aerial photo 2025|صورة جوية 2025
+שטחי שבילים ודרכים|Path and road areas|مساحات المسارات والطرق
+דרך עפר|Dirt road|طريق ترابي
+שביל מרוצף|Paved path|ممر مبلط
+מדרכה|Sidewalk|رصيف
+שביל הליכה|Walking path|مسار مشي
 `;

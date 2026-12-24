@@ -3,6 +3,7 @@
 // line: [צבע, עובי בזום 14, עובי בזום 19, מקווקו]  fill: [מילוי, קו מתאר, שקיפות]  dot: [צבע, רדיוס בזום 16, רדיוס בזום 19, שקיפות]
 // min: הזום שממנו השכבה מוצגת
 const STYLE = {
+  PathAreas: { fill: ['#e3d2ae', '#b59d74', 0.9], colors: { 'דרך עפר': '#e6d3a8', 'שביל מרוצף': '#dcbd9f', 'מדרכה': '#d6d2ca', 'שביל הליכה': '#eabc9a' } },
   Buildings: { fill: ['#d9cbb8', '#8f7b66', 0.95] },
   LightBuildings: { fill: ['#e8ddca', '#a8957c', 0.85], min: 15 },
   Construction: { fill: ['#f2d9ae', '#c08a3e', 0.7], min: 15 },
@@ -52,9 +53,10 @@ export function addSurveyLayers(st, { add, sid, gt, field }) {
   const zr = st.min ? { minzoom: st.min } : {};
   if (gt === 'esriGeometryPolygon') {
     const [fill, outline, opacity] = st.fill;
-    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': fill, 'fill-opacity': opacity } });
+    const byType = st.colors && field ? ['match', ['to-string', ['get', field]], ...Object.entries(st.colors).flat(), fill] : fill;
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': byType, 'fill-opacity': opacity } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': outline, 'line-width': zoomed(14, 0.5, 19, 1.4) } });
-    return [{ label: '', color: fill }];
+    return st.colors && field ? Object.entries(st.colors).map(([label, c]) => ({ label, color: c })) : [{ label: '', color: fill }];
   }
   if (gt === 'esriGeometryPolyline') {
     const [color, w14, w19, dash] = st.line;
