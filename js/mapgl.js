@@ -4,6 +4,7 @@
 import { altQuery } from './keyboard.js';
 import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
 import { loadConfig, layerKey, presetLayers } from './config.js';
+import { surveyStyle, addSurveyLayers } from './survey-carto.js';
 import { t, lang } from './i18n.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
@@ -301,6 +302,12 @@ async function refreshBig(key) {
   map.getSource(`src-${key}`)?.setData(L.geojson);
   sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
 }
+// כששכבת המבנים של סקר 2025 מוצגת מקרוב, מסתירים את מבני התלת-ממד של מפת הרקע כדי שלא יסתירו אותה
+map.on('idle', () => {
+  const hide = map.getZoom() >= 15.5 && [...mounted].some((k) => cache.get(k)?.meta?.name === 'RH2025_Buildings');
+  map.getStyle().layers.filter((l) => l.type === 'fill-extrusion' && l['source-layer'] === 'building')
+    .forEach((l) => map.setLayoutProperty(l.id, 'visibility', hide ? 'none' : 'visible'));
+});
 let bigTimer;
 map.on('moveend', () => { clearTimeout(bigTimer); bigTimer = setTimeout(() => mounted.forEach((k) => cache.get(k)?.big && refreshBig(k).catch((e) => { console.warn(e); sidebar.setStatus(k, 'שגיאה בטעינה', true); })), 400); });
 async function loadLayer(cfg) {
@@ -563,7 +570,9 @@ async function buildLayers(cfg) {
   }
   // בערבית: תוויות המקרא של השבילים מגיעות מהנתונים באנגלית
   if (lang === 'ar') L.legend = L.legend.map((e) => ({ ...e, label: TRAILS_AR[e.label] || e.label }));
-  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
+  const survey = surveyStyle(L.meta); // שכבות סקר 2025: עיצוב קרטוגרפי משלהן (js/survey-carto.js)
+  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense && !survey ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
+  if (survey) { L.legend = addSurveyLayers(survey, { add, sid, gt, field: cs.field }); return; }
 
   if (cfg.style === 'contours') {
     // קווי גובה: עובי לפי דרגה (100/50/10/5/שאר), רמות פירוט לפי זום, מספרי גובה על הקו
