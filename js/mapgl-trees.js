@@ -55,7 +55,7 @@ export const symbolOf = (cfg, L) => L.opts?.symbol3d || defaultSymbol(cfg, L);
 
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : null; };
 // מאפיינים של עץ בודד: צורה, גובה, קוטר וצבע
-function treeOf(props, mode, cfg) {
+function treeOf(props, mode, cfg, measured) {
   let text = '';
   for (const k in props) if (SPECIES_FIELDS.test(k) && props[k]) text += ` ${props[k]}`;
   let shape = mode;
@@ -74,6 +74,10 @@ function treeOf(props, mode, cfg) {
   const th = String(props.TreeHeight ?? props.Height ?? '');
   if (/לא ידוע/.test(th) || !th) { /* ברירת מחדל */ } else if (/מאוד/.test(th)) h = 18; else if (/גבוה/.test(th)) h = 14; else if (/בינוני/.test(th)) h = 9.5; else if (/נמוך/.test(th)) h = 5;
   else if (num(th)) h = Math.min(30, num(th) > 40 ? num(th) / 100 : num(th)); // בניטור אלונים הגובה בס"מ
+  if (measured) { // גובה מדוד (cfg.heights): גם רוחב הצמרת משתנה איתו, במתינות
+    d *= Math.min(1.4, Math.max(0.7, Math.sqrt(measured / h)));
+    h = Math.min(30, measured);
+  }
   const cd = String(props.TreeCanopyDiameter ?? '');
   if (/רחב מאוד/.test(cd)) d = 14; else if (/רחב/.test(cd)) d = 10; else if (/בינוני/.test(cd)) d = 6.5; else if (/צר/.test(cd)) d = shape === 'cypress' ? 2 : 4;
   let color = s.c;
@@ -465,7 +469,7 @@ async function rebuild() {
       const g = f.geometry; if (!g) continue;
       const [lng, lat] = g.type === 'MultiPoint' ? g.coordinates[0] : g.coordinates;
       const m = maplibregl.MercatorCoordinate.fromLngLat([lng, lat]);
-      const t = treeOf(f.properties || {}, mode, cfg);
+      const t = treeOf(f.properties || {}, mode, cfg, f.height);
       Object.assign(t, { x: m.x - origin.x, y: m.y - origin.y, lngLat: [lng, lat], f });
       // צביעה לפי שדה (מתפריט השכבה) גוברת על צבע המין
       if (o2.mode === 'field' && o2.field) t.color = ctx.colorFor(key, f.properties) || t.color;

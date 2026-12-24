@@ -356,7 +356,42 @@ async function loadLayer(cfg) {
     if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
     if (!g.features?.length) break;
   }
+  if (cfg.heights) await addHeights(features, cfg.heights).catch((e) => console.warn('heights', e));
   return { kind: 'feature', url, lid, meta, siblings, geojson: { type: 'FeatureCollection', features } };
+}
+
+// גובה מדוד לעצים משכבה אחרת, לפי העץ הקרוב ביותר מאותו סוג. נשמר על הישות (לא במאפיינים, ולכן לא בחלונית ובהורדה)
+async function addHeights(features, h) {
+  const src = [];
+  for (let off = 0; off < 20000; off += 1000) {
+    const q = new URLSearchParams({ where: `${h.field} >= 1`, outFields: `Genus,${h.field}`, outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 1000 });
+    const page = (await j(`${h.url}/query?${q}`)).features || [];
+    src.push(...page);
+    if (page.length < 1000) break;
+  }
+  const metres = ([x, y]) => [x * 93800, y * 110940];
+  const genus = (f) => String(f.properties?.Genus || '').trim().toLowerCase();
+  const grid = new Map(); // תאים בגודל המרחק המרבי
+  src.forEach((f, i) => {
+    if (!f.geometry) return;
+    const [x, y] = metres(f.geometry.coordinates);
+    const key = `${Math.floor(x / h.distance)},${Math.floor(y / h.distance)}`;
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push({ i, x, y, genus: genus(f), height: f.properties[h.field] });
+  });
+  const pairs = [];
+  for (const f of features) {
+    if (f.geometry?.type !== 'Point') continue;
+    const [x, y] = metres(f.geometry.coordinates);
+    const cx = Math.floor(x / h.distance), cy = Math.floor(y / h.distance);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of grid.get(`${cx + a},${cy + b}`) || []) {
+      const d = Math.hypot(s.x - x, s.y - y);
+      if (d <= h.distance && s.genus === genus(f)) pairs.push({ d, f, s });
+    }
+  }
+  // הזוגות הקרובים ביותר קודם, וכל מדידה משמשת עץ אחד בלבד
+  const used = new Set();
+  for (const { f, s } of pairs.sort((a, b) => a.d - b.d)) if (!f.height && !used.has(s.i)) { f.height = s.height; used.add(s.i); }
 }
 
 // --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------

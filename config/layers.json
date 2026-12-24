@@ -90,6 +90,7 @@
           "title": "עצים ושיחים", "where": "Life_Form LIKE '%ree%' OR Life_Form LIKE '%hrub%' OR Life_Form LIKE '%alm%'",
           "itemId": "9562973d62234416b77d45a25a46a821",
           "model3d": "auto",
+          "heights": { "url": "https://services1.arcgis.com/8lB32dT1LAPsoSlg/arcgis/rest/services/RH_TREE_Aug21_ar1/FeatureServer/0", "field": "DSMH_M", "distance": 2 },
           "icon": "flower"
         },
         {
