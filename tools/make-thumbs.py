@@ -83,7 +83,9 @@ def svg(colour, xy, body, uid):
     park = path(PARK, xy, True)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
             f'<rect width="{W}" height="{H}" fill="{bg}"/><path d="{grid}" stroke="{mix(colour, "#ffffff", 0.72)}" stroke-width=".6" fill="none"/>'
-            f'<path d="{park}" fill="#fff" fill-opacity=".72" stroke="{mix(colour, "#ffffff", 0.45)}" stroke-width="1.4" stroke-linejoin="round"/>{body}</svg>')
+            f'<path d="{park}" fill="#fff" fill-opacity=".9" stroke="{mix(colour, "#000000", 0.1)}" stroke-width="1.6" stroke-linejoin="round"/>{body}'
+            # קו הגבול חוזר מעל הנתונים, שלא ייעלם מתחת לשכבות שטח
+            f'<path d="{park}" fill="none" stroke="#1f2f36" stroke-opacity=".6" stroke-width="1.1" stroke-linejoin="round"/></svg>')
 
 def colour_field(fs, l, renderer):
     """שדה לצביעה לפי ערכים: מה-renderer של השירות, מהקונפיג, או שדה טקסט עם מעט ערכים שונים"""
@@ -106,7 +108,10 @@ def draw_vector(fs, l, colour, renderer, title):
     cut = len(xs) // 100
     if cut:
         box = [xs[cut], ys[cut], xs[-1 - cut], ys[-1 - cut]]
-    xy = frame(box)
+    # שכבה שנמצאת בתחום רמת הנדיב ממוסגרת תמיד לפי גבול הפארק, כדי שרואים את מקומה והיקפה במרחב
+    mx, my = (PARK_BOX[2] - PARK_BOX[0]) * 0.15, (PARK_BOX[3] - PARK_BOX[1]) * 0.15
+    local = box[0] >= PARK_BOX[0] - mx and box[1] >= PARK_BOX[1] - my and box[2] <= PARK_BOX[2] + mx and box[3] <= PARK_BOX[3] + my
+    xy = frame(PARK_BOX, 0.02) if local else frame(box)
     kind = rings(fs[0]['geometry'])[0]
     field = colour_field(fs, l, renderer)
     values = sorted({str((f.get('properties') or {}).get(field)) for f in fs}) if field else []
