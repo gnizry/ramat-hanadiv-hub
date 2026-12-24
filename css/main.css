@@ -329,16 +329,26 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 .exag output { min-width: 2.2em; text-align: center; color: var(--green-800); }
 @media (max-width: 760px) { .exag { bottom: 90px; } }
 
-/* --- כרטיס אפליקציה אחיד: כותרת צבעונית לפי סוג --- */
-.card--app { border-radius: 20px; }
+/* --- כרטיס אפליקציה אחיד: כותרת בגוון רך לפי הסוג, עם קווי גובה עדינים --- */
+.card--app { border-radius: 16px; border-color: var(--line); box-shadow: none; }
+.card--app:hover { border-color: #c5d6dc; box-shadow: 0 8px 22px rgba(10,58,76,.09); }
 .card--app .card__thumb {
-  display: grid; place-items: center; aspect-ratio: 16 / 7; color: #fff; overflow: hidden;
-  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.28), transparent 45%), linear-gradient(135deg, var(--from, #0e6b87), var(--to, #2bb3c0));
+  display: grid; place-items: center; aspect-ratio: 16 / 6; color: var(--ink-type); overflow: hidden; background: var(--tint);
 }
-.card--app .card__thumb calcite-icon { --calcite-icon-size: 44px; width: 44px; height: 44px; opacity: .95; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+.card--app .card__thumb::before { /* קווי גובה */
+  content: ""; position: absolute; inset: 0; background: var(--ink-type); opacity: .16;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120' preserveAspectRatio='xMidYMid slice' fill='none' stroke='black' stroke-width='1.2'><path d='M-10 96C50 70 80 112 140 92S230 40 330 62'/><path d='M-10 78C46 52 86 94 138 74S226 20 330 42'/><path d='M-10 114C58 92 82 128 146 110S240 62 330 82'/><path d='M-10 58C40 36 92 72 136 54S214 2 330 20'/><path d='M222 130c4-26 40-42 72-36s32 22 40 36'/></svg>") center / cover no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120' preserveAspectRatio='xMidYMid slice' fill='none' stroke='black' stroke-width='1.2'><path d='M-10 96C50 70 80 112 140 92S230 40 330 62'/><path d='M-10 78C46 52 86 94 138 74S226 20 330 42'/><path d='M-10 114C58 92 82 128 146 110S240 62 330 82'/><path d='M-10 58C40 36 92 72 136 54S214 2 330 20'/><path d='M222 130c4-26 40-42 72-36s32 22 40 36'/></svg>") center / cover no-repeat;
+}
+.card--app .card__thumb calcite-icon { --calcite-icon-size: 28px; position: relative; box-sizing: content-box; width: 28px; height: 28px; padding: 14px; border-radius: 50%; background: rgba(255,255,255,.85); }
 .card--app .card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.card--app .card__type { background: rgba(255,255,255,.92); color: var(--ink); z-index: 1; }
-.card--app:hover .card__thumb calcite-icon { transform: scale(1.08); transition: transform .2s; }
+.card--app .card__type { background: rgba(255,255,255,.85); color: var(--ink-type); font-weight: 600; z-index: 1; }
+.card--app .card__open { display: flex; align-items: center; gap: 8px; }
+.card__arrow { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--green-50); transition: transform .2s, background .2s; }
+.card__arrow svg { width: 15px; height: 15px; }
+[dir="rtl"] .card__arrow svg { transform: scaleX(-1); }
+.card--app:hover .card__arrow { background: var(--green-100); transform: translateX(3px); }
+[dir="rtl"] .card--app:hover .card__arrow { transform: translateX(-3px); }
 .card--app h3 { font-size: 1.05rem; line-height: 1.35; }
 .card--app .card__body p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
