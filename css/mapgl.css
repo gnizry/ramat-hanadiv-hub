@@ -671,4 +671,8 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .maplibregl-ctrl-group button.sv-btn { display: grid; place-items: center; color: #b86e00; cursor: grab; touch-action: none; }
 .maplibregl-ctrl-group button.sv-btn[aria-pressed="true"] { background: #ffb300; color: #14262e; }
 .sv-ghost { position: fixed; left: 0; top: 0; z-index: 50; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ffb300; color: #14262e; border: 2px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.35); pointer-events: none; }
-.sv-hint { position: absolute; z-index: 6; top: 70px; left: 50%; transform: translateX(-50%); background: #14262e; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.sv-hint { position: absolute; z-index: 30; left: 56px; bottom: 100px; box-sizing: border-box; width: max-content; max-width: min(320px, calc(100% - 70px)); background: #14262e; color: #fff; padding: 10px 14px; border-radius: 14px; font-size: 13px; box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+.sv-hint a { display: block; margin-top: 4px; color: #ffcf66; font-weight: 700; }
+.sv-hint small { display: block; margin-top: 6px; font-size: 11px; opacity: .8; }
+.sv-hint button { position: absolute; top: 2px; inset-inline-end: 6px; border: 0; background: none; color: #fff; font-size: 16px; cursor: pointer; }
+.sv-hint:has(button) { padding-inline-end: 28px; }

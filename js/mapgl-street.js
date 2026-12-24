@@ -4,22 +4,43 @@
 import { t } from './i18n.js';
 
 const PERSON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21,9H15V22H13V16H11V22H9V9H3V7H21M12,2A2,2 0 0,1 14,4A2,2 0 0,1 12,6C10.89,6 10,5.1 10,4C10,2.89 10.89,2 12,2Z"/></svg>';
-const open = ({ lat, lng }) => window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}`, '_blank', 'noopener');
+const panoUrl = ({ lat, lng }) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}`;
+const POPUPS = 'אם לא נפתחת לשונית, אשרו בדפדפן חלונות קופצים (pop-ups) לאתר הזה.';
 
 export function initStreetView(map) {
+  // אזורי הכיסוי (הקווים הכחולים) מוצגים רק במפה של Google עצמה: פותחים אותה באותו אזור עם שכבת Street View.
+  // הזום של Google גדול באחד מזה של MapLibre.
+  const coverageUrl = () => { const c = map.getCenter(); return `https://www.google.com/maps/@${c.lat.toFixed(5)},${c.lng.toFixed(5)},${Math.max(14, Math.round(map.getZoom() + 1))}z/data=!5m1!1e5`; };
   const box = document.createElement('div'); box.className = 'maplibregl-ctrl maplibregl-ctrl-group';
   const title = t('תצוגת רחוב (Google Street View)');
   box.innerHTML = `<button type="button" class="sv-btn" title="${title}" aria-label="${title}" aria-pressed="false">${PERSON}</button>`;
   const btn = box.firstChild, area = document.querySelector('.map-area');
-  let hint, ghost, from, dragged = false;
+  let hint, ghost, from, dragged = false, note;
+
+  // בלי 'noopener' בקריאה, כדי לדעת אם הדפדפן חסם את החלון (ואז מציגים הסבר וקישור ישיר)
+  function open(lngLat) {
+    note?.remove();
+    const url = panoUrl(lngLat), w = window.open(url, '_blank');
+    if (w) { w.opener = null; return; }
+    note = area.appendChild(Object.assign(document.createElement('div'), { className: 'sv-hint', textContent: t('הדפדפן חסם את החלון.') + ' ' + t(POPUPS) }));
+    const a = note.appendChild(Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: t('פתיחת תצוגת הרחוב') }));
+    const x = note.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: '×' }));
+    x.setAttribute('aria-label', t('סגירה'));
+    a.addEventListener('click', () => note.remove()); x.addEventListener('click', () => note.remove());
+  }
 
   const onPick = (e) => { open(e.lngLat); stop(); };
   const onKey = (e) => { if (e.key === 'Escape') stop(); };
   function start() {
+    note?.remove();
     window.__drawing = true; // לחיצה על המפה לא תפתח חלון מידע
     btn.setAttribute('aria-pressed', 'true');
     map.getCanvas().style.cursor = 'crosshair';
     hint = area.appendChild(Object.assign(document.createElement('div'), { className: 'sv-hint', textContent: t('לחצו על נקודה במפה לתצוגת רחוב (Esc לביטול)') }));
+    const link = hint.appendChild(Object.assign(document.createElement('a'), { textContent: t('איפה יש כיסוי?'), target: '_blank', rel: 'noopener' }));
+    const view = () => { link.href = coverageUrl(); }; // לפי המבט הנוכחי, גם אם המפה זזה
+    link.addEventListener('pointerdown', view); link.addEventListener('focus', view); view();
+    hint.appendChild(Object.assign(document.createElement('small'), { textContent: t(POPUPS) }));
     map.once('click', onPick);
     document.addEventListener('keydown', onKey);
   }

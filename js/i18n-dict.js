@@ -1466,4 +1466,8 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 מינים|Species|الأنواع
 תצוגת רחוב (Google Street View)|Street view (Google Street View)|عرض الشارع (Google Street View)
 לחצו על נקודה במפה לתצוגת רחוב (Esc לביטול)|Click a point on the map for street view (Esc to cancel)|انقر على نقطة في الخريطة لعرض الشارع (Esc للإلغاء)
+איפה יש כיסוי?|Where is coverage?|أين توجد تغطية؟
+אם לא נפתחת לשונית, אשרו בדפדפן חלונות קופצים (pop-ups) לאתר הזה.|If no tab opens, allow pop-ups for this site in your browser.|إذا لم تُفتح علامة تبويب، اسمحوا بالنوافذ المنبثقة لهذا الموقع.
+הדפדפן חסם את החלון.|The browser blocked the window.|حظر المتصفح النافذة.
+פתיחת תצוגת הרחוב|Open street view|فتح عرض الشارع
 `;
