@@ -454,9 +454,17 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .src-tabs { display: flex; gap: 4px; margin: 6px 0; }
 .src-tabs button { flex: 1; border: 1px solid #cfdbe0; background: #fff; border-radius: 8px; padding: 5px; font: inherit; font-size: 12px; color: #0b566f; cursor: pointer; }
 .src-tabs button[aria-selected="true"] { background: #0b566f; color: #fff; border-color: #0b566f; }
-.src-group { border-bottom: 1px solid #eef2f4; padding: 4px 0; }
-.src-group summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
-.src-group summary small { color: #60757d; font-weight: 400; }
+.src-group { border-bottom: 1px solid #eef2f4; padding: 2px 0; }
+.src-group > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; padding: 7px 8px; border-radius: 10px; transition: background .15s; }
+.src-group > summary:hover, .src-group[open] > summary { background: #eef6f8; }
+.src-group > summary small { min-width: 22px; padding: 0 7px; border-radius: 999px; background: #e8f1f3; color: #0b566f; font-size: 11.5px; font-weight: 600; line-height: 19px; text-align: center; }
+.src-group[open] > summary small { background: #fff; }
+/* חץ עדין לכל האקורדיונים, במקום המשולש של הדפדפן */
+.src-group > summary, .an-d > summary, .bm-more > summary, .pr-pv-opts summary { list-style: none; }
+.src-group > summary::-webkit-details-marker, .an-d > summary::-webkit-details-marker, .bm-more > summary::-webkit-details-marker, .pr-pv-opts summary::-webkit-details-marker { display: none; }
+.src-group > summary::after, .an-d > summary::after, .bm-more > summary::after, .pr-pv-opts summary::after { content: ""; flex: none; display: inline-block; vertical-align: middle; width: 18px; height: 18px; margin-inline-start: auto; background: #5f7d87; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; transition: transform .2s ease; }
+.an-d > summary::after, .bm-more > summary::after, .pr-pv-opts summary::after { margin-inline-start: 6px; }
+.src-group[open] > summary::after, .an-d[open] > summary::after, .bm-more[open] > summary::after, .pr-pv-opts details[open] > summary::after { transform: rotate(180deg); }
 [data-agol][hidden], [data-other][hidden] { display: none; }
 
 /* דוח אזור */
