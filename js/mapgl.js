@@ -31,6 +31,7 @@ import { initTrailProfile } from './mapgl-trail.js';
 import { initRemote } from './mapgl-remote.js';
 import { initAccount } from './mapgl-account.js';
 import { initTools } from './mapgl-tools.js';
+import { initStreetView } from './mapgl-street.js';
 import { withToken } from './auth.js';
 
 const { site, categories } = await loadConfig();
@@ -166,6 +167,7 @@ window.__rh = { map, mounted: new Set(), addPopupResize: (p) => addPopupResize(p
 map.on('error', (e) => { if (!e.tile) console.warn('map error', e.error?.message); }); // שגיאות של אריחים ריקים מתעלמים
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), 'bottom-left');
+initStreetView(map);
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
 // --- שכבות ------------------------------------------------------------------------

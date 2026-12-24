@@ -666,3 +666,9 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-fld .rh-seg button { padding: 2px 8px; font-size: 11px; }
 .rh-grid th button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .rh-card[hidden], .rh-kidrow[hidden], .rh-grid tr[hidden] { display: none; }
+
+/* תצוגת רחוב */
+.maplibregl-ctrl-group button.sv-btn { display: grid; place-items: center; color: #b86e00; cursor: grab; touch-action: none; }
+.maplibregl-ctrl-group button.sv-btn[aria-pressed="true"] { background: #ffb300; color: #14262e; }
+.sv-ghost { position: fixed; left: 0; top: 0; z-index: 50; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ffb300; color: #14262e; border: 2px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.35); pointer-events: none; }
+.sv-hint { position: absolute; z-index: 6; top: 70px; left: 50%; transform: translateX(-50%); background: #14262e; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

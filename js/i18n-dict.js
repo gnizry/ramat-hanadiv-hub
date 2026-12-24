@@ -1464,4 +1464,6 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 מועדי ניטור|Monitoring dates|مواعيد الرصد
 מינים שנצפו|Observed species|الأنواع المشاهدة
 מינים|Species|الأنواع
+תצוגת רחוב (Google Street View)|Street view (Google Street View)|عرض الشارع (Google Street View)
+לחצו על נקודה במפה לתצוגת רחוב (Esc לביטול)|Click a point on the map for street view (Esc to cancel)|انقر على نقطة في الخريطة لعرض الشارع (Esc للإلغاء)
 `;
