@@ -1,4 +1,5 @@
 // צילומי המסך של המדריך למשתמש, בשלוש שפות: node tools/guide-shots.js [he en ar]
+// צילום אחד בלבד: ONLY=3d node tools/guide-shots.js
 // לפני ההרצה מפעילים שרת מקומי: python3 -m http.server 8766
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -25,7 +26,7 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
     const desktop = () => open({ viewport: { width: 1200, height: 750 } });
     const turnOn = (p, title) => p.evaluate(async (t) => { const x = window.__rh.ctx; await x.turnOn(x.allLayers.find((l) => l.title === t)); }, title);
     const shot = async (p, name, ms = 4000) => { await wait(p, ms); await p.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 82 }); console.log(lang, name); };
-    const step = async (name, fn) => { let p; try { p = await desktop(); await fn(p); } catch (e) { console.log(lang, 'FAIL', name, e.message.split('\n')[0]); } await p?.context().close(); };
+    const step = async (name, fn) => { if (process.env.ONLY && process.env.ONLY !== name) return; let p; try { p = await desktop(); await fn(p); } catch (e) { console.log(lang, 'FAIL', name, e.message.split('\n')[0]); } await p?.context().close(); };
 
     await step('layers', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await shot(p, 'layers', 8000); });
     await step('tools', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await p.locator('#tools-btn').click(); await shot(p, 'tools', 2000); });
@@ -48,16 +49,15 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
       await wait(p, 5000); await p.mouse.click(x, y - 12); await shot(p, 'popup');
     });
     await step('3d', async (p) => {
-      await p.getByRole('button', { name: UI[lang].gardens }).first().click(); await wait(p, 5000);
-      await p.evaluate(() => { const m = window.__rh.map; m.easeTo({ zoom: m.getZoom() + 1.2, pitch: 60, bearing: -20, duration: 0 }); });
-      await shot(p, '3d', 12000);
+      await p.getByRole('button', { name: UI[lang].gardens }).first().click(); // המבט של המפה המוכנה עצמה
+      await shot(p, '3d', 20000);
     });
     await step('profile', async (p) => {
       await p.locator('#tools-btn').click(); await p.locator('[data-ms="profile"]').click(); await wait(p, 1000);
       await p.mouse.click(300, 500); await p.mouse.click(420, 380); await p.mouse.dblclick(520, 330); await shot(p, 'profile', 7000);
     });
     await step('print', async (p) => { await p.getByRole('button', { name: UI[lang].print }).first().click(); await shot(p, 'print', 5000); });
-    try {
+    if (!process.env.ONLY) try {
       const m = await open({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       await shot(m, 'phone', 2000);
     } catch (e) { console.log(lang, 'FAIL phone', e.message.split('\n')[0]); }

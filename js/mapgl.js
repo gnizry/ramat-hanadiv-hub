@@ -1078,10 +1078,42 @@ let preset = null; // { cat, sub } של המפה שנבחרה
 async function showLayers(list, view) {
   const keys = new Set(list.map(layerKey));
   if (innerWidth <= 760) { shell.classList.remove('sidebar-open'); syncToggle(); } // בטלפון: שרואים את המפה
-  map.easeTo({ center: view?.center || site.map.center, zoom: toGl(view?.zoom || homeZoom()), bearing: 0 });
+  moveTo(view);
   allLayers.filter((l) => active.has(layerKey(l)) && !keys.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   list.forEach((l) => sidebar.setChecked(layerKey(l), true));
   await Promise.all(list.map((l) => setLayerVisible(l, true)));
+}
+// בתלת-ממד גובה מרכז המפה לא תמיד מתעדכן אחרי תנועה, ואז המבט שנבחר זז. כשהשטח נטען מתקנים פעם אחת,
+// ורק אם המשתמש לא הזיז את המפה בינתיים
+function settleView(camera) {
+  let touched = false;
+  const stop = (e) => { if (e.originalEvent) touched = true; };
+  map.on('movestart', stop);
+  const apply = () => {
+    if (map.isMoving()) { map.once('moveend', () => map.once('idle', apply)); return; }
+    map.off('movestart', stop);
+    if (touched || !map.terrain) return;
+    map.transform.elevation = map.terrain.getElevationForLngLatZoom(map.transform.center, map.transform.tileZoom);
+    map.jumpTo(camera);
+  };
+  map.once('idle', apply);
+  map.triggerRepaint();
+}
+// מזיז את המצלמה אל המבט של מפה מוכנה (בלי view: אל מבט הפתיחה של האתר)
+function moveTo(view) {
+  // view.screen = גודל המפה (פיקסלים) שבו נבחר המבט: במסך קטן יותר מתרחקים כדי לראות אותו אזור,
+  // ומזיזים כך שחלונית השכבות (side) לא תסתיר אותו
+  const box = document.querySelector('.map-area').getBoundingClientRect(), panel = document.querySelector('#sidebar').getBoundingClientRect();
+  const [w, h] = view?.screen || [];
+  const side = panel.width && panel.width < box.width / 2 && panel.left > box.left + box.width / 2 ? box.right - panel.left : 0;
+  const across = box.width < 760 ? box.width / (w * 0.75) : (box.width - side) / (w - side); // בטלפון מותר לחתוך מעט את הצדדים
+  const scale = w ? Math.max(0.18, Math.min(1.4, across, box.height / h)) : 1;
+  const zoom = toGl(view?.zoom || homeZoom()) + Math.log2(scale);
+  let center = view?.center || site.map.center;
+  if (w) center = [center[0] + (side / 2) * Math.max(0, 1 - scale) * 360 / (512 * 2 ** zoom), center[1]];
+  const camera = { center, zoom, bearing: view?.bearing || 0, pitch: mode === '3d' ? view?.pitch ?? PITCH_3D : 0 };
+  map.easeTo(camera);
+  if (view?.pitch) settleView(camera);
 }
 const listOf = (cat, sub) => presetLayers(sub ? { ...cat, map: sub.map } : cat, categories).map((l) => allLayers.find((a) => layerKey(a) === layerKey(l))).filter(Boolean);
 function setPreset(p) { preset = p; sidebar.markPreset(p?.cat.id, p?.sub?.title); }
@@ -1111,6 +1143,9 @@ $('#mode-2d').classList.toggle('is-on', mode === '2d'); $('#mode-3d').classList.
 applyTerrain();
 active.forEach((k) => sidebar.setChecked(k, true));
 markFromLayers();
+// הגעה מקישור למפה מוכנה שיש לה מבט מוגדר (כמו מדף הבית): אותה זווית כמו בלחיצה על הכפתור
+const linked = preset && (preset.sub || preset.cat).view;
+if (linked?.pitch && state.center && Math.hypot(state.center[0] - linked.center[0], state.center[1] - linked.center[1]) < 1e-4) moveTo(linked);
 sidebar.openCategoryOf(); // הקטגוריות של השכבות שנבחרו נפתחות מיד, והשכבות נטענות במקביל
 await Promise.all([...active].map((k) => { const cfg = allLayers.find((l) => layerKey(l) === k); return cfg && setLayerVisible(cfg, true); }));
 
