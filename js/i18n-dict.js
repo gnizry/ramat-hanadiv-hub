@@ -2208,4 +2208,32 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 הצגת המפה|Show map|عرض الخريطة
 הגדלת הרשימה|Expand list|توسيع القائمة
 חזרה להגדרות|Back to settings|العودة إلى الإعدادات
+תמונת-על|Overview|نظرة عامة
+חקירה לפי חלקה, חתך, ריבוע ומין|Explore by plot, transect, quadrat and species|استكشاف حسب القطعة والمقطع والمربع والنوع
+שנות ניטור|Monitoring years|سنوات الرصد
+מינים שנרשמו|Species recorded|الأنواع المسجلة
+מינים לריבוע, השנים הראשונות|Species per quadrat, first years|أنواع لكل مربع، السنوات الأولى
+מינים לריבוע, השנים האחרונות|Species per quadrat, latest years|أنواع لكل مربع، السنوات الأخيرة
+שינוי|Change|التغير
+טיפול מול ביקורת, בכל בית גידול|Treatment against control, in each habitat|المعالجة مقابل الضابطة في كل موئل
+ממוצע ההפרש במינים לריבוע, בשנים שבהן שתי החלקות נדגמו. יש חלקה אחת לכל טיפול, ולכן זו אינדיקציה ולא הוכחה סטטיסטית.|Average difference in species per quadrat, in years when both plots were sampled. There is one plot per treatment, so this is an indication, not statistical proof.|متوسط الفرق في عدد الأنواع لكل مربع في السنوات التي أُخذت فيها عينات من القطعتين. توجد قطعة واحدة لكل معالجة، لذلك هذا مؤشر وليس إثباتًا إحصائيًا.
+מינים לריבוע|species per quadrat|أنواع لكل مربع
+גבוה יותר בשנים:|Higher in years:|أعلى في السنوات:
+אין חלקת ביקורת. ההשוואה מול רעיית בקר.|No control plot. Compared with cattle grazing.|لا توجد قطعة ضابطة. المقارنة مع رعي الأبقار.
+ההשוואה מול חלקת הביקורת.|Compared with the control plot.|المقارنة مع القطعة الضابطة.
+מה הטיפול משנה: קבוצות תפקודיות|What the treatment changes: functional groups|ماذا تغير المعالجة: المجموعات الوظيفية
+מינים בממוצע לריבוע, החלקה המטופלת פחות חלקת ההשוואה. כחול: יותר. אדום: פחות.|Average species per quadrat, treated plot minus comparison plot. Blue: more. Red: fewer.|متوسط الأنواع لكل مربع: القطعة المعالجة ناقص قطعة المقارنة. الأزرق: أكثر. الأحمر: أقل.
+מגמה ארוכת טווח בכל הפארק|Long-term trend across the park|الاتجاه طويل الأمد في المتنزه
+מינים בממוצע לריבוע לפי בית גידול. רק חלקות שנדגמו ברציפות ושנים שבהן כולן נדגמו. חלק מהשינויים בין שנים נובע מהגשם, ולכן את השפעת הטיפול בודקים מול הביקורת.|Average species per quadrat by habitat. Only continuously sampled plots and years in which all of them were sampled. Part of the change between years comes from rainfall, so the effect of treatment is judged against the control.|متوسط الأنواع لكل مربع حسب الموئل. فقط القطع التي أُخذت منها عينات باستمرار والسنوات التي شملتها جميعًا. جزء من التغير بين السنوات سببه الأمطار، لذلك يُفحص أثر المعالجة مقابل الضابطة.
+מינים בעלייה ובירידה|Species on the rise and in decline|أنواع في ازدياد وتراجع
+אחוז הריבועים שבהם המין נמצא, בחלקות הרציפות, בלי צמחים שלא זוהו עד רמת המין.|Share of quadrats with the species, in the continuous plots, leaving out plants not identified to species.|نسبة المربعات التي وُجد فيها النوع في القطع المستمرة، دون النباتات غير المحددة حتى مستوى النوع.
+לחיצה על מין פותחת אותו.|Click a species to open it.|انقروا على نوع لفتحه.
+בעלייה|Rising|في ازدياد
+בירידה|Declining|في تراجع
+אילו מינים נמצאים בכל בית גידול|Which species are in each habitat|أي الأنواع في كل موئل
+חמשת המינים השכיחים בכל בית גידול, ואחוז הריבועים שבהם נמצאו בשנים:|The five most frequent species in each habitat, and the share of quadrats where they were found in:|أكثر خمسة أنواع انتشارًا في كل موئل ونسبة المربعات التي وُجدت فيها في:
+מינים שנמצאו רק כאן|Species found only here|أنواع وُجدت هنا فقط
+תרשים עכביש: המינים השכיחים|Radar: most frequent species|مخطط العنكبوت: الأنواع الأكثر انتشارًا
+אחוז הריבועים שבהם נמצא כל מין.|Share of quadrats where each species was found.|نسبة المربعات التي وُجد فيها كل نوع.
+קבוצות תפקודיות|Functional groups|المجموعات الوظيفية
 `;

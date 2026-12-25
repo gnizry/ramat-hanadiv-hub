@@ -5,6 +5,7 @@ import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { PALETTE, OTHER, legend, donut, radar, lines, stacked, diverging, columns, treemap, heat } from './charts.js';
+import { overview } from './herb-overview.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -26,10 +27,12 @@ try {
   const visits = D.visits.map(([p, tr, q, y, rock, ...list]) => ({ p, t: tr, q, y, year: years[y], rock, list }));
   const transectsOf = (p) => transects.filter((x) => x.p === p).map((x) => x.t).sort((a, b) => a - b);
 
-  const state = { p: null, t: null, q: null, year: null, fam: null, sp: null, a: null, b: null };
+  const state = { view: null, p: null, t: null, q: null, year: null, fam: null, sp: null, a: null, b: null };
   const readHash = () => {
     Object.keys(state).forEach((k) => { state[k] = null; });
-    new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in state) state[k] = k === 'a' || k === 'b' ? v : Number(v); });
+    new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in state) state[k] = k === 'a' || k === 'b' || k === 'view' ? v : Number(v); });
+    // קישור ישן שמצביע על חלקה או מין נפתח ישר בתצוגת החקירה
+    if (!state.view && location.hash.length > 1) state.view = 'explore';
   };
   readHash();
 
@@ -51,6 +54,9 @@ try {
   root.innerHTML = `
     <section class="page-head">${backLink()}<h1>סקר עשבוניים</h1><p>ניטור ארוך טווח של הצומח העשבוני: איך הרעייה, הכריתה והיער משפיעים על מגוון המינים.</p></section>
     <div class="db">
+      <div class="hb-views" role="tablist"><button type="button" role="tab" data-go="view:overview">תמונת-על</button><button type="button" role="tab" data-go="view:explore">חקירה לפי חלקה, חתך, ריבוע ומין</button></div>
+      <div class="hb-over" data-over></div>
+      <div class="hb-explore" data-explore>
       <ol class="hb-levels" data-levels></ol>
       <div class="hb-scope">
         <label>חלקה<select data-s="p"></select></label>
@@ -67,14 +73,19 @@ try {
         <section class="db-card hb-mapcard"><header><h2>המפה</h2></header><div class="db-map"></div><p class="db-note">לחיצה על חלקה, חתך או ריבוע מתמקדת בו.</p></section>
       </div>
       <div class="db-grid">
-        ${card('הרכב הקבוצות התפקודיות', 'donut', '', 'חלקה של כל קבוצה בתצפיות. לחיצה מסננת.')}
-        <section class="db-card"><header><h2>תרשים עכביש: השוואת פרופיל</h2></header><div class="hb-compare"><select data-s="a" aria-label="השוואה א"></select><span>מול</span><select data-s="b" aria-label="השוואה ב"></select></div><div data-chart="radar"></div></section>
-        ${card('מינים לריבוע לאורך השנים', 'trend', 'db-wide')}
-        ${card('הרכב הצומח בכל שנה', 'stack')}
+        ${card('מינים לריבוע לאורך השנים', 'trend')}
+        <section class="db-card"><header><h2>תרשים עכביש: המינים השכיחים</h2></header><p class="db-note">אחוז הריבועים שבהם נמצא כל מין.</p><div class="hb-compare"><select data-s="a" aria-label="השוואה א"></select><span>מול</span><select data-s="b" aria-label="השוואה ב"></select></div><div data-chart="radar"></div></section>
         ${card('תחלופה: מינים שנוספו ונעלמו', 'turn', '', 'לעומת שנת הדיגום הקודמת, בריבועים שנדגמו בשתי השנים.')}
         ${card('התמדה: בכמה שנים כל מין נמצא', 'persist', '', 'עמודה גבוהה משמאל: הרבה מינים שמופיעים רק לעיתים.')}
         ${card('מפת המינים', 'tree', 'db-wide', '40 המינים השכיחים. שטח גדול יותר: נמצא ביותר ריבועים. לחיצה בוחרת מין.')}
-        ${card('טביעת אצבע: קבוצות בכל חלקה', 'print', 'db-wide', 'מינים בממוצע לריבוע מכל קבוצה. לחיצה על שם חלקה פותחת אותה.')}
+      </div>
+      <details class="db-card hb-more"><summary>קבוצות תפקודיות</summary>
+        <div class="db-grid">
+          ${card('הרכב הקבוצות התפקודיות', 'donut', '', 'חלקה של כל קבוצה בתצפיות. לחיצה מסננת.')}
+          ${card('הרכב הצומח בכל שנה', 'stack')}
+          ${card('טביעת אצבע: קבוצות בכל חלקה', 'print', 'db-wide', 'מינים בממוצע לריבוע מכל קבוצה. לחיצה על שם חלקה פותחת אותה.')}
+        </div>
+      </details>
       </div>
       <p class="db-note hb-source"><span>הנתונים עודכנו בתאריך</span> <b data-i18n-skip>${new Date(D.updated).toLocaleDateString(LOCALE)}</b>. <button type="button" class="db-btn" data-csv>הורדת CSV</button></p>
     </div><div class="db-tip" hidden></div>`;
@@ -140,8 +151,12 @@ try {
 
     const [a, b] = [state.a, state.b].map((v, i) => v || defaultSides()[i]);
     const label = (k) => t(sides.find((s) => s[0] === k)?.[1] || k);
-    const profile = (k) => { const c = famCounts(sideVisits(k)), total = c.reduce((s, v) => s + v, 0) || 1; return c.slice(0, MAIN.length).map((v) => (100 * v) / total); };
-    chart('radar', radar(MAIN.map((m) => t(m)), [{ name: label(a), color: PALETTE[0], values: profile(a) }, { name: label(b), color: PALETTE[1], values: profile(b) }]));
+    const sideA = sideVisits(a), sideB = sideVisits(b);
+    const count = (list) => { const c = new Map(); list.forEach((v) => listOf(v).forEach((i) => c.set(i, (c.get(i) || 0) + 1))); return c; };
+    const A = count(sideA), B = count(sideB);
+    const share = (c, list, i) => (100 * (c.get(i) || 0)) / (list.length || 1);
+    const common = [...new Set([...A.keys(), ...B.keys()])].sort((x, y) => share(B, sideB, y) + share(A, sideA, y) - share(B, sideB, x) - share(A, sideA, x)).slice(0, 8);
+    chart('radar', common.length > 2 ? radar(common.map((i) => sp[i].name), [{ name: label(a), color: PALETTE[0], values: common.map((i) => share(A, sideA, i)) }, { name: label(b), color: PALETTE[1], values: common.map((i) => share(B, sideB, i)) }]) : '');
     $('[data-s="a"]').value = a; $('[data-s="b"]').value = b;
 
     const xs = years.map(String);
@@ -177,8 +192,8 @@ try {
 
     const freq = new Map();
     now.forEach((v) => listOf(v).forEach((i) => freq.set(i, (freq.get(i) || 0) + 1)));
-    const top = [...freq].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([i, n]) => ({ label: sp[i].name, value: n, note: `${num((100 * n) / now.length, 1)}%`, color: FAMILIES[sp[i].fam].color, attrs: `data-go="sp:${i}"` }));
-    chart('tree', top.length ? treemap(top) + legend(FAMILIES) : '');
+    const top = [...freq].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([i, n]) => ({ label: sp[i].name, value: n, note: `${num((100 * n) / now.length, 1)}%`, color: '#0e6b87', attrs: `data-go="sp:${i}"` }));
+    chart('tree', top.length ? treemap(top) : '');
 
     const cells = plots.map((_, p) => { const list = visits.filter((v) => v.p === p && inYear(v)); const c = famCounts(list); return list.length ? c.map((n) => n / list.length) : null; });
     chart('print', heat(plots.map((p, i) => ({ label: p.name, attrs: `data-key="p" data-go="p:${i}"`, cells: FAMILIES.map((f, k) => (cells[i] ? { v: cells[i][k], tip: `${plotName(i)} · ${t(f.label)}: ${num(cells[i][k], 2)}`, attrs: `data-go="${k < MAIN.length ? `pf:${i}.${k}` : `p:${i}`}"` } : null)) })), FAMILIES.map((f) => t(f.label))));
@@ -255,8 +270,13 @@ try {
     $('[data-kpis]').innerHTML = items.map(([l, v]) => `<div class="db-kpi"><span>${l}</span><b>${v}</b></div>`).join('');
   }
 
+  let shown = false;
   function draw() {
-    controls(); kpis(); navigator(); charts(); drawMap();
+    const explore = state.view === 'explore';
+    $('[data-explore]').hidden = !explore; $('[data-over]').hidden = explore;
+    $$('.hb-views button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.go.endsWith(state.view || 'overview'))));
+    if (explore) { controls(); kpis(); navigator(); charts(); map.resize(); drawMap(); }
+    else if (!shown) { shown = true; $('[data-over]').innerHTML = overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }); }
     const hash = new URLSearchParams(Object.entries(state).filter(([, v]) => v !== null)).toString();
     history.replaceState(null, '', `${location.pathname}${location.search}${hash ? `#${hash}` : ''}`);
   }
@@ -268,6 +288,9 @@ try {
   }
   function go(action) {
     const [k, raw] = action.split(':'), n = raw === undefined || raw === '' ? null : raw.split('.').map(Number);
+    if (k === 'view') { state.view = raw; draw(); return; }
+    // לחיצה על חלקה או מין בתמונת-העל עוברת לחקירה
+    if (state.view !== 'explore') { state.view = 'explore'; scrollTo({ top: 0 }); }
     if (k === 'up') { const lvl = raw; if (lvl === 'p') set('p', null); else if (lvl === 't') set('t', null); else set(lvl, null); }
     else if (k === 'tq') { state.t = n[0]; state.q = n[1]; }
     else if (k === 'pt') { set('p', n[0]); state.t = n[1]; }
@@ -280,7 +303,7 @@ try {
   root.addEventListener('click', (e) => {
     let b;
     if ((b = e.target.closest('[data-go]'))) go(b.dataset.go);
-    else if (e.target.closest('[data-reset]')) { Object.keys(state).forEach((k) => { state[k] = null; }); draw(); }
+    else if (e.target.closest('[data-reset]')) { Object.keys(state).forEach((k) => { state[k] = null; }); state.view = 'explore'; draw(); }
     else if (e.target.closest('[data-csv]')) csv();
   });
   root.addEventListener('change', (e) => {

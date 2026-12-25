@@ -52,7 +52,7 @@ export function radar(axes, series, { unit = '%' } = {}) {
 
 // קווים לאורך זמן; null = לא נדגם
 export function lines(xs, series, { unit = '' } = {}) {
-  const W = 560, H = 250, L = 34, B = 24, T = 10, R = 10;
+  const W = 560, H = 250, L = 34, B = 24, T = 10, R = 22;
   const max = Math.max(1, ...series.flatMap((s) => s.values.filter((v) => v !== null))) * 1.08;
   const x = (i) => L + (xs.length < 2 ? 0.5 : i / (xs.length - 1)) * (W - L - R), y = (v) => T + (1 - v / max) * (H - T - B);
   const step = Math.max(1, Math.ceil(max / 4));

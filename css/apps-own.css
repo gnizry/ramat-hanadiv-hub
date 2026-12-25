@@ -261,3 +261,44 @@
 .db-section { margin: 8px 0 0; font-size: 1.3rem; color: #0c566e; }
 .ch-heat.is-days td button, .ch-heat.is-days .ch-none { min-width: 14px; height: 22px; }
 .ch-heat.is-days thead th { writing-mode: vertical-rl; direction: ltr; font-size: .68rem; padding: 0; }
+
+/* --- סקר עשבוניים: לשוניות, פריסה ותמונת-על --- */
+.hb-views { display: flex; flex-wrap: wrap; gap: 6px; }
+.hb-views button { font: inherit; font-weight: 700; border: 1.5px solid #0e6b87; background: #fff; color: #0e566c; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.hb-views button[aria-selected="true"] { background: #0e6b87; color: #fff; }
+.hb-over, .hb-explore { display: grid; gap: 12px; min-width: 0; }
+.hb-over[hidden], .hb-explore[hidden] { display: none; }
+/* הניווט והמפה באותו גובה, בלי חורים מתחת לאחד מהם */
+#herb .hb-main { align-items: stretch; }
+#herb .hb-mapcard { display: flex; flex-direction: column; }
+#herb .hb-mapcard .db-map { flex: 1; height: auto; min-height: 340px; }
+#herb .hb-nav .ch-heat.is-strip td span, #herb .hb-nav .ch-heat.is-strip td button { min-height: 36px; }
+#herb .db-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.ov-habs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 12px; }
+.ov-hab { border: 1px solid #e1eaed; border-radius: 14px; padding: 10px 12px; min-width: 0; display: flex; flex-direction: column; }
+.ov-hab h3, .ov-change h3 { margin: 0 0 4px; font-size: 1rem; color: #0f5a6e; }
+.ov-hab ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; flex: 1; align-content: start; }
+.ov-hab li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: .84rem; color: #52666e; }
+.ov-hab li b { font-size: 1.25rem; color: #12323c; }
+.ov-hab li button { font: inherit; font-weight: 700; color: #12323c; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ov-hab li i, .ov-deltas i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; }
+.ov-deltas { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 8px; padding: 0; font-size: .88rem; }
+.ov-table { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: .84rem; }
+.ov-table th { font-weight: 600; text-align: start; padding: 4px 6px; color: #12323c; }
+.ov-table thead th { text-align: center; font-size: .76rem; color: #52666e; min-width: 62px; }
+.ov-table tbody th[data-go] { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ov-table th small { display: block; font-weight: 400; font-size: .72rem; color: #60757d; }
+.ov-table td { text-align: center; border-radius: 6px; padding: 7px 4px; }
+.ov-table .ov-sum td { background: #eef5f7; font-weight: 700; }
+.ov-change { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ov-change > div { display: grid; gap: 3px; align-content: start; min-width: 0; }
+.ov-sp { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 6.6em; gap: 8px; align-items: center; font: inherit; font-size: .84rem; text-align: start; background: none; border: 0; border-radius: 8px; padding: 4px; cursor: pointer; }
+.ov-sp:hover { background: #eef6f8; }
+.ov-sp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-sp i { height: 10px; background: #eef2f3; border-radius: 4px; overflow: hidden; display: block; }
+.ov-sp em { display: block; height: 100%; border-radius: 4px; background: #256ec8; }
+.ov-sp.is-down em { background: #cc3e32; }
+.ov-sp b { font-weight: 600; font-size: .76rem; color: #52666e; }
+@media (max-width: 900px) { #herb .db-grid, .ov-change { grid-template-columns: minmax(0, 1fr); } #herb .hb-mapcard .db-map { min-height: 300px; } }
+.hb-more > summary { cursor: pointer; font-weight: 700; color: #12323c; font-size: 1.05rem; padding: 2px 0; }
+.hb-more[open] > summary { margin-bottom: 10px; }
