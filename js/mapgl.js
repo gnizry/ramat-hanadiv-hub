@@ -33,6 +33,7 @@ import { initLidar } from './mapgl-lidar.js';
 import { initField } from './mapgl-field.js';
 import { initHydro } from './mapgl-hydro.js';
 import { arrangeToolsMenu } from './mapgl-menu.js';
+import { localizeStyle } from './basemap-labels.js';
 import { initSight } from './mapgl-sight.js';
 import { initTrailProfile } from './mapgl-trail.js';
 import { initRemote } from './mapgl-remote.js';
@@ -131,7 +132,7 @@ async function hybridStyle(b) {
   return structuredClone(styleCache.get(b.id));
 }
 async function basemapStyle(b) {
-  if (b.hybrid) return hybridStyle(b);
+  if (b.hybrid) return localizeStyle(await hybridStyle(b));
   if (b.raster) {
     const st = { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
     if (b.ortho) { st.sources.ortho25 = ORTHO; st.layers.push(ORTHO_LAYER); }
@@ -145,7 +146,7 @@ async function basemapStyle(b) {
     s.layers.forEach((l) => { const v = l.paint?.['line-offset']; if (Array.isArray(v) && typeof v[0] === 'number') delete l.paint['line-offset']; });
     styleCache.set(b.id, s);
   }
-  return structuredClone(styleCache.get(b.id));
+  return localizeStyle(structuredClone(styleCache.get(b.id)));
 }
 
 // --- מצב התחלתי מהכתובת --------------------------------------------------------------
