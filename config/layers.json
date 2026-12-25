@@ -32,16 +32,16 @@
           "itemId": "f7a09509fdf0401686baf537323ac937"
         },
         {
-          "title": "בשבילנפש – תוואי השביל",
+          "title": "בשבילנפש – תוואי השביל", "color": "#6a3d9a",
           "itemId": "c6d96f1f93fb4144a212c21cd2e5a773"
         },
         {
-          "title": "בשבילנפש – תחנות",
+          "title": "בשבילנפש – תחנות", "color": "#6a3d9a",
           "itemId": "c684c7de64ae48128f6ee4a73623ac74",
           "icon": "info"
         },
         {
-          "title": "עמודי סימון שבילים",
+          "title": "עמודי סימון שבילים", "colors": {"ירוק": "#2e9e47", "כחול": "#1f6fd1", "אדום": "#d63a2f", "צהוב": "#e0a800", "שחור": "#2b2b2b", "משולב אדום ושביל ישראל": "#a8322a", "משולב כחול ושביל ישראל": "#175aa8", "שביל ישראל": "#e8590c", "אחר": "#7a868c"},
           "itemId": "2c16168aa8194a94a9fcbda9f597458e",
           "popupTitle": "עמוד סימון {MarkColor}",
           "icon": "post"
@@ -177,7 +177,7 @@
       "description": "אתרי טבע, צומח ועצים ייחודיים",
       "layers": [
         {
-          "title": "אתרי טבע ונוף",
+          "title": "אתרי טבע ונוף", "color": "#4d7c32",
           "itemId": "0b44126297134442801948cc31a397ee",
           "icon": "scenery"
         },
@@ -190,12 +190,12 @@
           "iconColors": {"x-pick-hammer": "#8a5a2b", "drop": "#1f6fd1"}
         },
         {
-          "title": "עצים ייחודיים לשימור",
+          "title": "עצים ייחודיים לשימור", "color": "#2f6b3a",
           "itemId": "4e8d7ade752f4670acb6c99b6479cde4",
           "icon": "star"
         },
         {
-          "title": "מיני צומח ראווה",
+          "title": "מיני צומח ראווה", "color": "#c2569b",
           "itemId": "8ad5514d9a3b46beb7d5fd95263b294f"
         },
         {
@@ -211,22 +211,22 @@
           "itemId": "8ff7ad08d4974247986fd15f4fce0d53"
         },
         {
-          "title": "תצפיות שום הגלגל",
+          "title": "תצפיות שום הגלגל", "color": "#8250a8",
           "itemId": "c48e0c384202412a91f8e63ed968c8cd",
           "icon": "allium"
         },
         {
-          "title": "חתכי ניטור שום הגלגל",
+          "title": "חתכי ניטור שום הגלגל", "color": "#8250a8",
           "itemId": "4dec9d238dd54815a12e89886a38a64e"
         },
         {
-          "title": "התפשטות אורן ירושלים",
+          "title": "התפשטות אורן ירושלים", "color": "#35633f",
           "itemId": "b2dd0d097d60465cb04230c4f0eca023",
           "layerId": 10,
           "icon": "pine"
         },
         {
-          "title": "סקר צומח חורשת הברושים 2018",
+          "title": "סקר צומח חורשת הברושים 2018", "color": "#2f7d5b",
           "itemId": "01ca8141ccec4d7abdf390cebad4f8e9"
         }
       ],
@@ -245,7 +245,7 @@
       "description": "סקרים ותצפיות ארוכי טווח",
       "layers": [
         {
-          "title": "ניטור אלונים",
+          "title": "ניטור אלונים", "color": "#5a7d2a",
           "itemId": "cc2251eb963d424fbbd39fb13229cfee",
           "layerId": 0,
           "icon": "acorn",
@@ -256,12 +256,12 @@
           }
         },
         {
-          "title": "סקר עופות מקננים",
+          "title": "סקר עופות מקננים", "color": "#2f74b5",
           "itemId": "02f6248c65b64b16bf63a103b30716eb",
           "icon": "bird"
         },
         {
-          "title": "ספירת הפרפרים הגדולה",
+          "title": "ספירת הפרפרים הגדולה", "color": "#e0801b",
           "itemId": "1874dbdd25574fda9f93222dbb6eba2b",
           "icon": "butterfly"
         },
@@ -281,41 +281,41 @@
           "layerId": 1, "color": "#2e8b57"
         },
         {
-          "title": "ניטור פנולוגי",
+          "title": "ניטור פנולוגי", "color": "#2e9150",
           "itemId": "8afeab90e29c44c08b854022a7177e24",
           "layerId": 0,
           "icon": "leaf"
         },
         {
-          "title": "ניטור דבורים",
+          "title": "ניטור דבורים", "color": "#c99400",
           "itemId": "7ebf7e7b8a174ac2a2b95352cc4923f3",
           "layerId": 0,
           "icon": "bee"
         },
         {
-          "title": "ניטור דבורים – חתכים",
+          "title": "ניטור דבורים – חתכים", "color": "#c99400",
           "itemId": "cbf7c956236c400a86aa99d91f557627",
           "layerId": 1,
           "color": "#b8860b"
         },
         {
-          "title": "תצפיות לילה",
+          "title": "תצפיות לילה", "color": "#34457e",
           "itemId": "5e824da6625d4d229622925d73f39015",
           "icon": "moon",
           "cluster": true
         },
         {
-          "title": "דריסות בעלי חיים",
+          "title": "דריסות בעלי חיים", "color": "#b3261e",
           "itemId": "3776e2feb61d4737b74874dcc0f29dce",
           "icon": "paw"
         },
         {
-          "title": "מלכודות מצלמה – הגדר המזרחית",
+          "title": "מלכודות מצלמה – הגדר המזרחית", "color": "#4f6272",
           "itemId": "802151468c3f4f04823023181656918a",
           "icon": "camera"
         },
         {
-          "title": "סקר עטלפים",
+          "title": "סקר עטלפים", "color": "#5b4a8a",
           "itemId": "0f566d9d53cb49a4bf915ad4edfb9771",
           "icon": "bat"
         },
@@ -324,7 +324,7 @@
           "itemId": "d8f5631f714b40a687e7cc65289fb4b7"
         },
         {
-          "title": "תחנת טבעת עופות",
+          "title": "תחנת טבעת עופות", "color": "#1d5688",
           "itemId": "58d3d414e5ec4561bd362729c786e1e3",
           "layerId": 13,
           "icon": "ring"
@@ -336,12 +336,12 @@
           "icon": "tree"
         },
         {
-          "title": "ניטור אלונים – חלקות",
+          "title": "ניטור אלונים – חלקות", "color": "#5a7d2a",
           "itemId": "458b9b6578f14fe684e936200786d803",
           "layerId": 14
         },
         {
-          "title": "סקר צבאים וחוגלות",
+          "title": "סקר צבאים וחוגלות", "color": "#9a6a3c", "iconColors": {"deer": "#9a6a3c", "x-chicken": "#b5472a"},
           "itemId": "0df7306b615048ad8fdca655afd26f6f",
           "icon": "x-paw-print",
           "iconField": "SPECIES",
@@ -349,70 +349,70 @@
           "iconColors": {"deer": "#a0522d", "x-chicken": "#c0392b", "x-bird": "#2f7fc1", "x-eagle-head": "#5b3f8c", "x-boar": "#5d4037", "x-fox-head": "#d9730d", "x-dog-side": "#7f8c8d", "x-cat": "#7f8c8d", "x-walk": "#607d8b", "x-bike": "#607d8b", "x-paw-print": "#6d4c41"}
         },
         {
-          "title": "תצפיות צבי יבשה",
+          "title": "תצפיות צבי יבשה", "color": "#71803a",
           "itemId": "77689687e4164c6ab2f865246bf893e0",
           "layerId": 5,
           "icon": "tortoise",
           "cluster": true
         },
         {
-          "title": "תצפיות חוזרות בחיות בר משוחררות",
+          "title": "תצפיות חוזרות בחיות בר משוחררות", "color": "#a5662f",
           "itemId": "d270935bbd534a6182a025035c5fbaca",
           "icon": "paw"
         },
         {
-          "title": "מפגשים עם חיות בר ממלכודות מצלמה",
+          "title": "מפגשים עם חיות בר ממלכודות מצלמה", "color": "#8a5f3f",
           "itemId": "2a84ca9785624c1f9b9b752b5e30f192",
           "layerId": 3,
           "icon": "star"
         },
         {
-          "title": "תצפיות סקר לילה",
+          "title": "תצפיות סקר לילה", "color": "#34457e",
           "itemId": "4f5215bcd5114f1c9a108dc8c0bc18a6",
           "layerId": 12,
           "icon": "moon"
         },
         {
-          "title": "חתך סקר לילה",
+          "title": "חתך סקר לילה", "color": "#34457e",
           "itemId": "8c7c779e82084819a9c32981f79caa7e",
           "layerId": 13
         },
         {
-          "title": "חתך ניטור פנולוגי",
+          "title": "חתך ניטור פנולוגי", "color": "#2e9150",
           "itemId": "899565ccd46f41a08cccbdb6e71ee3e3",
           "layerId": 16
         },
         {
-          "title": "חתכי LTER",
+          "title": "חתכי LTER", "color": "#8b4a6b",
           "itemId": "d97e01c5b76e4b58b65b2b94710aa581",
           "icon": "clipboard"
         },
         {
-          "title": "חלקות ברוש LTER",
+          "title": "חלקות ברוש LTER", "color": "#2f7d5b",
           "itemId": "e07fa5d8dd3b43c89438b74c7a0e8153"
         },
         {
-          "title": "ניטור נמלת האש הקטנה בגן",
+          "title": "ניטור נמלת האש הקטנה בגן", "color": "#c0451f",
           "itemId": "07385b1ab0a245ba9a6fea724aac7f28",
           "icon": "ant",
           "cluster": true
         },
         {
-          "title": "ניטור נמלת האש 2017–2021",
+          "title": "ניטור נמלת האש 2017–2021", "color": "#c0451f",
           "itemId": "c79a99c5edfa448f88cba27f049d777d",
           "icon": "ant"
         },
         {
-          "title": "אזורי הדברת נמלת אש 2019",
+          "title": "אזורי הדברת נמלת אש 2019", "color": "#c0451f",
           "itemId": "16ababd3ae324f2ca3890ce84392e656"
         },
         {
-          "title": "זריעי אלונים",
+          "title": "זריעי אלונים", "color": "#739a2f",
           "itemId": "f986265ced9b437b91b32f0c9c45a5bd",
           "icon": "sprout"
         },
         {
-          "title": "נקודות דיגום דגים בנחל תנינים",
+          "title": "נקודות דיגום דגים בנחל תנינים", "color": "#1b819a",
           "itemId": "3aebb11e89514382b7b2f31b4b1c64c4",
           "icon": "fish"
         },
@@ -422,7 +422,7 @@
           "icon": "house"
         },
         {
-          "title": "השפעת אורנים על הקרקע",
+          "title": "השפעת אורנים על הקרקע", "color": "#76603f",
           "itemId": "3855f21a0db24c04915f31403e7d5541",
           "layerId": 12,
           "icon": "flask"
@@ -523,7 +523,7 @@
           "itemId": "bc3f7c6f589849b592b7ff3af4b7e0dc"
         },
         {
-          "title": "שטחים מגודרים מרעייה",
+          "title": "שטחים מגודרים מרעייה", "color": "#7f9a2a",
           "itemId": "8dc04736af754a379c6d8d4b56644598"
         },
         {
@@ -531,7 +531,7 @@
           "itemId": "6bc98a8708424728a7aca88aa0412d61"
         },
         {
-          "title": "דירים ומקורות מים",
+          "title": "דירים ומקורות מים", "color": "#9a6a3c",
           "itemId": "a6a61b7961e94ff68b64feda6fc27b0c"
         },
         {
@@ -539,15 +539,15 @@
           "itemId": "7f142d0fbbea4c3385b8240ed533962b"
         },
         {
-          "title": "גבולות השריפה של שנות ה-80",
+          "title": "גבולות השריפה של שנות ה-80", "color": "#d0502a",
           "itemId": "db45296a548042ae8e50250f0ca7ca67"
         },
         {
-          "title": "יחידות טיפול במינים פולשים",
+          "title": "יחידות טיפול במינים פולשים", "color": "#a94e2a",
           "itemId": "7008b79626184e28b4bc36ecfc08dc4c"
         },
         {
-          "title": "דירים וגדרות מחקר",
+          "title": "דירים וגדרות מחקר", "color": "#9a6a3c",
           "itemId": "fe413867e25f4929a4a7891fd4192955"
         },
         {
@@ -557,7 +557,7 @@
           "icon": "warning"
         },
         {
-          "title": "מיני צומח מתפרץ",
+          "title": "מיני צומח מתפרץ", "color": "#b02a5b",
           "itemId": "fd069b86be2f4522b7b0a076b55e3188"
         },
         {
@@ -566,7 +566,7 @@
           "layerId": 4
         },
         {
-          "title": "משימות צוות אחזקה",
+          "title": "משימות צוות אחזקה", "color": "#c0662a",
           "itemId": "27e10157b9aa4b1ba1b22cccd5ffbbb6",
           "icon": "wrench"
         }
@@ -585,12 +585,12 @@
       "description": "אתרים היסטוריים ומפות עבר",
       "layers": [
         {
-          "title": "אתרים היסטוריים וארכיאולוגיים",
+          "title": "אתרים היסטוריים וארכיאולוגיים", "color": "#8d5a35",
           "itemId": "576662b6911542649e98cc6d50c7257b",
           "icon": "column"
         },
         {
-          "title": "סקר ארכיאולוגי",
+          "title": "סקר ארכיאולוגי", "color": "#a9743f",
           "itemId": "9df4e6ffd8464598b95d78b8406dc3cb",
           "icon": "pickaxe"
         },
@@ -864,7 +864,7 @@
       "description": "השותפות המרחבית באגן נחל תנינים",
       "layers": [
         {
-          "title": "גבול אגן נחל תנינים",
+          "title": "גבול אגן נחל תנינים", "color": "#1d6f8c",
           "itemId": "6fbccde0304049c38d2774cd9cc1c52a"
         },
         {
@@ -894,7 +894,7 @@
           "itemId": "6966dc8c5b404d798c9a6029e068dff8"
         },
         {
-          "title": "שבילי נחל תנינים",
+          "title": "שבילי נחל תנינים", "color": "#d2691e",
           "itemId": "743c6d410c204916b4164a392ff27e15"
         },
         {
@@ -922,7 +922,7 @@
           "color": "#5b7fb0"
         },
         {
-          "title": "גבול השותפות",
+          "title": "גבול השותפות", "color": "#3d6b6f",
           "itemId": "edf7384c6db94da1a6109658901c924d"
         },
         {

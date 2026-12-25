@@ -548,6 +548,9 @@ function liftLines() {
   if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
 }
 
+// שקיפות ברירת מחדל לשטחים: סוגים שונים לפי ערך בצבע מלא יותר; צבע אחד עדין, ועדין יותר כשיש הרבה יחידות
+const polyAlpha = (cs, cfg, n) => (Array.isArray(cs.color) ? (cfg.webMapId ? 0.7 : 0.48) : n > 40 ? 0.14 : 0.26);
+
 // בונה את שכבות MapLibre של שכבת ArcGIS אחת ומוסיף אותן למפה
 async function mount(cfg) {
   await buildLayers(cfg);
@@ -561,6 +564,7 @@ async function buildLayers(cfg) {
   const ids = [];
   const add = (spec) => { map.addLayer({ ...spec, source: sid }, before); ids.push(spec.id); };
   L.ids = ids;
+  L.base0 = null;
   L.cfg = cfg;
   const cat = cfg.category;
   const base = cfg.color || (cat.color ? variant(cat.color, cfg.idxInCat) : '#0e6b87');
@@ -666,11 +670,12 @@ async function buildLayers(cfg) {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-pattern': gardenPattern(map), 'fill-opacity': cfg.fillAlpha ?? 0.95 } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.3, 19, 1.4], 'line-opacity': 0.75 } });
   } else if (gt === 'esriGeometryPolygon') {
-    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? (cfg.webMapId ? 0.7 : 0.4) } });
-    add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.25)), 'line-width': cfg.outlineWidth ?? cs.outlineWidth ?? 1.2, 'line-opacity': 0.9 } });
+    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? polyAlpha(cs, cfg, n) } });
+    const ow = cfg.outlineWidth ?? cs.outlineWidth;
+    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.32)), 'line-width': ow ?? ['interpolate', ['linear'], ['zoom'], 10, 0.8, 14, 1.2, 18, 2.2], 'line-opacity': 0.95 } });
   } else if (gt === 'esriGeometryPolyline') {
     const bw = cfg.lineWidth || 2.5, edge = cfg.casingExtra ?? 3; // edge: כמה ההילה הלבנה רחבה מהקו
-    const width = ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5, 16, bw * 1.1, 19, bw * 1.8];
+    const width = ['interpolate', ['linear'], ['zoom'], 10, Math.max(1.2, bw * 0.55), 13, Math.max(1.8, bw * 0.75), 16, bw * 1.15, 19, bw * 1.8];
     const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
     if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5 + edge, 16, bw * 1.1 + edge, 19, bw * 1.8 + edge] } });
     add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
@@ -683,7 +688,7 @@ async function buildLayers(cfg) {
     const shape = L.opts?.marker || ''; // צורת הסמל שנבחרה
     const makePin = (c, g) => ensurePin(c, g, shape);
     if (dense) {
-      add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': shade(base, 0.15), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 100, 16, 1000, 21, 10000, 27] } });
+      add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': base, 'circle-opacity': 0.92, 'circle-stroke-color': tint(base, 0.45), 'circle-stroke-opacity': 0.55, 'circle-stroke-width': 5, 'circle-radius': ['step', ['get', 'point_count'], 11, 100, 14, 1000, 18, 10000, 23] } });
       add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     }
     const single = dense ? { filter: ['!', ['has', 'point_count']] } : {}; // באיגוד: רק הנקודות הבודדות
@@ -691,18 +696,24 @@ async function buildLayers(cfg) {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, ...single, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
     } else if (own || shape || cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
-      let imageExpr;
+      let imageExpr, dotColor;
       if (cfg.iconField) {
         // אייקון וצבע לפי ערך בשדה (למשל: מחצבה מול אתר מים)
         const args = [];
         for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await makePin(cfg.iconColors?.[icon] || base, glyph(icon)));
         imageExpr = ['match', ['to-string', ['get', cfg.iconField]], ...args, await makePin(cfg.iconColors?.[cfg.icon] || base, glyph(cfg.icon || 'dot'))];
+        const cols = Object.entries(cfg.icons || {}).flatMap(([v, icon]) => [v, cfg.iconColors?.[icon] || base]);
+        dotColor = cols.length ? ['match', ['to-string', ['get', cfg.iconField]], ...cols, cfg.iconColors?.[cfg.icon] || base] : base;
       } else if (cs.uv) {
         const args = [];
         for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await makePin(cs.uvColors[i], glyph(cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot')));
         imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await makePin(NEUTRAL, glyph(cfg.icon || 'dot'))];
-      } else imageExpr = await makePin(typeof cs.color === 'string' ? cs.color : base, glyph(cfg.icon || 'dot'));
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, dense ? 0.8 : 0.7, 16, dense ? 1.15 : 1.2, 19, 1.5] } });
+        dotColor = cs.color;
+      } else { dotColor = typeof cs.color === 'string' ? cs.color : base; imageExpr = await makePin(dotColor, glyph(cfg.icon || 'dot')); }
+      // ככל שיש יותר נקודות, האייקונים מופיעים בזום קרוב יותר, כדי שלא ייווצרו גושים
+      const from = own || shape ? 0 : dense || n > 150 ? 17 : n > 60 ? 16 : n > 25 ? 15 : 0;
+      if (from) add({ id: `${sid}-dot`, type: 'circle', ...zr, ...single, maxzoom: Math.min(from, zr.maxzoom ?? 24), paint: { 'circle-color': dotColor, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 3.8, 17, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4] } });
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...(from ? { minzoom: Math.max(from, zr.minzoom ?? 0) } : {}), ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.65, 16, 0.85, 19, 1.2] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }

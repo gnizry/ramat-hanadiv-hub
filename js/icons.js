@@ -98,7 +98,7 @@ export function pinSymbol(color, glyph = "dot", size = 26, marker = '') {
   const k = 17 / box; // האייקון תופס 17 יחידות מתוך עיגול בקוטר 26
   const svg = MARKERS[marker] && marker !== 'circle' ? markerSvg(color, box, body, size, MARKERS[marker]) : glyph === 'hydrant' && !marker ? hydrantSvg(color, size) : `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
     <circle cx="15" cy="16.3" r="13" fill="#000" opacity=".22"/>
-    <circle cx="15" cy="15" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
+    <circle cx="15" cy="15" r="13" fill="${color}" stroke="#fff" stroke-width="1.6"/>
     <g transform="translate(6.5 6.5) scale(${k})" fill="#fff">${body}</g></svg>`;
   const symbol = { type: 'picture-marker', url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), width: size, height: size };
   cache.set(key, symbol);

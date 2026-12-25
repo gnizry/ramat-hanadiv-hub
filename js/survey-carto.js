@@ -13,12 +13,12 @@ const STYLE = {
   Planters: { line: ['#5f8f55', 0.8, 2], min: 16 },
 
   DirtRoads: { line: ['#a8825a', 1.1, 2.6] },
-  PavedPaths: { line: ['#a48a6c', 0.5, 1.6], min: 14 },
+  PavedPaths: { line: ['#8a6446', 0.8, 1.9], min: 14 },
   WalkingPaths: { line: ['#bf7045', 0.9, 2, [3, 2]] },
   RoadEdges: { line: ['#7b8288', 0.8, 1.8] },
-  Sidewalks: { line: ['#a39e96', 0.4, 1.3], min: 15 },
+  Sidewalks: { line: ['#827b72', 0.7, 1.5], min: 15 },
   Curbstones: { line: ['#b3aea6', 0.3, 0.9], min: 17 },
-  Stairs: { line: ['#8a7a9b', 0.5, 1.5], min: 16 },
+  Stairs: { line: ['#6f5b88', 0.9, 1.8], min: 16 },
   RetainingWalls: { line: ['#8a7563', 0.5, 2], min: 14.5 },
   StoneFences: { line: ['#8f877b', 0.5, 1.8], min: 15 },
   Fences: { line: ['#6f7a83', 0.6, 1.3, [4, 2]], min: 14 },
@@ -50,7 +50,7 @@ const zoomed = (z1, a, z2, b) => ['interpolate', ['linear'], ['zoom'], z1, a, z2
 
 // מוסיף את שכבות הציור של שכבת סקר, ומחזיר את המקרא שלה
 export function addSurveyLayers(st, { add, sid, gt, field }) {
-  const zr = st.min ? { minzoom: st.min } : {};
+  const zr = st.min ? { minzoom: Math.max(12.5, st.min - 2) } : {};
   if (gt === 'esriGeometryPolygon') {
     const [fill, outline, opacity] = st.fill;
     const byType = st.colors && field ? ['match', ['to-string', ['get', field]], ...Object.entries(st.colors).flat(), fill] : fill;
@@ -60,7 +60,7 @@ export function addSurveyLayers(st, { add, sid, gt, field }) {
   }
   if (gt === 'esriGeometryPolyline') {
     const [color, w14, w19, dash] = st.line;
-    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': dash ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': zoomed(14, w14, 19, w19), ...(dash ? { 'line-dasharray': dash } : {}) } });
+    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': dash ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 12.5, Math.max(0.9, w14 * 0.9), 15, Math.max(1.1, w14 * 1.1), 19, w19], ...(dash ? { 'line-dasharray': dash } : {}) } });
     return [{ label: '', color }];
   }
   const [color, r16, r19, opacity] = st.dot;

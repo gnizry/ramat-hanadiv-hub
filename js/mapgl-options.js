@@ -91,6 +91,10 @@ async function applyStyle(ctx, key) {
     }
   } else if (has(`${sid}-pt`)) {
     const k = o.size;
+    if (has(`${sid}-dot`)) {
+      if (own) map.setPaintProperty(`${sid}-dot`, 'circle-color', expr);
+      if (k) map.setPaintProperty(`${sid}-dot`, 'circle-radius', ['interpolate', ['linear'], ['zoom'], 11, 2.6 * k, 14, 3.8 * k, 17, 6 * k]);
+    }
     if (map.getLayer(`${sid}-pt`).type === 'circle') {
       if (own) map.setPaintProperty(`${sid}-pt`, 'circle-color', expr);
       if (k) map.setPaintProperty(`${sid}-pt`, 'circle-radius', L.dense ? 3.2 * k : ['interpolate', ['linear'], ['zoom'], 11, 3.5 * k, 17, 7 * k]);
@@ -105,7 +109,7 @@ async function applyStyle(ctx, key) {
         else { img = ['step', ['to-number', ['get', plan.field], 0], await pin(plan.cols[0])]; for (let i = 0; i < plan.breaks.length; i++) img.push(plan.breaks[i], await pin(plan.cols[i + 1])); }
         map.setLayoutProperty(`${sid}-pt`, 'icon-image', img);
       }
-      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.7 * k, 16, 1.2 * k, 19, 1.5 * k]);
+      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.65 * k, 16, 0.85 * k, 19, 1.2 * k]);
     }
     // שכבה צפופה: גם עיגולי האיגוד משתנים, כדי שהשינוי ייראה גם בזום רחוק
     if (k && has(`${sid}-cl`)) {
@@ -144,7 +148,9 @@ function applyOpacity(ctx, key) {
     const p = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity', raster: 'raster-opacity', symbol: 'icon-opacity' }[l.type];
     if (!p) return;
     if (l.type === 'fill' && L.opts?.fillAlpha != null) return;
-    const base = /-case$/.test(id) ? 0.9 : l.type === 'fill' ? (L.cfg?.fillAlpha ?? (L.kind === 'vt' ? 0.55 : 0.4)) : 1;
+    // שקיפות הבסיס כפי שצוירה, כדי שלא תלך ותוכפל
+    L.base0 ||= {};
+    const base = /-case$/.test(id) ? 0.9 : l.type === 'fill' ? (L.base0[id] ??= map.getPaintProperty(id, p) ?? (L.cfg?.fillAlpha ?? (L.kind === 'vt' ? 0.55 : 0.4))) : /-cl$/.test(id) ? 0.92 : 1;
     if (l.type === 'line' && /-glow$/.test(id)) return;
     map.setPaintProperty(id, p, base * op);
   });
