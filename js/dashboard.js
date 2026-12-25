@@ -5,6 +5,7 @@ import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { PALETTE, OTHER, legend, donut, radar, stacked, columns, treemap, heat, clock, lines } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { info as help, kpiHelp } from './explain.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -84,25 +85,25 @@ try {
         <button type="button" data-share>העתקת קישור לתצוגה</button>
       </div>
       <div class="db-active" data-active></div>
-      <div class="db-kpis" data-kpis></div>
+      <div data-kpi-help>${kpiHelp()}</div><div class="db-kpis" data-kpis></div>
       <div class="db-species" data-species-card hidden></div>
       <section class="db-card" data-c="timeline"><header><h2>ציר זמן של העונה: קו לכל שנה</h2><div class="db-seg"><button type="button" data-tl="reports">דיווחים</button><button type="button" data-tl="count">פרפרים</button></div></header><p class="db-note">לפי שבוע, מתחילת מרץ.</p><div data-chart="timeline"></div></section>
-      <section class="db-card" data-c="week"><header><h2>יום בשבוע מול שעה</h2></header><p class="db-note">משבצת כהה יותר: יותר דיווחים.</p><div data-chart="week"></div></section>
-      <section class="db-card" data-c="vs"><header><h2>שנה מול שנה</h2></header><div data-chart="vs"></div></section>
-      <section class="db-card" data-c="quality"><header><h2>איכות הנתונים</h2></header><p class="db-note">בדיקות על כל הדיווחים, בלי שמות ובלי פרטי קשר.</p><div data-chart="quality"></div></section>
+      <section class="db-card" data-c="week"><header><h2>יום בשבוע מול שעה${help('week')}</h2></header><p class="db-note">משבצת כהה יותר: יותר דיווחים.</p><div data-chart="week"></div></section>
+      <section class="db-card" data-c="vs"><header><h2>שנה מול שנה${help('versus')}</h2></header><div data-chart="vs"></div></section>
+      <section class="db-card" data-c="quality"><header><h2>איכות הנתונים</h2></header><p class="db-note">העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.</p><div data-chart="quality"></div></section>
       <h2 class="db-section">אינפוגרפיקות</h2>
       <div class="db-grid">
         <section class="db-card"><header><h2>משפחות הפרפרים</h2></header><p class="db-note">חלקה של כל משפחה מכלל הפרטים.</p><div data-chart="families"></div></section>
-        <section class="db-card"><header><h2>תרשים עכביש: שנה מול שנה</h2></header><div class="hb-compare"><select data-cmp="a" aria-label="השוואה א">${years.map((y) => `<option>${y}</option>`).join('')}</select><span>מול</span><select data-cmp="b" aria-label="השוואה ב">${years.map((y) => `<option>${y}</option>`).join('')}</select></div><p class="db-note">אחוז הדיווחים שבהם נצפה כל אחד מהמינים הנפוצים.</p><div data-chart="radar"></div></section>
-        <section class="db-card"><header><h2>שעון הספירה</h2></header><p class="db-note">מתי ביום יוצאים לספור.</p><div data-chart="clock"></div></section>
+        <section class="db-card"><header><h2>תרשים עכביש: שנה מול שנה${help('radar')}</h2></header><div class="hb-compare"><select data-cmp="a" aria-label="השוואה א">${years.map((y) => `<option>${y}</option>`).join('')}</select><span>מול</span><select data-cmp="b" aria-label="השוואה ב">${years.map((y) => `<option>${y}</option>`).join('')}</select></div><p class="db-note">אחוז הדיווחים שבהם נצפה כל אחד מהמינים הנפוצים.</p><div data-chart="radar"></div></section>
+        <section class="db-card"><header><h2>שעון הספירה${help('clock')}</h2></header><p class="db-note">מתי ביום יוצאים לספור.</p><div data-chart="clock"></div></section>
         <section class="db-card"><header><h2>הרכב המינים בכל שנה</h2></header><div data-chart="stack"></div></section>
-        <section class="db-card db-wide"><header><h2>לוח שנה של הספירה</h2></header><p class="db-note">כל משבצת היא יום. משבצת כהה יותר: יותר דיווחים. מקווקו: לא דווח.</p><div data-chart="calendar"></div></section>
-        <section class="db-card db-wide"><header><h2>מפת המינים</h2></header><p class="db-note">שטח גדול יותר: יותר פרטים. לחיצה בוחרת מין.</p><div data-chart="tree"></div></section>
+        <section class="db-card db-wide"><header><h2>לוח שנה של הספירה${help('calendar')}</h2></header><p class="db-note">כל משבצת היא יום. משבצת כהה יותר: יותר דיווחים. מקווקו: לא דווח.</p><div data-chart="calendar"></div></section>
+        <section class="db-card db-wide"><header><h2>מפת המינים${help('tree')}</h2></header><p class="db-note">שטח גדול יותר: יותר פרטים. לחיצה בוחרת מין.</p><div data-chart="tree"></div></section>
         <section class="db-card"><header><h2>כמה מינים רואים בדיווח אחד</h2></header><div data-chart="richness"></div></section>
         <section class="db-card"><header><h2>ניסיון המדווחים</h2></header><div data-chart="experience"></div></section>
       </div>
       <h2 class="db-section">חיתוכים ופירוט</h2>
-      <div class="db-metric" role="group" aria-label="מה מודדים בגרפים"><span>מה מודדים בגרפים:</span>${Object.entries(METRICS).map(([k, l]) => `<button type="button" data-metric="${k}">${l}</button>`).join('')}</div>
+      <div class="db-metric" role="group" aria-label="מה מודדים בגרפים"><span>מה מודדים בגרפים:${help('metric')}</span>${Object.entries(METRICS).map(([k, l]) => `<button type="button" data-metric="${k}">${l}</button>`).join('')}</div>
       <div class="db-grid">
         <section class="db-card db-wide"><header><h2>איפה ספרו</h2><div class="db-seg"><button type="button" data-heat="0">נקודות</button><button type="button" data-heat="1">מפת חום</button></div></header><div class="db-map"></div><div class="dsh-play"><button type="button" class="db-btn" data-play>הפעלה</button><input type="range" data-until aria-label="ציר זמן" min="0" max="0" step="1"><output data-until-out></output></div></section>
         ${card('מינים', 'species', 'db-tall', '<div class="db-seg"><button type="button" data-share-mode="0">פרטים</button><button type="button" data-share-mode="1">% מהדיווחים</button></div>')}
@@ -111,7 +112,7 @@ try {
         ${cfg.groups.map(([f, title]) => card(title, f)).join('')}
         ${cfg.residence ? card('יישובים מובילים', 'residence') : ''}
         ${cfg.reporter ? card('המדווחים הפעילים ביותר', 'reporter') : ''}
-        <section class="db-card db-wide"><header><h2>מינים לאורך השנים</h2></header><p class="db-note">ממוצע פרטים לדיווח, ל-15 המינים הנפוצים. משבצת כהה יותר: יותר פרפרים.</p><div class="db-xscroll" data-matrix></div></section>
+        <section class="db-card db-wide"><header><h2>מינים לאורך השנים${help('matrix')}</h2></header><p class="db-note">ממוצע פרטים לדיווח, ל-15 המינים הנפוצים. משבצת כהה יותר: יותר פרפרים.</p><div class="db-xscroll" data-matrix></div></section>
         <section class="db-card db-wide"><header><h2>הדיווחים</h2><div class="db-seg"><button type="button" data-sort="date">החדשים</button><button type="button" data-sort="total">הגדולים</button><button type="button" data-sort="n">הכי הרבה מינים</button></div><button type="button" class="db-btn" data-csv>הורדת CSV</button></header><div class="db-xscroll" data-table></div><button type="button" class="db-btn" data-more>עוד דיווחים</button></section>
       </div>
     </div><div class="db-tip" hidden></div>`;
@@ -127,9 +128,9 @@ try {
     const bar = document.createElement('div');
     bar.className = 'dsh-filterbar';
     bar.append($('[data-toggle-filters]'), $('.db-filters'), $('[data-active]'));
-    const kpis = $('[data-kpis]'), sp = $('[data-species-card]'), metric = $('.db-metric');
+    const kpiNote = $('[data-kpi-help]'), kpis = $('[data-kpis]'), sp = $('[data-species-card]'), metric = $('.db-metric');
     const pages = [
-      { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [kpis, sp, $('[data-c="timeline"]'), grid(pick('families'), pick('year'))] },
+      { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [kpiNote, kpis, sp, $('[data-c="timeline"]'), grid(pick('families'), pick('year'))] },
       { id: 'time', title: 'מתי סופרים?', icon: 'clock', nodes: [$('[data-c="week"]'), grid(pick('clock'), pick('hour')), pick('calendar')] },
       { id: 'compare', title: 'מה השתנה?', icon: 'compare', nodes: [$('[data-c="vs"]'), grid(pick('radar'), pick('stack')), by('[data-matrix]')] },
       { id: 'species', title: 'אילו מינים?', icon: 'organization', nodes: [pick('tree'), grid(pick('species'), pick('richness'))] },
@@ -294,12 +295,12 @@ try {
       [t('דיווחים בשכבה'), num(rows.length)],
       [t('טווח התאריכים'), times.length ? `${day(Math.min(...times))} – ${day(Math.max(...times))}` : '–'],
       [t('עדכון אחרון של השכבה'), edited ? day(edited) : '–'],
-      [t('בלי מיקום'), num(rows.filter((r) => !r.at).length)],
+      [t('בלי מיקום'), num(rows.filter((r) => !r.at).length), t('דיווחים כאלה לא מופיעים במפה.')],
       [t('בלי תאריך'), num(rows.length - dated.length)],
-      [t('בלי אף פרפר'), num(rows.filter((r) => !r[cfg.total]).length), t('ייתכן שלא נצפו פרפרים')],
-      [t('יותר מ-200 פרפרים בדיווח'), num(rows.filter((r) => r[cfg.total] > 200).length), t('כדאי לבדוק')],
-      [t('חשד לכפילות (אותו זמן ומקום)'), num([...dup.values()].filter((n) => n > 1).reduce((a, n) => a + n - 1, 0)), t('כדאי לבדוק')],
-      ...cfg.groups.map(([f, title]) => [`${t('שדה חסר')}: ${t(title)}`, num(rows.filter((r) => r[f] === null || r[f] === undefined || r[f] === '').length)]),
+      [t('בלי אף פרפר'), num(rows.filter((r) => !r[cfg.total]).length), t('ייתכן שיצאו לספור ולא ראו פרפרים, וייתכן שהדיווח לא הושלם. הדיווחים נכללים בממוצע.')],
+      [t('יותר מ-200 פרפרים בדיווח'), num(rows.filter((r) => r[cfg.total] > 200).length), t('מספר חריג. ייתכן שהוא נכון וייתכן שזו טעות הקלדה. הוא נכלל בסכומים.')],
+      [t('חשד לכפילות (אותו זמן ומקום)'), num([...dup.values()].filter((n) => n > 1).reduce((a, n) => a + n - 1, 0)), t('דיווחים מאותו רגע ומאותו מקום, שאולי נשלחו פעמיים. הם נכללים בסכומים.')],
+      ...cfg.groups.map(([f, title]) => [`${t('שדה חסר')}: ${t(title)}`, num(rows.filter((r) => r[f] === null || r[f] === undefined || r[f] === '').length), t('המדווח לא מילא את הפרט הזה, והדיווח לא מופיע בתרשים שלו.')]),
     ]));
   }
 

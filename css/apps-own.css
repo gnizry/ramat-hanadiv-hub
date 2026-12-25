@@ -383,3 +383,17 @@
 .br-pairs b { grid-column: 2; grid-row: 1 / span 3; font-size: .84rem; }
 .br-scope { max-width: 620px; margin-bottom: 10px; }
 #birds .db-map { height: 62vh; min-height: 380px; }
+
+/* כפתור i והסבר בשפה פשוטה */
+.i-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-inline-start: 6px; padding: 0; vertical-align: middle; border-radius: 50%; border: 1.5px solid #0e6b87; background: #fff; color: #0e6b87; font: italic 700 13px/1 Georgia, serif; cursor: pointer; flex: none; }
+.i-btn[aria-expanded="true"] { background: #0e6b87; color: #fff; }
+.i-text { display: block; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: #eef5f7; border-inline-start: 3px solid #0e6b87; color: #12323c; font-size: .9rem; font-weight: 400; line-height: 1.55; text-align: start; white-space: normal; }
+.i-text[hidden] { display: none; }
+.i-row { color: #52666e; font-size: .85rem; margin-bottom: -6px; }
+.dsh-checks td:nth-child(3) { max-width: 34em; line-height: 1.5; }
+@media (max-width: 600px) {
+  .dsh-checks tr { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; border-bottom: 1px solid #edf2f4; }
+  .dsh-checks th, .dsh-checks td { border: 0; }
+  .dsh-checks td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; max-width: none; }
+  .dsh-checks td:nth-child(3):empty { display: none; }
+}

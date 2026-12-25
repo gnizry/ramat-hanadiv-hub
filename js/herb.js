@@ -8,6 +8,7 @@ import { PALETTE, OTHER, legend, donut, radar, lines, stacked, diverging, column
 import { overview, TREAT_COLOR } from './herb-overview.js';
 import { research } from './herb-research.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { info, kpiHelp } from './explain.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -52,7 +53,7 @@ try {
   const speciesIn = (list) => { const s = new Set(); list.forEach((v) => listOf(v).forEach((i) => s.add(i))); return s; };
   const famCounts = (list) => { const c = new Array(FAMILIES.length).fill(0); list.forEach((v) => v.list.forEach((i) => { c[sp[i].fam]++; })); return c; };
 
-  const card = (title, name, cls = '', note = '') => `<section class="db-card ${cls}" data-card="${name}"><header><h2>${title}</h2></header>${note ? `<p class="db-note">${note}</p>` : ''}<div data-chart="${name}"></div></section>`;
+  const card = (title, name, cls = '', note = '', help = '') => `<section class="db-card ${cls}" data-card="${name}"><header><h2><span>${title}</span>${help ? info(help) : ''}</h2></header>${note ? `<p class="db-note">${note}</p>` : ''}<div data-chart="${name}"></div></section>`;
   root.innerHTML = `
     <section class="page-head">${backLink()}<h1>סקר עשבוניים</h1><p>ניטור ארוך טווח של הצומח העשבוני: איך הרעייה, הכריתה והיער משפיעים על מגוון המינים.</p></section>
     <div class="db">
@@ -68,23 +69,23 @@ try {
         <label>מין<input data-sp list="hb-species" placeholder="חיפוש מין"><datalist id="hb-species">${sp.map((s) => `<option value="${esc(s.name)}"></option>`).join('')}</datalist></label>
         <button type="button" class="db-btn" data-reset>ניקוי הכול</button>
       </div>
-      <div class="db-kpis" data-kpis></div>
+      <div data-kpi-help>${kpiHelp()}</div><div class="db-kpis" data-kpis></div>
       <div class="hb-main">
         <section class="db-card hb-nav"><header><h2 data-nav-title></h2><div data-nav-step></div></header><p class="db-note" data-nav-note></p><div data-nav></div></section>
         <section class="db-card hb-mapcard"><header><h2>המפה</h2></header><div class="db-map"></div><p class="db-note">לחיצה על חלקה, חתך או ריבוע מתמקדת בו.</p></section>
       </div>
       <div class="db-grid">
         ${card('מינים לריבוע לאורך השנים', 'trend')}
-        <section class="db-card"><header><h2>תרשים עכביש: המינים השכיחים</h2></header><p class="db-note">אחוז הריבועים שבהם נמצא כל מין.</p><div class="hb-compare"><select data-s="a" aria-label="השוואה א"></select><span>מול</span><select data-s="b" aria-label="השוואה ב"></select></div><div data-chart="radar"></div></section>
-        ${card('תחלופה: מינים שנוספו ונעלמו', 'turn', '', 'לעומת שנת הדיגום הקודמת, בריבועים שנדגמו בשתי השנים.')}
-        ${card('התמדה: בכמה שנים כל מין נמצא', 'persist', '', 'עמודה גבוהה משמאל: הרבה מינים שמופיעים רק לעיתים.')}
+        <section class="db-card"><header><h2>תרשים עכביש: המינים השכיחים${info('radar')}</h2></header><p class="db-note">אחוז הריבועים שבהם נמצא כל מין.</p><div class="hb-compare"><select data-s="a" aria-label="השוואה א"></select><span>מול</span><select data-s="b" aria-label="השוואה ב"></select></div><div data-chart="radar"></div></section>
+        ${card('תחלופה: מינים שנוספו ונעלמו', 'turn', '', 'לעומת שנת הדיגום הקודמת, בריבועים שנדגמו בשתי השנים.', 'hbTurn')}
+        ${card('התמדה: בכמה שנים כל מין נמצא', 'persist', '', 'עמודה גבוהה משמאל: הרבה מינים שמופיעים רק לעיתים.', 'hbYears')}
         ${card('מפת המינים', 'tree', 'db-wide', '40 המינים השכיחים. שטח גדול יותר: נמצא ביותר ריבועים. לחיצה בוחרת מין.')}
       </div>
       <details class="db-card hb-more"><summary>קבוצות תפקודיות</summary>
         <div class="db-grid">
           ${card('הרכב הקבוצות התפקודיות', 'donut', '', 'חלקה של כל קבוצה בתצפיות. לחיצה מסננת.')}
           ${card('הרכב הצומח בכל שנה', 'stack')}
-          ${card('טביעת אצבע: קבוצות בכל חלקה', 'print', 'db-wide', 'מינים בממוצע לריבוע מכל קבוצה. לחיצה על שם חלקה פותחת אותה.')}
+          ${card('טביעת אצבע: קבוצות בכל חלקה', 'print', 'db-wide', 'מינים בממוצע לריבוע מכל קבוצה. לחיצה על שם חלקה פותחת אותה.', 'hbGroups')}
         </div>
       </details>
       </div>
@@ -99,14 +100,14 @@ try {
   const scope = document.createElement('div');
   scope.className = 'hb-explore';
   scope.append($('[data-levels]'), $('.hb-scope'));
-  const exploreKpis = $('[data-kpis]'), main = $('.hb-main'), grid = $('.db-grid'), more = $('.hb-more'), source = $('.hb-source');
+  const exploreKpis = $('[data-kpis]'), kpiNote = $('[data-kpi-help]'), main = $('.hb-main'), grid = $('.db-grid'), more = $('.hb-more'), source = $('.hb-source');
   const show = shell(db, [
     { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [oMain] },
     { id: 'composition', title: 'אתר או טיפול?', icon: 'graph-scatter-plot', nodes: [oComp] },
     { id: 'treatment', title: 'מה הטיפול עושה?', icon: 'compare', nodes: [oTreat] },
     { id: 'trends', title: 'מה משתנה?', icon: 'graph-line', nodes: [oTrend] },
     { id: 'habitats', title: 'מה גדל איפה?', icon: 'organization', nodes: [oHab] },
-    { id: 'explore', title: 'חלקה, חתך וריבוע', icon: 'map', nodes: [exploreKpis, main] },
+    { id: 'explore', title: 'חלקה, חתך וריבוע', icon: 'map', nodes: [kpiNote, exploreKpis, main] },
     { id: 'charts', title: 'לעומק', icon: 'graph-bar', nodes: [grid, more] },
     { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [oQual, source] },
   ], { bar: scope, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
@@ -192,7 +193,7 @@ try {
       else { const pair = defaultSides()[1]; if (pair.startsWith('p:')) series.push({ name: label(pair), color: PALETTE[1], values: perYear(visits.filter((v) => v.p === Number(pair.slice(2)))) }); }
     }
     chart('trend', lines(xs, series, { unit: unit() }));
-    $('[data-card="trend"] h2').textContent = t(state.sp !== null ? 'שכיחות המין לאורך השנים' : 'מינים לריבוע לאורך השנים');
+    $('[data-card="trend"] h2 span').textContent = t(state.sp !== null ? 'שכיחות המין לאורך השנים' : 'מינים לריבוע לאורך השנים');
 
     const sampled = [...group(scoped, 'y')].sort((x, y) => x[0] - y[0]);
     chart('stack', stacked(sampled.map(([y, list]) => ({ label: String(years[y]), values: famCounts(list) })), FAMILIES));
@@ -300,7 +301,7 @@ try {
   function drawOverview() {
     const o = overview({ D, visits, sp, TREAT, HABITAT, MAIN, num });
     const r = research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num });
-    oMain.innerHTML = r.questions() + o.kpis + o.park; oTrend.innerHTML = r.persistence() + o.change; oHab.innerHTML = o.habitats + r.distribution();
+    oMain.innerHTML = r.questions() + kpiHelp() + o.kpis + o.park; oTrend.innerHTML = r.persistence() + o.change; oHab.innerHTML = o.habitats + r.distribution();
     // בחירת מדד או מסלול מציירת מחדש רק את הכרטיס שלה
     const treat = (m) => { oTreat.innerHTML = r.treatment(m) + r.plotTable() + r.hetero() + o.groups; };
     treat('transect'); oComp.innerHTML = r.composition(null);
@@ -308,12 +309,12 @@ try {
     oComp.onchange = (e) => { if (e.target.matches('[data-traj]')) oComp.innerHTML = r.composition(e.target.value === '' ? null : e.target.value); };
     // איכות נתונים: כמה ריבועים נדגמו בכל חלקה ושנה
     const cells = plots.map((_, p) => years.map((_, y) => visits.filter((v) => v.p === p && v.y === y).length));
-    oQual.innerHTML = `<section class="db-card"><header><h2>${t('איכות הנתונים')}</h2></header>${checks([
+    oQual.innerHTML = `<section class="db-card"><header><h2>${t('איכות הנתונים')}</h2></header><p class="db-note">${t('העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.')}</p>${checks([
       [t('ביקורי דגימה (ריבוע בשנה)'), num(visits.length)],
       [t('תצפיות צומח'), num(visits.reduce((a, v) => a + v.list.length, 0))],
-      [t('ביקורים בלי אף מין'), num(visits.filter((v) => !v.list.length).length), t('כדאי לבדוק')],
-      [t('ביקורים בלי כיסוי סלע'), num(visits.filter((v) => v.rock === null).length)],
-      [t('שמות שלא זוהו עד רמת המין'), num(sp.filter((x) => x.name.includes('ב.מ')).length)],
+      [t('ביקורים בלי אף מין'), num(visits.filter((v) => !v.list.length).length), t('ייתכן שהריבוע היה ריק וייתכן שהרישום חסר. הביקורים האלה נכללים בממוצעים.')],
+      [t('ביקורים בלי כיסוי סלע'), num(visits.filter((v) => v.rock === null).length), t('לא נרשם כמה מהריבוע מכוסה סלע. ספירת המינים לא מושפעת.')],
+      [t('שמות שלא זוהו עד רמת המין'), num(sp.filter((x) => x.name.includes('ב.מ')).length), t('צמחים שזוהו רק בקירוב. הם לא נכללים בדירוג המינים שבעלייה ובירידה.')],
       [t('חלקות שנדגמו בסקר האחרון'), `${num(cells.filter((r) => r.at(-1)).length)} / ${num(plots.length)}`],
     ])}</section><section class="db-card"><header><h2>${t('כמה ריבועים נדגמו בכל חלקה ושנה')}</h2></header><p class="db-note">${t('מתוך 150 בחלקה. משבצת ריקה: החלקה לא נדגמה באותה שנה.')}</p>${heat(plots.map((p, i) => ({ label: p.name, cells: cells[i].map((n, y) => (n ? { v: n, text: num(n), tip: `${t(p.name)} · ${years[y]}: ${num(n)}` } : null)) })), years.map(String))}</section>`;
   }

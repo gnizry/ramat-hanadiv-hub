@@ -7,6 +7,7 @@ import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { lines, bars, scatter, heat, legend } from './charts.js';
 import { pcoa, bray } from './herb-research.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { info, kpiHelp } from './explain.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -53,7 +54,7 @@ try {
   const pct = (v) => (v === null ? t('מין חדש') : bdi(`${v > 0 ? '+' : ''}${num(v)}%`));
   const span = `${years[mon[0]]}, ${years[mon[1]]} → ${years[mon.at(-2)]}, ${years[last]}`;
 
-  const card = (title, body, note = '') => `<section class="db-card"><header><h2>${title}</h2></header>${note ? `<p class="db-note">${note}</p>` : ''}${body}</section>`;
+  const card = (title, body, note = '', help = '') => `<section class="db-card"><header><h2>${title}${help ? info(help) : ''}</h2></header>${note ? `<p class="db-note">${note}</p>` : ''}${body}</section>`;
   const nameBtn = (s) => `<button type="button" class="br-name" data-sp="${s}" data-i18n-skip>${esc(sp[s].name)}</button>`;
 
   // --- מה המצב? ---
@@ -68,18 +69,18 @@ try {
     ];
     const series = (f) => mon.map((y) => Number(f(y).toFixed(1)));
     const kpi = (label, value, s) => kpiCard(label, value, { series: s || [], years: mon.map((y) => years[y]) });
-    return `<section class="db-card hb-asks"><header><h2>${t('למה מנטרים, ומה נמצא')}</h2></header>
+    return `<section class="db-card hb-asks"><header><h2>${t('למה מנטרים, ומה נמצא')}${info('brAsks')}</h2></header>
       <p class="hb-goal">${t('העופות נבחרו כקבוצת מפתח שמעידה על מצב המערכת האקולוגית. הניטור עוקב אחר השינויים בחברת העופות המקננים בפארק, ובוחן את השפעת בית הגידול, פעולות הממשק ותהליכים אזוריים.')}</p>
       <div class="hb-qs">${cards.map(([q, a, now, view]) => `<article><h3>${t(q)}</h3><p>${t(a)}</p><small>${now}</small><button type="button" class="db-btn" data-view="${view}">${t('לתרשים')}</button></article>`).join('')}</div>
       <p class="db-note"><span>${t('התשובות מסכמות את המחקר של מנחם אדר ואלי פינרוב (נתוני 2004–2023). המספרים מתחתיהן מחושבים מהנתונים העדכניים.')}</span> <a href="${LINK}" target="_blank" rel="noopener">${t('לדף המחקר')}</a> · <a href="${REPORT}" target="_blank" rel="noopener">${t('למצגת')}</a></p></section>
-      <div class="db-kpis">
+      ${kpiHelp()}<div class="db-kpis">
         ${kpi(t('שנות ניטור'), bdi(`${years[base]}–${years[last]}`))}
         ${kpi(t('תצפיות'), num(all), series((y) => count.reduce((a, r) => a + r[y], 0)))}
         ${kpi(t('מינים בסקר האחרון'), num(richness[last]), mon.map((y) => richness[y]))}
         ${kpi(t('מינים בכל הסקרים'), num(every))}
         ${kpi(`${esc(sp[black].name)} · ${t('אחוז מהתצפיות')}`, bdi(`${num((100 * total[black]) / all)}%`), series((y) => (100 * count[black][y]) / count.reduce((a, r) => a + r[y], 0)))}
       </div>
-      ${card(t('עושר המינים בכל סקר'), bars(xs, [{ name: t('מינים'), color: '#0e6b87', values: mon.map((y) => richness[y]) }], { digits: 0, wide: true }))}`;
+      ${card(t('עושר המינים בכל סקר'), bars(xs, [{ name: t('מינים'), color: '#0e6b87', values: mon.map((y) => richness[y]) }], { digits: 0, wide: true }), '', 'brRich')}`;
   }
 
   // --- מה משתנה? ---
@@ -93,7 +94,7 @@ try {
     const gone = sp.map((s) => s.i).filter((s) => sum(s, early) >= 3 && !sum(s, late)).sort((a, b) => sum(b, early) - sum(a, early));
     const came = sp.map((s) => s.i).filter((s) => !sum(s, early) && sum(s, late) >= 3).sort((a, b) => sum(b, late) - sum(a, late));
     const list = (ids, ys) => (ids.length ? `<ul class="br-list">${ids.map((s) => `<li>${nameBtn(s)} <b>${num(sum(s, ys))}</b></li>`).join('')}</ul>` : `<p class="db-empty">${t('אין')}</p>`);
-    return `${card(t('עשרת המינים הנפוצים'), `<div class="ov-habs br-small">${small}</div>`, `<span>${t('תצפיות בממוצע ליום סקר בכל שנה. האחוז משווה את שני הסקרים האחרונים לשני הראשונים:')}</span> ${bdi(span)}`)}
+    return `${card(t('עשרת המינים הנפוצים'), `<div class="ov-habs br-small">${small}</div>`, `<span>${t('תצפיות בממוצע ליום סקר בכל שנה. האחוז משווה את שני הסקרים האחרונים לשני הראשונים:')}</span> ${bdi(span)}`, 'brCommon')}
       ${card(t('מינים פולשים'), lines(xs, invaders.map((s, i) => ({ name: sp[s].name, color: COLORS[i ? 2 : 1], values: mon.map((y) => Number(abundance(s, y).toFixed(1))) }))), t('תצפיות בממוצע ליום סקר.'))}
       ${card(t('מי נעלם ומי הגיע'), `<div class="ov-change"><div><h3>${t('לא נרשמו בשלושת הסקרים האחרונים')}</h3>${list(gone, early)}</div><div><h3>${t('חדשים בשלושת הסקרים האחרונים')}</h3>${list(came, late)}</div></div>`, t('מינים עם לפחות שלוש תצפיות בתקופה. המספר: תצפיות בתקופה שבה נרשמו. מין שלא נרשם בסקר לא בהכרח נעלם מהשטח.'))}`;
   }
@@ -113,20 +114,20 @@ try {
     const rows = moved.map((m) => `<li>${nameBtn(m.s)}<i><em style="width:${(100 * m.a) / max}%;background:#9aa7ad"></em></i><i><em style="width:${(100 * m.b) / max}%"></em></i><b>${bdi(`${num(m.a, 1)} → ${num(m.b, 1)}`)}</b></li>`).join('');
     return card(t('האם הרכב העופות משתנה?'), `<div class="hb-comp"><div>${scatter(dots, { path: chosen === null ? centres.map((c) => [c.x, c.v]) : [], tags })}${legend(mon.map((y, i) => ({ label: String(years[y]), color: COLORS[i] })))}
         <label class="hb-traj">${t('הדגשת שנה')}<select data-year><option value="">${t('כל השנים')}</option>${mon.map((y) => `<option value="${y}"${y === chosen ? ' selected' : ''}>${years[y]}</option>`).join('')}</select></label></div>
-        <div><h3>${t('המינים ששינו הכי הרבה')}</h3><p class="db-note">${t('תצפיות ליום סקר.')} ${bdi(`${years[base]} → ${years[last]}`)}</p><ul class="br-pairs">${rows}</ul></div></div>`, t('כל נקודה היא יום סקר. ככל שהנקודות קרובות, הרכב המינים דומה יותר. הקו מחבר את מרכזי השנים. שיטה (PCoA) קרובה לזו שבמחקר (NMDS).'));
+        <div><h3>${t('המינים ששינו הכי הרבה')}</h3><p class="db-note">${t('תצפיות ליום סקר.')} ${bdi(`${years[base]} → ${years[last]}`)}</p><ul class="br-pairs">${rows}</ul></div></div>`, t('כל נקודה היא יום סקר. ככל שהנקודות קרובות, הרכב המינים דומה יותר. הקו מחבר את מרכזי השנים. שיטה (PCoA) קרובה לזו שבמחקר (NMDS).'), 'brCommunity');
   }
 
   // --- צעירים ---
   function youngPage() {
     const pick = common.filter((s) => kids[s].reduce((a, v) => a + v, 0) >= 10);
-    return card(t('האם הציפורים מתרבות בפארק?'), `<div class="ov-habs br-small">${pick.map((s) => `<article class="ov-hab"><h3>${nameBtn(s)}</h3>${bars(xs, [{ name: sp[s].name, color: '#00946f', values: mon.map((y) => (count[s][y] ? (100 * kids[s][y]) / count[s][y] : 0)) }], { digits: 0, unit: '%' })}</article>`).join('')}</div>`, t('אחוז התצפיות שבהן נרשמו צעירים או משפחה. זו הגדרה שלנו, והיא קרובה לזו שבמחקר אבל לא זהה.'));
+    return card(t('האם הציפורים מתרבות בפארק?'), `<div class="ov-habs br-small">${pick.map((s) => `<article class="ov-hab"><h3>${nameBtn(s)}</h3>${bars(xs, [{ name: sp[s].name, color: '#00946f', values: mon.map((y) => (count[s][y] ? (100 * kids[s][y]) / count[s][y] : 0)) }], { digits: 0, unit: '%' })}</article>`).join('')}</div>`, t('אחוז התצפיות שבהן נרשמו צעירים או משפחה. זו הגדרה שלנו, והיא קרובה לזו שבמחקר אבל לא זהה.'), 'brYoung');
   }
 
   // --- כל המינים ---
   function speciesPage() {
     const order = sp.map((s) => s.i).sort((a, b) => total[b] - total[a]);
     const max = Math.max(...order.flatMap((s) => years.map((_, y) => abundance(s, y))));
-    return card(t('כל המינים לפי שנה'), heat(order.map((s) => ({ label: sp[s].name, data: true, attrs: `data-sp="${s}" data-key="sp"`, cells: years.map((y, k) => (count[s][k] ? { v: max * Math.min(1, Math.sqrt(abundance(s, k) / max)), text: num(count[s][k]), tip: `${sp[s].name} · ${y}: ${num(count[s][k])}` } : null)) })), years.map(String)), t('מספר התצפיות. לחיצה על שם מין מציגה אותו במפה. 2001 נסקרה לפני שנקבע הפרוטוקול, ולכן אינה נכללת בהשוואות.'));
+    return card(t('כל המינים לפי שנה'), heat(order.map((s) => ({ label: sp[s].name, data: true, attrs: `data-sp="${s}" data-key="sp"`, cells: years.map((y, k) => (count[s][k] ? { v: max * Math.min(1, Math.sqrt(abundance(s, k) / max)), text: num(count[s][k]), tip: `${sp[s].name} · ${y}: ${num(count[s][k])}` } : null)) })), years.map(String)), t('מספר התצפיות. לחיצה על שם מין מציגה אותו במפה. 2001 נסקרה לפני שנקבע הפרוטוקול, ולכן אינה נכללת בהשוואות.'), 'brHeat');
   }
 
   // --- איכות נתונים ---
@@ -135,11 +136,11 @@ try {
     return `${card(t('איכות הנתונים'), checks([
       [t('תצפיות'), num(obs.length)],
       [t('ימי סקר'), num(days.length - oddDays.length)],
-      [t('תאריכים עם פחות מ-20 תצפיות (לא נספרים כיום סקר)'), bdi(oddDays.map((d) => `${days[d].split('-').reverse().join('.')} (${perDay[d]})`).join(', ') || '0'), oddDays.length ? t('כדאי לבדוק') : ''],
+      [t('תאריכים עם פחות מ-20 תצפיות (לא נספרים כיום סקר)'), bdi(oddDays.map((d) => `${days[d].split('-').reverse().join('.')} (${perDay[d]})`).join(', ') || '0'), oddDays.length ? t('כנראה טעות ברישום התאריך. התאריכים האלה לא נספרים כימי סקר, כדי שהממוצעים לא יוטו.') : ''],
       [t('מינים שנרשמו'), num(sp.length)],
-      [t('תצפיות בלי התנהגות מוגדרת'), bdi(blank((o) => !o.act || o.act === 'Undefined'))],
-      [t('תצפיות מחוץ לחודשי הקינון (מרס–יוני)'), num(obs.filter((o) => !['03', '04', '05', '06'].includes(days[o.d].slice(5, 7))).length), t('כדאי לבדוק')],
-    ]))}
+      [t('תצפיות בלי התנהגות מוגדרת'), bdi(blank((o) => !o.act || o.act === 'Undefined')), t('לא צוין מה הציפור עשתה. זה לא משפיע על ספירת התצפיות והמינים.')],
+      [t('תצפיות מחוץ לחודשי הקינון (מרס–יוני)'), num(obs.filter((o) => !['03', '04', '05', '06'].includes(days[o.d].slice(5, 7))).length), t('נרשמו לפני מרס או אחרי יוני. הן כלולות בתרשימים, וייתכן שחלקן טעות בתאריך.')],
+    ]), t('העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.'))}
       ${card(t('מאמץ הדיגום'), bars(years.map(String), [{ name: t('ימי סקר'), color: '#0e6b87', values: nDays }], { digits: 0, wide: true }), t('שלושה חתכים, ארבעה ביקורים בכל חתך, בין מרס ליוני. בגלל ההבדלים במספר הימים, ההשוואות הן לפי תצפיות ליום.'))}
       <p class="db-note hb-source"><span>${t('הנתונים עודכנו בתאריך')}</span> <b data-i18n-skip>${new Date(D.updated).toLocaleDateString(LOCALE)}</b>. <button type="button" class="db-btn" data-csv>${t('הורדת CSV')}</button></p>`;
   }

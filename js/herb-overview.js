@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { esc } from './own-common.js';
 import { lines } from './charts.js';
 import { kpiCard } from './dash-shell.js';
+import { info } from './explain.js';
 import { HAB_COLOR } from './herb-research.js';
 
 export const TREAT_COLOR = { Control: '#5d7079', CattleGrazing: '#257de0', GoatCattleGrazing: '#f47230', Koreset: '#00b894', CypressGrazing: '#e09a00' };
@@ -83,14 +84,14 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
       ${kpi(t('מינים לריבוע, השנים האחרונות'), num(mean(parkRich.slice(-2)), 1), parkRich.map((v) => Number(v.toFixed(1))))}
       ${kpi(t('שינוי'), signed(delta(parkRich)))}
     </div>
-    <section class="db-card"><header><h2>${t('מגמה ארוכת טווח בכל הפארק')}</h2></header>
+    <section class="db-card"><header><h2>${t('מגמה ארוכת טווח בכל הפארק')}${info('hbPark')}</h2></header>
       <p class="db-note">${t('מינים בממוצע לריבוע לפי בית גידול. רק חלקות שנדגמו ברציפות ושנים שבהן כולן נדגמו. חלק מהשינויים בין שנים נובע מהגשם, ולכן את השפעת הטיפול בודקים מול הביקורת.')}</p>
       <ul class="ov-deltas">${trendSeries.map((s) => `<li><i style="background:${s.color}"></i>${s.name} <b>${signed(delta(s.values))}</b></li>`).join('')}</ul>
       ${lines(coreNames, trendSeries)}</section>
-    <section class="db-card"><header><h2>${t('מינים בעלייה ובירידה')}</h2></header>
+    <section class="db-card"><header><h2>${t('מינים בעלייה ובירידה')}${info('hbChange')}</h2></header>
       <p class="db-note"><span>${t('אחוז הריבועים שבהם המין נמצא, בחלקות הרציפות, בלי צמחים שלא זוהו עד רמת המין.')}</span> <bdi dir="ltr">${span(early)} → ${span(late)}</bdi>. <span>${t('לחיצה על מין פותחת אותו.')}</span></p>
       <div class="ov-change"><div><h3>${t('בעלייה')}</h3>${bars(up, 'is-up')}</div><div><h3>${t('בירידה')}</h3>${bars(down, 'is-down')}</div></div></section>
-    <section class="db-card"><header><h2>${t('אילו מינים נמצאים בכל בית גידול')}</h2></header>
+    <section class="db-card"><header><h2>${t('אילו מינים נמצאים בכל בית גידול')}${info('hbHabitats')}</h2></header>
       <p class="db-note"><span>${t('חמשת המינים השכיחים בכל בית גידול, ואחוז הריבועים שבהם נמצאו בשנים:')}</span> <bdi dir="ltr">${span(late)}</bdi></p>
       <div class="ch-scroll"><table class="ov-table"><thead><tr><th></th>${habList.map((h) => `<th>${t(HABITAT[h.key])}</th>`).join('')}</tr></thead><tbody>
       <tr class="ov-sum"><th>${t('מינים שנרשמו')}</th>${habList.map((h) => `<td>${num(h.ever.size)}</td>`).join('')}</tr>
@@ -98,7 +99,7 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
       ${picked.map((s) => `<tr><th data-go="sp:${s}" data-i18n-skip>${esc(sp[s].name)}</th>${habList.map((h) => { const v = (100 * (h.c.get(s) || 0)) / h.n; return `<td style="${shade(v)}">${num(v, 0)}%</td>`; }).join('')}</tr>`).join('')}
       </tbody></table></div></section>
     <details class="db-card hb-more"><summary>${t('מה הטיפול משנה: קבוצות תפקודיות')}</summary>
-      <p class="db-note">${t('מינים בממוצע לריבוע, החלקה המטופלת פחות חלקת ההשוואה. כחול: יותר. אדום: פחות.')}</p>
+      <p class="db-note">${info('hbGroups')} ${t('מינים בממוצע לריבוע, החלקה המטופלת פחות חלקת ההשוואה. כחול: יותר. אדום: פחות.')}</p>
       <div class="ch-scroll"><table class="ov-table"><thead><tr><th></th>${MAIN.map((m) => `<th>${t(m)}</th>`).join('')}</tr></thead><tbody>${groupRows}</tbody></table></div></details>`;
   const part = document.createElement('template');
   part.innerHTML = html;

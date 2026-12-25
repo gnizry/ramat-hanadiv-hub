@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import { esc } from './own-common.js';
 import { bars, scatter, legend } from './charts.js';
+import { info } from './explain.js';
 
 export const TALK = 'https://www.ramat-hanadiv.org.il/mehkarim/lter-conference/';
 export const HAB_COLOR = { Garrigue: '#257de0', Cabara: '#f47230', FuelBreak: '#00b894', Pines: '#e09a00', Cypress: '#c45aa0' };
@@ -76,7 +77,8 @@ export function research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num }) {
       }).join('');
       return `<article class="ov-hab"><h3>${t(HABITAT[h])}</h3><p class="db-note">${t(controlOf(h) === undefined ? 'אין חלקת ביקורת. ההשוואה מול רעיית בקר.' : 'ההשוואה מול חלקת הביקורת.')}</p><ul>${facts}</ul>${bars(ys.map((y) => String(years[y])), ids.map((i) => ({ name: treatName(i), color: TREAT_COLOR[plots[i].treatment], values: ys.map((y) => data[i][y]?.v ?? null), errors: ys.map((y) => data[i][y]?.sd ?? 0) })), { digits: m.digits })}</article>`;
     }).join('');
-    return `<section class="db-card"><header><h2>${t('טיפול מול ביקורת, בכל בית גידול')}</h2><div class="db-seg hb-metric">${Object.entries(METRICS).map(([k, x]) => `<button type="button" data-metric="${k}" aria-pressed="${x === m}">${t(x.label)}</button>`).join('')}</div></header>
+    return `<section class="db-card"><header><h2>${t('טיפול מול ביקורת, בכל בית גידול')}${info('hbErrors')}</h2><div class="db-seg hb-metric">${Object.entries(METRICS).map(([k, x]) => `<button type="button" data-metric="${k}" aria-pressed="${x === m}">${t(x.label)}</button>`).join('')}</div></header>
+      <p class="db-note"><b>${t(m.label)}</b>${info(`m${Object.keys(METRICS).find((k) => METRICS[k] === m).replace(/^./, (c) => c.toUpperCase())}`)}</p>
       <p class="db-note"><span>${t('עמודה: ממוצע ששת החתכים בחלקה. קו: סטיית תקן בין החתכים (במדד לחלקה כולה אין). לא נערך כאן מבחן מובהקות.')}</span></p><div class="ov-habs hb-2col">${cards}</div></section>`;
   }
 
@@ -104,7 +106,7 @@ export function research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num }) {
       });
       return `<article class="ov-hab"><h3>${t(HABITAT[h])}</h3>${bars(bins, series, { digits: 0, unit: '%' })}</article>`;
     }).join('');
-    return `<section class="db-card"><header><h2>${t('הטרוגניות במרחב: כמה מינים בריבוע')}</h2></header><p class="db-note">${t('אחוז הריבועים (כל השנים) לפי מספר המינים שבהם. התפלגות רחבה יותר: מרחב מגוון יותר.')}</p><div class="ov-habs hb-2col">${cards}</div></section>`;
+    return `<section class="db-card"><header><h2>${t('הטרוגניות במרחב: כמה מינים בריבוע')}${info('hbHetero')}</h2></header><p class="db-note">${t('אחוז הריבועים (כל השנים) לפי מספר המינים שבהם. התפלגות רחבה יותר: מרחב מגוון יותר.')}</p><div class="ov-habs hb-2col">${cards}</div></section>`;
   }
 
   // --- האתר מול הטיפול: כל נקודה היא חלקה בשנה אחת ---
@@ -124,7 +126,7 @@ export function research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num }) {
     const path = chosen === null ? [] : points.map((q, k) => (q.i === chosen ? [ax[k], ay[k]] : null)).filter(Boolean);
     const tags = habKeys.map((h) => { const ks = points.map((q, k) => (hab(q) === h ? k : -1)).filter((k) => k >= 0); return { text: t(HABITAT[h]), x: mean(ks.map((k) => ax[k])), y: mean(ks.map((k) => ay[k])) }; });
     const gaps = [['בין בתי גידול, באותה שנה', gap.habitat], ['בין טיפולים באותו בית גידול, באותה שנה', gap.treat], ['בין שנים, באותה חלקה', gap.year]];
-    return `<section class="db-card"><header><h2>${t('מה קובע את הרכב המינים: האתר או הטיפול?')}</h2></header>
+    return `<section class="db-card"><header><h2>${t('מה קובע את הרכב המינים: האתר או הטיפול?')}${info('hbComp')}</h2></header>
       <p class="db-note">${t('כל נקודה היא חלקה בשנה אחת. ככל שהנקודות קרובות, הרכב המינים דומה יותר. עיגול חלול: ביקורת.')}</p>
       <div class="hb-comp"><div>${scatter(dots, { path, tags: chosen === null ? tags : [] })}${legend(habKeys.map((h) => ({ label: t(HABITAT[h]), color: HAB_COLOR[h] })))}</div>
       <div><h3>${t('כמה שונה ההרכב (0 זהה, 100 שונה לגמרי)')}</h3>
@@ -140,7 +142,7 @@ export function research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num }) {
   const range = [Math.floor(Math.min(...kept.map((k) => k.pct))), Math.round(Math.max(...kept.map((k) => k.pct)))];
   function persistence() {
     const xs = years.map(String);
-    return `<section class="db-card"><header><h2>${t('התמדה: אותם מינים משנה לשנה?')}</h2></header>
+    return `<section class="db-card"><header><h2>${t('התמדה: אותם מינים משנה לשנה?')}${info('hbPersist')}</h2></header>
       <p class="db-note"><span>${t('מינים שנרשמו בכל סקר, וכמה מהם נרשמו גם בסקר הקודם.')}</span> <span>${t('מינים שנרשמו בכל הסקרים:')}</span> <bdi dir="ltr">${num(always)} / ${num(sp.length)}</bdi>. <span>${t('מין שלא נרשם בסקר לא בהכרח נעלם מהשטח.')}</span></p>
       ${bars(xs, [{ name: t('מינים בסקר'), color: '#257de0', values: yearSets.map((s) => s.size) }, { name: t('גם בסקר הקודם'), color: '#f47230', values: [null, ...kept.map((k) => k.both)] }], { digits: 0, wide: true })}</section>`;
   }
@@ -151,7 +153,7 @@ export function research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num }) {
   function distribution() {
     const groups = [['בריבוע אחד בלבד', (n) => n === 1], ['2–10', (n) => n > 1 && n <= 10], ['11–99', (n) => n > 10 && n < 100], ['100 ומעלה', (n) => n >= 100]];
     const top = [...total].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    return `<section class="db-card"><header><h2>${t('כמה שכיח כל מין')}</h2></header><p class="db-note">${t('מספר המינים לפי מספר ההופעות בריבועים, בכל שנות הניטור.')}</p>
+    return `<section class="db-card"><header><h2>${t('כמה שכיח כל מין')}${info('hbFreq')}</h2></header><p class="db-note">${t('מספר המינים לפי מספר ההופעות בריבועים, בכל שנות הניטור.')}</p>
       <div class="hb-freq"><ul class="hb-gaps">${groups.map(([l, ok]) => { const n = freq.filter(ok).length; return `<li><span>${t(l)}</span><i><em style="width:${(100 * n) / freq.length}%"></em></i><b>${num(n)}</b></li>`; }).join('')}</ul>
       <ol class="hb-top">${top.map(([s, n]) => `<li><button type="button" data-go="sp:${s}" data-i18n-skip>${esc(sp[s].name)}</button> <b>${num(n)}</b></li>`).join('')}</ol></div></section>`;
   }
@@ -165,7 +167,7 @@ export function research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num }) {
       ['אפשר לשמר הרכב קבוע? והאם לדאוג לכל מין שנעלם?', 'יש תחלופה רבה ולא כיוונית, ולכן הרכב קבוע אינו יעד. מין שנעלם מהסקר לא בהכרח נעלם מהשטח.', `${t('מינים שחוזרים בסקר הבא:')} <bdi dir="ltr">${range[0]}%–${range[1]}%</bdi>. ${t('מינים שנרשמו בכל הסקרים:')} ${n(always)}.`, 'trends'],
       ['אז מה לשמר?', 'הרכב חברה בטווח הארוך, והטרוגניות במרחב שמאפשרת אותו, בין השאר באמצעות רעייה.', t('התפלגות מספר המינים בריבוע בכל חלקה.'), 'treatment'],
     ];
-    return `<section class="db-card hb-asks"><header><h2>${t('למה מנטרים, ומה נמצא')}</h2></header>
+    return `<section class="db-card hb-asks"><header><h2>${t('למה מנטרים, ומה נמצא')}${info('hbAsks')}</h2></header>
       <p class="hb-goal">${t('המטרה: למצוא ממשק שישמור לאורך זמן על הרכב חברת הצומח, עם עושר ומגוון גבוהים, קבוצות תפקודיות מגוונות ומינים נדירים.')}</p>
       <div class="hb-qs">${cards.map(([q, a, now, view]) => `<article><h3>${t(q)}</h3><p>${t(a)}</p><small>${now}</small><button type="button" class="db-btn" data-go="view:${view}">${t('לתרשים')}</button></article>`).join('')}</div>
       <p class="db-note"><span>${t('התשובות מסכמות את ההרצאה של ד"ר ליאת הדר ושותפים (מרץ 2024, נתוני 2003–2022). המספרים מתחתיהן מחושבים מהנתונים העדכניים.')}</span> <a href="${TALK}" target="_blank" rel="noopener">${t('להרצאה')}</a></p></section>`;
