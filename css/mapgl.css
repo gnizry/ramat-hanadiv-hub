@@ -119,7 +119,7 @@
 .prof-places span { position: absolute; transform: translateX(-50%); font-size: 12px; background: rgba(255,255,255,.9); padding: 0 5px; border-radius: 6px; white-space: nowrap; color: #1c2b33; font-weight: 600; }
 
 /* שכבות שהמשתמש הוסיף: ידית גרירה והסרה */
-.cat__layers li:has(.grip-btn) { grid-template-columns: auto 1fr auto auto; }
+.cat__layers li:has(.grip-btn) { grid-template-columns: auto 1fr auto auto auto; }
 .grip-btn, .rm-btn { border: 0; background: transparent; color: #7a8c94; cursor: grab; font-size: 16px; line-height: 1; padding: 6px 4px; touch-action: none; }
 .rm-btn { cursor: pointer; font-size: 20px; touch-action: auto; } .rm-btn:hover { color: #d63a2f; }
 li.is-dragging { background: #eef7f8; border-radius: 8px; }
@@ -401,7 +401,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .wm-hits { display: flex; flex-wrap: wrap; gap: 4px; max-height: 110px; overflow: auto; }
 .wm-hits button { border: 1px solid #dde6e9; background: #fff; border-radius: 999px; padding: 2px 8px; font: inherit; font-size: 11.5px; cursor: pointer; }
 
-.cat__layers li.has-dl { grid-template-columns: 1fr auto auto; }
+.cat__layers li.has-dl { grid-template-columns: 1fr auto auto auto; }
 .src-dl { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #0b566f; text-decoration: none; background: #e3f0f4; border-radius: 999px; padding: 3px 8px; margin-inline-end: 4px; }
 .src-dl:hover { background: #cfe6ee; }
 

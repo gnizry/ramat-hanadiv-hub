@@ -42,6 +42,9 @@ import { initCompare } from './mapgl-compare.js';
 import { initStreetView } from './mapgl-street.js';
 import { withToken } from './auth.js';
 
+// קטגוריות של שכבות המשתמש (מוגדרות כאן כי טעינת שכבה כבר בודקת אותן)
+const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] } };
+
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
 const $ = (s) => document.querySelector(s);
@@ -312,7 +315,7 @@ async function refreshBig(key) {
     more = !!(g.exceededTransferLimit || g.properties?.exceededTransferLimit);
     if (!more || !g.features?.length) break;
   }
-  if (!USER_CATS.includes(cfg.category?.id)) stripPrivate(L.meta, features);
+  if (!USER_CATS[cfg.category?.id]) stripPrivate(L.meta, features);
   L.geojson = { type: 'FeatureCollection', features };
   map.getSource(`src-${key}`)?.setData(L.geojson);
   sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
@@ -386,7 +389,7 @@ async function loadLayer(cfg) {
     if (!g.features?.length) break;
   }
   // בשכבות של האטלס עצמו (לא כאלה שהמשתמש הוסיף) לא מציגים פרטי קשר אישיים
-  if (!USER_CATS.includes(cfg.category?.id)) stripPrivate(meta, features);
+  if (!USER_CATS[cfg.category?.id]) stripPrivate(meta, features);
   if (cfg.heights) await addHeights(features, cfg.heights).catch((e) => console.warn('heights', e));
   return { kind: 'feature', url, lid, meta, siblings, geojson: { type: 'FeatureCollection', features } };
 }
@@ -1278,7 +1281,6 @@ placeInput.addEventListener('input', async () => {
 document.addEventListener('click', (e) => { if (!e.target.closest('.gl-search')) placeList.hidden = true; });
 
 // שכבות שנוספו בזמן ריצה (חיפוש ב-ArcGIS Online / שכבות הארגון אחרי כניסה)
-const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] } };
 ctx.sidebar = sidebar;
 ctx.addUserLayer = async (catId, item, turnOn) => {
   const cat = USER_CATS[catId] || categories.find((c) => c.id === catId);
