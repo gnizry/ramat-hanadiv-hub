@@ -62,8 +62,8 @@ const BASEMAPS = [
   { id: 'ofm-bright', title: 'OpenStreetMap וקטורית (Bright)', style: 'https://tiles.openfreemap.org/styles/bright' },
   { id: 'ofm-positron', title: 'OpenStreetMap בהירה (Positron)', style: 'https://tiles.openfreemap.org/styles/positron' },
   // לוויין היברידי: תצלום של Esri עם שמות מקומות ודרכים מ-OpenStreetMap (במקום אריחי גוגל, שאסור למשוך ישירות)
-  { id: 'esri-sat', title: 'לוויין עם שמות מקומות', hybrid: 'https://tiles.openfreemap.org/styles/liberty', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
-  { id: 'imagery', title: 'תצלום אוויר', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
+  { id: 'esri-sat', title: 'לוויין וצילום אוויר', ortho: true, hybrid: 'https://tiles.openfreemap.org/styles/liberty', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
+  { id: 'imagery', title: 'לוויין וצילום אוויר ללא שמות', ortho: true, raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
   // מפות רקע של Esri בעברית (סגנונות וקטוריים ציבוריים, בלי מפתח) ומפות אריחים של Esri
   { id: 'he-nav', title: 'Esri ניווט (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/20aa6023c1a441b78f8d3f795f8a6293/resources/styles/root.json' },
   { id: 'he-topo', title: 'Esri טופוגרפית (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/bf36cbae639c40eb862ed66f264889ba/resources/styles/root.json' },
@@ -101,6 +101,10 @@ maplibregl.addProtocol('esrigz', async (params, abort) => {
   return { data: buf.buffer };
 });
 const styleCache = new Map();
+// אורתופוטו רמת הנדיב 2025: מונח מעל תצלום הלוויין, רק בתחום הצילום
+const ORTHO = { type: 'raster', tiles: ['https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHOrtho2025/MapServer/tile/{z}/{y}/{x}'],
+  tileSize: 256, minzoom: 12, maxzoom: 21, bounds: [34.9333, 32.535, 34.9573, 32.5624], attribution: 'אורתופוטו 2025: רמת הנדיב' };
+const ORTHO_LAYER = { id: 'ortho25', type: 'raster', source: 'ortho25', minzoom: 12 };
 // מפת לוויין היברידית: תצלום אוויר ומעליו רק תוויות השמות מהסגנון הווקטורי, בלבן עם הילה כהה
 async function hybridStyle(b) {
   if (!styleCache.has(b.id)) {
@@ -111,14 +115,16 @@ async function hybridStyle(b) {
       l.paint = { ...l.paint, 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.4 };
     });
     s.sources.base = { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics' };
-    styleCache.set(b.id, { version: 8, glyphs: s.glyphs, sources: { base: s.sources.base, openmaptiles: s.sources.openmaptiles }, layers: [{ id: 'base', type: 'raster', source: 'base' }, ...labels] });
+    styleCache.set(b.id, { version: 8, glyphs: s.glyphs, sources: { base: s.sources.base, ortho25: ORTHO, openmaptiles: s.sources.openmaptiles }, layers: [{ id: 'base', type: 'raster', source: 'base' }, ORTHO_LAYER, ...labels] });
   }
   return structuredClone(styleCache.get(b.id));
 }
 async function basemapStyle(b) {
   if (b.hybrid) return hybridStyle(b);
   if (b.raster) {
-    return { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
+    const st = { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
+    if (b.ortho) { st.sources.ortho25 = ORTHO; st.layers.push(ORTHO_LAYER); }
+    return st;
   }
   if (!styleCache.has(b.id)) {
     const s = await (await fetch(b.style)).json();
@@ -1034,7 +1040,7 @@ async function setBasemap(id) {
   saveHash();
 }
 // מפות רקע: כפתור "רקע" בפינה העליונה (כמו כפתור השכבות בגוגל) פותח חלונית עם תמונות ממוזערות
-const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['esri-sat', 'לוויין', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
+const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['esri-sat', 'לוויין וצילום אוויר', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
 function buildBasemapMenu() {
   const btn = $('#bm-btn'), menu = $('#bm-menu');
   // התמונה על הכפתור מראה את הרקע המשלים: לוויין כשהמפה מוצגת, ומפה כשהלוויין מוצג

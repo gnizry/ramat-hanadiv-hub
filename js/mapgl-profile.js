@@ -1,4 +1,5 @@
 // חתך גובה לאורך קו: דגימת גובה ממודל הגובה (אריחי Terrarium, כמו ב-3D), גרף SVG, עלייה/ירידה, וסמן על המפה בזמן מעבר על הגרף
+import { t } from './i18n.js';
 const TILE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 export const Z = 14; // רזולוציה של כ-10 מ' לפיקסל בקו הרוחב של רמת הנדיב
 const tiles = new Map();
@@ -36,15 +37,37 @@ export async function sampleProfile(pts, n = 120) {
   return out;
 }
 
-let dock, marker;
-export function closeProfile() { dock?.remove(); dock = null; marker?.remove(); marker = null; }
+let dock, marker, unhighlight, resizer;
+export function closeProfile() { dock?.remove(); dock = null; marker?.remove(); marker = null; unhighlight?.(); unhighlight = null; resizer?.disconnect(); resizer = null; }
 
-export async function showProfile(ctx, pts) {
+// שמות של אזורים שלמים: לא מוצגים על החתך, כי הם לא מציינים נקודה לאורך הדרך
+const AREA_NAMES = /^(רמת הנדיב|פארק הטבע|גני הזיכרון|בקעת הנדיב|רצועת החיץ|אזור תעשייה|בנימינה|קיסריה|בית חנניה|זכרון יעקב.*)$/;
+
+// הבלטת הקו שעליו נבנה החתך: הילה לבנה וקו כתום, מתחת לשמות. נשמרת גם אחרי החלפת מפת רקע
+function highlight(map, pts) {
+  const draw = () => {
+    if (!map.getSource('prof-line')) map.addSource('prof-line', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: pts } } });
+    const L = map.getStyle().layers, last = L.map((l) => l.type === 'line' && !l.id.startsWith('prof-')).lastIndexOf(true);
+    const before = L.slice(last + 1).find((l) => l.type === 'symbol')?.id; // מעל קווי השכבות ומתחת לשמות
+    [['prof-line-glow', '#ffffff', 10, 0.85], ['prof-line-core', '#e8590c', 4.5, 1]].forEach(([id, color, width, opacity]) => {
+      if (!map.getLayer(id)) map.addLayer({ id, type: 'line', source: 'prof-line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, 'line-opacity': opacity } }, before);
+    });
+  };
+  const again = () => { if (!map.getLayer('prof-line-core')) draw(); };
+  draw(); map.on('styledata', again);
+  return () => { map.off('styledata', again); ['prof-line-glow', 'prof-line-core'].forEach((id) => map.getLayer(id) && map.removeLayer(id)); if (map.getSource('prof-line')) map.removeSource('prof-line'); };
+}
+
+export async function showProfile(ctx, pts, name = '') {
   closeProfile();
   dock = document.createElement('div'); dock.className = 'tbl-dock prof-dock';
-  dock.innerHTML = '<div class="tbl-head"><b>חתך גובה</b><span class="tbl-count">מחשב…</span><button type="button" class="tbl-x" aria-label="סגירה">×</button></div><div class="prof-body"></div>';
+  dock.innerHTML = '<div class="tbl-head"><b class="prof-title">חתך גובה</b><span class="tbl-count">מחשב…</span><button type="button" class="tbl-x" aria-label="סגירה">×</button></div><div class="prof-body"></div>';
   document.querySelector('.map-area').appendChild(dock);
   dock.querySelector('.tbl-x').addEventListener('click', closeProfile);
+  if (name) { // שם השביל שנבחר בכותרת, והבלטה שלו על המפה
+    const title = dock.querySelector('.prof-title'); title.dataset.i18nSkip = ''; title.textContent = `${t('חתך גובה')}${name.startsWith('שביל') ? ' ' : ' – '}${name}`;
+  }
+  unhighlight = highlight(ctx.map, pts);
   const body = dock.querySelector('.prof-body'), info = dock.querySelector('.tbl-count');
   let S;
   try { S = await sampleProfile(pts); } catch { info.textContent = 'שגיאה בטעינת נתוני גובה'; return; }
@@ -54,7 +77,8 @@ export async function showProfile(ctx, pts) {
   let up = 0, down = 0; hs.forEach((h, i) => { if (i) { const dh = h - hs[i - 1]; dh > 0 ? (up += dh) : (down -= dh); } });
   const total = S[S.length - 1].d, mn = Math.min(...hs), mx = Math.max(...hs);
   info.textContent = `אורך ${total >= 1000 ? (total / 1000).toFixed(2) + ' ק"מ' : Math.round(total) + " מ'"} · גובה ${Math.round(mn)}–${Math.round(mx)} מ' · עלייה ${Math.round(up)} מ' · ירידה ${Math.round(down)} מ'`;
-  const W = 800, H = 200, L = 44, R = 10, T = 12, B = 26;
+  const H = 190, L = 44, R = 10, T = 12, B = 26;
+  let W = 800; // רוחב הגרף בפיקסלים של המסך, כדי שהכתוביות לא יימתחו
   const x = (d) => L + (total ? d / total : 0) * (W - L - R);
   const pad = Math.max(5, (mx - mn) * 0.1), lo = mn - pad, hi = mx + pad;
   const y = (h) => T + (1 - (h - lo) / (hi - lo)) * (H - T - B);
@@ -68,15 +92,21 @@ export async function showProfile(ctx, pts) {
     (pl || []).forEach((f) => {
       const c = f.geometry?.coordinates; const nm = f.properties?.LabelHeb; if (!c || !nm) return;
       let best = 1e9, bi = 0; S.forEach((o, i) => { const dd = dist(o.p, c); if (dd < best) { best = dd; bi = i; } });
-      if (best <= 250) marks.push({ nm, i: bi, d: S[bi].d, pr: PR[f.properties.LabelSize] ?? 4, dist: best });
+      if (best <= 250 && !/ענק/.test(f.properties.LabelSize || '') && !AREA_NAMES.test(nm.trim())) marks.push({ nm, i: bi, d: S[bi].d, pr: PR[f.properties.LabelSize] ?? 4, dist: best });
     });
     marks.sort((a, b) => a.pr - b.pr || a.dist - b.dist);
-    const rows = [[], []]; const keep = [];
-    marks.forEach((m) => { const row = rows.findIndex((r) => r.every((x) => Math.abs(x - m.d) > total * 0.13)); if (row >= 0) { rows[row].push(m.d); m.row = row; keep.push(m); } });
-    marks = keep;
   } catch { marks = []; }
-  body.innerHTML = `<div class="prof-places">${marks.map((m) => `<span style="left:${(L + (total ? m.d / total : 0) * (W - L - R)) / W * 100}%;top:${m.row * 16}px" title="${Math.round(m.dist)} מ' מהקו">${m.nm}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="prof-svg" direction="ltr">
-    ${marks.map((m) => `<line x1="${x(m.d)}" x2="${x(m.d)}" y1="${T}" y2="${H - B}" stroke="#8aa3ad" stroke-dasharray="2 3"/>`).join('')}${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3ebee"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5b6b73">${Math.round(t)}</text>`).join('')}
+  const draw = () => {
+  W = Math.max(280, body.clientWidth - 24);
+  // שמות בשתי שורות בלי חפיפה: לפי הרוחב המשוער של כל שם; שם בקצה הגרף מוזז פנימה
+  const rows = [[], []], shown = [];
+  marks.forEach((m) => {
+    const w = m.nm.length * 7 + 14, f = x(m.d) / W, a = x(m.d) - w * f, b = a + w;
+    const row = rows.findIndex((r) => r.every(([c, e]) => b < c - 6 || a > e + 6));
+    if (row >= 0) { rows[row].push([a, b]); shown.push({ ...m, row }); }
+  });
+  body.innerHTML = `<div class="prof-places">${shown.map((m) => `<span style="left:${(x(m.d) / W) * 100}%;transform:translateX(-${(x(m.d) / W) * 100}%);top:${m.row * 16}px" title="${Math.round(m.dist)} מ' מהקו">${m.nm}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" class="prof-svg" direction="ltr">
+    ${shown.map((m) => `<line x1="${x(m.d)}" x2="${x(m.d)}" y1="${T}" y2="${H - B}" stroke="#8aa3ad" stroke-dasharray="2 3"/>`).join('')}${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ebee"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5b6b73">${Math.round(v)}</text>`).join('')}
     <path d="${path}L${x(total)},${H - B}L${L},${H - B}Z" fill="#0e6b87" fill-opacity=".18"/><path d="${path}" fill="none" stroke="#0e6b87" stroke-width="2"/>
     <line class="prof-cur" y1="${T}" y2="${H - B}" stroke="#e8590c" stroke-width="1.5" visibility="hidden"/>
     <text x="${L}" y="${H - 8}" font-size="11" fill="#5b6b73">0</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="11" fill="#5b6b73">${total >= 1000 ? (total / 1000).toFixed(1) + ' ק"מ' : Math.round(total) + " מ'"}</text></svg><div class="prof-tip" hidden></div>`;
@@ -90,6 +120,11 @@ export async function showProfile(ctx, pts) {
     marker.setLngLat(S[i].p);
   });
   svg.addEventListener('pointerleave', () => { cur.setAttribute('visibility', 'hidden'); tip.hidden = true; marker?.remove(); marker = null; });
+  };
+  draw();
+  let width = body.clientWidth;
+  resizer = new ResizeObserver(() => { if (dock && body.clientWidth !== width) { width = body.clientWidth; draw(); } });
+  resizer.observe(body);
 }
 
 // שיפוע ומפנה בנקודה (שיטת Horn על 8 שכנים במרחק 30 מ', כמו רזולוציית מודל הגובה)

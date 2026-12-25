@@ -45,7 +45,7 @@ export function featureTools(ctx, popup, host, geometry, name, siblings) {
     const all = siblings.flatMap(linesOf);
     const profile = (label, list) => {
       const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
-      b.addEventListener('click', () => { popup.remove(); showProfile(ctx, chain(list)); });
+      b.addEventListener('click', () => { popup.remove(); showProfile(ctx, chain(list), name); });
       box.append(b);
     };
     box.innerHTML = `<div>אורך: <b>${fmtLen(sum(parts))}</b></div>`;

@@ -1430,7 +1430,9 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 מודל גבהים (AWS Open Data).|Elevation model (AWS Open Data).|نموذج الارتفاعات (AWS Open Data).
 תצפיות טבע של הציבור; תמונות ברישיון Creative Commons עם שם הצלם.|Public nature observations; photos under Creative Commons with the photographer credited.|مشاهدات الجمهور للطبيعة؛ صور برخصة المشاع الإبداعي مع اسم المصوّر.
 חלק מהסמלים, מאת Lorc, Delapouite ותורמים, ברישיון CC BY 3.0. שאר הסמלים: Material Design Icons.|Some icons by Lorc, Delapouite and contributors, CC BY 3.0. Other icons: Material Design Icons.|بعض الرموز من Lorc وDelapouite والمساهمين برخصة CC BY 3.0. باقي الرموز: Material Design Icons.
-לוויין עם שמות מקומות|Satellite with place names|قمر صناعي مع أسماء الأماكن
+לוויין וצילום אוויר|Satellite and aerial|قمر صناعي وصورة جوية
+לוויין וצילום אוויר ללא שמות|Satellite and aerial, no labels|قمر صناعي وصورة جوية بدون أسماء
+אורתופוטו 2025: רמת הנדיב|2025 orthophoto: Ramat Hanadiv|أورثوفوتو 2025: رمات هنديف
 מפה מונפשת: תחזית, היסטוריה ולוויין|Animated: forecast, history, satellite|متحركة: توقعات وتاريخ وقمر صناعي
 דקל קנרי|Canary date palm|نخيل الكناري
 תמר|Date palm|نخيل التمر

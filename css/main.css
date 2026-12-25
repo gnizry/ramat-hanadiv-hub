@@ -316,7 +316,7 @@ li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
 /* --- טבלת נתונים מתחת למפה --- */
 .table-dock { position: absolute; z-index: 7; left: 12px; right: 92px; bottom: 12px; height: 40%; background: #fff; border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
 .table-dock[hidden] { display: none; }
-.sidebar-open .table-dock { right: calc(92px + var(--sidebar-w) + 12px); }
+.sidebar-open .table-dock, .map-shell.sidebar-open .prof-dock { right: calc(92px + var(--sidebar-w) + 12px); }
 .table-dock header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--line); }
 #table-holder { flex: 1; min-height: 0; }
 #table-holder arcgis-feature-table { height: 100%; }
