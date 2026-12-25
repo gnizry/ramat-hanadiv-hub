@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { autoStyle } from './auto-style.js';
 import { altQuery } from './keyboard.js';
 import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
 import { loadConfig, layerKey, presetLayers } from './config.js';
@@ -102,6 +103,7 @@ maplibregl.addProtocol('esrigz', async (params, abort) => {
 });
 const styleCache = new Map();
 // אורתופוטו רמת הנדיב 2025: מונח מעל תצלום הלוויין, רק בתחום הצילום
+const ORTHO_ITEM = '89cd3c41e30449278528af2d3a1e94fa'; // פריט האורתופוטו 2025 בארגון
 const ORTHO = { type: 'raster', tiles: ['https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHOrtho2025/MapServer/tile/{z}/{y}/{x}'],
   tileSize: 256, minzoom: 12, maxzoom: 21, bounds: [34.9333, 32.535, 34.9573, 32.5624], attribution: 'אורתופוטו 2025: רמת הנדיב' };
 const ORTHO_LAYER = { id: 'ortho25', type: 'raster', source: 'ortho25', minzoom: 12 };
@@ -532,6 +534,7 @@ async function buildLayers(cfg) {
   const ids = [];
   const add = (spec) => { map.addLayer({ ...spec, source: sid }, before); ids.push(spec.id); };
   L.ids = ids;
+  L.cfg = cfg;
   const cat = cfg.category;
   const base = cfg.color || (cat.color ? variant(cat.color, cfg.idxInCat) : '#0e6b87');
   const minzoom = cfg.minScale ? Math.max(0, scaleToZoom(cfg.minScale)) : undefined;
@@ -710,6 +713,7 @@ async function setLayerVisible(cfg, on) {
       sidebar.setStatus(key, '');
       if (cache.get(key).kind === 'feature') { addTableItems(ctx, sidebar, key, cache.get(key), cfg); addSiblings(cfg, cache.get(key)); }
     }
+    if (cfg.category.id === 'added') autoStyle(cfg, cache.get(key)); // צבע ואייקון לפי הנושא
     if (!active.has(key) || mounted.has(key)) return;
     await styleReady();
     try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
@@ -1032,6 +1036,11 @@ async function remountAll() {
   syncTrees();
 }
 async function setBasemap(id) {
+  // חזרה מלוויין למפה: מכבים גם את שכבת האורתופוטו 2025, שאחרת הייתה מסתירה את המפה
+  const aerial = ['esri-sat', 'imagery'];
+  if (aerial.includes(basemapId) && !aerial.includes(id)) {
+    allLayers.filter((l) => l.itemId === ORTHO_ITEM && active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
+  }
   basemapId = id;
   const style = await basemapStyle(BASEMAPS.find((b) => b.id === id));
   map.setStyle(style, { diff: false });

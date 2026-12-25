@@ -1430,6 +1430,12 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 מודל גבהים (AWS Open Data).|Elevation model (AWS Open Data).|نموذج الارتفاعات (AWS Open Data).
 תצפיות טבע של הציבור; תמונות ברישיון Creative Commons עם שם הצלם.|Public nature observations; photos under Creative Commons with the photographer credited.|مشاهدات الجمهور للطبيعة؛ صور برخصة المشاع الإبداعي مع اسم المصوّر.
 חלק מהסמלים, מאת Lorc, Delapouite ותורמים, ברישיון CC BY 3.0. שאר הסמלים: Material Design Icons.|Some icons by Lorc, Delapouite and contributors, CC BY 3.0. Other icons: Material Design Icons.|بعض الرموز من Lorc وDelapouite والمساهمين برخصة CC BY 3.0. باقي الرموز: Material Design Icons.
+עובי קו מתאר|Outline width|عرض الخط الخارجي
+קו מקווקו|Dashed line|خط متقطع
+בהירות|Brightness|السطوع
+ניגודיות|Contrast|التباين
+רוויה|Saturation|الإشباع
+שכבה זו מגיעה מהשרת כתמונה, ולכן אי אפשר לשנות את צבעי הסמלים שבה.|This layer comes from the server as an image, so its symbol colours cannot be changed.|تصل هذه الطبقة من الخادم كصورة، لذلك لا يمكن تغيير ألوان رموزها.
 לוויין וצילום אוויר|Satellite and aerial|قمر صناعي وصورة جوية
 לוויין וצילום אוויר ללא שמות|Satellite and aerial, no labels|قمر صناعي وصورة جوية بدون أسماء
 אורתופוטו 2025: רמת הנדיב|2025 orthophoto: Ramat Hanadiv|أورثوفوتو 2025: رمات هنديف

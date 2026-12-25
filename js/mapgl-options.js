@@ -65,7 +65,8 @@ export function colorFor(L, props) {
 // צבע ואייקון משתנים רק כשהמשתמש בחר בהם; אחרת נשארת הסימבולוגיה המקורית של השכבה. גודל ועובי חלים תמיד.
 async function applyStyle(ctx, key) {
   const L = ctx.cache.get(key), o = L.opts || {}, map = ctx.map;
-  if (!L.ids || L.kind !== 'feature' || L.cfg?.style === 'contours') return;
+  if (L.ids && L.kind !== 'feature') return applyOther(ctx, key);
+  if (!L.ids || L.cfg?.style === 'contours') return;
   const sid = `src-${key}`;
   const g = geomOf(L);
   const own = o.mode === 'single' || o.mode === 'field'; // המשתמש בחר צביעה משלו
@@ -77,9 +78,11 @@ async function applyStyle(ctx, key) {
     if (own && has(`${sid}-fill`) && L.cfg?.style !== 'garden') map.setPaintProperty(`${sid}-fill`, 'fill-color', expr);
     if (own && has(`${sid}-line`)) map.setPaintProperty(`${sid}-line`, 'line-color', plan.kind === 'single' ? shade(plan.cols[0], 0.25) : expr);
     if (has(`${sid}-fill`) && o.fillAlpha != null) map.setPaintProperty(`${sid}-fill`, 'fill-opacity', o.fillAlpha * (o.opacity ?? 1));
+    if (has(`${sid}-line`) && o.outlineWidth != null) map.setPaintProperty(`${sid}-line`, 'line-width', o.outlineWidth);
   } else if (g === 'line') {
     if (has(`${sid}-line`)) {
       if (own) map.setPaintProperty(`${sid}-line`, 'line-color', expr);
+      if (o.dash != null) map.setPaintProperty(`${sid}-line`, 'line-dasharray', o.dash ? [2, 1.5] : undefined);
       if (o.width) {
         const w = (add) => ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5 + add, 16, o.width * 1.1 + add, 19, o.width * 1.8 + add];
         map.setPaintProperty(`${sid}-line`, 'line-width', w(0));
@@ -115,6 +118,25 @@ async function applyStyle(ctx, key) {
   ctx.syncTrees?.();
 }
 
+// שכבות שאינן ישויות: אריחים וקטוריים (צבע, מילוי, עובי וגודל) ותמונה (בהירות, ניגודיות ורוויה)
+function applyOther(ctx, key) {
+  const L = ctx.cache.get(key), o = L.opts || {}, map = ctx.map, sid = `src-${key}`;
+  const set = (id, prop, v) => { if (v != null && map.getLayer(id)) map.setPaintProperty(id, prop, v); };
+  if (L.kind === 'raster') {
+    ['brightness-max', 'brightness-min', 'contrast', 'saturation'].forEach((k) => set(`${sid}-r`, `raster-${k}`, o[k]));
+  } else {
+    if (o.mode === 'single') {
+      set(`${sid}-f`, 'fill-color', o.color); set(`${sid}-pt`, 'circle-color', o.color);
+      set(`${sid}-ln`, 'line-color', o.color); set(`${sid}-o`, 'line-color', shade(o.color, 0.25));
+      L.legend0 ||= L.legend; L.legend = [{ color: o.color, label: '' }];
+    } else if (L.legend0) L.legend = L.legend0;
+    set(`${sid}-f`, 'fill-opacity', o.fillAlpha != null ? o.fillAlpha * (o.opacity ?? 1) : null);
+    set(`${sid}-o`, 'line-width', o.outlineWidth); set(`${sid}-ln`, 'line-width', o.width);
+    set(`${sid}-pt`, 'circle-radius', o.size ? 6 * o.size : null);
+  }
+  applyOpacity(ctx, key);
+}
+
 function applyOpacity(ctx, key) {
   const L = ctx.cache.get(key), map = ctx.map, op = L.opts?.opacity ?? 1;
   (L.ids || []).forEach((id) => {
@@ -122,7 +144,7 @@ function applyOpacity(ctx, key) {
     const p = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity', raster: 'raster-opacity', symbol: 'icon-opacity' }[l.type];
     if (!p) return;
     if (l.type === 'fill' && L.opts?.fillAlpha != null) return;
-    const base = /-case$/.test(id) ? 0.9 : l.type === 'fill' ? (L.cfg?.fillAlpha ?? 0.4) : 1;
+    const base = /-case$/.test(id) ? 0.9 : l.type === 'fill' ? (L.cfg?.fillAlpha ?? (L.kind === 'vt' ? 0.55 : 0.4)) : 1;
     if (l.type === 'line' && /-glow$/.test(id)) return;
     map.setPaintProperty(id, p, base * op);
   });
@@ -139,7 +161,7 @@ function applyLabels(ctx, key) {
   const layout = { 'text-field': ['to-string', ['coalesce', ['get', o.labelField], '']], 'text-font': FONT, 'text-size': o.labelSize || 12, 'text-optional': true };
   if (g === 'point') Object.assign(layout, { 'text-offset': [0, 1.3], 'text-anchor': 'top' });
   if (g === 'line') layout['symbol-placement'] = 'line';
-  map.addLayer({ id, type: 'symbol', source: `src-${key}`, layout, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.5 } });
+  map.addLayer({ id, type: 'symbol', source: `src-${key}`, ...(L.kind === 'vt' ? { 'source-layer': 'f' } : {}), layout, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.5 } });
   L.ids.push(id);
   ctx.restack?.();
 }
@@ -194,6 +216,65 @@ export function buildOptions(ctx, cfg, root) {
     return wrap;
   };
 
+  // פס גרירה שקובע אפשרות אחת ומחיל אותה מיד
+  const slider = (prop, label, min, max, step, value, fmt, apply) => {
+    const row = range(prop, label, min, max, step, value, fmt);
+    row.querySelector('input').addEventListener('input', (e) => { need().opts[prop] = +e.target.value; apply(); });
+    return row;
+  };
+
+  // אפשרויות לשכבת תמונה (WMS / MapServer) ולשכבת אריחים וקטוריים
+  const otherOptions = (L, o, card, opacity) => {
+    const apply = () => applyOther(ctx, key);
+    const remount = async () => { await ctx.remount(key); build(); };
+    const reset = () => {
+      const b = h('<div class="so-foot"><button type="button"><calcite-icon icon="reset" scale="s" preload></calcite-icon><span>איפוס</span></button></div>');
+      b.firstElementChild.addEventListener('click', async () => { const L2 = get(); L2.opts = {}; L2.popup = true; if (L2.legend0) L2.legend = L2.legend0; await remount(); });
+      box.append(b);
+    };
+    if (L.kind === 'raster') {
+      const c = card('מראה');
+      const signed = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
+      c.append(opacity(),
+        slider('brightness-max', 'בהירות', 0.3, 1, 0.05, o['brightness-max'] ?? 1, pct, apply),
+        slider('contrast', 'ניגודיות', -0.6, 0.6, 0.05, o.contrast ?? 0, signed, apply),
+        slider('saturation', 'רוויה', -1, 1, 0.05, o.saturation ?? 0, signed, apply));
+      c.append(h('<p class="opts-note">שכבה זו מגיעה מהשרת כתמונה, ולכן אי אפשר לשנות את צבעי הסמלים שבה.</p>'));
+      reset();
+      return;
+    }
+    const v = L.vt, g = geomOf(L);
+    const colour = card('צבע');
+    colour.append(seg('so-seg', [['default', 'מקורי'], ['single', 'צבע אחד']], o.mode === 'single' ? 'single' : 'default', async (m) => {
+      const L2 = need();
+      if (m === 'default') { delete L2.opts.mode; delete L2.opts.color; if (L2.legend0) L2.legend = L2.legend0; await remount(); return; }
+      L2.opts.mode = 'single'; L2.opts.color ||= SWATCHES[0]; apply(); build();
+    }));
+    if (o.mode === 'single') {
+      const inp = h(`<input type="color" title="צבע מותאם" aria-label="צבע מותאם" value="${o.color}">`);
+      const sw = seg('so-sw', SWATCHES.map((col) => [col, '']), o.color, (col) => { need().opts.color = col; inp.value = col; apply(); });
+      sw.querySelectorAll('button').forEach((b) => { b.style.background = b.dataset.v; b.setAttribute('aria-label', b.dataset.v); });
+      inp.addEventListener('input', () => { sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); need().opts.color = inp.value; apply(); });
+      sw.append(inp); colour.append(sw);
+    }
+    const look = card('מראה');
+    if (g === 'point') look.append(slider('size', 'גודל', 0.5, 2.5, 0.1, o.size ?? 1, pct, apply));
+    else if (g === 'line') look.append(slider('width', 'עובי', 1, 10, 0.5, o.width ?? 2.5, (x) => `${x} px`, apply));
+    else {
+      look.append(slider('fillAlpha', 'מילוי', 0, 1, 0.05, o.fillAlpha ?? 0.55, pct, apply));
+      if (v.gt) look.append(slider('outlineWidth', 'עובי קו מתאר', 0, 6, 0.5, o.outlineWidth ?? 1, (x) => `${x} px`, apply));
+    }
+    look.append(opacity());
+    const text = card('תוויות ופופאפ');
+    const lbl = h(`<label class="so-row"><span>תווית</span><select><option value="">ללא</option>${(L.meta.fields || []).map((f) => `<option value="${f.name}">${f.alias || f.name}</option>`).join('')}</select></label>`);
+    lbl.querySelector('select').value = o.labelField || '';
+    lbl.querySelector('select').addEventListener('change', (e) => { need().opts.labelField = e.target.value; applyLabels(ctx, key); });
+    const pop = h(`<label class="so-check"><input type="checkbox" ${L.popup !== false ? 'checked' : ''}><span>הצג פופאפ בלחיצה</span></label>`);
+    pop.querySelector('input').addEventListener('change', (e) => { get().popup = e.target.checked; });
+    text.append(lbl, pop);
+    reset();
+  };
+
   const build = () => {
     const L = get();
     if (!L) { note.hidden = false; box.hidden = true; return; }
@@ -208,7 +289,7 @@ export function buildOptions(ctx, cfg, root) {
     if (cfg.itemId === 'abbaafda33bc457998158d8bf818107f') {
       card('החשכה סביב הפארק').append(seg('so-seg', [['1', 'מוצגת'], ['', 'ללא (קו הגבול בלבד)']], ctx.shadeOn() ? '1' : '', (v) => { ctx.setShade(!!v); build(); }));
     }
-    if (L.kind !== 'feature') { card('מראה').append(opacity()); return; }
+    if (L.kind !== 'feature') { otherOptions(L, o, card, opacity); return; }
 
     const g = geomOf(L), flds = fieldsOf(L, ctx, cfg);
     const fopts = flds.map((f) => `<option value="${f.name}">${f.label}</option>`).join('');
@@ -314,6 +395,12 @@ export function buildOptions(ctx, cfg, root) {
         : range('size', 'מילוי', 0, 1, 0.05, o.fillAlpha ?? cfg.fillAlpha ?? 0.4, pct);
     size.querySelector('input').addEventListener('input', (e) => { need().opts[g === 'point' ? 'size' : g === 'line' ? 'width' : 'fillAlpha'] = +e.target.value; apply(); });
     if (cfg.style !== 'contours' && cfg.style !== 'places') look.append(size);
+    if (g === 'polygon') look.append(slider('outlineWidth', 'עובי קו מתאר', 0, 6, 0.5, o.outlineWidth ?? cfg.outlineWidth ?? 1.2, (v) => `${v} px`, apply));
+    if (g === 'line') {
+      const dash = h(`<label class="so-check"><input type="checkbox" ${(o.dash ?? cfg.lineStyle === 'dash') ? 'checked' : ''}><span>קו מקווקו</span></label>`);
+      dash.querySelector('input').addEventListener('change', (e) => { need().opts.dash = e.target.checked; apply(); });
+      look.append(dash);
+    }
     look.append(opacity());
 
     // --- תוויות ופופאפ ---
