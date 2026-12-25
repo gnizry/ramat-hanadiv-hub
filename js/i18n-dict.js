@@ -2005,4 +2005,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 היקף על פני השטח|Perimeter on terrain|المحيط على سطح الأرض
 סגירה לשטח|Close to area|إغلاق كمساحة
 לחיצה על הנקודה הראשונה סוגרת שטח. לחיצה כפולה מסיימת קו|Click the first point to close an area. Double-click ends a line|انقروا على النقطة الأولى لإغلاق مساحة. النقر المزدوج ينهي الخط
+התוכן שלי|My content|المحتوى الخاص بي
+כל הקבוצות שלי|All my groups|كل مجموعاتي
+קבוצה מסוימת|A specific group|مجموعة محددة
+השכבות שלי ב-ArcGIS Online|My ArcGIS Online layers|طبقاتي في ArcGIS Online
+התחברות עם חשבון ArcGIS Online|Sign in with an ArcGIS Online account|تسجيل الدخول بحساب ArcGIS Online
+אפשר להיכנס עם כל חשבון, גם מארגון אחר. אחרי הכניסה מופיעות באטלס השכבות שיש לכם גישה אליהן.|Any account works, including from another organization. After signing in the atlas shows the layers you can access.|يمكن الدخول بأي حساب، حتى من مؤسسة أخرى. بعد الدخول يعرض الأطلس الطبقات المتاحة لكم.
+השכבות שלכם מופיעות ברשימת השכבות באטלס. שכבות מהקבוצות ומהארגון נמצאות ב"הוספת שכבות".|Your layers appear in the atlas layer list. Group and organization layers are under "Add layers".|تظهر طبقاتكم في قائمة الطبقات. طبقات المجموعات والمؤسسة موجودة في "إضافة طبقات".
 `;

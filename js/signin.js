@@ -16,10 +16,10 @@ export function signinControl(clientId = '') {
     const text = s ? (s.fullName || s.username).split(' ')[0] : ''; // בלי חיבור: רק סמל
     label.textContent = text; label.toggleAttribute('data-i18n-skip', !!s);
     btn.classList.toggle('is-on', !!s);
-    btn.title = s ? `${t('מחובר כ-')}${s.fullName || s.username}` : t('התחברות למשתמשי רמת הנדיב'); btn.setAttribute('aria-label', btn.title);
+    btn.title = s ? `${t('מחובר כ-')}${s.fullName || s.username}` : t('התחברות עם חשבון ArcGIS Online'); btn.setAttribute('aria-label', btn.title);
     panel.innerHTML = s
-      ? `<p>מחובר כ-<b data-i18n-skip>${esc(s.fullName || s.username)}</b></p><p class="signin__note">שכבות הארגון שאינן ציבוריות מופיעות באטלס, ברשימת השכבות.</p><button type="button" class="signin__go" data-out>יציאה</button>`
-      : `<b>התחברות למשתמשי רמת הנדיב</b><p class="signin__note">אחרי הכניסה מופיעות באטלס גם שכבות הארגון שאינן ציבוריות.</p>${clientId
+      ? `<p>מחובר כ-<b data-i18n-skip>${esc(s.fullName || s.username)}</b></p><p class="signin__note">השכבות שלכם מופיעות ברשימת השכבות באטלס. שכבות מהקבוצות ומהארגון נמצאות ב"הוספת שכבות".</p><button type="button" class="signin__go" data-out>יציאה</button>`
+      : `<b>התחברות עם חשבון ArcGIS Online</b><p class="signin__note">אפשר להיכנס עם כל חשבון, גם מארגון אחר. אחרי הכניסה מופיעות באטלס השכבות שיש לכם גישה אליהן.</p>${clientId
         ? '<button type="button" class="signin__go" data-in>כניסה דרך ArcGIS Online</button>'
         : '<form><input name="u" placeholder="שם משתמש ArcGIS Online" autocomplete="username" required><input name="p" type="password" placeholder="סיסמה" autocomplete="current-password" required><button type="submit" class="signin__go">כניסה</button></form><p class="signin__note">הסיסמה נשלחת ישירות ל-ArcGIS Online ואינה נשמרת באתר. אין תמיכה באימות דו-שלבי.</p>'}<p class="signin__msg" role="status"></p>`;
     const msg = panel.querySelector('.signin__msg');

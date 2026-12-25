@@ -20,7 +20,26 @@ export function initAccount(ctx) {
   panel.className = 'acct-panel'; panel.hidden = true;
   document.querySelector('.map-area').appendChild(panel);
   const added = new Set(); // מזהי פריטים שהוספו בחיפוש
-  let tab = 'agol', scope = 'org', start = 1, query = '', total = 0;
+  let tab = 'agol', scope = '', start = 1, query = '', total = 0;
+  let groups = []; // הקבוצות של המשתמש המחובר (מכל ארגון)
+  const isRH = () => sess()?.orgId === PUBLIC_ORG;
+  const defaultScope = () => (!sess() || isRH() ? 'org' : 'mine');
+  async function loadGroups() {
+    const s = sess(); if (!s?.token) { groups = []; return; }
+    try {
+      const r = await (await fetch(`https://www.arcgis.com/sharing/rest/community/self?${new URLSearchParams({ f: 'json', token: s.token })}`)).json();
+      groups = (r.groups || []).map((g) => ({ id: g.id, title: g.title })).sort((a, b) => a.title.localeCompare(b.title, 'he'));
+    } catch { groups = []; }
+  }
+  // תנאי החיפוש לפי ההיקף שנבחר
+  function scopeQuery(s) {
+    if (scope === 'mine' && s) return `owner:"${s.username}"`;
+    if (scope === 'groups') return groups.length ? `(${groups.slice(0, 50).map((g) => `group:${g.id}`).join(' OR ')})` : 'group:none';
+    if (scope.startsWith('g:')) return `group:${scope.slice(2)}`;
+    if (scope === 'org') return `orgid:${s?.orgId || PUBLIC_ORG}`;
+    if (scope === 'rh') return `orgid:${PUBLIC_ORG}`;
+    return '';
+  }
 
   const sess = () => getSession();
   const authed = () => !!sess()?.token;
@@ -28,8 +47,7 @@ export function initAccount(ctx) {
 
   async function search(text, from = 1) {
     const s = sess();
-    const orgId = s?.orgId || PUBLIC_ORG;
-    const parts = [text ? `(${text})` : '', TYPES, scope === 'org' ? `orgid:${orgId}` : ''].filter(Boolean).join(' AND ');
+    const parts = [text ? `(${text})` : '', TYPES, scopeQuery(s)].filter(Boolean).join(' AND ');
     const p = new URLSearchParams({ q: parts, num: '20', start: String(from), sortField: text ? '' : 'modified', sortOrder: 'desc', f: 'json' });
     if (s?.token) p.set('token', s.token);
     const r = await (await fetch(`${SEARCH}?${p}`)).json();
@@ -46,13 +64,16 @@ export function initAccount(ctx) {
       <div data-agol ${tab === 'agol' ? '' : 'hidden'}>
       <div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b>` : 'אורח: מוצגות שכבות ציבוריות בלבד. <button type="button" data-in>התחברות</button>'}</div>
       <div class="acct-row">
-        <select data-scope aria-label="היקף חיפוש"><option value="org">${s ? 'הארגון שלי (כולל לא ציבוריות)' : 'שכבות ציבוריות של רמת הנדיב'}</option><option value="all">${s ? 'כל ArcGIS Online (ציבורי ומשותף איתי)' : 'כל ArcGIS Online (ציבורי)'}</option></select>
+        <select data-scope aria-label="היקף חיפוש">${s ? `<option value="mine">התוכן שלי</option>${s.orgId ? '<option value="org">הארגון שלי (כולל לא ציבוריות)</option>' : ''}
+          ${groups.length ? `<option value="groups">כל הקבוצות שלי</option><optgroup label="קבוצה מסוימת">${groups.map((g) => `<option value="g:${esc(g.id)}" data-i18n-skip>${esc(g.title)}</option>`).join('')}</optgroup>` : ''}
+          ${s.orgId !== PUBLIC_ORG ? '<option value="rh">שכבות ציבוריות של רמת הנדיב</option>' : ''}<option value="all">כל ArcGIS Online (ציבורי ומשותף איתי)</option>` : '<option value="org">שכבות ציבוריות של רמת הנדיב</option><option value="all">כל ArcGIS Online (ציבורי)</option>'}</select>
         <input type="search" data-q placeholder="חיפוש שכבה…" aria-label="חיפוש שכבה" value="${esc(query)}">
       </div>
       <div class="acct-msg" data-msg></div>
       <ul class="acct-list" data-list></ul>
       <button type="button" class="acct-more" data-more hidden>עוד תוצאות</button></div>`;
-    q('[data-scope]').value = scope;
+    q('[data-scope]').value = scope || defaultScope();
+    scope = q('[data-scope]').value || defaultScope();
     q('.tbl-x').addEventListener('click', () => { panel.hidden = true; });
     q('[data-in]')?.addEventListener('click', (e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('rh-signin-open')); });
     q('[data-scope]').addEventListener('change', (e) => { scope = e.target.value; run(true); });
@@ -91,19 +112,22 @@ export function initAccount(ctx) {
   }
 
   async function loadOrgLayers() { // שכבות הארגון שאינן ציבוריות: מתווספות לרשימת השכבות, כבויות
-    const s = sess(); if (!s?.orgId) return;
-    ctx.sidebar.addCategory({ id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0' });
+    const s = sess(); if (!s?.token) return;
+    // משתמש רמת הנדיב מקבל את שכבות הארגון שאינן ציבוריות. משתמש מארגון אחר מקבל את השכבות שבבעלותו
+    const own = s.orgId !== PUBLIC_ORG, cat = own ? 'my-content' : 'org-private';
     try {
-      const p = new URLSearchParams({ q: `orgid:${s.orgId} AND ${TYPES} AND (access:org OR access:shared OR access:private)`, num: '100', sortField: 'title', sortOrder: 'asc', f: 'json', token: s.token });
+      const p = new URLSearchParams({ q: own ? `owner:"${s.username}" AND ${TYPES}` : `orgid:${s.orgId} AND ${TYPES} AND (access:org OR access:shared OR access:private)`, num: '100', sortField: 'title', sortOrder: 'asc', f: 'json', token: s.token });
       const r = await (await fetch(`${SEARCH}?${p}`)).json();
       // שכבות סקר 2025 של הארגון נכנסות לקטגוריה של הסקר, ליד השכבות הציבוריות שלו
-      (r.results || []).forEach((it) => ctx.addUserLayer(it.title.endsWith('– סקר פוטוגרמטרי 2025') ? 'survey' : 'org-private', it, false));
+      (r.results || []).forEach((it) => ctx.addUserLayer(!own && it.title.endsWith('– סקר פוטוגרמטרי 2025') ? 'survey' : cat, it, false));
     } catch { /* ממשיכים בלי */ }
   }
   // כניסה או יציאה דרך הכותרת
   window.addEventListener('rh-auth', async () => {
+    scope = '';
+    ctx.removeUserLayers(['org-private', 'my-content']); ctx.removeSignedInLayers('survey');
+    await loadGroups();
     if (authed()) await loadOrgLayers();
-    else { ctx.removeUserLayers(['org-private']); ctx.removeSignedInLayers('survey'); }
     if (!panel.hidden) render();
   });
 
@@ -112,5 +136,5 @@ export function initAccount(ctx) {
     if (panel.hidden) { document.querySelector('.map-shell')?.classList.remove('sidebar-open'); render(); }
     panel.hidden = !panel.hidden;
   });
-  if (authed()) loadOrgLayers();
+  if (authed()) { loadOrgLayers(); loadGroups(); }
 }

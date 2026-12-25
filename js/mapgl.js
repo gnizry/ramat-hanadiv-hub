@@ -1267,7 +1267,7 @@ placeInput.addEventListener('input', async () => {
 document.addEventListener('click', (e) => { if (!e.target.closest('.gl-search')) placeList.hidden = true; });
 
 // שכבות שנוספו בזמן ריצה (חיפוש ב-ArcGIS Online / שכבות הארגון אחרי כניסה)
-const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] } };
+const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] } };
 ctx.sidebar = sidebar;
 ctx.addUserLayer = async (catId, item, turnOn) => {
   const cat = USER_CATS[catId] || categories.find((c) => c.id === catId);
