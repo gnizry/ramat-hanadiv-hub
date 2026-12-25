@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { showLayerInfo } from './layer-info.js';
 import { stripPrivate } from './private-fields.js';
 import { osmFeatures } from './osm.js';
 import { autoStyle } from './auto-style.js';
@@ -342,7 +343,8 @@ async function loadLayer(cfg) {
     if (m.status === 'error') throw new Error('השרת אינו זמין');
     const merc = (x, y) => [(x * 180) / 20037508.34, (Math.atan(Math.exp((y * Math.PI) / 20037508.34)) * 360) / Math.PI - 90];
     const fe = m.fullExtent;
-    const bounds = fe && [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)];
+    const wkid = fe?.spatialReference?.latestWkid || fe?.spatialReference?.wkid;
+    const bounds = wkid === 3857 || wkid === 102100 ? [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)] : wkid === 4326 ? [fe.xmin, fe.ymin, fe.xmax, fe.ymax] : undefined;
     // שירות אריחים (cache): כתובות /tile/z/y/x; שירות דינמי: export
     return { kind: 'raster', priv: item.access && item.access !== 'public', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? Math.min(m.tileInfo.lods.at(-1).level, m.maxLOD ?? 99) : undefined };
   }
@@ -1127,7 +1129,7 @@ window.__rh.ctx = ctx;
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
@@ -1297,6 +1299,8 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     // שכבת אריחים נטענת רק מזום מסוים: מתקרבים אליו
     if (L.kind === 'vt') { if (map.getZoom() < (cfg.ext.minzoom || 10)) map.easeTo({ center: [34.945, 32.553], zoom: (cfg.ext.minzoom || 10) + 0.2 }); return; }
     if (cfg.ext?.url.includes('tiles.arcgis.com')) { map.easeTo({ center: [34.945, 32.553], zoom: 12 }); return; } // תשריט ארצי: נשארים באזור הפארק
+    // שכבה ארצית או בלי גבולות ידועים: נשארים באזור הפארק, בזום שבו היא נראית
+    if (L.kind === 'raster' && (!L.bounds || (cfg.ext && !cfg.clip && cfg.ext.minzoom))) { map.easeTo({ center: [34.945, 32.553], zoom: Math.max((cfg.ext?.minzoom || 12) + 2, 14) }); return; }
     if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
     if (L.big) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
     const b = new maplibregl.LngLatBounds();

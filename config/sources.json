@@ -2906,7 +2906,7 @@
    ]
   },
   {
-   "title": "מנהל התכנון (iplan) - השרת לא זמין כרגע",
+   "title": "מנהל התכנון (iplan)",
    "folder": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic",
    "layers": [
     {

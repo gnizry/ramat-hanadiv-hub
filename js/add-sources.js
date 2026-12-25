@@ -34,21 +34,21 @@ export async function renderCatalog(ctx, box) {
   box.replaceChildren();
   for (const g of cfg.groups) {
     const el = document.createElement('details'); el.className = 'src-group';
-    el.innerHTML = `<summary>${esc(g.title)} <small>${g.layers.length}</small></summary><ul class="acct-list"></ul>`;
-    // כל הקבוצה בלחיצה אחת. בקבוצה קטנה השכבות נדלקות, בגדולה הן נוספות כבויות כדי לא להעמיס על המפה
+    el.innerHTML = `<summary><span>${esc(g.title)}</span><em class="src-down" hidden> - ${t('השרת לא זמין כרגע')}</em> <small>${g.layers.length}</small></summary><ul class="acct-list"></ul>`;
+    // כל הקבוצה בלחיצה אחת, והשכבות נדלקות
     const rows = [];
     el.querySelector('ul').insertAdjacentHTML('beforebegin', `<div class="src-all"><button type="button" data-all>${t('הוספת כל הקבוצה')}</button><button type="button" data-none>${t('הסרת כל הקבוצה')}</button></div><div class="acct-msg" data-allmsg></div>`);
     const allMsg = el.querySelector('[data-allmsg]');
     el.querySelector('[data-all]').addEventListener('click', async (e) => {
-      const missing = rows.filter((r) => !ctx.allLayers.some((l) => l.itemId === r.id)), on = missing.length <= 5;
+      const missing = rows.filter((r) => !ctx.allLayers.some((l) => l.itemId === r.id));
       if (!missing.length) return;
       e.target.disabled = true; let failed = 0;
       for (const [n, r] of missing.entries()) {
         allMsg.textContent = `${t('מוסיף')} ${n + 1} / ${missing.length}…`;
-        try { await r.add(on); } catch (err) { console.warn(err); failed++; }
+        try { await r.add(true); } catch (err) { console.warn(err); failed++; }
         toggles.forEach((x) => x.sync());
       }
-      allMsg.textContent = `${t(on ? 'השכבות נוספו ונדלקו.' : 'השכבות נוספו כבויות. מדליקים מתוך "שכבות שהוספתי".')}${failed ? ` ${t('לא נטענו')}: ${failed}` : ''}`;
+      allMsg.textContent = `${t('השכבות נוספו ונדלקו.')}${failed ? ` ${t('לא נטענו')}: ${failed}` : ''}`;
       e.target.disabled = false;
     });
     el.querySelector('[data-none]').addEventListener('click', () => {
@@ -59,28 +59,32 @@ export async function renderCatalog(ctx, box) {
       const li = document.createElement('li');
       li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button"></button>`;
       el.querySelector('ul').append(li);
+      el.querySelector('summary small').textContent = el.querySelectorAll('ul > li').length;
       const clip = l.clip === false ? undefined : cfg.clip;
       rows.push({ id: extId(ext), add: (on) => addExternal(ctx, `${l.title} (${g.title})`, ext, clip, on) });
       addToggle(ctx, li.querySelector('button'), extId(ext), () => addExternal(ctx, `${l.title} (${g.title})`, ext, clip));
     };
     g.layers.forEach(addRow);
     // תיקיית שירותים שלמה: הרשימה נקראת מהשרת בדפדפן בפתיחה הראשונה
-    if (g.folder) el.addEventListener('toggle', async () => {
-      if (!el.open || el.dataset.listed) return;
+    // נבדק כבר בפתיחת הרשימה, כדי שהמונה והודעת הזמינות ישקפו את המצב בפועל
+    const listFolder = async () => {
+      if (el.dataset.listed) return;
       el.dataset.listed = '1';
       try {
         const r = await (await fetch(`${g.folder}?f=json`, { signal: AbortSignal.timeout(20000) })).json();
         if (!r.services) throw new Error(r.messages?.[0] || 'no services');
+        el.querySelector('.src-down').hidden = true;
         const root = g.folder.slice(0, g.folder.lastIndexOf('/'));
         r.services.filter((x) => x.type === 'MapServer').forEach((x) => {
           const url = `${root}/${x.name}/MapServer`;
           if (!g.layers.some((l) => l.url.toLowerCase() === url.toLowerCase())) addRow({ title: x.name.split('/').pop().replace(/_/g, ' '), url, clip: false, minzoom: 11 });
         });
       } catch (e) {
-        console.warn(e); delete el.dataset.listed;
-        el.querySelector('ul').insertAdjacentHTML('beforeend', `<li><small>${esc(t('השרת לא מחזיר כרגע את רשימת השירותים. נסו שוב מאוחר יותר.'))}</small></li>`);
+        console.warn(e); delete el.dataset.listed; // בפתיחה הבאה ננסה שוב
+        el.querySelector('.src-down').hidden = false;
       }
-    });
+    };
+    if (g.folder) { listFolder(); el.addEventListener('toggle', () => { if (el.open) listFolder(); }); }
     box.append(el);
   }
   box.insertAdjacentHTML('beforeend', '<div class="acct-msg">המידע באחריות הגוף המפרסם. שכבות ארציות מוצגות באזור רמת הנדיב וסביבתו.</div>');

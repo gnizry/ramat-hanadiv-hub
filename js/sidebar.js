@@ -3,7 +3,7 @@ import { altQuery } from './keyboard.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
-export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, onReorder, onPreset, initialOn = new Set() }) {
+export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, onRemove, onReorder, onPreset, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="quick" role="group" aria-label="מפות מוכנות"><span class="quick__title">מפות מוכנות</span></div>
     <div class="sb-search">
@@ -86,7 +86,12 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onRemove, 
         dl.innerHTML = `<calcite-icon icon="download" scale="s"></calcite-icon><span>${layer.sourceFormat || 'zip'}</span>`;
         li.classList.add('has-dl'); li.querySelector('.opts-btn').before(dl);
       }
+      // כפתור המטה-דאטה של השכבה
+      const info = document.createElement('button');
+      info.type = 'button'; info.className = 'info-btn'; info.title = 'מידע על השכבה'; info.setAttribute('aria-label', 'מידע על השכבה'); info.textContent = 'i';
+      info.addEventListener('click', () => onInfo?.(layer));
       const optsBtn = li.querySelector('.opts-btn');
+      optsBtn.before(info);
       const opts = li.querySelector('.opts');
       // תפריט אפשרויות לשכבה (שקיפות, תוויות, פופאפ, צבע, טבלה): נבנה בפתיחה הראשונה
       optsBtn.addEventListener('click', () => {

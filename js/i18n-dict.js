@@ -2032,4 +2032,15 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 סיור וירטואלי בגנים (גרסה חדשה באתר)|Virtual garden tour (new version on this site)|جولة افتراضية في الحدائق (نسخة جديدة في الموقع)
 ספירת הפרפרים הגדולה (גרסה חדשה באתר)|The Great Butterfly Count (new version on this site)|إحصاء الفراشات الكبير (نسخة جديدة في الموقع)
 המדווחים הפעילים ביותר|Most active reporters|المبلّغون الأكثر نشاطًا
+מידע על השכבה|About this layer|معلومات عن الطبقة
+לשכבה הזו עדיין לא נכתב תיאור.|No description has been written for this layer yet.|لم يُكتب وصف لهذه الطبقة بعد.
+תקציר|Summary|ملخص
+פוליגונים|Polygons|مضلعات
+מספר רשומות|Records|عدد السجلات
+עדכון הנתונים|Data updated|تحديث البيانات
+עדכון הפריט|Item updated|تحديث العنصر
+מקור וקרדיט|Source and credit|المصدر والإسناد
+תנאי שימוש|Terms of use|شروط الاستخدام
+לדף המקור ↗|Source page ↗|صفحة المصدر ↗
+השרת לא זמין כרגע|Server currently unavailable|الخادم غير متاح حاليًا
 `;
