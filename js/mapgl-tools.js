@@ -1,4 +1,4 @@
-// כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, השוואת תצלומי אוויר (וילון), ומידע בנקודה (קליק ימני / לחיצה ארוכה)
+// כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, ומידע בנקודה (קליק ימני / לחיצה ארוכה)
 import { pinSymbol } from './icons.js';
 import { initDraw } from './mapgl-draw.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -33,7 +33,7 @@ export function initTools(ctx) {
   const open = (title, html) => { panel.innerHTML = `<div class="acct-head"><b>${title}</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>${html}`; panel.hidden = false; $('.tbl-x', panel).addEventListener('click', closePanel); };
   let onClose = null;
   function closePanel() { panel.hidden = true; onClose?.(); onClose = null; }
-  menu.addEventListener('click', (e) => { const t = e.target.dataset?.t; if (!t) return; menu.hidden = true; onClose?.(); onClose = null; ({ share, goto: gotoCoords, draw: () => drawing.open(), swipe: swipeTool, export: exportLayers })[t](); });
+  menu.addEventListener('click', (e) => { const t = e.target.dataset?.t; if (!t) return; menu.hidden = true; onClose?.(); onClose = null; ({ share, goto: gotoCoords, draw: () => drawing.open(), swipe: () => ctx.openCompare(), export: exportLayers })[t](); });
 
   // --- שיתוף ----------------------------------------------------------------------------
   function share() {
@@ -141,39 +141,4 @@ export function initTools(ctx) {
   let lp; // לחיצה ארוכה במגע
   map.on('touchstart', (e) => { if (e.points?.length !== 1 || window.__measuring || window.__drawing) return; lp = setTimeout(() => pointInfo(e.lngLat), 650); });
   ['touchend', 'touchmove', 'touchcancel', 'dragstart', 'zoomstart'].forEach((ev) => map.on(ev, () => clearTimeout(lp)));
-
-  // --- השוואת תצלומי אוויר (וילון) ------------------------------------------------------
-  let cmp;
-  async function swipeTool() {
-    const years = ctx.allLayers.filter((l) => l.category.id === 'imagery');
-    open('השוואת תצלומי אוויר', `<p class="acct-msg">בחרו תצלום אוויר שיוצג בצד אחד של הקו; בצד השני נשארת המפה הנוכחית (אפשר להדליק בה תצלום אחר). גררו את הידית כדי להשוות.</p><div class="acct-row"><select data-yr>${years.map((l) => `<option value="${ctx.layerKey(l)}">${esc(l.title)}</option>`).join('')}</select><button type="button" class="acct-more" data-on>הפעלה</button><button type="button" class="acct-more" data-off>כיבוי</button></div><div class="acct-msg" data-msg></div>`);
-    $('[data-off]', panel).addEventListener('click', stopSwipe);
-    $('[data-on]', panel).addEventListener('click', async () => {
-      const cfg = years.find((l) => ctx.layerKey(l) === $('[data-yr]', panel).value); const msg = $('[data-msg]', panel);
-      msg.textContent = 'טוען…';
-      try { await startSwipe(cfg); msg.textContent = `מוצג: ${cfg.title}`; } catch (e) { msg.textContent = 'לא ניתן לטעון את התצלום'; }
-    });
-    onClose = null; // ההשוואה נשארת פעילה אחרי סגירת הלוח; מכבים בכפתור "כיבוי"
-  }
-  async function startSwipe(cfg) {
-    stopSwipe();
-    if (ctx.getMode() === '3d') $('#mode-2d')?.click();
-    const L = await ctx.loadLayer(cfg);
-    if (L.kind !== 'raster') throw new Error('not raster');
-    const box = document.createElement('div'); box.className = 'cmp-box'; box.innerHTML = '<div class="cmp-map"></div><div class="cmp-bar" role="slider" aria-label="וילון השוואה"><span></span></div><div class="cmp-lbl"></div>';
-    area.appendChild(box); $('.cmp-lbl', box).textContent = cfg.title;
-    const m2 = new maplibregl.Map({ container: $('.cmp-map', box), interactive: false, attributionControl: false, center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: 0,
-      style: { version: 8, sources: { r: { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}), tiles: [L.tileUrl || (L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] } }, layers: [{ id: 'r', type: 'raster', source: 'r' }] } });
-    let frac = 0.5;
-    const place = () => { box.style.setProperty('--x', `${frac * 100}%`); };
-    const sync = () => m2.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: 0 });
-    map.on('move', sync); m2.on('load', sync);
-    const bar = $('.cmp-bar', box);
-    const drag = (e) => { const r = area.getBoundingClientRect(); frac = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); place(); };
-    bar.addEventListener('pointerdown', (e) => { bar.setPointerCapture(e.pointerId); bar.addEventListener('pointermove', drag); });
-    bar.addEventListener('pointerup', () => bar.removeEventListener('pointermove', drag));
-    place();
-    cmp = { box, m2, sync };
-  }
-  function stopSwipe() { if (!cmp) return; map.off('move', cmp.sync); cmp.m2.remove(); cmp.box.remove(); cmp = null; }
 }

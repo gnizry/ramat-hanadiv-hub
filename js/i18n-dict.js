@@ -1709,4 +1709,45 @@ NBR: שריפות. NDBI, BSI: בינוי וקרקע חשופה.|NBR: fires. NDBI
 תחזית 16 יום|16-day forecast|توقعات 16 يومًا
 תאריכים אחרים|Other dates|تواريخ أخرى
 יום|Day|يوم
+חזרה למפה|Back to the map|العودة إلى الخريطة
+תצלום קודם|Previous photo|الصورة السابقة
+תצלום הבא|Next photo|الصورة التالية
+תצלום חדש|New photo|الصورة الجديدة
+החלפה בין הצדדים|Swap sides|تبديل الجانبين
+וילון לצדדים|Side swipe|ستارة جانبية
+וילון למעלה ולמטה|Up-down swipe|ستارة علوية وسفلية
+עדשה|Lens|عدسة
+זה לצד זה|Side by side|جنبًا إلى جنب
+מעבר הדרגתי|Fade|تلاشٍ تدريجي
+הבהוב|Blink|وميض
+הדגשת הבדלים|Highlight differences|إبراز الفروق
+ציר זמן|Timeline|خط زمني
+גוררים את הקו ימינה ושמאלה|Drag the line left and right|اسحبوا الخط يمينًا ويسارًا
+גוררים את הקו למעלה ולמטה|Drag the line up and down|اسحبوا الخط لأعلى ولأسفل
+מזיזים את העכבר, ובעיגול רואים את התצלום השני|Move the mouse; the circle shows the other photo|حرّكوا الفأرة، والدائرة تعرض الصورة الأخرى
+שתי מפות שזזות יחד|Two maps that move together|خريطتان تتحركان معًا
+מחוון שמעביר מתצלום לתצלום|A slider that fades from one photo to the other|مؤشر ينقل من صورة إلى أخرى
+שני התצלומים מתחלפים, ושינויים קופצים לעין|The two photos alternate, so changes stand out|تتناوب الصورتان فتبرز التغييرات
+מה שלא השתנה נראה כהה. צללים ועונה אחרת נראים גם הם כהבדל|Unchanged areas look dark. Shadows and season also show as differences|ما لم يتغير يبدو داكنًا. الظلال والفصل تظهر أيضًا كفروق
+מריצים את כל השנים בזו אחר זו|Play through all the years|عرض كل السنوات بالتتابع
+מעבר לאזור…|Go to area…|الانتقال إلى منطقة…
+מעבר לאזור|Go to area|الانتقال إلى منطقة
+שמות וגבול|Names and boundary|الأسماء والحدود
+סימון שינוי|Mark a change|تحديد تغيير
+הקישור הועתק|Link copied|تم نسخ الرابط
+לוויין עדכני (Esri)|Recent satellite (Esri)|قمر صناعي حديث (Esri)
+התצלום לא מכסה את האזור הזה|this photo does not cover this area|هذه الصورة لا تغطي هذه المنطقة
+מעבר לאזור התצלום|Go to the photo area|الانتقال إلى منطقة الصورة
+לא ניתן לטעון את התצלום|The photo could not be loaded|تعذر تحميل الصورة
+גודל העדשה|Lens size|حجم العدسة
+קצב|Speed|السرعة
+איטי|Slow|بطيء
+מהיר|Fast|سريع
+עצירה|Pause|إيقاف
+סימוני שינוי|Change marks|علامات التغيير
+לחצו על המפה במקום שבו רואים שינוי.|Click the map where you see a change.|انقروا على الخريطة حيث ترون تغييرًا.
+מה השתנה?|What changed?|ما الذي تغير؟
+הוספה כשכבה למפה|Add as a map layer|إضافة كطبقة
+השוואה בין שנים|Compare years|مقارنة بين السنوات
+המפה|The map|الخريطة
 `;

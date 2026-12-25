@@ -33,6 +33,7 @@ import { initTrailProfile } from './mapgl-trail.js';
 import { initRemote } from './mapgl-remote.js';
 import { initAccount } from './mapgl-account.js';
 import { initTools } from './mapgl-tools.js';
+import { initCompare } from './mapgl-compare.js';
 import { initStreetView } from './mapgl-street.js';
 import { withToken } from './auth.js';
 
@@ -318,6 +319,12 @@ map.on('idle', () => {
 });
 let bigTimer;
 map.on('moveend', () => { clearTimeout(bigTimer); bigTimer = setTimeout(() => mounted.forEach((k) => cache.get(k)?.big && refreshBig(k).catch((e) => { console.warn(e); sidebar.setStatus(k, 'שגיאה בטעינה', true); })), 400); });
+// הגדרת מקור האריחים של שכבת רסטר (תצלום אוויר)
+function rasterSource(L) {
+  return { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
+    tiles: [L.tileUrl || (L.priv ? withToken : (u) => u)(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] };
+}
+
 async function loadLayer(cfg) {
   if (cfg.ext && cfg.ext.type !== 'arcgis') return loadExternal(cfg);
   const wl = cfg.webMapId ? await webMapLayer(cfg) : null;
@@ -542,8 +549,7 @@ async function buildLayers(cfg) {
   const zr = { ...(minzoom != null ? { minzoom } : {}), ...(maxzoom != null ? { maxzoom } : {}) };
 
   if (L.kind === 'raster') {
-    map.addSource(sid, { type: 'raster', tileSize: 256, ...(L.bounds ? { bounds: L.bounds } : {}), ...(L.maxzoom ? { maxzoom: L.maxzoom } : {}),
-      tiles: [L.tileUrl || (L.priv ? withToken : (u) => u)(L.tiled ? `${L.url}/tile/{z}/{y}/{x}` : `${L.url}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image`)] });
+    map.addSource(sid, rasterSource(L));
     add({ id: `${sid}-r`, type: 'raster', ...(cfg.ext?.minzoom ? { minzoom: cfg.ext.minzoom } : {}), paint: { 'raster-opacity': L.opacity ?? 1 } });
     return;
   }
@@ -1334,9 +1340,11 @@ ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
 // שכבות שנוספו אחרי כניסה לתוך קטגוריה קבועה (שכבות הארגון של סקר 2025): מוסרות ביציאה
 ctx.removeSignedInLayers = (catId) => allLayers.filter((l) => l.category.id === catId && l.user).forEach((l) => ctx.removeUserLayer(l));
 ctx.loadLayer = loadLayer;
+ctx.rasterSource = rasterSource;
 ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLACES).catch(() => null); return (await placesP)?.geojson.features || []; }; ctx.saveHash = saveHash;
 initAccount(ctx);
 initTools(ctx);
+initCompare(ctx);
 initAnalysis(ctx);
 initRemote(ctx);
 initTrailProfile(ctx);
