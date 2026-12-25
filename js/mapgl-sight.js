@@ -1,5 +1,5 @@
 // קו ראייה וניתוח נצפוּת: מה רואים מנקודה, לפי מודל הגבהים (ללא עצים ומבנים), כולל עקמומיות כדור הארץ.
-import { tile, px, Z } from './mapgl-profile.js';
+import { tile, px, Z, placeMarks, placeRows } from './mapgl-profile.js';
 import { setOverlay, removeOverlay } from './mapgl-overlay.js';
 import { t } from './i18n.js';
 
@@ -30,6 +30,8 @@ export function initSight(ctx) {
   let mode = null, pts = [], run = 0;
   let lines = [], shown = -1; // כמה קווי ראייה יחד; shown = הקו שהחתך שלו מוצג
   const q = (s) => panel.querySelector(s);
+  let marker = null; // נקודה על המפה בזמן ריחוף מעל החתך
+  const unmark = () => { marker?.remove(); marker = null; };
   const feature = (geometry, properties = {}) => ({ type: 'Feature', properties, geometry });
 
   function draw(features) {
@@ -44,7 +46,7 @@ export function initSight(ctx) {
     ['sight-ring', 'sight-line', 'sight-pt', 'sight-no'].forEach((l) => map.moveLayer(l));
   }
   function clear() {
-    run++; pts = []; lines = []; shown = -1;
+    run++; pts = []; lines = []; shown = -1; unmark();
     ['sight-ring', 'sight-line', 'sight-pt', 'sight-no'].forEach((l) => map.getLayer(l) && map.removeLayer(l));
     if (map.getSource('sight')) map.removeSource('sight');
     removeOverlay(map, 'sight-view');
@@ -129,7 +131,36 @@ export function initSight(ctx) {
       return row;
     }));
     const l = lines[shown];
-    q('[data-out]').innerHTML = l?.html || '';
+    unmark();
+    q('[data-out]').innerHTML = '';
+    if (l?.S) chart(l, q('[data-out]'));
+  }
+
+  // חתך קו הראייה: פני הקרקע, קו המבט, שמות מקומות בדרך, וריחוף שמראה את הנקודה במפה
+  function chart(line, box) {
+    const { S, dist, eye, goal, block } = line;
+    const W = Math.max(280, box.clientWidth || 360), H = 140, P = 8;
+    const lo = Math.min(...S.map((s) => s.z), goal) - 5, hi = Math.max(...S.map((s) => s.z), eye, goal) + 5;
+    const x = (d) => P + (d / dist) * (W - 2 * P), y = (z) => P + ((hi - z) / (hi - lo)) * (H - 2 * P);
+    const marks = placeRows(line.marks || [], (m) => x(m.d), W, 3);
+    box.innerHTML = `${block ? `<div class="rs-mini"><span>${t('חסימה ראשונה במרחק')} <b>${Math.round(block.d).toLocaleString()}</b> ${t('מטר')}</span></div>` : ''}
+      <div class="prof-places" style="height:${marks.length ? (Math.max(...marks.map((m) => m.row)) + 1) * 16 + 2 : 0}px">${marks.map((m) => `<span style="left:${(x(m.d) / W) * 100}%;transform:translateX(-${(x(m.d) / W) * 100}%);top:${m.row * 16}px" title="${Math.round(m.dist)} מ' מהקו">${m.nm}</span>`).join('')}</div>
+      <svg viewBox="0 0 ${W} ${H}" dir="ltr" class="sg-svg"><path d="M${x(0)},${H - P}${S.map((s) => `L${x(s.d).toFixed(1)},${y(s.z).toFixed(1)}`).join('')}L${x(dist)},${H - P}Z" fill="#c9bfa4"/>
+      ${marks.map((m) => `<line x1="${x(m.d)}" x2="${x(m.d)}" y1="${P}" y2="${H - P}" stroke="#8aa3ad" stroke-dasharray="2 3"/>`).join('')}
+      <line x1="${x(0)}" y1="${y(eye)}" x2="${x(dist)}" y2="${y(goal)}" stroke="${block ? '#dc2626' : '#16a34a'}" stroke-width="1.5" stroke-dasharray="${block ? '4 3' : ''}"/>
+      <circle cx="${x(0)}" cy="${y(eye)}" r="4" fill="#7c3aed"/><circle cx="${x(dist)}" cy="${y(goal)}" r="4" fill="#ea580c"/>${block ? `<circle cx="${x(block.d)}" cy="${y(block.z)}" r="4" fill="#dc2626"/>` : ''}
+      <line class="prof-cur" y1="${P}" y2="${H - P}" stroke="#e8590c" stroke-width="1.5" visibility="hidden"/></svg>
+      <div class="sg-tip"></div>`;
+    const svg = box.querySelector('svg'), cur = svg.querySelector('.prof-cur'), tip = box.querySelector('.sg-tip');
+    svg.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect(); const vx = ((e.clientX - r.left) / r.width) * W;
+      const s = S[Math.round(Math.min(1, Math.max(0, (vx - P) / (W - 2 * P))) * (S.length - 1))];
+      cur.setAttribute('x1', x(s.d)); cur.setAttribute('x2', x(s.d)); cur.setAttribute('visibility', 'visible');
+      tip.textContent = `${Math.round(s.z + drop(s.d))} ${t('מ׳')} · ${Math.round(s.d).toLocaleString()} ${t('מטר')} · ${t(s.seen ? 'נראה' : 'מוסתר')}`;
+      if (!marker) { const el = document.createElement('div'); el.className = 'prof-marker'; marker = new maplibregl.Marker({ element: el }).setLngLat(s.p).addTo(map); }
+      marker.setLngLat(s.p);
+    });
+    svg.addEventListener('pointerleave', () => { cur.setAttribute('visibility', 'hidden'); tip.textContent = ''; unmark(); });
   }
 
   async function lineOfSight(line) {
@@ -151,13 +182,7 @@ export function initSight(ctx) {
     });
     const segs = [];
     S.forEach((s, i) => { if (!i) return; const last = segs[segs.length - 1]; if (last && last.seen === s.seen) last.line.push(s.p); else segs.push({ seen: s.seen, line: [S[i - 1].p, s.p] }); });
-    const W = 360, H = 140, P = 8, lo = Math.min(...S.map((s) => s.z), goal) - 5, hi = Math.max(...S.map((s) => s.z), eye, goal) + 5;
-    const x = (d) => P + (d / dist) * (W - 2 * P), y = (z) => P + ((hi - z) / (hi - lo)) * (H - 2 * P);
-    line.segs = segs; line.block = block;
-    line.html = `${block ? `<div class="rs-mini"><span>${t('חסימה ראשונה במרחק')} <b>${Math.round(block.d).toLocaleString()}</b> ${t('מטר')}</span></div>` : ''}
-      <svg viewBox="0 0 ${W} ${H}" dir="ltr" style="width:100%"><path d="M${x(0)},${H - P}${S.map((s) => `L${x(s.d).toFixed(1)},${y(s.z).toFixed(1)}`).join('')}L${x(dist)},${H - P}Z" fill="#c9bfa4"/>
-      <line x1="${x(0)}" y1="${y(eye)}" x2="${x(dist)}" y2="${y(goal)}" stroke="${block ? '#dc2626' : '#16a34a'}" stroke-width="1.5" stroke-dasharray="${block ? '4 3' : ''}"/>
-      <circle cx="${x(0)}" cy="${y(eye)}" r="4" fill="#7c3aed"/><circle cx="${x(dist)}" cy="${y(goal)}" r="4" fill="#ea580c"/>${block ? `<circle cx="${x(block.d)}" cy="${y(block.z)}" r="4" fill="#dc2626"/>` : ''}</svg>`;
+    Object.assign(line, { S, eye, goal, segs, block, marks: await placeMarks(ctx, S) });
   }
 
   async function viewshed(id, out) {

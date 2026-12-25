@@ -43,6 +43,35 @@ export function closeProfile() { dock?.remove(); dock = null; marker?.remove(); 
 // שמות של אזורים שלמים: לא מוצגים על החתך, כי הם לא מציינים נקודה לאורך הדרך
 const AREA_NAMES = /^(רמת הנדיב|פארק הטבע|גני הזיכרון|בקעת הנדיב|רצועת החיץ|אזור תעשייה|בנימינה|קיסריה|בית חנניה|זכרון יעקב.*)$/;
 
+// נקודות ליד המסלול שאינן מוצגות על חתכים
+const SKIP_NAMES = /מרכז המבקרים מעל/;
+
+// שמות מקומות קרובים לקו (עד 250 מ'): לכל שם המרחק לאורך הקו. S = דגימות {d, p}; ממוין לפי חשיבות
+export async function placeMarks(ctx, S) {
+  const marks = [];
+  try {
+    const PR = { 'הכי ענק': 0, 'ענק': 1, 'גדול': 2, 'בינוני': 3, 'נחל': 3 };
+    ((await ctx.getPlaces?.()) || []).forEach((f) => {
+      const c = f.geometry?.coordinates; const nm = f.properties?.LabelHeb?.trim(); if (!c || !nm) return;
+      let best = 1e9, bi = 0; S.forEach((o, i) => { const dd = dist(o.p, c); if (dd < best) { best = dd; bi = i; } });
+      if (best <= 250 && !/ענק/.test(f.properties.LabelSize || '') && !AREA_NAMES.test(nm) && !SKIP_NAMES.test(nm)) marks.push({ nm, d: S[bi].d, pr: PR[f.properties.LabelSize] ?? 4, dist: best });
+    });
+    marks.sort((a, b) => a.pr - b.pr || a.dist - b.dist);
+  } catch { /* בלי שמות */ }
+  return marks;
+}
+
+// פריסת השמות בשורות בלי חפיפה, לפי הרוחב המשוער של כל שם; שם בקצה הגרף מוזז פנימה
+export function placeRows(marks, x, W, count = 2) {
+  const rows = Array.from({ length: count }, () => []), shown = [];
+  marks.forEach((m) => {
+    const w = m.nm.length * 7 + 14, f = x(m) / W, a = x(m) - w * f, b = a + w;
+    const row = rows.findIndex((r) => r.every(([c, e]) => b < c - 6 || a > e + 6));
+    if (row >= 0) { rows[row].push([a, b]); shown.push({ ...m, row }); }
+  });
+  return shown;
+}
+
 // הבלטת הקו שעליו נבנה החתך: הילה לבנה וקו כתום, מתחת לשמות. נשמרת גם אחרי החלפת מפת רקע
 function highlight(map, pts) {
   const draw = () => {
@@ -82,29 +111,13 @@ export async function showProfile(ctx, pts, name = '') {
   const x = (d) => L + (total ? d / total : 0) * (W - L - R);
   const pad = Math.max(5, (mx - mn) * 0.1), lo = mn - pad, hi = mx + pad;
   const y = (h) => T + (1 - (h - lo) / (hi - lo)) * (H - T - B);
-  const path = hs.map((h, i) => `${i ? 'L' : 'M'}${x(S[i].d).toFixed(1)},${y(h).toFixed(1)}`).join('');
   const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
-  // שמות מקומות קרובים לקו (עד 250 מ'), לזיהוי קל של המקום על החתך: חיפוש הנקודה הקרובה ביותר על הקו
-  let marks = [];
-  try {
-    const pl = await ctx.getPlaces?.();
-    const PR = { 'הכי ענק': 0, 'ענק': 1, 'גדול': 2, 'בינוני': 3, 'נחל': 3 };
-    (pl || []).forEach((f) => {
-      const c = f.geometry?.coordinates; const nm = f.properties?.LabelHeb; if (!c || !nm) return;
-      let best = 1e9, bi = 0; S.forEach((o, i) => { const dd = dist(o.p, c); if (dd < best) { best = dd; bi = i; } });
-      if (best <= 250 && !/ענק/.test(f.properties.LabelSize || '') && !AREA_NAMES.test(nm.trim())) marks.push({ nm, i: bi, d: S[bi].d, pr: PR[f.properties.LabelSize] ?? 4, dist: best });
-    });
-    marks.sort((a, b) => a.pr - b.pr || a.dist - b.dist);
-  } catch { marks = []; }
+  const marks = await placeMarks(ctx, S);
   const draw = () => {
   W = Math.max(280, body.clientWidth - 24);
-  // שמות בשתי שורות בלי חפיפה: לפי הרוחב המשוער של כל שם; שם בקצה הגרף מוזז פנימה
-  const rows = [[], []], shown = [];
-  marks.forEach((m) => {
-    const w = m.nm.length * 7 + 14, f = x(m.d) / W, a = x(m.d) - w * f, b = a + w;
-    const row = rows.findIndex((r) => r.every(([c, e]) => b < c - 6 || a > e + 6));
-    if (row >= 0) { rows[row].push([a, b]); shown.push({ ...m, row }); }
-  });
+  // הנתיב מחושב בכל ציור, לפי רוחב הגרף הנוכחי
+  const path = hs.map((h, i) => `${i ? 'L' : 'M'}${x(S[i].d).toFixed(1)},${y(h).toFixed(1)}`).join('');
+  const shown = placeRows(marks, (m) => x(m.d), W);
   body.innerHTML = `<div class="prof-places">${shown.map((m) => `<span style="left:${(x(m.d) / W) * 100}%;transform:translateX(-${(x(m.d) / W) * 100}%);top:${m.row * 16}px" title="${Math.round(m.dist)} מ' מהקו">${m.nm}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" class="prof-svg" direction="ltr">
     ${shown.map((m) => `<line x1="${x(m.d)}" x2="${x(m.d)}" y1="${T}" y2="${H - B}" stroke="#8aa3ad" stroke-dasharray="2 3"/>`).join('')}${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ebee"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5b6b73">${Math.round(v)}</text>`).join('')}
     <path d="${path}L${x(total)},${H - B}L${L},${H - B}Z" fill="#0e6b87" fill-opacity=".18"/><path d="${path}" fill="none" stroke="#0e6b87" stroke-width="2"/>
