@@ -3,7 +3,8 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
-import { PALETTE, OTHER, legend, donut, radar, stacked, columns, treemap, heat, clock } from './charts.js';
+import { PALETTE, OTHER, legend, donut, radar, stacked, columns, treemap, heat, clock, lines } from './charts.js';
+import { shell, kpiCard, checks } from './dash-shell.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -44,10 +45,10 @@ try {
 
   const years = [...new Set(rows.map((r) => r.year).filter((y) => y >= 2000))].sort();
   const filter = {}; // year, species, part, residence, reporter, ושדות הקבוצות
-  const view = { metric: 'reports', share: false, heat: false, inView: false, sort: 'date', shown: 20, a: null, b: null };
+  const view = { metric: 'reports', share: false, heat: false, inView: false, sort: 'date', shown: 20, a: null, b: null, page: 'overview', until: null, tl: 'reports' };
   // שבעת המינים הנפוצים מקבלים צבע קבוע בתרשימי ההרכב
   const leaders = species.map((s) => ({ s, n: sum(rows, (r) => r[s.key]) })).sort((x, y) => y.n - x.n).slice(0, 7).map((x) => x.s);
-  const readHash = () => new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k === 'metric') { if (METRICS[v]) view.metric = v; } else filter[k] = k === 'year' ? Number(v) : v; });
+  const readHash = () => new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k === 'page') view.page = v; else if (k === 'metric') { if (METRICS[v]) view.metric = v; } else filter[k] = k === 'year' ? Number(v) : v; });
   readHash();
   let bounds = null; // תחום המפה, כשמסננים לפיו
   const inside = (r) => r.at && r.at[0] >= bounds.getWest() && r.at[0] <= bounds.getEast() && r.at[1] >= bounds.getSouth() && r.at[1] <= bounds.getNorth();
@@ -85,6 +86,10 @@ try {
       <div class="db-active" data-active></div>
       <div class="db-kpis" data-kpis></div>
       <div class="db-species" data-species-card hidden></div>
+      <section class="db-card" data-c="timeline"><header><h2>ציר זמן של העונה: קו לכל שנה</h2><div class="db-seg"><button type="button" data-tl="reports">דיווחים</button><button type="button" data-tl="count">פרפרים</button></div></header><p class="db-note">לפי שבוע, מתחילת מרץ.</p><div data-chart="timeline"></div></section>
+      <section class="db-card" data-c="week"><header><h2>יום בשבוע מול שעה</h2></header><p class="db-note">משבצת כהה יותר: יותר דיווחים.</p><div data-chart="week"></div></section>
+      <section class="db-card" data-c="vs"><header><h2>שנה מול שנה</h2></header><div data-chart="vs"></div></section>
+      <section class="db-card" data-c="quality"><header><h2>איכות הנתונים</h2></header><p class="db-note">בדיקות על כל הדיווחים, בלי שמות ובלי פרטי קשר.</p><div data-chart="quality"></div></section>
       <h2 class="db-section">אינפוגרפיקות</h2>
       <div class="db-grid">
         <section class="db-card"><header><h2>משפחות הפרפרים</h2></header><p class="db-note">חלקה של כל משפחה מכלל הפרטים.</p><div data-chart="families"></div></section>
@@ -99,7 +104,7 @@ try {
       <h2 class="db-section">חיתוכים ופירוט</h2>
       <div class="db-metric" role="group" aria-label="מה מודדים בגרפים"><span>מה מודדים בגרפים:</span>${Object.entries(METRICS).map(([k, l]) => `<button type="button" data-metric="${k}">${l}</button>`).join('')}</div>
       <div class="db-grid">
-        <section class="db-card db-wide"><header><h2>איפה ספרו</h2><div class="db-seg"><button type="button" data-heat="0">נקודות</button><button type="button" data-heat="1">מפת חום</button></div></header><div class="db-map"></div></section>
+        <section class="db-card db-wide"><header><h2>איפה ספרו</h2><div class="db-seg"><button type="button" data-heat="0">נקודות</button><button type="button" data-heat="1">מפת חום</button></div></header><div class="db-map"></div><div class="dsh-play"><button type="button" class="db-btn" data-play>הפעלה</button><input type="range" data-until aria-label="ציר זמן" min="0" max="0" step="1"><output data-until-out></output></div></section>
         ${card('מינים', 'species', 'db-tall', '<div class="db-seg"><button type="button" data-share-mode="0">פרטים</button><button type="button" data-share-mode="1">% מהדיווחים</button></div>')}
         ${card('לפי שנה', 'year')}
         ${card('לפי שעה ביום', 'hour')}
@@ -111,6 +116,36 @@ try {
       </div>
     </div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+  const show = paginate();
+
+  // מעביר את הכרטיסים לעמודים. כל הקוד שמעדכן אותם ממשיך לעבוד כמו שהוא
+  function paginate() {
+    const db = $('.db');
+    const pick = (name) => $(`[data-chart="${name}"]`)?.closest('.db-card') || $(`[data-matrix]`).closest('.db-card');
+    const by = (sel) => $(sel)?.closest('.db-card');
+    const grid = (...nodes) => { const g = document.createElement('div'); g.className = 'db-grid'; g.append(...nodes.filter(Boolean)); return g; };
+    const bar = document.createElement('div');
+    bar.className = 'dsh-filterbar';
+    bar.append($('[data-toggle-filters]'), $('.db-filters'), $('[data-active]'));
+    const kpis = $('[data-kpis]'), sp = $('[data-species-card]'), metric = $('.db-metric');
+    const pages = [
+      { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [kpis, sp, $('[data-c="timeline"]'), grid(pick('families'), pick('year'))] },
+      { id: 'time', title: 'מתי סופרים?', icon: 'clock', nodes: [$('[data-c="week"]'), grid(pick('clock'), pick('hour')), pick('calendar')] },
+      { id: 'compare', title: 'מה השתנה?', icon: 'compare', nodes: [$('[data-c="vs"]'), grid(pick('radar'), pick('stack')), by('[data-matrix]')] },
+      { id: 'species', title: 'אילו מינים?', icon: 'organization', nodes: [pick('tree'), grid(pick('species'), pick('richness'))] },
+      { id: 'map', title: 'איפה?', icon: 'map', nodes: [by('.db-map')] },
+      { id: 'people', title: 'מי ובאיזה נוף?', icon: 'users', nodes: [metric, grid(...cfg.groups.map(([f]) => pick(f)), pick('experience'), cfg.residence ? pick('residence') : null, cfg.reporter ? pick('reporter') : null)] },
+      { id: 'reports', title: 'כל הדיווחים', icon: 'table', nodes: [by('[data-table]')] },
+      { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [$('[data-c="quality"]')] },
+    ];
+    const fn = shell(db, pages, { bar, onNav: (id) => { view.page = id; draw(false); scrollTo({ top: 0 }); } });
+    [...db.children].filter((n) => !n.classList.contains('dsh')).forEach((n) => n.remove());
+    return fn;
+  }
+  const showPage = () => {
+    if (!['overview', 'time', 'compare', 'species', 'map', 'people', 'reports', 'quality'].includes(view.page)) view.page = 'overview';
+    show(view.page);
+  };
 
   const chart = (name, html) => { const box = $(`[data-chart="${name}"]`); if (box) box.innerHTML = html || '<p class="db-empty">אין נתונים בסינון הזה</p>'; };
   // גרף עמודות אופקי: צבע אחד, ערך כתוב ליד כל עמודה, ולחיצה מסננת
@@ -125,7 +160,17 @@ try {
 
   const map = miniMap($('.db-map'), { center: [35, 31.9], zoom: 6.6 });
   const feature = (r) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: r.at }, properties: { id: r.id, n: value(r) } });
-  const points = () => ({ type: 'FeatureCollection', features: rows.filter((r) => r.at && match(r, 'view')).map(feature) });
+  const days = [...new Set(rows.filter((r) => r.d && r.year >= 2000).map((r) => new Date(r.year, r.d.getMonth(), r.d.getDate()).getTime()))].sort((a, b) => a - b);
+  const points = () => ({ type: 'FeatureCollection', features: rows.filter((r) => r.at && match(r, 'view') && (view.until === null || (r.d && r.d.getTime() < days[view.until] + 864e5))).map(feature) });
+  let playing = null;
+  const setUntil = (i) => { view.until = i >= days.length - 1 ? null : i; $('[data-until]').value = i; $('[data-until-out]').textContent = view.until === null ? t('כל התקופה') : new Date(days[i]).toLocaleDateString(LOCALE); map.getSource('obs')?.setData(points()); map.getSource('obs-all')?.setData(points()); };
+  const stop = () => { clearInterval(playing); playing = null; $('[data-play]').textContent = t('הפעלה'); };
+  const play = () => {
+    if (playing) return stop();
+    let i = view.until ?? 0;
+    $('[data-play]').textContent = t('עצירה');
+    playing = setInterval(() => { i += 3; setUntil(Math.min(i, days.length - 1)); if (i >= days.length - 1) stop(); }, 250);
+  };
   const popup = (r, at) => {
     const found = species.filter((s) => r[s.key] > 0).sort((a, b) => r[b.key] - r[a.key]);
     new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(at).setHTML(`<div class="db-pop"><b>${r.d ? r.d.toLocaleDateString(LOCALE) : ''}</b> · ${esc(t('פרפרים'))}: ${num(r[cfg.total])}<ul>${found.map((s) => `<li data-i18n-skip>${esc(s.name)} <em>${num(r[s.key])}</em></li>`).join('')}</ul></div>`).addTo(map);
@@ -211,12 +256,62 @@ try {
     if (coded[field]) chart('experience', donut(sortedValues(field).map((v, i) => ({ label: t(label(field, v)), color: PALETTE[i], value: now.filter((r) => r[field] === v).length, attrs: `data-key="${field}" data-value="${esc(v)}"` })).filter((x) => x.value), { center: num(now.length), sub: t('דיווחים') }));
   }
 
+  // ציר זמן: סכום לפי שבוע בעונה (מתחילת מרץ), קו לכל שנה
+  function timeline() {
+    const base = rows.filter((r) => r.d && match(r, 'year'));
+    const week = (d) => Math.floor((d - new Date(d.getFullYear(), 2, 1)) / (7 * 864e5));
+    // רק השבועות שיש בהם דיווחים
+    const used = base.map((r) => week(r.d)).filter((w) => w >= 0 && w < 14);
+    const lo = Math.min(...used), weeks = used.length ? Array.from({ length: Math.max(...used) - lo + 1 }, (_, i) => lo + i) : [];
+    const label = (w) => { const d = new Date(2001, 2, 1 + 7 * w); return `${d.getDate()}.${d.getMonth() + 1}`; };
+    const shown = filter.year ? [filter.year] : years.slice(-4);
+    const series = shown.map((y, i) => { const l = base.filter((r) => r.year === y); return { name: String(y), color: PALETTE[(shown.length - 1 - i) % PALETTE.length], values: weeks.map((w) => { const x = l.filter((r) => week(r.d) === w); return x.length ? (view.tl === 'reports' ? x.length : sum(x, value)) : null; }) }; });
+    chart('timeline', base.length ? lines(weeks.map(label), series) : '');
+    $$('[data-tl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tl === view.tl)));
+  }
+  function weekHeat(now) {
+    const names = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+    const hrs = Array.from({ length: 15 }, (_, i) => i + 6);
+    const c = new Map();
+    now.forEach((r) => { if (r.d) { const k = `${r.d.getDay()}.${r.hour}`; c.set(k, (c.get(k) || 0) + 1); } });
+    chart('week', now.length ? heat(names.map((n, d) => ({ label: t(n), cells: hrs.map((h) => { const v = c.get(`${d}.${h}`); return v ? { v, text: '', tip: `${t(n)} ${h}:00 · ${num(v)} ${t('דיווחים')}` } : null; }) })), hrs.map(String), { cls: 'is-strip' }) : '');
+  }
+  const stats = (l) => ({ reports: l.length, count: sum(l, value), species: species.filter((s) => l.some((r) => r[s.key] > 0)).length, avg: l.length ? sum(l, value) / l.length : 0, people: new Set(l.map((r) => String(r[cfg.reporter] || '').trim()).filter(Boolean)).size });
+  const KPI = [['reports', 'דיווחים', 0], ['count', 'פרפרים שנספרו', 0], ['species', 'מינים שנצפו', 0], ['avg', 'פרפרים בממוצע לדיווח', 1], ['people', 'מדווחים', 0]];
+  function versus() {
+    const base = rows.filter((r) => match(r, 'year'));
+    const A = stats(base.filter((r) => r.year === view.a)), B = stats(base.filter((r) => r.year === view.b));
+    chart('vs', `<div class="db-kpis">${KPI.map(([k, l, d]) => kpiCard(l, num(B[k], d), { series: [Number(A[k].toFixed(d)), Number(B[k].toFixed(d))], years: [view.a, view.b], sub: `${view.a}: ${num(A[k], d)}` })).join('')}</div>`);
+  }
+  function quality() {
+    const dated = rows.filter((r) => r.d);
+    const times = dated.map((r) => r.d.getTime());
+    const dup = new Map();
+    rows.forEach((r) => { if (r.d && r.at) { const k = `${r.d.getTime()}|${r.at}`; dup.set(k, (dup.get(k) || 0) + 1); } });
+    const day = (ms) => new Date(ms).toLocaleDateString(LOCALE);
+    const edited = meta.editingInfo?.dataLastEditDate || meta.editingInfo?.lastEditDate;
+    chart('quality', checks([
+      [t('דיווחים בשכבה'), num(rows.length)],
+      [t('טווח התאריכים'), times.length ? `${day(Math.min(...times))} – ${day(Math.max(...times))}` : '–'],
+      [t('עדכון אחרון של השכבה'), edited ? day(edited) : '–'],
+      [t('בלי מיקום'), num(rows.filter((r) => !r.at).length)],
+      [t('בלי תאריך'), num(rows.length - dated.length)],
+      [t('בלי אף פרפר'), num(rows.filter((r) => !r[cfg.total]).length), t('ייתכן שלא נצפו פרפרים')],
+      [t('יותר מ-200 פרפרים בדיווח'), num(rows.filter((r) => r[cfg.total] > 200).length), t('כדאי לבדוק')],
+      [t('חשד לכפילות (אותו זמן ומקום)'), num([...dup.values()].filter((n) => n > 1).reduce((a, n) => a + n - 1, 0)), t('כדאי לבדוק')],
+      ...cfg.groups.map(([f, title]) => [`${t('שדה חסר')}: ${t(title)}`, num(rows.filter((r) => r[f] === null || r[f] === undefined || r[f] === '').length)]),
+    ]));
+  }
+
   function draw(withMap = true) {
+    showPage();
     const now = rows.filter((r) => match(r));
     const seen = filter.species ? (now.length ? 1 : 0) : species.filter((s) => now.some((r) => r[s.key] > 0)).length;
     const people = new Set(now.map((r) => String(r[cfg.reporter] || '').trim()).filter(Boolean)).size;
-    $('[data-kpis]').innerHTML = [['דיווחים', num(now.length)], ['פרפרים שנספרו', num(sum(now, value))], ['מינים שנצפו', num(seen)], ['פרפרים בממוצע לדיווח', num(now.length ? sum(now, value) / now.length : 0, 1)], ['מדווחים', num(people)]]
-      .map(([l, v]) => `<div class="db-kpi"><span>${l}</span><b>${v}</b></div>`).join('');
+    const yearly = rows.filter((r) => match(r, 'year'));
+    const perYearStats = years.map((y) => stats(yearly.filter((r) => r.year === y)));
+    const all = { reports: now.length, count: sum(now, value), species: seen, avg: now.length ? sum(now, value) / now.length : 0, people };
+    $('[data-kpis]').innerHTML = KPI.map(([k, l, d]) => kpiCard(l, num(all[k], d), { series: perYearStats.map((x) => (x.reports ? Number(x[k].toFixed(d)) : null)), years })).join('');
     $('[data-years]').innerHTML = [['', 'כל השנים'], ...years.map((y) => [y, y])].map(([v, l]) => `<button type="button" data-key="year" data-value="${v}" aria-pressed="${String(filter.year || '') === String(v)}">${l}</button>`).join('');
     $$('[data-f]').forEach((s) => { s.value = filter[s.dataset.f] || ''; s.classList.toggle('is-on', !!filter[s.dataset.f]); });
     const chips = Object.entries(filter);
@@ -239,11 +334,14 @@ try {
     matrix();
     table(now);
     infographics(now);
+    timeline(); weekHeat(now); versus(); quality();
+    if (days.length) { const u = $('[data-until]'); u.max = days.length - 1; if (view.until === null) { u.value = days.length - 1; $('[data-until-out]').textContent = t('כל התקופה'); } }
+    if (view.page === 'map') map.resize();
     $$('[data-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === view.metric)));
     $$('[data-share-mode]').forEach((b) => b.setAttribute('aria-pressed', String(!!+b.dataset.shareMode === view.share)));
     $$('[data-heat]').forEach((b) => b.setAttribute('aria-pressed', String(!!+b.dataset.heat === view.heat)));
     if (withMap) { map.getSource('obs')?.setData(points()); map.getSource('obs-all')?.setData(points()); }
-    const hash = new URLSearchParams({ ...filter, ...(view.metric !== 'reports' ? { metric: view.metric } : {}) }).toString();
+    const hash = new URLSearchParams({ ...filter, ...(view.page !== 'overview' ? { page: view.page } : {}), ...(view.metric !== 'reports' ? { metric: view.metric } : {}) }).toString();
     history.replaceState(null, '', `${location.pathname}${location.search}${hash ? `#${hash}` : ''}`);
   }
 
@@ -261,6 +359,7 @@ try {
   const openRow = (id) => {
     const r = rows[id];
     if (!r?.at) return;
+    view.page = 'map'; draw(false);
     $('.db-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
     map.easeTo({ center: r.at, zoom: Math.max(13, map.getZoom()) });
     $$('.maplibregl-popup').forEach((p) => p.remove());
@@ -278,12 +377,15 @@ try {
     else if ((b = on('sort'))) { view.sort = b.dataset.sort; view.shown = 20; draw(false); }
     else if (on('more')) { view.shown += 30; draw(false); }
     else if (on('csv')) csv();
+    else if ((b = on('tl'))) { view.tl = b.dataset.tl; timeline(); }
+    else if (on('play')) play();
     else if ((b = on('cell'))) { const [s, y] = b.dataset.cell.split(':'); filter.species = s; filter.year = Number(y); draw(); }
     else if ((b = on('row'))) openRow(+b.dataset.row);
     else if ((b = on('toggle-filters'))) b.setAttribute('aria-expanded', String($('.db-filters').classList.toggle('is-open')));
     else if ((b = on('share'))) navigator.clipboard.writeText(location.href).then(() => { b.textContent = t('הקישור הועתק'); setTimeout(() => { b.textContent = t('העתקת קישור לתצוגה'); }, 2000); });
   });
   root.addEventListener('keydown', (e) => { const r = e.target.closest('[data-row]'); if (r && e.key === 'Enter') openRow(+r.dataset.row); });
+  root.addEventListener('input', (e) => { if (e.target.matches('[data-until]')) { stop(); setUntil(Number(e.target.value)); } });
   root.addEventListener('change', (e) => {
     if (e.target.matches('[data-f]')) { if (e.target.value) filter[e.target.dataset.f] = e.target.value; else delete filter[e.target.dataset.f]; view.shown = 20; draw(); }
     if (e.target.matches('[data-cmp]')) { view[e.target.dataset.cmp] = Number(e.target.value); infographics(rows.filter((r) => match(r))); }

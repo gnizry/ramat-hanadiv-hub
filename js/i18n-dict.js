@@ -2236,4 +2236,49 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תרשים עכביש: המינים השכיחים|Radar: most frequent species|مخطط العنكبوت: الأنواع الأكثر انتشارًا
 אחוז הריבועים שבהם נמצא כל מין.|Share of quadrats where each species was found.|نسبة المربعات التي وُجد فيها كل نوع.
 קבוצות תפקודיות|Functional groups|المجموعات الوظيفية
+מה המצב?|Where do things stand?|ما هو الوضع؟
+מתי סופרים?|When do people count?|متى يعدّون؟
+אילו מינים?|Which species?|أي الأنواع؟
+מי ובאיזה נוף?|Who, and in what landscape?|من وفي أي منظر؟
+כל הדיווחים|All reports|كل التقارير
+כמה לסמוך?|How reliable?|ما مدى الموثوقية؟
+מה הטיפול עושה?|What does treatment do?|ماذا تفعل المعالجة؟
+מה משתנה?|What is changing?|ما الذي يتغير؟
+מה גדל איפה?|What grows where?|ماذا ينمو وأين؟
+חלקה, חתך וריבוע|Plot, transect, quadrat|قطعة ومقطع ومربع
+לעומק|In depth|بالتعمق
+ציר זמן של העונה: קו לכל שנה|Season timeline: a line per year|خط زمني للموسم: خط لكل سنة
+לפי שבוע, מתחילת מרץ.|By week, from the start of March.|حسب الأسبوع من بداية آذار.
+יום בשבוע מול שעה|Weekday against hour|يوم الأسبوع مقابل الساعة
+משבצת כהה יותר: יותר דיווחים.|Darker cell: more reports.|الخانة الأغمق: تقارير أكثر.
+שנה מול שנה|Year against year|سنة مقابل سنة
+איכות הנתונים|Data quality|جودة البيانات
+בדיקות על כל הדיווחים, בלי שמות ובלי פרטי קשר.|Checks over all reports, without names or contact details.|فحوصات على كل التقارير دون أسماء أو تفاصيل اتصال.
+כל התקופה|Whole period|كل الفترة
+דיווחים בשכבה|Reports in the layer|التقارير في الطبقة
+טווח התאריכים|Date range|المدى الزمني
+עדכון אחרון של השכבה|Layer last updated|آخر تحديث للطبقة
+בלי מיקום|Without location|دون موقع
+בלי תאריך|Without date|دون تاريخ
+בלי אף פרפר|With no butterflies|دون أي فراشة
+ייתכן שלא נצפו פרפרים|Possibly none were seen|ربما لم تُشاهد
+יותר מ-200 פרפרים בדיווח|More than 200 butterflies in a report|أكثر من 200 فراشة في تقرير
+כדאי לבדוק|Worth checking|يستحسن الفحص
+חשד לכפילות (אותו זמן ומקום)|Possible duplicate (same time and place)|اشتباه بتكرار (نفس الوقت والمكان)
+שדה חסר|Missing field|حقل ناقص
+ביקורי דגימה (ריבוע בשנה)|Sampling visits (quadrat per year)|زيارات العينات (مربع في سنة)
+תצפיות צומח|Plant observations|مشاهدات النبات
+ביקורים בלי אף מין|Visits with no species|زيارات دون أي نوع
+ביקורים בלי כיסוי סלע|Visits without rock cover|زيارات دون غطاء صخري
+שמות שלא זוהו עד רמת המין|Names not identified to species|أسماء غير محددة حتى مستوى النوع
+חלקות שנדגמו בסקר האחרון|Plots sampled in the latest survey|القطع التي أُخذت منها عينات في آخر مسح
+כמה ריבועים נדגמו בכל חלקה ושנה|Quadrats sampled per plot and year|المربعات التي أُخذت لكل قطعة وسنة
+מתוך 150 בחלקה. משבצת ריקה: החלקה לא נדגמה באותה שנה.|Out of 150 per plot. Empty cell: the plot was not sampled that year.|من أصل 150 لكل قطعة. الخانة الفارغة: لم تُؤخذ عينات في تلك السنة.
+א׳|Sun|أحد
+ב׳|Mon|اثن
+ג׳|Tue|ثلا
+ד׳|Wed|أرب
+ה׳|Thu|خمي
+ו׳|Fri|جمع
+ש׳|Sat|سبت
 `;

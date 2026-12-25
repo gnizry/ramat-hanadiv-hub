@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import { esc } from './own-common.js';
 import { lines } from './charts.js';
+import { kpiCard } from './dash-shell.js';
 
 export const TREAT_COLOR = { Control: '#5d7079', CattleGrazing: '#257de0', GoatCattleGrazing: '#f47230', Koreset: '#00b894', CypressGrazing: '#e09a00' };
 const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
@@ -76,14 +77,16 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
   const trendSeries = habitats.map((h, k) => ({ name: t(HABITAT[h.key]), color: ['#257de0', '#f47230', '#00b894', '#e09a00', '#c45aa0'][k], ids: h.ids.filter((i) => core.includes(i)) })).filter((s) => s.ids.length)
     .map((s) => ({ ...s, values: coreYears.map((y) => mean(s.ids.flatMap((i) => byPlotYear[i][y]).map((v) => v.list.length))) }));
   const delta = (vals) => mean(vals.slice(-2)) - mean(vals.slice(0, 2));
-  const kpi = (label, value) => `<div class="db-kpi"><span>${label}</span><b>${value}</b></div>`;
+  // לכל מדד גרף זעיר לפי שנות החלקות הרציפות
+  const coreYearNums = coreYears.map((y) => years[y]);
+  const kpi = (label, value, series) => kpiCard(label, value, { series, years: coreYearNums });
 
-  return `
+  const html = `
     <div class="db-kpis">
       ${kpi(t('שנות ניטור'), `<bdi dir="ltr">${years[0]}–${years[last]}</bdi>`)}
-      ${kpi(t('מינים שנרשמו'), num(sp.length))}
+      ${kpi(t('מינים שנרשמו'), num(sp.length), coreList.map((l) => new Set(l.flatMap((v) => v.list)).size))}
       ${kpi(t('מינים לריבוע, השנים הראשונות'), num(mean(parkRich.slice(0, 2)), 1))}
-      ${kpi(t('מינים לריבוע, השנים האחרונות'), num(mean(parkRich.slice(-2)), 1))}
+      ${kpi(t('מינים לריבוע, השנים האחרונות'), num(mean(parkRich.slice(-2)), 1), parkRich.map((v) => Number(v.toFixed(1))))}
       ${kpi(t('שינוי'), signed(delta(parkRich)))}
     </div>
     <section class="db-card"><header><h2>${t('טיפול מול ביקורת, בכל בית גידול')}</h2></header>
@@ -106,4 +109,8 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
     <details class="db-card hb-more"><summary>${t('מה הטיפול משנה: קבוצות תפקודיות')}</summary>
       <p class="db-note">${t('מינים בממוצע לריבוע, החלקה המטופלת פחות חלקת ההשוואה. כחול: יותר. אדום: פחות.')}</p>
       <div class="ch-scroll"><table class="ov-table"><thead><tr><th></th>${MAIN.map((m) => `<th>${t(m)}</th>`).join('')}</tr></thead><tbody>${groupRows}</tbody></table></div></details>`;
+  const part = document.createElement('template');
+  part.innerHTML = html;
+  const [kpis, treat, park, change, habitatsCard, groups] = [...part.content.children].map((e) => e.outerHTML);
+  return { kpis, treat, park, change, habitats: habitatsCard, groups };
 }

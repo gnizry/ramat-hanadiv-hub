@@ -6,6 +6,7 @@ import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { PALETTE, OTHER, legend, donut, radar, lines, stacked, diverging, columns, treemap, heat } from './charts.js';
 import { overview } from './herb-overview.js';
+import { shell, kpiCard, checks } from './dash-shell.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -54,7 +55,6 @@ try {
   root.innerHTML = `
     <section class="page-head">${backLink()}<h1>סקר עשבוניים</h1><p>ניטור ארוך טווח של הצומח העשבוני: איך הרעייה, הכריתה והיער משפיעים על מגוון המינים.</p></section>
     <div class="db">
-      <div class="hb-views" role="tablist"><button type="button" role="tab" data-go="view:overview">תמונת-על</button><button type="button" role="tab" data-go="view:explore">חקירה לפי חלקה, חתך, ריבוע ומין</button></div>
       <div class="hb-over" data-over></div>
       <div class="hb-explore" data-explore>
       <ol class="hb-levels" data-levels></ol>
@@ -90,6 +90,26 @@ try {
       <p class="db-note hb-source"><span>הנתונים עודכנו בתאריך</span> <b data-i18n-skip>${new Date(D.updated).toLocaleDateString(LOCALE)}</b>. <button type="button" class="db-btn" data-csv>הורדת CSV</button></p>
     </div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+  const PAGES = ['overview', 'treatment', 'trends', 'habitats', 'explore', 'charts', 'quality'];
+  // מעביר את אזורי החקירה לעמודים. הקוד שמעדכן אותם ממשיך לעבוד כמו שהוא
+  const db = $('.db');
+  const box = (attrs) => { const e = document.createElement('div'); e.className = 'hb-over'; e.setAttribute(attrs, ''); return e; };
+  const [oMain, oTreat, oTrend, oHab, oQual] = ['data-o-main', 'data-o-treat', 'data-o-trend', 'data-o-hab', 'data-o-qual'].map(box);
+  const scope = document.createElement('div');
+  scope.className = 'hb-explore';
+  scope.append($('[data-levels]'), $('.hb-scope'));
+  const exploreKpis = $('[data-kpis]'), main = $('.hb-main'), grid = $('.db-grid'), more = $('.hb-more'), source = $('.hb-source');
+  const show = shell(db, [
+    { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [oMain] },
+    { id: 'treatment', title: 'מה הטיפול עושה?', icon: 'compare', nodes: [oTreat] },
+    { id: 'trends', title: 'מה משתנה?', icon: 'graph-line', nodes: [oTrend] },
+    { id: 'habitats', title: 'מה גדל איפה?', icon: 'organization', nodes: [oHab] },
+    { id: 'explore', title: 'חלקה, חתך וריבוע', icon: 'map', nodes: [exploreKpis, main] },
+    { id: 'charts', title: 'לעומק', icon: 'graph-bar', nodes: [grid, more] },
+    { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [oQual, source] },
+  ], { bar: scope, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
+  $('[data-over]').remove(); $('[data-explore]').remove();
+
   const chart = (name, html) => { $(`[data-chart="${name}"]`).innerHTML = html || '<p class="db-empty">אין נתונים בסינון הזה</p>'; };
   const plotName = (p) => t(plots[p].name);
 
@@ -266,17 +286,36 @@ try {
   function kpis() {
     const now = visits.filter((v) => inScope(v) && inYear(v));
     const rocks = now.map((v) => v.rock).filter((v) => v !== null);
-    const items = [['מינים', num(speciesIn(now).size)], [valueName(), value(now) === null ? '–' : num(value(now), 1) + unit()], ['ריבועים שנדגמו', num(new Set(now.map((v) => `${v.p}.${v.t}.${v.q}`)).size)], ['שנות דיגום', num(new Set(now.map((v) => v.y)).size)], ['כיסוי סלע ממוצע', rocks.length ? `${num(rocks.reduce((s, v) => s + v, 0) / rocks.length, 0)}%` : '–']];
-    $('[data-kpis]').innerHTML = items.map(([l, v]) => `<div class="db-kpi"><span>${l}</span><b>${v}</b></div>`).join('');
+    const scoped = visits.filter(inScope);
+    const by = years.map((_, y) => scoped.filter((v) => v.y === y));
+    const per = (f) => by.map((l) => (l.length ? Number(f(l).toFixed(1)) : null));
+    const rockMean = (l) => { const r = l.map((v) => v.rock).filter((v) => v !== null); return r.length ? r.reduce((s, v) => s + v, 0) / r.length : 0; };
+    const items = [['מינים', num(speciesIn(now).size), per((l) => speciesIn(l).size)], [valueName(), value(now) === null ? '–' : num(value(now), 1) + unit(), per(value)], ['ריבועים שנדגמו', num(new Set(now.map((v) => `${v.p}.${v.t}.${v.q}`)).size), per((l) => l.length)], ['שנות דיגום', num(new Set(now.map((v) => v.y)).size), []], ['כיסוי סלע ממוצע', rocks.length ? `${num(rocks.reduce((s, v) => s + v, 0) / rocks.length, 0)}%` : '–', per(rockMean)]];
+    $('[data-kpis]').innerHTML = items.map(([l, v, series]) => kpiCard(l, v, { series, years })).join('');
   }
 
   let shown = false;
+  function drawOverview() {
+    const o = overview({ D, visits, sp, TREAT, HABITAT, MAIN, num });
+    oMain.innerHTML = o.kpis + o.park; oTreat.innerHTML = o.treat + o.groups; oTrend.innerHTML = o.change; oHab.innerHTML = o.habitats;
+    // איכות נתונים: כמה ריבועים נדגמו בכל חלקה ושנה
+    const cells = plots.map((_, p) => years.map((_, y) => visits.filter((v) => v.p === p && v.y === y).length));
+    oQual.innerHTML = `<section class="db-card"><header><h2>${t('איכות הנתונים')}</h2></header>${checks([
+      [t('ביקורי דגימה (ריבוע בשנה)'), num(visits.length)],
+      [t('תצפיות צומח'), num(visits.reduce((a, v) => a + v.list.length, 0))],
+      [t('ביקורים בלי אף מין'), num(visits.filter((v) => !v.list.length).length), t('כדאי לבדוק')],
+      [t('ביקורים בלי כיסוי סלע'), num(visits.filter((v) => v.rock === null).length)],
+      [t('שמות שלא זוהו עד רמת המין'), num(sp.filter((x) => x.name.includes('ב.מ')).length)],
+      [t('חלקות שנדגמו בסקר האחרון'), `${num(cells.filter((r) => r.at(-1)).length)} / ${num(plots.length)}`],
+    ])}</section><section class="db-card"><header><h2>${t('כמה ריבועים נדגמו בכל חלקה ושנה')}</h2></header><p class="db-note">${t('מתוך 150 בחלקה. משבצת ריקה: החלקה לא נדגמה באותה שנה.')}</p>${heat(plots.map((p, i) => ({ label: p.name, cells: cells[i].map((n, y) => (n ? { v: n, text: num(n), tip: `${t(p.name)} · ${years[y]}: ${num(n)}` } : null)) })), years.map(String))}</section>`;
+  }
   function draw() {
-    const explore = state.view === 'explore';
-    $('[data-explore]').hidden = !explore; $('[data-over]').hidden = explore;
-    $$('.hb-views button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.go.endsWith(state.view || 'overview'))));
-    if (explore) { controls(); kpis(); navigator(); charts(); map.resize(); drawMap(); }
-    else if (!shown) { shown = true; $('[data-over]').innerHTML = overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }); }
+    if (!PAGES.includes(state.view)) state.view = 'overview';
+    show(state.view);
+    const exploring = state.view === 'explore' || state.view === 'charts';
+    scope.hidden = !exploring;
+    if (!shown) { shown = true; drawOverview(); }
+    if (exploring) { controls(); kpis(); navigator(); charts(); map.resize(); drawMap(); }
     const hash = new URLSearchParams(Object.entries(state).filter(([, v]) => v !== null)).toString();
     history.replaceState(null, '', `${location.pathname}${location.search}${hash ? `#${hash}` : ''}`);
   }
@@ -290,7 +329,7 @@ try {
     const [k, raw] = action.split(':'), n = raw === undefined || raw === '' ? null : raw.split('.').map(Number);
     if (k === 'view') { state.view = raw; draw(); return; }
     // לחיצה על חלקה או מין בתמונת-העל עוברת לחקירה
-    if (state.view !== 'explore') { state.view = 'explore'; scrollTo({ top: 0 }); }
+    if (state.view !== 'explore' && state.view !== 'charts') { state.view = 'explore'; scrollTo({ top: 0 }); }
     if (k === 'up') { const lvl = raw; if (lvl === 'p') set('p', null); else if (lvl === 't') set('t', null); else set(lvl, null); }
     else if (k === 'tq') { state.t = n[0]; state.q = n[1]; }
     else if (k === 'pt') { set('p', n[0]); state.t = n[1]; }
