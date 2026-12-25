@@ -2045,4 +2045,67 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תנאי שימוש|Terms of use|شروط الاستخدام
 לדף המקור ↗|Source page ↗|صفحة المصدر ↗
 השרת לא זמין כרגע|Server currently unavailable|الخادم غير متاح حاليًا
+כל האפליקציות|All apps|كل التطبيقات
+מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה, על משבצת או על שורה מסננת את כל הדשבורד.|Citizen science: reports from count participants. Click a bar, a cell or a row to filter the whole dashboard.|علم المواطن: تقارير المشاركين في العد. انقروا على عمود أو خانة أو صف لتصفية اللوحة كلها.
+סינון|Filter|تصفية
+בית גידול|Habitat|الموئل
+בית גידול: הכול|Habitat: all|الموئل: الكل
+גיל המדווחים: הכול|Reporter age: all|عمر المبلغين: الكل
+ניסיון בזיהוי פרפרים: הכול|Experience: all|الخبرة: الكل
+ים תיכוני|Mediterranean|متوسطي
+אירנו טורני|Irano-Turanian|إيراني طوراني
+אזור חדירה אפרוטרופי (סודני)|Afrotropical (Sudanian) penetration zone|منطقة تغلغل استوائية أفريقية (سودانية)
+אצבע הגליל וגוש מירון|Galilee Panhandle and Meron|إصبع الجليل وكتلة الجرمق
+אזור מדברי – סהרו ערבי|Desert – Saharo-Arabian|صحراوي – صحراوي عربي
+הר הנגב|Negev Highlands|جبل النقب
+חרמון|Mount Hermon|جبل الشيخ
+שעה ביום|Time of day|ساعة اليوم
+כל שעות היום|All hours|كل ساعات اليوم
+בוקר (עד 10)|Morning (to 10)|الصباح (حتى 10)
+צהריים (10–14)|Midday (10–14)|الظهيرة (10–14)
+אחר הצהריים (14–18)|Afternoon (14–18)|بعد الظهر (14–18)
+ערב ולילה|Evening and night|المساء والليل
+ישוב המדווח|Reporter's town|بلدة المبلغ
+כל היישובים|All towns|كل البلدات
+רק מה שרואים במפה|Only what the map shows|فقط ما يظهر على الخريطة
+העתקת קישור לתצוגה|Copy link to this view|نسخ رابط هذا العرض
+מה מודדים בגרפים|What the charts measure|ما تقيسه الرسوم
+מה מודדים בגרפים:|Charts measure:|الرسوم تقيس:
+ממוצע לדיווח|Average per report|المعدل لكل تقرير
+מפת חום|Heat map|خريطة حرارية
+% מהדיווחים|% of reports|% من التقارير
+לפי שנה|By year|حسب السنة
+לפי שעה ביום|By time of day|حسب ساعة اليوم
+יישובים מובילים|Top towns|البلدات الأكثر مشاركة
+מינים לאורך השנים|Species over the years|الأنواع عبر السنين
+ממוצע פרטים לדיווח, ל-15 המינים הנפוצים. משבצת כהה יותר: יותר פרפרים.|Average individuals per report for the 15 most common species. Darker cell: more butterflies.|معدل الأفراد لكل تقرير لأكثر 15 نوعًا انتشارًا. خانة أغمق: فراشات أكثر.
+הדיווחים|The reports|التقارير
+החדשים|Newest|الأحدث
+הגדולים|Largest|الأكبر
+הכי הרבה מינים|Most species|أكثر أنواعًا
+עוד דיווחים|More reports|تقارير أخرى
+מדווחים|Reporters|المبلغون
+ניקוי הכול|Clear all|مسح الكل
+מהדיווחים ראו אותו|of reports saw it|من التقارير شاهدته
+פרטים בממוצע כשנצפה|average individuals when seen|معدل الأفراد عند رصده
+השנה הטובה ביותר|best year|أفضل سنة
+איך מזהים אותו? ↗|How to identify it (Hebrew) ↗|كيف نتعرف عليه (بالعبرية) ↗
+כל התחנות|All stops|كل المحطات
+התחנה הקודמת|Previous stop|المحطة السابقة
+התחנה הבאה|Next stop|المحطة التالية
+מ׳ מהתחנה הקודמת (בקו אווירי)|m from the previous stop (straight line)|م من المحطة السابقة (خط مستقيم)
+🔊 השמעה|🔊 Listen|🔊 استماع
+פתיחת המקום באטלס|Open this place in the atlas|افتحوا المكان في الأطلس
+ניווט לכאן ↗|Directions ↗|اتجاهات ↗
+לתחנה הבאה:|Next stop:|المحطة التالية:
+סיימתם את הסיור|You finished the tour|أنهيتم الجولة
+מההתחלה|Start again|من البداية
+לאטלס|To the atlas|إلى الأطلس
+הגדלת המפה|Bigger map|تكبير الخريطة
+הקטנת המפה|Smaller map|تصغير الخريطة
+מעל 60|Over 60|فوق 60
+מעל 70|Over 70|فوق 70
+לא, זו ההתנסות הראשונה שלי|No, this is my first time|لا، هذه تجربتي الأولى
+כן, יש לי ניסיון בסיסי בזיהוי פרפרים|Yes, I have basic experience|نعم، لدي خبرة أساسية
+כן, אני מומחה לזיהוי פרפרים|Yes, I am an expert|نعم، أنا خبير
 `;

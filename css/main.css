@@ -570,3 +570,6 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 /* כפתור "הוספת שכבות" בראש רשימת השכבות */
 .sidebar__add { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 14px 10px; font: inherit; font-weight: 700; cursor: pointer; border: 1.5px dashed #0e6b87; border-radius: 12px; background: #f2f9fb; color: #0c566e; padding: 8px; flex: none; }
 .settings-menu .set-toggle.is-on::before { content: none; }
+
+/* טאבלט לאורך: כדי שהתפריט והכפתורים בכותרת לא יחרגו מהמסך */
+@media (min-width: 761px) and (max-width: 900px) { .site-header { gap: 8px; } .site-header .nav a { padding-inline: 9px; } .site-header .brand__logo { width: 130px; height: auto; } }

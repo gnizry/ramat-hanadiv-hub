@@ -6,7 +6,30 @@
     "date": "ReportDateStart",
     "total": "TotalCounting",
     "reporter": "ReporterName",
-    "groups": [["ReporterAge", "גיל המדווחים"], ["KnowladgeLevel", "ניסיון בזיהוי פרפרים"]],
-    "notSpecies": ["TotalCounting", "SumAllSp", "OtherSpecies1Quantity", "OtherSpecies2Quantity", "OtherSpecies3Quantity"]
+    "groups": [
+      [
+        "Habitat",
+        "בית גידול"
+      ],
+      [
+        "ReporterAge",
+        "גיל המדווחים"
+      ],
+      [
+        "KnowladgeLevel",
+        "ניסיון בזיהוי פרפרים"
+      ]
+    ],
+    "notSpecies": [
+      "TotalCounting",
+      "SumAllSp",
+      "OtherSpecies1Quantity",
+      "OtherSpecies2Quantity",
+      "OtherSpecies3Quantity"
+    ],
+    "end": "ReportDateEnd",
+    "habitat": "Habitat",
+    "residence": "ReporterResidence",
+    "speciesInfo": "config/species-butterflies.json"
   }
 }

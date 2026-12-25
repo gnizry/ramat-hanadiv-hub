@@ -10,3 +10,5 @@ export function miniMap(container, options = {}) {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   return map;
 }
+// קישור חזרה לדף האפליקציות
+export const backLink = () => '<a class="own-back" href="apps.html">כל האפליקציות</a>';
