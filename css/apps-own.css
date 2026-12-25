@@ -397,3 +397,32 @@
   .dsh-checks td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; max-width: none; }
   .dsh-checks td:nth-child(3):empty { display: none; }
 }
+
+/* דשבורדי הניטור: סרגל סינון, דירוג לחיץ וטבלת נתונים */
+.mn-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.mn-bar label, .dp-bar input { font-size: .8rem; color: #52666e; }
+.mn-bar label { display: grid; gap: 2px; min-width: 0; }
+.mn-bar label.db-check { display: flex; align-items: center; gap: 6px; font-size: .88rem; padding-block: 7px; }
+.mn-bar label[hidden] { display: none; }
+.mn-bar select { font: inherit; font-size: .88rem; max-width: 180px; padding: 6px 10px; border: 1.5px solid #c3d4da; border-radius: 999px; background: #fff; color: #17313a; }
+.mn-bar select.is-on { border-color: #0e6b87; background: #e3f1f5; font-weight: 700; }
+.mn-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mn-rank button { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; gap: 10px; align-items: center; width: 100%; border: 0; background: none; padding: 4px 6px; border-radius: 8px; font: inherit; font-size: .88rem; text-align: start; color: #17313a; cursor: pointer; }
+.mn-rank button:hover, .mn-rank button[aria-pressed="true"] { background: #e3f1f5; }
+.mn-rank button[aria-pressed="true"] span { font-weight: 800; }
+.mn-rank i { display: block; height: 10px; background: #edf2f4; border-radius: 5px; overflow: hidden; }
+.mn-rank em { display: block; height: 100%; border-radius: 5px; }
+.mn-cal th[data-pick], .ch-heat th[data-pick] { cursor: pointer; }
+.dp-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.dp-bar input { font: inherit; font-size: .9rem; padding: 7px 14px; border: 1.5px solid #c3d4da; border-radius: 999px; min-width: 0; flex: 1 1 180px; }
+.dp-table { width: 100%; border-collapse: collapse; font-size: .85rem; white-space: nowrap; }
+.dp-table th, .dp-table td { text-align: start; padding: 6px 8px; border-bottom: 1px solid #edf2f4; }
+.dp-table th button { border: 0; background: none; font: inherit; font-weight: 800; color: #12323c; cursor: pointer; padding: 0; }
+.dp-links { margin: 0; padding-inline-start: 18px; line-height: 2; }
+@media (max-width: 700px) {
+  .mn-bar { display: none; }
+  .mn-bar.is-open { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+  .mn-bar select { max-width: 100%; width: 100%; }
+}
+@media (min-width: 701px) { .dsh-bar .db-toggle { display: none; } }
+@media (max-width: 700px) { .dsh-bar .db-toggle { display: inline-block; } }

@@ -1,0 +1,284 @@
+// דשבורד ניטור כללי (monitor.html?m=...): מסננים משותפים לכל העמודים, לחיצה על עמודה מסננת, מפה וטבלת נתונים.
+import { loadConfig } from './config.js';
+import { renderLayout } from './layout.js';
+import { lang, t } from './i18n.js';
+import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { lines, bars, heat, legend, PALETTE, OTHER } from './charts.js';
+import { shell, kpiCard, checks } from './dash-shell.js';
+import { info, kpiHelp } from './explain.js';
+import { dataPanel } from './data-panel.js';
+import { MONITORS } from './monitor-config.js';
+
+const { site } = await loadConfig();
+renderLayout('apps', site);
+const root = document.getElementById('monitor');
+const id = new URLSearchParams(location.search).get('m');
+const cfg = MONITORS[id] || MONITORS.roadkill;
+const LOCALE = { he: 'he-IL', en: 'en-GB', ar: 'ar-u-nu-latn' }[lang];
+const num = (v, d = 0) => Number(v || 0).toLocaleString(LOCALE, { maximumFractionDigits: d });
+const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2001, m, 1).toLocaleDateString(LOCALE, { month: 'short' }));
+document.title = `${t(cfg.title)} – ${t('רמת הנדיב')}`;
+
+try {
+  const D = await getJSON(`data/${MONITORS[id] ? id : 'roadkill'}.json`);
+  const F = D.fields, mainAt = F.indexOf(cfg.main), spAt = F.indexOf(cfg.species || cfg.main);
+  // שנה או עונה (למשל ספטמבר עד אוגוסט), וסדר החודשים בהתאם
+  const start = cfg.yearStart || 1;
+  const yearOf = (d) => { const y = Number(d.slice(0, 4)); return cfg.yearStart && Number(d.slice(5, 7)) < start ? y - 1 : y; };
+  const yearName = (y) => (cfg.season ? `${y}-${String(y + 1).slice(2)}` : String(y));
+  const months = Array.from({ length: 12 }, (_, i) => ((start - 1 + i) % 12) + 1);
+  const binOf = (d) => `${d.slice(5, 7)}${cfg.halfMonths ? (Number(d.slice(8)) < 16 ? 'a' : 'b') : ''}`;
+  const binName = (k) => (cfg.halfMonths ? `${k.endsWith('a') ? 1 : 15}.${Number(k.slice(0, 2))}` : MONTHS[Number(k) - 1]);
+  const bins = months.flatMap((m) => (cfg.halfMonths ? [`${String(m).padStart(2, '0')}a`, `${String(m).padStart(2, '0')}b`] : [String(m).padStart(2, '0')]));
+  // שם להצגה: מתורגם אם זו קטגוריה, ושם מדעי או השם המקורי אם זה מין
+  const label = (i, k) => { const v = D.dicts[i][k]; return !v ? t('לא צוין') : lang !== 'he' && D.latin?.[v] ? D.latin[v] : t(v); };
+  const weightAt = cfg.weights ? F.indexOf(cfg.weights.field) : -1;
+  const rows = D.rows.map((r) => {
+    const d = r[0], v = r.slice(1, 1 + F.length);
+    return { d, y: yearOf(d), m: Number(d.slice(5, 7)), bin: binOf(d), v, n: r[1 + F.length], at: r[2 + F.length], w: weightAt < 0 ? 0 : cfg.weights.map[D.dicts[weightAt][v[weightAt]]] || 0 };
+  });
+  const years = [...new Set([...rows.map((r) => r.y), ...D.surveys.map(yearOf)])].sort();
+  const totals = (i) => { const c = new Array(D.dicts[i].length).fill(0); rows.forEach((r) => { c[r.v[i]] += r.n; }); return c; };
+  // צבע קבוע לכל ערך של העמודה הראשית, לפי הכמות בכל הנתונים (לא משתנה כשמסננים)
+  const leaders = totals(mainAt).map((n, k) => [k, n]).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k]) => k);
+  const colorOf = (k) => (leaders.includes(k) ? PALETTE[leaders.indexOf(k)] : OTHER);
+
+  const state = { view: 'overview', measure: cfg.measures[0], per: false, from: years[0], to: years.at(-1), month: null, pick: {}, dim: spAt, split: 'year' };
+  const readHash = () => {
+    new URLSearchParams(location.hash.slice(1)).forEach((v, k) => {
+      if (k === 'view') state.view = v;
+      else if (k === 'measure' && cfg.measures.includes(v)) state.measure = v;
+      else if (k === 'per') state.per = v === '1';
+      else if (k === 'from' || k === 'to' || k === 'month') state[k] = Number(v);
+      else if (/^f\d+$/.test(k) && D.dicts[k.slice(1)]?.[v]) state.pick[k.slice(1)] = Number(v);
+    });
+  };
+  readHash();
+
+  // --- סינון וחישוב ---
+  const match = (r, skip) => r.y >= state.from && r.y <= state.to && (skip === 'month' || state.month === null || r.m === state.month) && Object.entries(state.pick).every(([i, k]) => Number(i) === skip || r.v[i] === k);
+  const filtered = (skip) => rows.filter((r) => match(r, skip));
+  const surveysIn = (ok) => D.surveys.filter((d) => { const y = yearOf(d); return y >= state.from && y <= state.to && (state.month === null || Number(d.slice(5, 7)) === state.month) && (!ok || ok(d, y)); }).length;
+  const value = (list) => (state.measure === 'kinds' ? new Set(list.map((r) => r.v[spAt])).size : state.measure === 'rows' ? list.length : state.measure === 'weight' ? list.reduce((s, r) => s + r.w, 0) : list.reduce((s, r) => s + r.n, 0));
+  const perDay = () => state.per && state.measure !== 'kinds';
+  const scale = (v, days) => (perDay() ? (days ? v / days : null) : v);
+  const digits = () => (perDay() ? 2 : 0);
+  const measureName = () => `${t(cfg[state.measure])}${perDay() ? ` ${t('ליום סקר')}` : ''}`;
+  const groupBy = (list, key) => list.reduce((m, r) => { const k = key(r); (m.get(k) || m.set(k, []).get(k)).push(r); return m; }, new Map());
+  const shownYears = () => years.filter((y) => y >= state.from && y <= state.to);
+
+  // --- תרשימים ---
+  // עמודות אופקיות. לחיצה על שורה מסננת את כל הדשבורד לפיה
+  function ranked(i, limit = 12) {
+    const list = [...groupBy(filtered(i), (r) => r.v[i])].map(([k, l]) => [k, value(l)]).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, ...list.map((x) => x[1]));
+    const on = state.pick[i];
+    return `<ul class="mn-rank">${list.slice(0, limit).map(([k, v]) => `<li><button type="button" data-pick="${i}:${k}" aria-pressed="${on === k}"><span data-i18n-skip>${esc(label(i, k))}</span><i><em style="width:${(100 * v) / max}%;background:${i === mainAt ? colorOf(k) : '#0e6b87'}"></em></i><b>${num(v)}</b></button></li>`).join('')}</ul>
+      ${list.length > limit ? `<p class="db-note">${t('מוצגים הגדולים ביותר.')} ${num(limit)} / ${num(list.length)}</p>` : ''}`;
+  }
+  const card = (title, body, { note = '', help = '', cls = '', tools = '' } = {}) => `<section class="db-card ${cls}"><header><h2>${title}${help ? info(help) : ''}</h2>${tools}</header>${note ? `<p class="db-note">${note}</p>` : ''}${body}</section>`;
+  const empty = `<p class="db-empty">${t('אין נתונים בסינון הזה')}</p>`;
+
+  function overview() {
+    const now = filtered(), ys = shownYears();
+    const byYear = groupBy(now, (r) => r.y);
+    const days = surveysIn();
+    const perYear = ys.map((y) => scale(value(byYear.get(y) || []), surveysIn((d, yy) => yy === y)));
+    const kpi = (l, v, series) => kpiCard(l, v, { series: series || [], years: ys.map(yearName) });
+    const series = [{ name: measureName(), color: '#0e6b87', values: perYear }];
+    const parts = leaders.filter((k) => now.some((r) => r.v[mainAt] === k)).slice(0, 6).map((k) => ({
+      name: label(mainAt, k), color: colorOf(k),
+      values: ys.map((y) => scale(value((byYear.get(y) || []).filter((r) => r.v[mainAt] === k)), surveysIn((d, yy) => yy === y))),
+    }));
+    return `${kpiHelp()}<div class="db-kpis">
+        ${kpi(measureName(), num(scale(value(now), days), digits()), perYear.map((v) => (v === null ? null : Number(v.toFixed(2)))))}
+        ${kpi(t('ימי סקר'), num(days), ys.map((y) => surveysIn((d, yy) => yy === y)))}
+        ${kpi(t(F[spAt] === 'קבוצה' ? 'קבוצות' : cfg.species ? 'מיני צמחים' : 'מינים'), num(new Set(now.map((r) => r.v[spAt])).size), ys.map((y) => new Set((byYear.get(y) || []).map((r) => r.v[spAt])).size))}
+        ${kpi(cfg.season ? t('עונות') : t('שנים'), num(ys.filter((y) => byYear.has(y)).length))}
+      </div>
+      ${card(cfg.season ? t('לפי עונה') : t('לפי שנה'), now.length ? bars(ys.map(yearName), series, { digits: digits(), wide: true }) : empty, { note: esc(measureName()), help: 'mnPer' })}
+      ${parts.length > 1 ? card(`${t('מגמה לפי')} ${t(cfg.main)}`, lines(ys.map(yearName), parts.map((p) => ({ ...p, values: p.values.map((v) => (v === null ? null : Number(v.toFixed(2)))) }))), { help: 'mnLines' }) : ''}
+      ${card(`${t('לפי')} ${t(cfg.main)}`, now.length ? ranked(mainAt) : empty, { note: t('לחיצה על שורה מסננת את כל הדשבורד.') })}`;
+  }
+
+  // --- מתי ---
+  function season() {
+    const now = filtered('month');
+    const byBin = groupBy(now, (r) => r.bin);
+    const xs = bins.filter((b) => D.surveys.some((d) => binOf(d) === b));
+    const total = xs.map((b) => scale(value(byBin.get(b) || []), surveysIn((d) => binOf(d) === b)));
+    // השוואה בין שלוש השנים האחרונות בטווח
+    const last = shownYears().slice(-3);
+    const compare = last.map((y, k) => ({ name: yearName(y), color: PALETTE[k], values: xs.map((b) => { const days = D.surveys.filter((d) => yearOf(d) === y && binOf(d) === b).length; return days ? Number(scale(value((byBin.get(b) || []).filter((r) => r.y === y)), days).toFixed(2)) : null; }) }));
+    // טבלת חום: הערכים השכיחים × העונה. כאן זה "לוח הפריחה" בניטור הפנולוגי
+    const i = spAt;
+    const top = [...groupBy(now, (r) => r.v[i])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, 30);
+    const table = top.map(([k, l]) => { const c = groupBy(l, (r) => r.bin); return { label: label(i, k), data: true, attrs: `data-pick="${i}:${k}"`, cells: xs.map((b) => { const v = c.has(b) ? value(c.get(b)) : 0; return v ? { v, text: '', tip: `${label(i, k)} · ${binName(b)}: ${num(v)}` } : null; }) }; });
+    return `${card(cfg.halfMonths ? t('לאורך העונה') : t('לפי חודש'), now.length ? bars(xs.map(binName), [{ name: measureName(), color: '#0e6b87', values: total }], { digits: digits(), wide: true }) : empty, { note: esc(measureName()) })}
+      ${last.length > 1 ? card(t('השוואה בין השנים האחרונות'), lines(xs.map(binName), compare), { help: 'mnCompare', note: t('שלוש השנים האחרונות בטווח שנבחר.') }) : ''}
+      ${card(cfg.season ? t('לוח הפריחה') : `${t(F[i])}: ${t('מתי')}`, table.length ? heat(table, xs.map(binName), { cls: 'is-strip mn-cal' }) : empty, { help: 'mnCal', note: t('משבצת כהה יותר: יותר. לחיצה על שם מסננת.') })}`;
+  }
+
+  // --- חיתוכים ---
+  function breakdown() {
+    const now = filtered(), i = state.dim;
+    const top = [...groupBy(now, (r) => r.v[i])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, 25);
+    const by = state.split === 'year' ? { keys: shownYears(), of: (r) => r.y, name: yearName } : { keys: D.dicts[Number(state.split)].map((_, k) => k), of: (r) => r.v[Number(state.split)], name: (k) => label(Number(state.split), k) };
+    const table = top.map(([k, l]) => { const c = groupBy(l, by.of); return { label: label(i, k), data: true, attrs: `data-pick="${i}:${k}"`, cells: by.keys.map((c2) => { const v = c.has(c2) ? value(c.get(c2)) : 0; return v ? { v, text: num(v), tip: `${label(i, k)} · ${by.name(c2)}: ${num(v)}` } : null; }) }; });
+    const opts = (list, on) => list.map(([v, l]) => `<option value="${v}"${String(v) === String(on) ? ' selected' : ''}>${l}</option>`).join('');
+    const cross = `<div class="hb-scope"><label>${t('שורות')}<select data-dim>${opts(F.map((f, k) => [k, t(f)]), i)}</select></label><label>${t('עמודות')}<select data-split>${opts([['year', t(cfg.season ? 'עונה' : 'שנה')], ...F.map((f, k) => [k, t(f)]).filter(([k]) => k !== i && D.dicts[k].length <= 20)], state.split)}</select></label></div>`;
+    return `${card(t('טבלה צולבת לפי בחירה'), cross + (table.length ? heat(table, by.keys.map(by.name)) : empty), { help: 'mnCross', note: esc(t(cfg[state.measure])) })}
+      <div class="db-grid">${F.map((f, k) => (k === mainAt ? '' : card(`${t('לפי')} ${t(f)}`, now.length ? ranked(k) : empty))).join('')}</div>`;
+  }
+
+  function quality() {
+    return card(t('איכות הנתונים'), checks([
+      [t('שורות בדשבורד'), num(rows.length)],
+      [t('ימי סקר'), num(D.surveys.length)],
+      [t('טווח התאריכים'), `<bdi dir="ltr">${D.surveys[0]} → ${D.surveys.at(-1)}</bdi>`],
+      [t('שורות בלי מיקום תקין'), num(rows.filter((r) => !r.at).length), t('לא מופיעות במפה, ונכללות בתרשימים.')],
+      ...(D.dropped ? [[t('רשומות בלי תאריך'), num(D.dropped), t('לא נכללות בדשבורד, כי אי אפשר לשייך אותן לשנה.')]] : []),
+    ]), { note: t('העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.') })
+      + `<p class="db-note hb-source"><span>${t('הנתונים עודכנו בתאריך')}</span> <b data-i18n-skip>${new Date(D.updated).toLocaleDateString(LOCALE)}</b></p>`;
+  }
+
+  // --- מבנה הדף ---
+  root.innerHTML = `<section class="page-head">${backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
+  const $ = (s) => root.querySelector(s);
+  const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['season', 'מתי?', 'clock'], ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
+  nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
+
+  const bar = document.createElement('div');
+  bar.className = 'mn-bar';
+  const sel = (k, label2, options) => `<label>${label2}<select data-k="${k}">${options}</select></label>`;
+  const opt = (v, l, skip) => `<option value="${v}"${skip ? ' data-i18n-skip' : ''}>${esc(l)}</option>`;
+  const order = (i) => { const c = totals(i); return D.dicts[i].map((_, k) => k).sort((a, b) => c[b] - c[a]); };
+  bar.innerHTML = `${cfg.measures.length > 1 ? sel('measure', t('מה סופרים'), cfg.measures.map((m) => opt(m, t(cfg[m]))).join('')) : ''}
+    ${sel('from', t(cfg.season ? 'מעונה' : 'משנה'), years.map((y) => opt(y, yearName(y))).join(''))}
+    ${sel('to', t(cfg.season ? 'עד עונה' : 'עד שנה'), years.map((y) => opt(y, yearName(y))).join(''))}
+    ${sel('month', t('חודש'), opt('', t('כל השנה')) + months.map((m) => opt(m, MONTHS[m - 1])).join(''))}
+    ${F.map((f, i) => sel(`f${i}`, t(f), opt('', t('הכול')) + order(i).map((k) => opt(k, label(i, k), true)).join(''))).join('')}
+    <label class="db-check" data-per><input type="checkbox" data-k="per"> ${t('ממוצע ליום סקר')}</label>
+    <button type="button" class="db-btn" data-reset>${t('ניקוי הסינון')}</button>
+    <button type="button" class="db-btn" data-share>${t('העתקת קישור לתצוגה')}</button>`;
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button'; toggle.className = 'db-toggle'; toggle.setAttribute('aria-expanded', 'false');
+  const wrap = document.createElement('div');
+  wrap.append(toggle, bar);
+  toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); bar.classList.toggle('is-open', open); });
+  const show = shell($('.db'), PAGES.map(([k, title, icon]) => ({ id: k, title: t(title), icon, nodes: [nodes[k]] })), { bar: wrap, onNav: (k) => { state.view = k; draw(); scrollTo({ top: 0 }); } });
+
+  const value2 = (r, i) => label(i, r.v[i]);
+  const refreshData = dataPanel(nodes.data, {
+    columns: [t('תאריך'), ...F.map((f) => t(f)), t(cfg.sum || 'כמות'), t('קו אורך'), t('קו רוחב')],
+    rows: () => filtered().map((r) => [r.d, ...F.map((_, i) => value2(r, i)), r.n, r.at?.[0] ?? '', r.at?.[1] ?? '']).reverse(),
+    name: id || 'roadkill', layers: cfg.layers,
+  });
+
+  // --- מפה: מקום = נקודה אחת, גודל לפי הכמות ---
+  let map = null, popup = null;
+  const geo = () => ({
+    type: 'FeatureCollection',
+    features: [...groupBy(filtered().filter((r) => r.at), (r) => r.at.join())].map(([, l]) => {
+      const main = [...groupBy(l, (r) => r.v[mainAt])].sort((a, b) => value(b[1]) - value(a[1]));
+      const v = value(l);
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: l[0].at }, properties: { v, color: colorOf(main[0][0]), text: `${main.slice(0, 4).map(([k, x]) => `${label(mainAt, k)}: ${num(value(x))}`).join(' · ')}${l.length === 1 ? ` · ${l[0].d}` : ''}` } };
+    }),
+  });
+  function drawMap() {
+    const data = geo();
+    nodes.map.querySelector('[data-map-title]').textContent = `${measureName()} · ${num(value(filtered()))}`;
+    nodes.map.querySelector('[data-map-legend]').innerHTML = legend(leaders.map((k) => ({ label: label(mainAt, k), color: colorOf(k), data: true })));
+    const max = Math.max(1, ...data.features.map((f) => f.properties.v));
+    const radius = ['+', 4, ['*', 14, ['sqrt', ['/', ['get', 'v'], max]]]];
+    if (!map) {
+      map = miniMap(nodes.map.querySelector('.db-map'), { center: [34.945, 32.553], zoom: 13 });
+      map.on('load', () => {
+        if (D.lines) {
+          map.addSource('lines', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: D.lines } } });
+          map.addLayer({ id: 'lines', type: 'line', source: 'lines', paint: { 'line-color': '#c2500a', 'line-width': 2.5, 'line-opacity': 0.7 } });
+        }
+        const d = geo();
+        map.addSource('obs', { type: 'geojson', data: d });
+        map.addLayer({ id: 'obs', type: 'circle', source: 'obs', paint: { 'circle-color': ['get', 'color'], 'circle-radius': radius, 'circle-opacity': 0.75, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
+        const pts = [...d.features.map((f) => f.geometry.coordinates), ...(D.lines || []).flat()];
+        if (pts.length) map.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: 40, maxZoom: 16, duration: 0 });
+        const open = (e) => { popup?.remove(); popup = new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat).setText(e.features[0].properties.text).addTo(map); };
+        map.on('click', 'obs', open);
+        map.on('mouseenter', 'obs', (e) => { map.getCanvas().style.cursor = 'pointer'; open(e); });
+        map.on('mouseleave', 'obs', () => { map.getCanvas().style.cursor = ''; popup?.remove(); });
+      });
+    } else {
+      map.getSource('obs')?.setData(data);
+      if (map.getLayer('obs')) map.setPaintProperty('obs', 'circle-radius', radius);
+      map.resize();
+    }
+  }
+
+  function draw() {
+    if (!PAGES.some(([k]) => k === state.view)) state.view = 'overview';
+    if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
+    show(state.view);
+    bar.querySelectorAll('select[data-k]').forEach((s) => {
+      const k = s.dataset.k;
+      s.value = k[0] === 'f' && k !== 'from' ? state.pick[k.slice(1)] ?? '' : state[k] ?? '';
+      s.classList.toggle('is-on', k === 'from' ? state.from !== years[0] : k === 'to' ? state.to !== years.at(-1) : k !== 'measure' && s.value !== '');
+    });
+    bar.querySelector('[data-per]').hidden = state.measure === 'kinds';
+    bar.querySelector('[data-k="per"]').checked = state.per;
+    const active = Object.keys(state.pick).length + (state.month !== null) + (state.from !== years[0]) + (state.to !== years.at(-1));
+    toggle.textContent = active ? `${t('סינון')} (${active})` : t('סינון');
+    wrap.hidden = state.view === 'quality';
+    if (state.view === 'overview') nodes.overview.innerHTML = overview() + `<p class="db-note">${t(cfg.note)}</p>`;
+    else if (state.view === 'season') nodes.season.innerHTML = season();
+    else if (state.view === 'breakdown') nodes.breakdown.innerHTML = breakdown();
+    else if (state.view === 'quality') nodes.quality.innerHTML = quality();
+    else if (state.view === 'data') refreshData();
+    else drawMap();
+    const p = new URLSearchParams();
+    p.set('view', state.view);
+    if (state.measure !== cfg.measures[0]) p.set('measure', state.measure);
+    if (state.per) p.set('per', '1');
+    if (state.from !== years[0]) p.set('from', state.from);
+    if (state.to !== years.at(-1)) p.set('to', state.to);
+    if (state.month !== null) p.set('month', state.month);
+    Object.entries(state.pick).forEach(([i, k]) => p.set(`f${i}`, k));
+    history.replaceState(null, '', `${location.pathname}${location.search}#${p}`);
+  }
+  const setPick = (i, k) => { if (k === null) delete state.pick[i]; else state.pick[i] = k; };
+
+  root.addEventListener('click', (e) => {
+    const pick = e.target.closest('[data-pick]');
+    if (pick) { const [i, k] = pick.dataset.pick.split(':').map(Number); setPick(i, state.pick[i] === k ? null : k); draw(); return; }
+    if (e.target.closest('[data-reset]')) { Object.assign(state, { from: years[0], to: years.at(-1), month: null, pick: {}, per: false }); draw(); }
+    const share = e.target.closest('[data-share]');
+    if (share) navigator.clipboard.writeText(location.href).then(() => { share.textContent = t('הקישור הועתק'); });
+  });
+  root.addEventListener('change', (e) => {
+    const k = e.target.dataset.k;
+    if (e.target.matches('[data-dim]')) { state.dim = Number(e.target.value); if (String(state.split) === String(state.dim)) state.split = 'year'; draw(); return; }
+    if (e.target.matches('[data-split]')) { state.split = e.target.value; draw(); return; }
+    if (!k) return;
+    const v = e.target.value;
+    if (k === 'per') state.per = e.target.checked;
+    else if (k === 'measure') state.measure = v;
+    else if (k === 'from' || k === 'to') state[k] = Number(v);
+    else if (k === 'month') state.month = v === '' ? null : Number(v);
+    else setPick(k.slice(1), v === '' ? null : Number(v));
+    draw();
+  });
+  const tip = $('.db-tip');
+  root.addEventListener('pointermove', (e) => {
+    const b = e.pointerType === 'mouse' && e.target.closest('[data-tip]');
+    tip.hidden = !b;
+    if (b) { tip.textContent = b.dataset.tip; tip.style.left = `${Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)}px`; tip.style.top = `${e.clientY + 14}px`; }
+  });
+  addEventListener('hashchange', () => { readHash(); draw(); });
+  draw();
+} catch (e) {
+  console.warn(e);
+  root.innerHTML = `<p class="own-loading">לא ניתן לטעון את הנתונים כרגע. נסו לרענן את הדף.</p><p class="own-loading">${backLink()}</p>`;
+}

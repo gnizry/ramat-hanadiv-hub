@@ -2431,4 +2431,186 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מספר חריג. ייתכן שהוא נכון וייתכן שזו טעות הקלדה. הוא נכלל בסכומים.|An unusual number. It may be right or a typing mistake. It is included in the totals.|عدد غير معتاد. قد يكون صحيحًا وقد يكون خطأ طباعة. وهو مشمول في المجاميع.
 דיווחים מאותו רגע ומאותו מקום, שאולי נשלחו פעמיים. הם נכללים בסכומים.|Reports from the same moment and place, possibly sent twice. They are included in the totals.|تقارير من اللحظة والمكان نفسيهما، ربما أُرسلت مرتين. وهي مشمولة في المجاميع.
 המדווח לא מילא את הפרט הזה, והדיווח לא מופיע בתרשים שלו.|The reporter did not fill in this detail, so the report is missing from its chart.|لم يملأ المبلّغ هذا التفصيل، لذا لا يظهر التقرير في رسمه.
+ניטור – רמת הנדיב|Monitoring – Ramat Hanadiv|الرصد – رمات هنديف
+ספירות לאורך מסלול בפארק הטבע. בנוסף לצבאים ולחוגלות נרשמו גם חיות אחרות, אנשים וחיות בית.|Counts along a route in the Nature Park. Besides gazelles and chukars, other animals, people and pets were also recorded.|عدّ على امتداد مسار في متنزه الطبيعة. إضافة إلى الغزلان والحجل سُجّلت أيضًا حيوانات أخرى وأشخاص وحيوانات أليفة.
+הנתונים בשכבה הציבורית מסתיימים בשנת 2012. מספר ימי הסקר משתנה מאוד בין השנים, ולכן כדאי להשוות לפי ממוצע ליום סקר.|The data in the public layer ends in 2012. The number of survey days varies a lot between years, so compare by the average per survey day.|تنتهي البيانات في الطبقة العامة سنة 2012. يتغير عدد أيام المسح كثيرًا بين السنوات، لذا يُفضَّل المقارنة بالمتوسط لكل يوم مسح.
+סקר קבוע של בעלי חיים שנדרסו בכביש. כל יציאה לסקר נרשמת, גם כשלא נמצאה דריסה.|A regular survey of animals killed on the road. Every survey trip is recorded, even when nothing was found.|مسح دائم للحيوانات المدهوسة على الطريق. تُسجَّل كل جولة مسح حتى لو لم يُعثر على شيء.
+ממוצע ליום סקר מאפשר להשוות בין שנים עם מספר שונה של יציאות.|The average per survey day lets you compare years with different numbers of trips.|المتوسط لكل يوم مسح يتيح المقارنة بين سنوات بعدد جولات مختلف.
+מתי פורח כל מין: סוקרים עוברים לאורך מסלול קבוע ובו נקודות דיגום, ורושמים אילו צמחים פורחים ובאיזה שפע.|When each species flowers: surveyors walk a fixed route with sampling points and record which plants are in flower and how abundantly.|متى يزهر كل نوع: يسير المسّاحون في مسار ثابت فيه نقاط عيّنات ويسجّلون النباتات المزهرة ووفرتها.
+עונה נמשכת מספטמבר עד אוגוסט. העונה הנוכחית עדיין לא הסתיימה.|A season runs from September to August. The current season has not ended yet.|يمتد الموسم من أيلول إلى آب. الموسم الحالي لم ينته بعد.
+סופרים דבורים שנוחתות על פרחים לאורך חתכים קבועים בחלקות הניטור, ורושמים את גודל הדבורה ואת הצמח.|Bees landing on flowers are counted along fixed transects in the monitoring plots, noting the bee size and the plant.|يُعدّ النحل الذي يحط على الأزهار على امتداد مقاطع ثابتة في قطع الرصد، مع تسجيل حجم النحلة والنبات.
+מספר ימי הניטור משתנה בין השנים, ולכן כדאי להשוות גם לפי ממוצע ליום.|The number of monitoring days varies between years, so also compare by the daily average.|يتغير عدد أيام الرصد بين السنوات، لذا يُستحسن المقارنة أيضًا بالمتوسط اليومي.
+דריסות|Roadkills|حوادث دهس
+תצפיות פריחה|Flowering records|تسجيلات الإزهار
+מינים בפריחה|Species in flower|أنواع مزهرة
+שפע משוקלל|Weighted abundance|الوفرة الموزونة
+נחיתות|Landings|هبوطات
+רשומות|Records|سجلات
+מיני צמחים|Plant species|أنواع النباتات
+קבוצות|Groups|مجموعات
+גיל|Age|العمر
+זוויג|Sex|الجنس
+מקום בכביש|Position on road|الموقع على الطريق
+צורת חיים|Life form|شكل الحياة
+שפע הפריחה|Flowering abundance|وفرة الإزهار
+נקודת דיגום|Sampling point|نقطة العيّنة
+סוג דבורה|Bee type|نوع النحلة
+משפחה או סוג|Family or genus|الفصيلة أو الجنس
+צמח|Plant|النبات
+חוגלה|Chukar|حجل
+אנשים וחיות בית|People and pets|أشخاص وحيوانات أليفة
+חיות בר אחרות|Other wildlife|حيوانات برية أخرى
+תן|Jackal|ابن آوى
+חתול|Cat|قط
+כלב|Dog|كلب
+עוף|Bird|طائر
+זוחל|Reptile|زاحف
+דורבן|Porcupine|نيص
+חזיר בר|Wild boar|خنزير بري
+קיפוד|Hedgehog|قنفذ
+נמייה|Mongoose|نمس
+גירית|Badger|غرير
+שועל|Fox|ثعلب
+בוגר|Adult|بالغ
+צעיר|Juvenile|يافع
+גור|Cub|جرو
+לא ידוע|Unknown|غير معروف
+זכר|Male|ذكر
+נקבה|Female|أنثى
+אמצע הכביש|Middle of the road|وسط الطريق
+לא צוין|Not stated|لم يُذكر
+נתיב מזרחי|Eastern lane|المسلك الشرقي
+נתיב מערבי|Western lane|المسلك الغربي
+שול מזרחי|Eastern shoulder|الكتف الشرقي
+שול מערבי|Western shoulder|الكتف الغربي
+שול דרומי|Southern shoulder|الكتف الجنوبي
+שול צפוני|Northern shoulder|الكتف الشمالي
+צד דרום|South side|الجهة الجنوبية
+צד צפון|North side|الجهة الشمالية
+הולכי רגל|Walkers|مشاة
+רצים|Joggers|عدّاؤون
+רוכבי אופניים|Cyclists|راكبو الدراجات
+עורבני|Jay|أبو زريق
+בז מצוי|Kestrel|عوسق
+בז אדום|Lesser kestrel|عويسق
+אנפית בקר|Cattle egret|أبو قردان
+חיוויאי|Short-toed eagle|عقاب الحيات
+דוכיפת|Hoopoe|هدهد
+נץ מצוי|Sparrowhawk|باشق
+עקב חורף|Common buzzard|حوّام
+בז עצים|Hobby|شويهين
+סיקסק|Spur-winged plover|زقزاق شامي
+שלדג לבן-חזה|White-throated kingfisher|رفراف أبيض الصدر
+אייל הכרמל|Roe deer|يحمور
+כרוון|Stone curlew|كروان
+כחל|Roller|شقراق
+דבש|Honey bee|نحل العسل
+בר קטנה|Small wild bee|نحلة برية صغيرة
+בר גדולה|Large wild bee|نحلة برية كبيرة
+בר בגודל דבש|Wild bee, honey-bee size|نحلة برية بحجم نحل العسل
+בר קטנה ב.מ.|Small wild bee, unidentified|نحلة برية صغيرة غير معرّفة
+בר גדולה ב.מ.|Large wild bee, unidentified|نحلة برية كبيرة غير معرّفة
+בר בגודל דבש ב.מ.|Wild bee of honey-bee size, unidentified|نحلة برية بحجم نحل العسل غير معرّفة
+אנדרניים|Andrenidae|النحل الحفّار (Andrenidae)
+גזרניים|Leafcutter bees|النحل قاطع الأوراق
+הליקטיות|Sweat bees (Halictidae)|نحل العرق (Halictidae)
+חבלבליות|Bindweed bees|نحل اللبلاب
+מדרוניות|Mining bees|نحل المنحدرات
+מחושיות|Long-horned bees|النحل طويل القرون
+מרוות|Sage plot|قطعة المريمية
+שיחייה|Shrubland plot|قطعة الشجيرات
+חייץ|Fuel break|خط فاصل للحرائق
+בקיה|Vetch|بيقية
+חיטה|Wheat|قمح
+בלתי מזוהה|Unidentified|غير معرّف
+אדומים|Red flowers|أزهار حمراء
+דגניים|Grasses|نجيليات
+ח"ש גדולי פרחים|Large-flowered annuals|حوليات كبيرة الأزهار
+כחולים|Blue flowers|أزهار زرقاء
+כחולים סגולים|Blue-purple flowers|أزهار زرقاء وبنفسجية
+מורכבים צהובים|Yellow composites|مركّبات صفراء
+מעוצים|Woody plants|نباتات خشبية
+מצליבים צהובים|Yellow crucifers|صليبيات صفراء
+נדירים|Rare species|أنواع نادرة
+סוככים לבנים|White umbellifers|خيميات بيضاء
+סחלביים|Orchids|سحلبيات
+סתיו חורף|Autumn and winter|الخريف والشتاء
+פרפרניים|Legumes|بقوليات
+צהובים|Yellow flowers|أزهار صفراء
+קוצים מורכבים|Thistles|أشواك مركّبة
+בן שיח|Subshrub|شبه شجيرة
+גיאופיט|Geophyte|نبات بصلي
+ח"ש|Annual|حولي
+מטפס|Climber|متسلق
+מעוצה|Woody|خشبي
+ער"ש|Perennial herb|عشب معمّر
+עשבוני|Herbaceous|عشبي
+1-5 פרטים פורחים|1-5 flowering plants|1-5 نباتات مزهرة
+5-10 פרטים פורחים|5-10 flowering plants|5-10 نباتات مزهرة
+10-50 פרטים פורחים|10-50 flowering plants|10-50 نباتًا مزهرًا
+מעל 50 פרטים פורחים|Over 50 flowering plants|أكثر من 50 نباتًا مزهرًا
+מה סופרים|What to count|ماذا نعدّ
+ליום סקר|per survey day|لكل يوم مسح
+מוצגים הגדולים ביותר.|Showing the largest.|تظهر الأكبر.
+עונות|Seasons|مواسم
+שנים|Years|سنوات
+לפי עונה|By season|حسب الموسم
+מגמה לפי|Trend by|الاتجاه حسب
+לפי|By|حسب
+לחיצה על שורה מסננת את כל הדשבורד.|Clicking a row filters the whole dashboard.|النقر على صف يصفّي اللوحة كلها.
+לאורך העונה|Through the season|على مدار الموسم
+לפי חודש|By month|حسب الشهر
+השוואה בין השנים האחרונות|Comparing recent years|مقارنة السنوات الأخيرة
+שלוש השנים האחרונות בטווח שנבחר.|The last three years in the selected range.|آخر ثلاث سنوات في المدى المختار.
+לוח הפריחה|Flowering calendar|تقويم الإزهار
+מתי|when|متى
+משבצת כהה יותר: יותר. לחיצה על שם מסננת.|Darker cell: more. Clicking a name filters.|الخانة الأغمق: أكثر. النقر على الاسم يصفّي.
+שורות|Rows|صفوف
+עונה|Season|الموسم
+טבלה צולבת לפי בחירה|Cross table of your choice|جدول متقاطع حسب اختياركم
+שורות בדשבורד|Rows in the dashboard|صفوف اللوحة
+שורות בלי מיקום תקין|Rows without a valid location|صفوف بلا موقع سليم
+לא מופיעות במפה, ונכללות בתרשימים.|Not shown on the map, but included in the charts.|لا تظهر على الخريطة لكنها محسوبة في الرسوم.
+רשומות בלי תאריך|Records without a date|سجلات بلا تاريخ
+לא נכללות בדשבורד, כי אי אפשר לשייך אותן לשנה.|Not included in the dashboard, since they cannot be assigned to a year.|غير مشمولة في اللوحة لتعذر نسبتها إلى سنة.
+כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.|Each circle is a place. Bigger circle: more. The colour is the largest category at that place. Hover or tap for details.|كل دائرة هي موقع. دائرة أكبر: أكثر. اللون حسب الفئة الأكبر في ذلك الموقع. مرّروا المؤشر أو انقروا للتفاصيل.
+משנה|From year|من سنة
+עד שנה|To year|حتى سنة
+מעונה|From season|من موسم
+עד עונה|To season|حتى موسم
+כל השנה|All year|كل السنة
+ממוצע ליום סקר|Average per survey day|المتوسط لكل يوم مسح
+מתי?|When?|متى؟
+חקר לפי חתכים|Explore breakdowns|استكشاف حسب التقسيمات
+כל הנתונים|All the data|كل البيانات
+הטבלה וההורדה כוללות את השורות לפי הסינון הנוכחי. לחיצה על כותרת עמודה ממיינת.|The table and download contain the rows matching the current filter. Click a column heading to sort.|يشمل الجدول والتنزيل الصفوف حسب التصفية الحالية. انقروا على عنوان العمود للفرز.
+הורדה ל-Excel|Download Excel|تنزيل Excel
+עוד שורות|More rows|صفوف أخرى
+השכבות באטלס ובדף הנתונים|The layers in the atlas and on the data page|الطبقات في الأطلس وصفحة البيانات
+הצגה באטלס|Show in the atlas|عرض في الأطلس
+הורדת השכבה המלאה|Download the full layer|تنزيل الطبقة كاملة
+נקודה 1|Point 1|النقطة 1
+נקודה 2|Point 2|النقطة 2
+נקודה 3|Point 3|النقطة 3
+נקודה 4|Point 4|النقطة 4
+נקודה 5|Point 5|النقطة 5
+נקודה 6|Point 6|النقطة 6
+נקודה 7|Point 7|النقطة 7
+נקודה 8|Point 8|النقطة 8
+נקודה 9|Point 9|النقطة 9
+נקודה 10|Point 10|النقطة 10
+נקודה 11|Point 11|النقطة 11
+נקודה 12|Point 12|النقطة 12
+נקודה 13|Point 13|النقطة 13
+נקודה 14|Point 14|النقطة 14
+נקודה 15|Point 15|النقطة 15
+בחלק מהשנים יצאו לסקר יותר פעמים. "ממוצע ליום סקר" (בסרגל הסינון) מחלק את הסך במספר הימים, וכך ההשוואה בין שנים הוגנת יותר.|In some years there were more survey trips. "Average per survey day" (in the filter bar) divides the total by the number of days, which makes years fairer to compare.|في بعض السنوات كانت جولات المسح أكثر. خيار "المتوسط لكل يوم مسح" (في شريط التصفية) يقسم المجموع على عدد الأيام فتصبح المقارنة بين السنوات أعدل.
+כל קו הוא קטגוריה. כשקו עולה, נרשמו יותר ממנה באותה שנה. שינוי של שנה אחת יכול להיות מקרי, ולכן כדאי להסתכל על הכיוון לאורך כמה שנים.|Each line is a category. When a line rises, more of it was recorded that year. A single-year change may be chance, so look at the direction over several years.|كل خط هو فئة. عندما يصعد الخط يكون قد سُجّل منها أكثر في تلك السنة. قد يكون تغيّر سنة واحدة صدفة، لذا انظروا إلى الاتجاه عبر عدة سنوات.
+כל קו הוא שנה, וציר התחתית הוא הזמן בתוך השנה. כך רואים אם משהו הקדים, איחר או היה חזק יותר בהשוואה לשנים קודמות.|Each line is a year and the bottom axis is the time within the year. This shows whether something came earlier, later or stronger than in previous years.|كل خط هو سنة، والمحور السفلي هو الوقت داخل السنة. هكذا يظهر إن كان أمر ما أبكر أو أكثر تأخرًا أو أقوى من السنوات السابقة.
+כל שורה היא ערך אחד וכל עמודה זמן בשנה. רצף של משבצות כהות מראה את התקופה העיקרית.|Each row is one item and each column a time of year. A run of dark cells shows the main period.|كل صف هو عنصر واحد وكل عمود وقت في السنة. تتابع الخانات الغامقة يبيّن الفترة الرئيسية.
+בוחרים מה יופיע בשורות ומה בעמודות, והמספר בכל משבצת הוא הצירוף של שניהם. משבצת כהה יותר: יותר.|Choose what goes in the rows and in the columns; each cell is the combination of the two. Darker cell: more.|اختاروا ما يظهر في الصفوف وفي الأعمدة، والرقم في كل خانة هو تقاطعهما. الخانة الأغمق: أكثر.
+מתי פורח כל מין, בכל עונה, עם לוח פריחה ומפה.|When each species flowers, season by season, with a flowering calendar and map.|متى يزهر كل نوع، موسمًا بعد موسم، مع تقويم إزهار وخريطة.
+ספירות צבאים, חוגלות ובעלי חיים נוספים לאורך השנים.|Counts of gazelles, chukars and other animals over the years.|تعداد الغزلان والحجل وحيوانات أخرى عبر السنوات.
+אילו בעלי חיים נדרסים, מתי ואיפה.|Which animals are run over, when and where.|أي الحيوانات تُدهس ومتى وأين.
+נחיתות דבורים על פרחים לפי גודל דבורה, צמח וחלקה.|Bee landings on flowers by bee size, plant and plot.|هبوط النحل على الأزهار حسب حجم النحلة والنبات والقطعة.
 `;

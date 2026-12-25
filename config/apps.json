@@ -1,10 +1,10 @@
 {
   "_readme": "הפניות לאפליקציות, מפות סיפור, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית. new: true מציג ראשון עם תג \"חדש\". cover: תמונה מותאמת, credit: שם הצלם.",
   "types": {
-      "story": "מפות סיפור",
-      "app": "אפליקציה",
-      "dashboard": "דשבורד",
-      "map": "מפה"
+    "story": "מפות סיפור",
+    "app": "אפליקציה",
+    "dashboard": "דשבורד",
+    "map": "מפה"
   },
   "apps": [
     {
@@ -52,6 +52,50 @@
       "cover": "assets/apps/birds.jpg",
       "new": true,
       "credit": "Eyal Bartov"
+    },
+    {
+      "id": "own-phenology",
+      "title": "ניטור פנולוגי",
+      "description": "מתי פורח כל מין, בכל עונה, עם לוח פריחה ומפה.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "monitor.html?m=phenology",
+      "cover": "assets/apps/phenology.jpg",
+      "new": true
+    },
+    {
+      "id": "own-gazelles",
+      "title": "סקר צבאים וחוגלות",
+      "description": "ספירות צבאים, חוגלות ובעלי חיים נוספים לאורך השנים.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "monitor.html?m=gazelles",
+      "cover": "assets/apps/gazelles.jpg",
+      "new": true
+    },
+    {
+      "id": "own-roadkill",
+      "title": "דריסות בעלי חיים",
+      "description": "אילו בעלי חיים נדרסים, מתי ואיפה.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "monitor.html?m=roadkill",
+      "cover": "assets/apps/roadkill.jpg",
+      "new": true
+    },
+    {
+      "id": "own-bees",
+      "title": "ניטור דבורים",
+      "description": "נחיתות דבורים על פרחים לפי גודל דבורה, צמח וחלקה.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "monitor.html?m=bees",
+      "cover": "assets/apps/bees.jpg",
+      "new": true
     },
     {
       "id": "d5063a00afd64441986f53786b221976",
@@ -134,16 +178,6 @@
       "image": "https://www.arcgis.com/sharing/rest/content/items/3eb406d3584741eba8bd2d9c87d48279/info/thumbnail/ago_downloaded.png"
     },
     {
-      "id": "1a2aa2f65e624d34af11cf1313786af0",
-      "title": "דשבורד ספירת הפרפרים הגדולה",
-      "description": "דשבורד ספירת הפרפרים הגדולה: תוצאות, מינים ומפה.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://experience.arcgis.com/experience/1a2aa2f65e624d34af11cf1313786af0/",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/1a2aa2f65e624d34af11cf1313786af0/info/thumbnail/ago_downloaded.png"
-    },
-    {
       "id": "28d0fd80b8ed48129c74d5e062841618",
       "title": "אוסף עצי זיתים עתיקים - רמת הנדיב",
       "description": "אוסף עצי הזית העתיקים של רמת הנדיב, על המפה.",
@@ -212,56 +246,6 @@
       "featured": false,
       "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/fd8bfa840f704231811c8f65acdd00f3",
       "image": "https://www.arcgis.com/sharing/rest/content/items/fd8bfa840f704231811c8f65acdd00f3/info/thumbnail/thumbnail1652179476442.png"
-    },
-    {
-      "id": "68fb2ce683c948bf997c3d4b222ec7c2",
-      "title": "דשבורד ניטור דבורים",
-      "description": "ניטור דבורים בפארק הטבע.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/68fb2ce683c948bf997c3d4b222ec7c2",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/68fb2ce683c948bf997c3d4b222ec7c2/info/thumbnail/thumbnail1700659064486.png"
-    },
-    {
-      "id": "f4bba8e9f506462e8ffdb4b33ca45eb3",
-      "title": "דשבורד ניטור פנולוגי",
-      "description": "ניטור פנולוגי: מועדי פריחה והתפתחות צמחים.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/f4bba8e9f506462e8ffdb4b33ca45eb3",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/f4bba8e9f506462e8ffdb4b33ca45eb3/info/thumbnail/thumbnail1722696338375.png"
-    },
-    {
-      "id": "e3629a7b50f649d7818bc6b2c2befa9b",
-      "title": "סקר עשבוניים",
-      "description": "סקר עשבוניים: חלקות ניטור ותוצאות.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/e3629a7b50f649d7818bc6b2c2befa9b",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/e3629a7b50f649d7818bc6b2c2befa9b/info/thumbnail/thumbnail1759406646346.png"
-    },
-    {
-      "id": "427de5246bff49ddad861747aed5b882",
-      "title": "סקר קינון רמת הנדיב חדש",
-      "description": "סקר קינון עופות בפארק הטבע.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/427de5246bff49ddad861747aed5b882",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/427de5246bff49ddad861747aed5b882/info/thumbnail/thumbnail1694937872750.png"
-    },
-    {
-      "id": "fa9a510500f64167bb64f8c237da7cff",
-      "title": "Roadkill Observations Dashboard",
-      "description": "דריסות בעלי חיים בכבישים סביב הפארק.",
-      "type": "dashboard",
-      "lang": "en",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/fa9a510500f64167bb64f8c237da7cff",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/fa9a510500f64167bb64f8c237da7cff/info/thumbnail/thumbnail1702450551296.png"
     },
     {
       "id": "8d6c7758805c4d8c8d4ce2cc0488edfd",
