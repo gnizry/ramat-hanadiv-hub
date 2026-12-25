@@ -822,3 +822,4 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .cg-opts select { font: inherit; min-width: 0; padding: 3px; }
 @media (max-width: 700px) { .cbar { left: 52px; bottom: 92px; max-width: calc(100% - 64px); } }
 .preset .cx-open { border: 1px solid #0e6b87; background: #fff; color: #0e566c; border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
+.cbar [data-close] { display: inline-flex; align-items: center; color: #0e566c; padding: 4px; }

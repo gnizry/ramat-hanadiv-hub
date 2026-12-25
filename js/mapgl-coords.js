@@ -26,6 +26,9 @@ const GRIDS = {
   geo: { name: 'גיאוגרפי (מעלות)', geo: true, steps: [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1] },
 };
 
+// סמל הקיפול: חץ כפול שמאלה, לכיוון הכפתור שאליו הסרגל מתכווץ
+const HIDE = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 3 8l5 5M13 3 8 8l5 5"/></svg>';
+
 const KEY = 'rh.coords';
 const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
@@ -128,7 +131,7 @@ export function initCoords(ctx) {
       ${EXTRA.filter(([k]) => state.show[k]).map(([k, name]) => `<span class="cbar-f"><small>${t(name)}</small><b data-v="${k}">—</b></span>`).join('')}
       <span class="cbar-f"><button type="button" data-bargrid aria-pressed="${state.grid}" title="${t('רשת קואורדינטות')}" aria-label="${t('רשת קואורדינטות')}">▦</button>
         <button type="button" data-more aria-expanded="false" title="${t('מה להציג')}" aria-label="${t('מה להציג')}">⋯</button>
-        <button type="button" data-close title="${t('הסתרה')}" aria-label="${t('הסתרה')}">⌄</button></span>
+        <button type="button" data-close title="${t('הסתרה')}" aria-label="${t('הסתרה')}">${HIDE}</button></span>
       <div class="cbar-pop" hidden>${EXTRA.map(([k, name]) => `<label><input type="checkbox" data-show="${k}"${state.show[k] ? ' checked' : ''}> ${t(name)}</label>`).join('')}<small data-step></small></div>`;
     bar.querySelectorAll('[data-sys]').forEach((s) => s.addEventListener('change', () => { state[s.dataset.sys] = s.value; save(); render(); }));
     bar.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
