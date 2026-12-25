@@ -426,3 +426,13 @@
 }
 @media (min-width: 701px) { .dsh-bar .db-toggle { display: none; } }
 @media (max-width: 700px) { .dsh-bar .db-toggle { display: inline-block; } }
+
+/* סיפורים עם סרטונים, בלי מפה, או עם פתיח */
+.st-video { width: 100%; max-height: 70vh; border-radius: 14px; background: #000; margin-bottom: 12px; }
+.st-link { display: inline-block; margin: 6px 0; font-weight: 700; }
+.st-intro { padding-top: 24px; line-height: 1.75; }
+.st-side.no-map { grid-template-rows: 1fr; }
+.st-side.no-map .st-mapbox { display: none; }
+.st-side[hidden] { display: none; }
+.st-body.is-single { grid-template-columns: minmax(0, 760px); justify-content: center; }
+@media (max-width: 860px) { .st-side.no-map { display: none; } }

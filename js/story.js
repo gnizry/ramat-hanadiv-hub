@@ -30,33 +30,70 @@ try {
   const stories = await getJSON('config/stories.json');
   const story = stories[new URLSearchParams(location.search).get('s') || 'tour'] || stories.tour;
   const id = story.items[lang] || story.items.he;
-  const data = await getJSON(`${ITEMS}/${id}/data?f=json`);
+  // הגרסה שפורסמה. בסיפורים שהוסבו מהפורמט הישן היא נמצאת רק בקובץ הזה
+  const data = await getJSON(`${ITEMS}/${id}/resources/published_data.json`).catch(() => getJSON(`${ITEMS}/${id}/data?f=json`));
   const N = data.nodes, kids = (n) => (n.children || []).map((c) => N[c]);
-  const image = (n) => {
-    const res = data.resources[n.data?.image]?.data?.resourceId;
-    return res ? { src: `${ITEMS}/${id}/resources/${res}`, caption: plain(n.data.caption) } : null;
+  const fileOf = (key) => {
+    const d = data.resources[key]?.data;
+    if (d?.resourceId) return `${ITEMS}/${id}/resources/${d.resourceId}`;
+    return /^https:\/\//.test(d?.src || '') ? d.src : null;
   };
-  const cover = kids(N[data.root]).find((n) => n.type === 'storycover');
+  const image = (n) => {
+    const src = n?.type === 'image' && fileOf(n.data?.image);
+    return src ? { src, caption: plain(n.data.caption) } : null;
+  };
+  const top = kids(N[data.root]);
+  const cover = top.find((n) => n.type === 'storycover');
   const coverImage = kids(cover).map(image).find(Boolean);
+  const newStop = () => ({ title: '', body: '', photos: [], links: [], main: null, video: null, webmap: null, at: null });
+  // טקסט, תמונה, סרטון, מפה או קישור שנמצאים בתוך תחנה
+  function fill(stop, n) {
+    if (!n) return;
+    if (n.type === 'text' && /^h/.test(n.data.type) && !stop.title) stop.title = plain(n.data.text);
+    else if (n.type === 'text' && plain(n.data.text)) stop.body += `<p>${clean(n.data.text)}</p>`;
+    else if (n.type === 'image') { const p = image(n); if (p) stop.photos.push(p); }
+    else if (n.type === 'video') stop.video = fileOf(n.data.video) || stop.video;
+    else if (n.type === 'webmap') stop.webmap = data.resources[n.data.map]?.data?.itemId || stop.webmap;
+    else if (n.type === 'embed' && /^https:\/\//.test(n.data.url || '')) { if (!stop.links.some((l) => l.title === (n.data.title || n.data.url))) stop.links.push({ url: n.data.url, title: n.data.title || n.data.url }); }
+    else if (n.children) kids(n).forEach((c) => fill(stop, c));
+  }
 
-  // תחנות: כל שקופית בסיפור היא תחנה
-  const slides = Object.values(N).filter((n) => n.type === 'immersive').flatMap(kids).filter((n) => n.type === 'immersive-slide');
-  const order = Object.values(N).find((n) => n.type === 'immersive')?.children || [];
-  slides.sort((a, b) => order.findIndex((k) => N[k] === a) - order.findIndex((k) => N[k] === b));
-  const stops = slides.map((slide) => {
-    const parts = kids(slide), panel = parts.find((n) => n.type === 'immersive-narrative-panel');
-    const stop = { title: '', body: '', photos: [], main: parts.filter((n) => n.type === 'image').map(image).find(Boolean) };
-    for (const n of panel ? kids(panel) : []) {
-      if (n.type === 'text' && /^h/.test(n.data.type) && !stop.title) stop.title = plain(n.data.text);
-      else if (n.type === 'text' && plain(n.data.text)) stop.body += `<p>${clean(n.data.text)}</p>`;
-      else if (n.type === 'image') { const p = image(n); if (p) stop.photos.push(p); }
+  // תחנות: בסיפור שקופיות כל שקופית היא תחנה, ובסיפור סיור כל מקום הוא תחנה
+  const stops = [];
+  for (const block of top) {
+    if (block.type === 'immersive') {
+      for (const slide of kids(block).filter((n) => n.type === 'immersive-slide')) {
+        const stop = newStop(), parts = kids(slide), panel = parts.find((n) => n.type === 'immersive-narrative-panel');
+        for (const n of panel ? kids(panel) : []) fill(stop, n);
+        for (const n of parts.filter((n) => n !== panel)) { if (n.type === 'image') stop.main = image(n); else fill(stop, n); }
+        stops.push(stop);
+      }
     }
-    return stop;
-  });
+    if (block.type === 'tour') {
+      const geometries = N[block.data.map]?.data?.geometries || {};
+      for (const place of block.data.places) {
+        const stop = newStop(), g = geometries[place.featureId]?.nodes?.[0];
+        stop.title = plain(N[place.title]?.data?.text);
+        (place.contents || []).forEach((k) => fill(stop, N[k]));
+        const media = N[place.media];
+        const photos = (media?.type === 'carousel' ? kids(media) : [media]).map(image).filter(Boolean);
+        stop.main = photos.shift() || null;
+        stop.photos = photos;
+        fill(stop, media?.type === 'video' ? media : null);
+        if (g) stop.at = [g.long, g.lat];
+        stops.push(stop);
+      }
+    }
+  }
+  // טקסט שמחוץ לתחנות: פתיחה וסיום
+  const intro = top.filter((n) => n.type === 'text' && plain(n.data.text)).map((n) => `<p>${clean(n.data.text)}</p>`).join('');
+  stops.forEach((s, i) => { if (!s.title) s.title = stops[i - 1]?.title || plain(cover.data.title); });
 
   // מיקומי התחנות משכבת שמות המקומות
-  const places = await getJSON(`https://services1.arcgis.com/8lB32dT1LAPsoSlg/arcgis/rest/services/RamatHanadivPlacesNamesPublicView/FeatureServer/0/query?where=1%3D1&outFields=LabelHeb&outSR=4326&f=geojson`).catch(() => ({ features: [] }));
-  stops.forEach((s, i) => { s.at = places.features.find((f) => f.properties.LabelHeb === story.stops?.[i])?.geometry.coordinates; });
+  const places = !story.stops ? { features: [] } : await getJSON(`https://services1.arcgis.com/8lB32dT1LAPsoSlg/arcgis/rest/services/RamatHanadivPlacesNamesPublicView/FeatureServer/0/query?where=1%3D1&outFields=LabelHeb&outSR=4326&f=geojson`).catch(() => ({ features: [] }));
+  stops.forEach((s, i) => { s.at = places.features.find((f) => f.properties.LabelHeb === story.stops?.[i])?.geometry.coordinates || s.at; });
+  const hasMap = stops.some((s) => s.at || s.webmap);
+  const hasPhotos = stops.some((s) => s.main || s.photos.length);
 
   const title = plain(cover.data.title);
   document.title = `${title} – ${t('רמת הנדיב')}`;
@@ -77,15 +114,17 @@ try {
       <button type="button" class="st-arrow" data-step="1" aria-label="התחנה הבאה">›</button>
       <i class="st-progress"></i>
     </div>
-    <div class="st-body">
-      <div class="st-steps">${stops.map((s2, i) => {
+    <div class="st-body${hasMap || hasPhotos ? '' : ' is-single'}">
+      <div class="st-steps">${intro ? `<div class="st-intro" data-i18n-skip>${intro}</div>` : ''}${stops.map((s2, i) => {
         const prev = stops[i - 1];
         return `
         <article class="st-step" id="stop-${i + 1}" data-i="${i}">
           <span class="st-num">${i + 1} / ${stops.length}${prev?.at && s2.at ? ` · <span>${Math.round(meters(prev.at, s2.at) / 10) * 10} ${t('מ׳ מהתחנה הקודמת (בקו אווירי)')}</span>` : ''}</span>
           <h2 data-i18n-skip>${esc(s2.title)}</h2>
           ${s2.main ? `<figure class="st-inline"><button type="button" data-src="${s2.main.src}" data-cap="${esc(s2.main.caption)}"><img src="${s2.main.src}?w=900" alt="${esc(s2.main.caption)}" loading="lazy"></button></figure>` : ''}
+          ${s2.video ? `<video class="st-video" src="${s2.video}" controls preload="metadata" playsinline></video>` : ''}
           <div class="st-text" data-i18n-skip>${s2.body}</div>
+          ${s2.links.map((l) => `<a class="st-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-i18n-skip>${esc(l.title)} ↗</a>`).join('')}
           ${s2.photos.length ? `<div class="st-thumbs">${s2.photos.map((p) => `<button type="button" data-src="${p.src}" data-cap="${esc(p.caption)}"><img src="${p.src}?w=400" alt="${esc(p.caption)}" loading="lazy"></button>`).join('')}</div>` : ''}
           <div class="st-actions">
             ${speech ? `<button type="button" data-say="${i}" aria-pressed="false">🔊 השמעה</button>` : ''}
@@ -96,7 +135,7 @@ try {
         </article>`;
       }).join('')}
       </div>
-      <aside class="st-side">
+      <aside class="st-side${hasMap ? '' : ' no-map'}"${hasMap || hasPhotos ? '' : ' hidden'}>
         <figure class="st-photo"><img alt=""><figcaption data-i18n-skip></figcaption></figure>
         <div class="st-mapbox"><div class="st-map"></div><button type="button" class="st-grow" aria-pressed="false">הגדלת המפה</button></div>
       </aside>
@@ -105,7 +144,7 @@ try {
     <dialog class="st-list"><header><h2>כל התחנות</h2><button type="button" data-close aria-label="סגירה">×</button></header>
       <ol>${stops.map((s2, i) => `<li><button type="button" data-go="${i}">${thumb(s2) ? `<img src="${thumb(s2).src}?w=300" alt="" loading="lazy">` : '<span></span>'}<b>${i + 1}</b><span data-i18n-skip>${esc(s2.title)}</span></button></li>`).join('')}</ol></dialog>`;
 
-  const map = miniMap(root.querySelector('.st-map'), { zoom: 15.5 });
+  const map = miniMap(root.querySelector('.st-map'), { zoom: 14, ...(stops.find((s2) => s2.at) ? { center: stops.find((s2) => s2.at).at } : {}) });
   // מיקום המשתמש על המפה: שימושי כשמטיילים בגנים עם הטלפון
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), 'top-left');
   const steps = [...root.querySelectorAll('.st-step')];
@@ -116,11 +155,41 @@ try {
     el.addEventListener('click', () => go(i));
     return new maplibregl.Marker({ element: el }).setLngLat(s2.at).addTo(map);
   });
+  // קו המסלול מתאים לסיור לפי הסדר
   const located = stops.filter((s2) => s2.at).map((s2) => s2.at);
   map.on('load', () => {
     map.addSource('route', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: located } } });
     map.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#0e6b87', 'line-width': 2.5, 'line-dasharray': [2, 1.5], 'line-opacity': 0.7 } });
   });
+
+  // שקופית עם מפה: מציירים את השכבות של המפה מהארגון ומתאימים את התצוגה אליהן
+  const webmaps = new Map();
+  let shownMap = null, wanted = null;
+  async function loadWebmap(mapId) {
+    const def = await getJSON(`${ITEMS}/${mapId}/data?f=json`);
+    const layers = [];
+    const walk = async (list) => { for (const l of list || []) { if (l.layers) await walk(l.layers); else if (l.visibility !== false && /FeatureServer\/\d+$/.test(l.url || '')) layers.push(await getJSON(`${l.url}/query?where=1%3D1&outFields=&outSR=4326&f=geojson&resultRecordCount=2000&geometryPrecision=6`).catch(() => null)); } };
+    await walk(def.operationalLayers);
+    return layers.filter((l) => l?.features?.length);
+  }
+  async function showWebmap(mapId) {
+    wanted = mapId;
+    if (mapId && !webmaps.has(mapId)) webmaps.set(mapId, loadWebmap(mapId).catch(() => []));
+    const layers = mapId ? await webmaps.get(mapId) : [];
+    if (wanted !== mapId || shownMap === mapId) return;
+    if (!map.isStyleLoaded()) { map.once('idle', () => showWebmap(wanted)); return; }
+    shownMap = mapId;
+    const data2 = { type: 'FeatureCollection', features: layers.flatMap((l, k) => l.features.filter((f) => f.geometry).map((f) => ({ type: 'Feature', geometry: f.geometry, properties: { c: ['#c2500a', '#0e6b87', '#6a4ce2', '#008a17', '#ec4647'][k % 5] } }))) };
+    if (map.getSource('web')) map.getSource('web').setData(data2);
+    else {
+      map.addSource('web', { type: 'geojson', data: data2 });
+      map.addLayer({ id: 'web-fill', type: 'fill', source: 'web', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.3 } });
+      map.addLayer({ id: 'web-line', type: 'line', source: 'web', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': ['get', 'c'], 'line-width': 2 } });
+      map.addLayer({ id: 'web-point', type: 'circle', source: 'web', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': ['get', 'c'], 'circle-radius': 5, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
+    }
+    const pts = data2.features.flatMap((f) => [f.geometry.coordinates].flat(Infinity)).reduce((a, v, i, all) => (i % 2 ? a : [...a, [v, all[i + 1]]]), []);
+    if (pts.length) map.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: 40, maxZoom: 17 });
+  }
 
   const photo = root.querySelector('.st-photo img'), caption = root.querySelector('.st-photo figcaption');
   let active = -1;
@@ -138,6 +207,7 @@ try {
     root.querySelector('[data-step="-1"]').disabled = i === 0;
     root.querySelector('[data-step="1"]').disabled = i === stops.length - 1;
     if (s2.at) map.easeTo({ center: s2.at, zoom: 17, duration: 900 });
+    showWebmap(s2.webmap);
   }
   // התחנה הפעילה: האחרונה שראשה עבר מתחת לסרגל ולמפה
   const onScroll = () => {

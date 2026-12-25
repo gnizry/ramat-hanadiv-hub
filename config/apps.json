@@ -98,14 +98,59 @@
       "new": true
     },
     {
-      "id": "d5063a00afd64441986f53786b221976",
-      "title": "סיור וירטואלי בגנים",
-      "description": "סיור וירטואלי בגני הזיכרון: תמונות, סיפורים ומפה לאורך השביל.",
+      "id": "own-camera",
+      "title": "נלכדו בעדשת המצלמה",
+      "description": "מבט אל חיות הבר של פארק הטבע דרך מצלמות הגדר המזרחית.",
       "type": "story",
       "lang": "he",
       "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/d5063a00afd64441986f53786b221976",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/d5063a00afd64441986f53786b221976/info/thumbnail/ago_downloaded.jpg"
+      "url": "story.html?s=camera",
+      "cover": "assets/apps/story-camera.jpg",
+      "new": true
+    },
+    {
+      "id": "own-gardens",
+      "title": "גני הזכרון רמת הנדיב",
+      "description": "גני הזיכרון של רמת הנדיב: מפות סיפור.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "story.html?s=gardens",
+      "cover": "assets/apps/story-gardens.jpg",
+      "new": true
+    },
+    {
+      "id": "own-invasive",
+      "title": "מיני צמחים פולשים ברמת הנדיב",
+      "description": "מיני צמחים פולשים ברמת הנדיב ואיך מתמודדים איתם.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "story.html?s=invasive",
+      "cover": "assets/apps/story-invasive.jpg",
+      "new": true
+    },
+    {
+      "id": "own-park",
+      "title": "סיור בפארק הטבע של רמת הנדיב",
+      "description": "סיור בפארק הטבע של רמת הנדיב.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "story.html?s=park",
+      "cover": "assets/apps/story-park.jpg",
+      "new": true
+    },
+    {
+      "id": "own-trees",
+      "title": "מה אכפת לו לעץ - סיור עצים בהדרכה עצמית",
+      "description": "מה אכפת לו לעץ: סיור עצים בהדרכה עצמית.",
+      "type": "story",
+      "lang": "he",
+      "featured": false,
+      "url": "story.html?s=trees",
+      "cover": "assets/apps/story-trees.jpg",
+      "new": true
     },
     {
       "id": "7d91c9b05bf542e29e26196d7950b65a",
@@ -116,16 +161,6 @@
       "featured": false,
       "url": "https://experience.arcgis.com/experience/7d91c9b05bf542e29e26196d7950b65a",
       "image": "https://www.arcgis.com/sharing/rest/content/items/7d91c9b05bf542e29e26196d7950b65a/info/thumbnail/_D7_A1_D7_99_D7_99_D7_A8__D7_94_D7_92_D7_9F__D7_A8_D7_9E_D7_AA__D7_94_D7_A0_D7_93_D7_99_D7_91.jpg"
-    },
-    {
-      "id": "7ff02b2195004022b918a92ff00c55ed",
-      "title": "נלכדו בעדשת המצלמה",
-      "description": "מבט אל חיות הבר של פארק הטבע דרך מצלמות הגדר המזרחית.",
-      "type": "story",
-      "lang": "he",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/7ff02b2195004022b918a92ff00c55ed",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/7ff02b2195004022b918a92ff00c55ed/info/thumbnail/ago_downloaded.jpg"
     },
     {
       "id": "abeb46927ec54139b18236cc3e16d7eb",
@@ -266,76 +301,6 @@
       "featured": false,
       "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/afbd219fb122465ca2c9ecbb868a7676",
       "image": "https://www.arcgis.com/sharing/rest/content/items/afbd219fb122465ca2c9ecbb868a7676/info/thumbnail/thumbnail1654582998929.png"
-    },
-    {
-      "id": "9a4693b7c0d14b9594a84d74ac6b3660",
-      "title": "A Virtual Tour of the Gardens",
-      "description": "A virtual tour of the Memorial Gardens, in English.",
-      "type": "story",
-      "lang": "en",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/9a4693b7c0d14b9594a84d74ac6b3660",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/9a4693b7c0d14b9594a84d74ac6b3660/info/thumbnail/ago_downloaded.jpg"
-    },
-    {
-      "id": "e6beff09a9d0491eaed745573e541bae",
-      "title": "جولة افتراضيّة في الحدائق",
-      "description": "جولة افتراضية في الحدائق، بالعربية.",
-      "type": "story",
-      "lang": "ar",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/e6beff09a9d0491eaed745573e541bae",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/e6beff09a9d0491eaed745573e541bae/info/thumbnail/ago_downloaded.jpg"
-    },
-    {
-      "id": "fd94400df0114a30af6ec9c8f960a840",
-      "title": "Caught on Camera",
-      "description": "Caught on camera: wildlife of the Nature Park, in English.",
-      "type": "story",
-      "lang": "en",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/fd94400df0114a30af6ec9c8f960a840",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/fd94400df0114a30af6ec9c8f960a840/info/thumbnail/ago_downloaded.jpg"
-    },
-    {
-      "id": "8bb047f8d4ac4894be17d8fd19a886e4",
-      "title": "גני הזכרון רמת הנדיב",
-      "description": "גני הזיכרון של רמת הנדיב: מפות סיפור.",
-      "type": "story",
-      "lang": "he",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/8bb047f8d4ac4894be17d8fd19a886e4?locale=he",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/8bb047f8d4ac4894be17d8fd19a886e4/info/thumbnail/thumbnail.png"
-    },
-    {
-      "id": "d648a27fcd264cad9c056ef6ffed6788",
-      "title": "מיני צמחים פולשים ברמת הנדיב",
-      "description": "מיני צמחים פולשים ברמת הנדיב ואיך מתמודדים איתם.",
-      "type": "story",
-      "lang": "he",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/d648a27fcd264cad9c056ef6ffed6788?locale=he",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/d648a27fcd264cad9c056ef6ffed6788/info/thumbnail/thumbnail.png"
-    },
-    {
-      "id": "4ce7c3d85c7a4f56b6c6488fa59b7618",
-      "title": "סיור בפארק הטבע של רמת הנדיב",
-      "description": "סיור בפארק הטבע של רמת הנדיב.",
-      "type": "story",
-      "lang": "he",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/4ce7c3d85c7a4f56b6c6488fa59b7618?locale=he",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/4ce7c3d85c7a4f56b6c6488fa59b7618/info/thumbnail/thumbnail.png"
-    },
-    {
-      "id": "fc7b69a426a1487491fb5b7e6cd4f963",
-      "title": "מה אכפת לו לעץ - סיור עצים בהדרכה עצמית",
-      "description": "מה אכפת לו לעץ: סיור עצים בהדרכה עצמית.",
-      "type": "story",
-      "lang": "he",
-      "featured": false,
-      "url": "https://storymaps.arcgis.com/stories/fc7b69a426a1487491fb5b7e6cd4f963?locale=he",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/fc7b69a426a1487491fb5b7e6cd4f963/info/thumbnail/thumbnail.png"
     }
   ]
 }
