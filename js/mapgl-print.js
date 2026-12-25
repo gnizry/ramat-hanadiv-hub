@@ -171,6 +171,9 @@ export function initPrint(ctx) {
   function fitPark() {
     before = { mode: ctx.getMode(), center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
     ctx.setMode('2d');
+    // רשימת השכבות נסגרת כדי שלא תסתיר את המסגרת, ונפתחת שוב בסגירה
+    before.sidebar = $('#sidebar-toggle').classList.contains('is-on');
+    if (before.sidebar) $('#sidebar-toggle').click();
     $('#pr-paper').value = 'A4'; $('#pr-orient').value = 'p';
     const [[w, s], [e, n]] = PARK, lat = ((s + n) / 2) * Math.PI / 180;
     const wm = (e - w) * 111320 * Math.cos(lat), hm = (n - s) * 110900; // מטרים
@@ -186,7 +189,8 @@ export function initPrint(ctx) {
   }
   const restore = () => {
     if (!before) return;
-    const { mode, ...camera } = before; before = null;
+    const { mode, sidebar, ...camera } = before; before = null;
+    if (sidebar && !$('#sidebar-toggle').classList.contains('is-on')) $('#sidebar-toggle').click();
     ctx.setMode(mode); map.stop(); map.jumpTo(camera);
   };
   btn.addEventListener('click', () => { if (dlg.hidden) fitPark(); open(); });
