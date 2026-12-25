@@ -2012,4 +2012,24 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 התחברות עם חשבון ArcGIS Online|Sign in with an ArcGIS Online account|تسجيل الدخول بحساب ArcGIS Online
 אפשר להיכנס עם כל חשבון, גם מארגון אחר. אחרי הכניסה מופיעות באטלס השכבות שיש לכם גישה אליהן.|Any account works, including from another organization. After signing in the atlas shows the layers you can access.|يمكن الدخول بأي حساب، حتى من مؤسسة أخرى. بعد الدخول يعرض الأطلس الطبقات المتاحة لكم.
 השכבות שלכם מופיעות ברשימת השכבות באטלס. שכבות מהקבוצות ומהארגון נמצאות ב"הוספת שכבות".|Your layers appear in the atlas layer list. Group and organization layers are under "Add layers".|تظهر طبقاتكم في قائمة الطبقات. طبقات المجموعات والمؤسسة موجودة في "إضافة طبقات".
+יוצאים לדרך ↓|Start the tour ↓|هيا ننطلق ↓
+תחנות|Stops|المحطات
+פתיחת המקום באטלס ←|Open this place in the atlas →|افتحوا المكان في الأطلس ←
+לא ניתן לטעון את הסיפור כרגע. נסו לרענן את הדף.|The story cannot be loaded right now. Try reloading the page.|لا يمكن تحميل القصة الآن. حاولوا تحديث الصفحة.
+מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה מסננת את כל הדשבורד.|Citizen science: reports from participants. Click a bar to filter the whole dashboard.|علم المواطن: تقارير المشاركين. النقر على عمود يصفّي اللوحة كلها.
+כל המינים|All species|كل الأنواع
+איפה ספרו|Where they counted|أين أُحصيت
+דיווחים לפי שנה|Reports per year|التقارير حسب السنة
+פרפרים שנספרו לפי שנה|Butterflies counted per year|الفراشات المحصاة حسب السنة
+גיל המדווחים|Reporter age|أعمار المبلّغين
+ניסיון בזיהוי פרפרים|Experience identifying butterflies|خبرة في تمييز الفراشات
+אין נתונים בסינון הזה|No data for this filter|لا بيانات لهذه التصفية
+דיווחים|Reports|التقارير
+פרפרים שנספרו|Butterflies counted|الفراشات المحصاة
+פרפרים בממוצע לדיווח|Average butterflies per report|معدل الفراشات لكل تقرير
+כל השנים|All years|كل السنوات
+לא ניתן לטעון את הנתונים כרגע. נסו לרענן את הדף.|The data cannot be loaded right now. Try reloading the page.|لا يمكن تحميل البيانات الآن. حاولوا تحديث الصفحة.
+סיור וירטואלי בגנים (גרסה חדשה באתר)|Virtual garden tour (new version on this site)|جولة افتراضية في الحدائق (نسخة جديدة في الموقع)
+ספירת הפרפרים הגדולה (גרסה חדשה באתר)|The Great Butterfly Count (new version on this site)|إحصاء الفراشات الكبير (نسخة جديدة في الموقع)
+המדווחים הפעילים ביותר|Most active reporters|المبلّغون الأكثر نشاطًا
 `;

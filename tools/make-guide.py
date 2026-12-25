@@ -131,7 +131,7 @@ SECTIONS = [
   dict(id='more', title=('עוד באתר', 'More on the site', 'المزيد في الموقع'), lead=None,
     cards=[
       card(('{נתונים}',) * 3, ('הורדת שכבות בפורמטים פתוחים, עם תצוגה מקדימה.', 'Download layers in open formats, with a preview.', 'تنزيل الطبقات بصيغ مفتوحة مع معاينة.'), href='data.html'),
-      card(('{אפליקציות}',) * 3, ('מפות סיפור ויישומים נוספים של רמת הנדיב.', 'Story maps and other Ramat Hanadiv apps.', 'خرائط قصصية وتطبيقات أخرى لرمات هنديف.'), href='apps.html'),
+      card(('{אפליקציות}',) * 3, ('מפות סיפור ויישומים של רמת הנדיב, כולל גרסאות חדשות שנבנו באתר: סיור וירטואלי בגנים עם מפה שעוקבת אחרי התחנות, ודשבורד ספירת הפרפרים שבו לחיצה על עמודה מסננת הכול.', 'Ramat Hanadiv story maps and apps, including new versions built into this site: a virtual garden tour with a map that follows the stops, and a butterfly count dashboard where clicking a bar filters everything.', 'خرائط قصصية وتطبيقات رمات هنديف، ومنها نسخ جديدة داخل الموقع: جولة افتراضية في الحدائق مع خريطة تتبع المحطات، ولوحة إحصاء الفراشات حيث النقر على عمود يصفّي كل شيء.'), href='apps.html'),
       card(('{אודות}',) * 3, ('מקורות המידע, רישיונות וקרדיטים.', 'Data sources, licenses and credits.', 'مصادر البيانات والتراخيص والإسناد.'), href='about.html')]),
 ]
 

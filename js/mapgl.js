@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { stripPrivate } from './private-fields.js';
 import { osmFeatures } from './osm.js';
 import { autoStyle } from './auto-style.js';
 import { altQuery } from './keyboard.js';
@@ -310,6 +311,7 @@ async function refreshBig(key) {
     more = !!(g.exceededTransferLimit || g.properties?.exceededTransferLimit);
     if (!more || !g.features?.length) break;
   }
+  if (!USER_CATS.includes(cfg.category?.id)) stripPrivate(L.meta, features);
   L.geojson = { type: 'FeatureCollection', features };
   map.getSource(`src-${key}`)?.setData(L.geojson);
   sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
@@ -381,6 +383,8 @@ async function loadLayer(cfg) {
     if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
     if (!g.features?.length) break;
   }
+  // בשכבות של האטלס עצמו (לא כאלה שהמשתמש הוסיף) לא מציגים פרטי קשר אישיים
+  if (!USER_CATS.includes(cfg.category?.id)) stripPrivate(meta, features);
   if (cfg.heights) await addHeights(features, cfg.heights).catch((e) => console.warn('heights', e));
   return { kind: 'feature', url, lid, meta, siblings, geojson: { type: 'FeatureCollection', features } };
 }

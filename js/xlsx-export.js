@@ -1,5 +1,6 @@
 // בניית קובץ Excel בדפדפן: גיליון לכל שכבה וטבלה בשירות, ישירות משאילתות ה-REST.
 // נדרש כי לא לכל פריט מופעל יצוא (Extract), ואז ArcGIS Hub לא מפיק Excel. בלי ספריות חיצוניות.
+import { isPrivate } from './private-fields.js';
 
 const get = async (url, params) => {
   for (let tries = 0; ; tries++) {
@@ -72,7 +73,7 @@ export async function buildWorkbook(serviceUrl, onProgress = () => {}) {
     const url = `${serviceUrl}/${l.id}`;
     const total = (await get(`${url}/query`, { f: 'json', where: '1=1', returnCountOnly: 'true' })).count;
     const isPoint = l.geometryType === 'esriGeometryPoint';
-    const cols = (l.fields || []).filter((f) => f.type !== 'esriFieldTypeGeometry' && !/^shape__/i.test(f.name)).map((f) => ({
+    const cols = (l.fields || []).filter((f) => f.type !== 'esriFieldTypeGeometry' && !/^shape__/i.test(f.name) && !isPrivate(f)).map((f) => ({
       name: f.name, label: f.alias || f.name, date: f.type === 'esriFieldTypeDate',
       domain: f.domain?.codedValues ? new Map(f.domain.codedValues.map((c) => [c.code, c.name])) : null,
     }));

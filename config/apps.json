@@ -8,6 +8,26 @@
   },
   "apps": [
     {
+      "id": "own-tour",
+      "title": "סיור וירטואלי בגנים (גרסה חדשה באתר)",
+      "description": "הסיור בגני הזיכרון, עם מפה שעוקבת אחרי התחנות.",
+      "type": "story",
+      "lang": "he",
+      "featured": true,
+      "url": "story.html?s=tour",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/d5063a00afd64441986f53786b221976/info/thumbnail/ago_downloaded.jpg"
+    },
+    {
+      "id": "own-butterflies",
+      "title": "ספירת הפרפרים הגדולה (גרסה חדשה באתר)",
+      "description": "מדדים, גרפים ומפה שמסתננים יחד.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "dashboard.html?d=butterflies",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/1a2aa2f65e624d34af11cf1313786af0/info/thumbnail/ago_downloaded.png"
+    },
+    {
       "id": "d5063a00afd64441986f53786b221976",
       "title": "סיור וירטואלי בגנים",
       "description": "סיור וירטואלי בגני הזיכרון: תמונות, סיפורים ומפה לאורך השביל.",
