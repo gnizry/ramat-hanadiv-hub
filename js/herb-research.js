@@ -11,14 +11,14 @@ const sd = (a) => { if (a.length < 2) return 0; const m = mean(a); return Math.s
 const tally = (list) => { const c = new Map(); list.forEach((v) => v.list.forEach((s) => c.set(s, (c.get(s) || 0) + 1))); return c; };
 
 // מרחק Bray-Curtis בין שתי חברות, לפי שכיחות כל מין בריבועים
-function bray(a, b) {
+export function bray(a, b) {
   let diff = 0, sum = 0;
   new Set([...a.keys(), ...b.keys()]).forEach((k) => { const x = a.get(k) || 0, y = b.get(k) || 0; diff += Math.abs(x - y); sum += x + y; });
   return sum ? diff / sum : 0;
 }
 
 // PCoA: שני הצירים הראשונים של מטריצת המרחקים (איטרציית חזקה)
-function pcoa(dist) {
+export function pcoa(dist) {
   const n = dist.length;
   const sq = dist.map((r) => r.map((d) => d * d));
   const rm = sq.map(mean), all = mean(rm);

@@ -573,3 +573,9 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 
 /* טאבלט לאורך: כדי שהתפריט והכפתורים בכותרת לא יחרגו מהמסך */
 @media (min-width: 761px) and (max-width: 900px) { .site-header { gap: 8px; } .site-header .nav a { padding-inline: 9px; } .site-header .brand__logo { width: 130px; height: auto; } }
+
+/* אפליקציות חדשות, קרדיט לצילום וכותרת ביניים */
+.card--app .card__new { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1; background: #c2500a; color: #fff; font-size: .78rem; font-weight: 700; padding: 3px 11px; border-radius: 999px; }
+.card--app .card__credit { position: absolute; bottom: 4px; left: 8px; z-index: 1; direction: ltr; color: #fff; font-size: .66rem; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.cards__split { grid-column: 1 / -1; margin: 18px 0 0; font-size: 1.1rem; color: #52666e; border-top: 1px solid var(--line); padding-top: 14px; }
+.card--app .card__thumb img ~ calcite-icon { display: none; }

@@ -22,7 +22,11 @@ function render() {
   // אין תוצאות? אולי הוקלד בפריסת מקלדת לא נכונה
   let shown = find(q);
   if (!shown.length && altQuery(q)) shown = find(altQuery(q));
-  shown.forEach((a) => grid.appendChild(appCard(a, types)));
+  // החדשות (שנבנו באתר) ראשונות, ואחריהן היישומים הקודמים מ-ArcGIS תחת כותרת נפרדת
+  const fresh = shown.filter((a) => a.new), older = shown.filter((a) => !a.new);
+  fresh.forEach((a) => grid.appendChild(appCard(a, types)));
+  if (fresh.length && older.length) grid.insertAdjacentHTML('beforeend', '<h2 class="cards__split">אפליקציות קודמות</h2>');
+  older.forEach((a) => grid.appendChild(appCard(a, types)));
   empty.hidden = shown.length > 0;
 }
 

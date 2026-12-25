@@ -383,7 +383,7 @@ UTM 36N: מזרח, צפון|UTM 36N: East, North|UTM 36N: شرق، شمال
 דשבורד|Dashboard|لوحة معلومات
 שכבות מידע|Data layers|طبقات المعلومات
 אפליקציות, מפות סיפור ודשבורדים|Apps, story maps and dashboards|تطبيقات وخرائط قصصية ولوحات معلومات
-סיורים, דשבורדים ומפות נושאיות של רמת הנדיב. כל קישור נפתח בלשונית חדשה.|Ramat Hanadiv tours, dashboards and thematic maps. Each link opens in a new tab.|جولات ولوحات معلومات وخرائط موضوعية لرمات هنديف. يُفتح كل رابط في تبويب جديد.
+סיורים, דשבורדים ומפות נושאיות של רמת הנדיב.|Ramat Hanadiv tours, dashboards and thematic maps.|جولات ولوحات معلومات وخرائط موضوعية لرمات هنديف.
 הכול|All|الكل
 חיפוש…|Search…|بحث…
 חיפוש אפליקציות|Search apps|البحث في التطبيقات
@@ -2327,4 +2327,62 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עושר המינים בחלקה כולה (כ-3.5 דונם)|Species richness of the whole plot (about 0.35 ha)|غنى الأنواع في القطعة كلها (نحو 3.5 دونم)
 עמודה: ממוצע ששת החתכים בחלקה. קו: סטיית תקן בין החתכים (במדד לחלקה כולה אין). לא נערך כאן מבחן מובהקות.|Bar: mean of the plot's six transects. Line: standard deviation between transects (none for the whole-plot measure). No significance test is run here.|العمود: متوسط المقاطع الستة في القطعة. الخط: الانحراف المعياري بين المقاطع (لا يوجد لمقياس القطعة كلها). لم يُجرَ هنا اختبار دلالة.
 שוני בהרכב בין בתי גידול:|Difference in composition between habitats:|الاختلاف في التركيبة بين الموائل:
+אפליקציות קודמות|Earlier apps|تطبيقات سابقة
+חדש|New|جديد
+ניטור ארוך טווח של העופות המקננים: מגמות, הרכב החברה, צעירים ומפה לאורך השנים.|Long-term monitoring of breeding birds: trends, community composition, young birds and a map over the years.|رصد طويل الأمد للطيور المعششة: الاتجاهات وتركيبة المجتمع والفراخ وخريطة عبر السنين.
+סקר קינון ציפורי שיר – רמת הנדיב|Songbird nesting survey – Ramat Hanadiv|مسح تعشيش الطيور المغرّدة – رمات هنديف
+ניטור ארוך טווח של העופות המקננים בפארק הטבע: סקר אחת לשלוש שנים בעונת הקינון.|Long-term monitoring of the birds breeding in the Nature Park: a survey every three years in the nesting season.|رصد طويل الأمد للطيور المعششة في المتنزه: مسح كل ثلاث سنوات في موسم التعشيش.
+הרכב החברה|Community composition|تركيبة المجتمع
+צעירים וקינון|Young and nesting|الفراخ والتعشيش
+העופות נבחרו כקבוצת מפתח שמעידה על מצב המערכת האקולוגית. הניטור עוקב אחר השינויים בחברת העופות המקננים בפארק, ובוחן את השפעת בית הגידול, פעולות הממשק ותהליכים אזוריים.|Birds were chosen as a key group that shows the state of the ecosystem. The monitoring follows changes in the park's breeding bird community and looks at the effect of habitat, management and regional processes.|اختيرت الطيور مجموعة مفتاحية تدل على حالة النظام البيئي. يتابع الرصد التغيرات في مجتمع الطيور المعششة في المتنزه، ويفحص تأثير الموئل وأعمال الإدارة والعمليات الإقليمية.
+האם המינים הנפוצים יציבים?|Are the common species stable?|هل الأنواع الشائعة مستقرة؟
+רוב המינים הנפוצים יציבים. מגמה מובהקת נמצאה רק בשניים: העורבני עולה והתור המצוי יורד.|Most common species are stable. A significant trend was found in only two: the jay is rising and the turtle dove is falling.|معظم الأنواع الشائعة مستقرة. وُجد اتجاه دال في نوعين فقط: أبو زريق في ازدياد والقمري في تراجع.
+תצפיות ליום סקר:|Records per survey day:|مشاهدات لكل يوم مسح:
+האם הרכב חברת העופות השתנה?|Has the bird community changed?|هل تغير مجتمع الطيور؟
+כן, ההרכב השתנה באופן מובהק בין 2004 ל-2023. תרמו לכך בעיקר תור מצוי, חוחית, בז עצים, עורבני, דררה ומיינה.|Yes, the composition changed significantly between 2004 and 2023, mainly due to the turtle dove, goldfinch, hobby, jay, parakeet and myna.|نعم، تغيرت التركيبة بشكل دال بين 2004 و2023، وأسهم في ذلك أساسًا القمري والحسون والشويهين وأبو زريق والدرة والمينا.
+כל יום סקר הוא נקודה, וצבעה לפי השנה.|Each survey day is a point, coloured by year.|كل يوم مسح نقطة، ولونها حسب السنة.
+אילו מינים פולשים הופיעו?|Which invasive species appeared?|أي أنواع غازية ظهرت؟
+המיינה המצויה והדררה הופיעו במהלך הניטור. המיינה פוגעת במינים מקומיים, ונוסתה לכידה שלה.|The common myna and the ring-necked parakeet appeared during the monitoring. The myna harms local species, and trapping it was tried.|ظهرت المينا الشائعة والدرة خلال الرصد. المينا تضر بالأنواع المحلية، وجُرّب صيدها.
+האם השינויים נובעים מהממשק בפארק?|Are the changes due to park management?|هل التغيرات ناتجة عن إدارة المتنزه؟
+השינויים המובהקים הם בקנה מידה ארצי ועולמי, ולכן קשה לקשור אותם לממשק. יש מינים נפוצים, כמו הצופית, שמתקשים להתרבות בפארק.|The significant changes are national and global in scale, so it is hard to tie them to management. Some common species, such as the sunbird, struggle to breed in the park.|التغيرات الدالة على مستوى البلاد والعالم، لذا يصعب ربطها بالإدارة. بعض الأنواع الشائعة، مثل التمير، تجد صعوبة في التكاثر في المتنزه.
+אחוז התצפיות עם צעירים, לפי שנה.|Share of records with young, by year.|نسبة المشاهدات مع فراخ، حسب السنة.
+התשובות מסכמות את המחקר של מנחם אדר ואלי פינרוב (נתוני 2004–2023). המספרים מתחתיהן מחושבים מהנתונים העדכניים.|The answers summarise the study by Menachem Adar and Eli Pinrov (data 2004–2023). The figures under them are calculated from the current data.|الإجابات تلخص دراسة مناحم أدار وإيلي بينروف (بيانات 2004–2023). الأرقام تحتها محسوبة من البيانات الحالية.
+לדף המחקר|Study page|صفحة البحث
+למצגת|Presentation|العرض
+מינים בסקר האחרון|Species in the latest survey|الأنواع في آخر مسح
+מינים בכל הסקרים|Species in every survey|الأنواع في كل المسوح
+אחוז מהתצפיות|share of records|نسبة المشاهدات
+עושר המינים בכל סקר|Species richness in each survey|غنى الأنواع في كل مسح
+מין חדש|New species|نوع جديد
+מובהק במחקר|significant in the study|دال في البحث
+עשרת המינים הנפוצים|The ten commonest species|الأنواع العشرة الأكثر شيوعًا
+תצפיות בממוצע ליום סקר בכל שנה. האחוז משווה את שני הסקרים האחרונים לשני הראשונים:|Mean records per survey day in each year. The percentage compares the last two surveys with the first two:|متوسط المشاهدات لكل يوم مسح في كل سنة. تقارن النسبة آخر مسحين بأول مسحين:
+מינים פולשים|Invasive species|الأنواع الغازية
+תצפיות בממוצע ליום סקר.|Mean records per survey day.|متوسط المشاهدات لكل يوم مسح.
+מי נעלם ומי הגיע|Who left and who arrived|من اختفى ومن وصل
+לא נרשמו בשלושת הסקרים האחרונים|Not recorded in the last three surveys|لم تُسجل في المسوح الثلاثة الأخيرة
+חדשים בשלושת הסקרים האחרונים|New in the last three surveys|جديدة في المسوح الثلاثة الأخيرة
+מינים עם לפחות שלוש תצפיות בתקופה. המספר: תצפיות בתקופה שבה נרשמו. מין שלא נרשם בסקר לא בהכרח נעלם מהשטח.|Species with at least three records in the period. The number: records in the period when they were seen. A species missing from a survey has not necessarily left the area.|أنواع لها ثلاث مشاهدات على الأقل في الفترة. الرقم: المشاهدات في الفترة التي سُجلت فيها. النوع الغائب عن المسح لم يختفِ بالضرورة.
+האם הרכב העופות משתנה?|Is the bird composition changing?|هل تتغير تركيبة الطيور؟
+הדגשת שנה|Highlight a year|إبراز سنة
+המינים ששינו הכי הרבה|The species that changed most|الأنواع الأكثر تغيرًا
+תצפיות ליום סקר.|Records per survey day.|مشاهدات لكل يوم مسح.
+כל נקודה היא יום סקר. ככל שהנקודות קרובות, הרכב המינים דומה יותר. הקו מחבר את מרכזי השנים. שיטה (PCoA) קרובה לזו שבמחקר (NMDS).|Each point is a survey day. The closer the points, the more alike the species composition. The line joins the yearly centres. The method (PCoA) is close to the one in the study (NMDS).|كل نقطة يوم مسح. كلما تقاربت النقاط تشابهت تركيبة الأنواع. الخط يصل مراكز السنوات. الطريقة (PCoA) قريبة من طريقة البحث (NMDS).
+האם הציפורים מתרבות בפארק?|Do the birds breed in the park?|هل تتكاثر الطيور في المتنزه؟
+אחוז התצפיות שבהן נרשמו צעירים או משפחה. זו הגדרה שלנו, והיא קרובה לזו שבמחקר אבל לא זהה.|Share of records that note young birds or a family. This is our definition, close to the study's but not the same.|نسبة المشاهدات التي سُجلت فيها فراخ أو عائلة. هذا تعريفنا، وهو قريب من تعريف البحث لكنه ليس مطابقًا.
+כל המינים לפי שנה|All species by year|كل الأنواع حسب السنة
+מספר התצפיות. לחיצה על שם מין מציגה אותו במפה. 2001 נסקרה לפני שנקבע הפרוטוקול, ולכן אינה נכללת בהשוואות.|Number of records. Click a species name to see it on the map. 2001 was surveyed before the protocol was set, so it is left out of comparisons.|عدد المشاهدات. انقروا على اسم النوع لرؤيته على الخريطة. مُسحت 2001 قبل تحديد البروتوكول، لذا لا تدخل في المقارنات.
+ימי סקר|Survey days|أيام المسح
+תצפיות בלי התנהגות מוגדרת|Records with no defined behaviour|مشاهدات بلا سلوك محدد
+תצפיות בלי שעה|Records with no time|مشاهدات بلا ساعة
+תצפיות מחוץ לחודשי הקינון (מרס–יוני)|Records outside the nesting months (March–June)|مشاهدات خارج أشهر التعشيش (آذار–حزيران)
+מאמץ הדיגום|Sampling effort|جهد العينات
+שלושה חתכים, ארבעה ביקורים בכל חתך, בין מרס ליוני. בגלל ההבדלים במספר הימים, ההשוואות הן לפי תצפיות ליום.|Three transects, four visits to each, between March and June. Because the number of days varies, comparisons use records per day.|ثلاثة مقاطع وأربع زيارات لكل مقطع بين آذار وحزيران. بسبب اختلاف عدد الأيام تتم المقارنات حسب المشاهدات لكل يوم.
+תצפיות עם צעירים|Records with young|مشاهدات مع فراخ
+כל נקודה היא תצפית. הקווים הם שלושת חתכי הסקר.|Each point is a record. The lines are the three survey transects.|كل نقطة مشاهدة. الخطوط هي مقاطع المسح الثلاثة.
+עולה|Rising|في ازدياد
+יורד|Falling|في تراجع
+תצפיות|records|مشاهدات
+אין|None|لا يوجد
+תאריכים עם פחות מ-20 תצפיות (לא נספרים כיום סקר)|Dates with fewer than 20 records (not counted as survey days)|تواريخ بأقل من 20 مشاهدة (لا تُحسب أيام مسح)
 `;

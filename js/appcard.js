@@ -31,6 +31,13 @@ export function appCard(app, types) {
     img.onerror = () => img.remove();
     a.querySelector('.card__thumb').prepend(img);
   }
+  if (app.new) a.querySelector('.card__thumb').insertAdjacentHTML('beforeend', '<span class="card__new">חדש</span>');
+  if (app.credit) {
+    const c = document.createElement('small');
+    c.className = 'card__credit';
+    c.textContent = `© ${app.credit}`;
+    a.querySelector('.card__thumb').append(c);
+  }
   a.querySelector('.card__type').textContent = types[app.type] || app.type;
   a.querySelector('h3').textContent = app.title;
   a.querySelector('p').textContent = app.description || '';

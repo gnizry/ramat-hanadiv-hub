@@ -1,41 +1,57 @@
 {
-  "_readme": "הפניות לאפליקציות, מפות סיפור, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית.",
+  "_readme": "הפניות לאפליקציות, מפות סיפור, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית. new: true מציג ראשון עם תג \"חדש\". cover: תמונה מותאמת, credit: שם הצלם.",
   "types": {
-    "story": "מפות סיפור",
-    "app": "אפליקציה",
-    "dashboard": "דשבורד",
-    "map": "מפה"
+      "story": "מפות סיפור",
+      "app": "אפליקציה",
+      "dashboard": "דשבורד",
+      "map": "מפה"
   },
   "apps": [
     {
       "id": "own-tour",
-      "title": "סיור וירטואלי בגנים (גרסה חדשה באתר)",
+      "title": "סיור וירטואלי בגנים",
       "description": "הסיור בגני הזיכרון, עם מפה שעוקבת אחרי התחנות.",
       "type": "story",
       "lang": "he",
       "featured": true,
       "url": "story.html?s=tour",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/d5063a00afd64441986f53786b221976/info/thumbnail/ago_downloaded.jpg"
+      "cover": "assets/apps/tour.jpg",
+      "new": true
     },
     {
       "id": "own-butterflies",
-      "title": "ספירת הפרפרים הגדולה (גרסה חדשה באתר)",
+      "title": "ספירת הפרפרים הגדולה",
       "description": "מדדים, גרפים ומפה שמסתננים יחד.",
       "type": "dashboard",
       "lang": "he",
       "featured": true,
       "url": "dashboard.html?d=butterflies",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/1a2aa2f65e624d34af11cf1313786af0/info/thumbnail/ago_downloaded.png"
+      "cover": "assets/apps/butterflies.jpg",
+      "new": true,
+      "credit": "רחלי שוורץ-צחור"
     },
     {
       "id": "own-herb",
-      "title": "סקר עשבוניים (גרסה חדשה באתר)",
+      "title": "סקר עשבוניים",
       "description": "סקר עשבוניים ארוך טווח: חלקות, חתכים, ריבועים ומינים, עם מפה ותרשימים.",
       "type": "dashboard",
       "lang": "he",
       "featured": true,
       "url": "herb.html",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/e3629a7b50f649d7818bc6b2c2befa9b/info/thumbnail/thumbnail1759406646346.png"
+      "cover": "assets/apps/herb.jpg",
+      "new": true
+    },
+    {
+      "id": "own-birds",
+      "title": "סקר קינון ציפורי שיר",
+      "description": "ניטור ארוך טווח של העופות המקננים: מגמות, הרכב החברה, צעירים ומפה לאורך השנים.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "birds.html",
+      "cover": "assets/apps/birds.jpg",
+      "new": true,
+      "credit": "Eyal Bartov"
     },
     {
       "id": "d5063a00afd64441986f53786b221976",
@@ -43,7 +59,7 @@
       "description": "סיור וירטואלי בגני הזיכרון: תמונות, סיפורים ומפה לאורך השביל.",
       "type": "story",
       "lang": "he",
-      "featured": true,
+      "featured": false,
       "url": "https://storymaps.arcgis.com/stories/d5063a00afd64441986f53786b221976",
       "image": "https://www.arcgis.com/sharing/rest/content/items/d5063a00afd64441986f53786b221976/info/thumbnail/ago_downloaded.jpg"
     },
@@ -53,7 +69,7 @@
       "description": "סייר הגן: מצאו צמחים ועצים בגני הזיכרון, עם תמונות ופרטים על כל צמח.",
       "type": "app",
       "lang": "he",
-      "featured": true,
+      "featured": false,
       "url": "https://experience.arcgis.com/experience/7d91c9b05bf542e29e26196d7950b65a",
       "image": "https://www.arcgis.com/sharing/rest/content/items/7d91c9b05bf542e29e26196d7950b65a/info/thumbnail/_D7_A1_D7_99_D7_99_D7_A8__D7_94_D7_92_D7_9F__D7_A8_D7_9E_D7_AA__D7_94_D7_A0_D7_93_D7_99_D7_91.jpg"
     },
@@ -63,7 +79,7 @@
       "description": "מבט אל חיות הבר של פארק הטבע דרך מצלמות הגדר המזרחית.",
       "type": "story",
       "lang": "he",
-      "featured": true,
+      "featured": false,
       "url": "https://storymaps.arcgis.com/stories/7ff02b2195004022b918a92ff00c55ed",
       "image": "https://www.arcgis.com/sharing/rest/content/items/7ff02b2195004022b918a92ff00c55ed/info/thumbnail/ago_downloaded.jpg"
     },
@@ -73,7 +89,7 @@
       "description": "שביל האביב: מפת המסלול בפארק הטבע.",
       "type": "map",
       "lang": "en",
-      "featured": true,
+      "featured": false,
       "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=abeb46927ec54139b18236cc3e16d7eb",
       "image": "https://www.arcgis.com/sharing/rest/content/items/abeb46927ec54139b18236cc3e16d7eb/info/thumbnail/Spring_Trail_Map.png"
     },
@@ -103,7 +119,7 @@
       "description": "מפת תיור של פארק הטבע: שבילים, אתרים ונקודות עניין.",
       "type": "map",
       "lang": "he",
-      "featured": true,
+      "featured": false,
       "url": "https://ramathanadiv.maps.arcgis.com/home/webmap/viewer.html?webmap=92f60cfdce924284a4d5b0107dfa167d",
       "image": "https://www.arcgis.com/sharing/rest/content/items/92f60cfdce924284a4d5b0107dfa167d/info/thumbnail/_D7_9E_D7_A4_D7_AA__D7_AA_D7_99_D7_95_D7_A8__D7_A4_D7_90_D7_A8_D7_A7__D7_94_D7_98_D7_91_D7_A2.png"
     },
@@ -123,7 +139,7 @@
       "description": "דשבורד ספירת הפרפרים הגדולה: תוצאות, מינים ומפה.",
       "type": "dashboard",
       "lang": "he",
-      "featured": true,
+      "featured": false,
       "url": "https://experience.arcgis.com/experience/1a2aa2f65e624d34af11cf1313786af0/",
       "image": "https://www.arcgis.com/sharing/rest/content/items/1a2aa2f65e624d34af11cf1313786af0/info/thumbnail/ago_downloaded.png"
     },
@@ -163,7 +179,7 @@
       "description": "מיפוי מי נגר ברמת הנדיב: תתי אגנים, ערוצים וניקוז.",
       "type": "app",
       "lang": "he",
-      "featured": true,
+      "featured": false,
       "url": "https://ramathanadiv.maps.arcgis.com/apps/instant/sidebar/index.html?appid=d557dae2dc9748d1b1217dc1b2489bf1",
       "image": "https://www.arcgis.com/sharing/rest/content/items/d557dae2dc9748d1b1217dc1b2489bf1/info/thumbnail/blob.png"
     },
