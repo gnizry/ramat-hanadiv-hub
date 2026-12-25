@@ -8,23 +8,40 @@ const HIDDEN = /^(objectid|fid|globalid|shape|shape__area|shape__length|creation
 const num = (v, d = 0) => v.toLocaleString(lang === 'en' ? 'en-US' : 'he-IL', { maximumFractionDigits: d });
 
 let turfPromise;
-const loadTurf = () => (turfPromise ||= new Promise((ok, fail) => {
+export const loadTurf = () => (turfPromise ||= new Promise((ok, fail) => {
   const s = document.createElement('script'); s.src = 'vendor/turf.min.js';
   s.onload = () => ok(window.turf); s.onerror = () => { turfPromise = null; fail(new Error('turf')); };
   document.head.appendChild(s);
 }));
 
+// ישויות עם שמות שדות קריאים (כינוי) וערכי קוד מפוענחים, לשימוש כלי הניתוח
+export function readable(ctx, cfg, L) {
+  const seen = new Set();
+  const fields = (L.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && f.type !== 'esriFieldTypeGeometry').map((f) => {
+    let name = ctx.fieldLabel({ name: f.name, alias: f.alias }, cfg) || f.alias || f.name;
+    if (seen.has(name)) name = `${name} (${f.name})`;
+    seen.add(name);
+    return { f, name, numeric: /Integer|Double|Single/.test(f.type) && !f.domain };
+  });
+  const value = ({ f, numeric }, v) => {
+    if (v == null || v === '') return numeric ? null : '';
+    const dom = f.domain?.codedValues?.find((c) => c.code === v); if (dom) return String(dom.name);
+    if (f.type === 'esriFieldTypeDate') return new Date(v).toISOString().slice(0, 10);
+    return numeric ? Number(v) : String(v);
+  };
+  const features = L.geojson.features.filter((ft) => ft.geometry).map((ft) => ({ type: 'Feature', geometry: ft.geometry, properties: Object.fromEntries(fields.map((x) => [x.name, value(x, ft.properties?.[x.f.name])])) }));
+  return { fields, features };
+}
+
 export function initAnalysis(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.insertAdjacentHTML('afterbegin', '<button data-an="query">ניתוח ושאילתות</button>');
-
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel'; panel.hidden = true; area.appendChild(panel);
-  menu.querySelector('[data-an="query"]').addEventListener('click', () => {
-    menu.hidden = true;
+  // נפתח מארגז הכלים
+  ctx.openQuery = () => {
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click(); // סגירת כלי אחר שפתוח
     open();
-  });
+  };
 
   const layers = () => ctx.allLayers.filter((l) => l.style !== 'contours' && l.style !== 'places' && l.category.id !== 'imagery');
   const byKey = (k) => ctx.allLayers.find((l) => ctx.layerKey(l) === k);
@@ -114,7 +131,7 @@ export function initAnalysis(ctx) {
 
   function open() {
     clear();
-    panel.innerHTML = `<div class="acct-head"><b>ניתוח ושאילתות</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
+    panel.innerHTML = `<div class="acct-head"><b>שאילתה וסינון</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
       <label class="an-l">מה לחפש?<select data-target>${options()}</select></label>
       <label class="an-l">איפה?<select data-where>
         <option value="all">בכל מקום</option><option value="view">בתוך התצוגה הנוכחית</option><option value="point">במרחק מנקודה שאבחר במפה</option>
@@ -343,7 +360,7 @@ export function initAnalysis(ctx) {
       table = `<div class="an-groups">${rows.slice(0, 40).map(([k, list]) => `<div class="an-g"><span data-i18n-skip>${esc(k)}</span><b>${num(list.length)}${total(list)}</b><i style="width:${(list.length / max) * 100}%"></i></div>`).join('')}</div>`;
     }
     out.innerHTML = `<div class="an-total"><b>${num(features.length)}</b> ${t('ישויות נמצאו')}${total(features)}</div>${table}
-      ${features.length ? '<div class="acct-row"><button type="button" class="acct-more" data-zoom>התמקדות</button><button type="button" class="acct-more" data-table>טבלה</button><button type="button" class="acct-more" data-csv>Excel (CSV)</button><button type="button" class="acct-more" data-gj>GeoJSON</button></div>' : ''}`;
+      ${features.length ? '<div class="acct-row"><button type="button" class="acct-more" data-zoom>התמקדות</button><button type="button" class="acct-more" data-table>טבלה</button><button type="button" class="acct-more" data-csv>Excel (CSV)</button><button type="button" class="acct-more" data-gj>GeoJSON</button><button type="button" class="acct-more" data-addl>הוספה כשכבה למפה</button></div>' : ''}`;
     out.querySelector('[data-zoom]')?.addEventListener('click', () => {
       const [w, s, e, n] = turf.bbox(geo(features.filter((ft) => ft.geometry)));
       if (isFinite(w)) map.fitBounds([[w, s], [e, n]], { padding: 80, maxZoom: 17, duration: 700 });
@@ -351,6 +368,10 @@ export function initAnalysis(ctx) {
     const title = `${cfg.title} – ${t('תוצאות')}`;
     out.querySelector('[data-table]')?.addEventListener('click', () => showTable(ctx, { ...cfg, itemId: undefined, title }, { ...L, geojson: geo(features) }));
     const save = (name, text, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+    out.querySelector('[data-addl]')?.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(geo(readable(ctx, cfg, { ...L, geojson: geo(features) }).features))], { type: 'application/geo+json' }));
+      ctx.addUserLayer('added', { id: `an-q-${Date.now()}`, title, ext: { type: 'geojson', url } }, true);
+    });
     const file = cfg.title.replace(/[\\/:*?"<>|]+/g, ' ').trim();
     out.querySelector('[data-gj]')?.addEventListener('click', () => save(`${file}.geojson`, JSON.stringify(geo(features)), 'application/geo+json'));
     out.querySelector('[data-csv]')?.addEventListener('click', () => {

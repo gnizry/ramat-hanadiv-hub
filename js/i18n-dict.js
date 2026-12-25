@@ -1750,4 +1750,210 @@ NBR: שריפות. NDBI, BSI: בינוי וקרקע חשופה.|NBR: fires. NDBI
 הוספה כשכבה למפה|Add as a map layer|إضافة كطبقة
 השוואה בין שנים|Compare years|مقارنة بين السنوات
 המפה|The map|الخريطة
+אורך (מ׳)|Length (m)|الطول (م)
+דרגה|Class|الفئة
+התאים קטנים מדי לשטח הזה. הגדילו את גודל התא.|The cells are too small for this area. Increase the cell size.|الخلايا صغيرة جدًا لهذه المساحة. كبّروا حجم الخلية.
+משושים|Hexagons|سداسيات
+ריבועים|Squares|مربعات
+בתוך איזה שטח? (לא חובה)|Within which area? (optional)|داخل أي مساحة؟ (اختياري)
+תחום הנתונים|Data extent|نطاق البيانات
+סיכום נתונים|Summarize data|تلخيص البيانات
+איתור|Find|البحث
+ניתוח דפוסים|Analyze patterns|تحليل الأنماط
+קרבה|Proximity|القرب
+שכבות וגאומטריה|Layers and geometry|الطبقات والهندسة
+שטח וגובה|Terrain and elevation|التضاريس والارتفاع
+סיכום בתוך אזורים|Summarize within|التلخيص داخل المناطق
+כמה ישויות, שטח או אורך יש בכל פוליגון, וסיכום של שדה מספרי.|Count, area or length in each polygon, with a numeric field summary.|عدد العناصر أو المساحة أو الطول في كل مضلع مع تلخيص حقل رقمي.
+מה לסכם?|What to summarize?|ماذا نلخّص؟
+שדה מספרי (לא חובה)|Numeric field (optional)|حقل رقمي (اختياري)
+איך לסכם את השדה|How to summarize the field|كيف نلخّص الحقل
+יש יותר מדי ישויות לחישוב הזה. סננו קודם.|Too many features for this calculation. Filter first.|عدد العناصر كبير جدًا لهذا الحساب. صفّوا أولًا.
+אורך בתוך האזור (מ׳)|Length inside (m)|الطول داخل المنطقة (م)
+שטח בתוך האזור (דונם)|Area inside (dunam)|المساحة داخل المنطقة (دونم)
+צבירת נקודות לתאים|Aggregate points|تجميع النقاط في خلايا
+מחלק את השטח למשושים או ריבועים וסופר כמה נקודות בכל תא.|Divides the area into hexagons or squares and counts points per cell.|يقسم المساحة إلى سداسيات أو مربعات ويعدّ النقاط في كل خلية.
+צורת התא|Cell shape|شكل الخلية
+גודל תא (מטרים)|Cell size (metres)|حجم الخلية (أمتار)
+סיכום בסביבה|Summarize nearby|التلخيص في المحيط
+כמה ישויות נמצאות במרחק שתבחרו מכל ישות בשכבה.|How many features lie within a chosen distance of each feature.|كم عنصرًا يقع ضمن مسافة تختارونها من كل عنصر.
+סביב מה?|Around what?|حول ماذا؟
+מה לספור?|What to count?|ماذا نعدّ؟
+כמות בסביבה|Count nearby|العدد في المحيط
+סטטיסטיקה לשדה|Field statistics|إحصاءات الحقل
+סכום, ממוצע, חציון, קיצון וסטיית תקן, גם לפי קבוצות. התוצאה היא טבלה.|Sum, mean, median, extremes and standard deviation, also by group. The result is a table.|المجموع والمعدل والوسيط والقيم القصوى والانحراف المعياري، أيضًا حسب المجموعات. النتيجة جدول.
+שדה מספרי|Numeric field|حقل رقمي
+לקבץ לפי (לא חובה)|Group by (optional)|تجميع حسب (اختياري)
+מרכז ופיזור|Center and dispersion|المركز والتشتت
+המרכז הממוצע והחציוני, מרחק התקן ואליפסת הכיוון של התפוצה.|Mean and median center, standard distance and directional ellipse.|المركز المتوسط والوسيط والمسافة المعيارية وقطع الاتجاه.
+מה לחשב|What to calculate|ماذا نحسب
+מרכז ממוצע|Mean center|المركز المتوسط
+מרכז חציוני|Median center|المركز الوسيط
+מעגל מרחק תקן|Standard distance circle|دائرة المسافة المعيارية
+אליפסת כיוון|Directional ellipse|قطع الاتجاه
+בנפרד לכל (לא חובה)|Separately for each (optional)|بشكل منفصل لكل (اختياري)
+מרחק תקן (מ׳)|Standard distance (m)|المسافة المعيارية (م)
+ציר ארוך (מ׳)|Major axis (m)|المحور الطويل (م)
+ציר קצר (מ׳)|Minor axis (m)|المحور القصير (م)
+כיוון (מעלות מצפון)|Direction (degrees from north)|الاتجاه (درجات من الشمال)
+צירוף לפי מיקום|Spatial join|الربط المكاني
+מוסיף לכל ישות את הנתונים של ישות משכבה אחרת שחופפת לה או קרובה אליה.|Adds to each feature the data of an overlapping or nearby feature from another layer.|يضيف لكل عنصر بيانات عنصر متقاطع أو قريب من طبقة أخرى.
+לאיזו שכבה להוסיף?|Add to which layer?|إلى أي طبقة نضيف؟
+מאיזו שכבה לקחת?|Take from which layer?|من أي طبقة نأخذ؟
+קשר|Relationship|العلاقة
+חופפות או נוגעות|Intersecting|متقاطعة أو متلامسة
+במרחק עד...|Within a distance...|ضمن مسافة...
+הקרובה ביותר|Nearest|الأقرب
+להשאיר גם ישויות בלי התאמה|Keep features with no match|إبقاء العناصر دون تطابق
+מספר התאמות|Match count|عدد التطابقات
+צירוף לפי שדה|Attribute join|الربط حسب حقل
+מחבר שתי שכבות לפי ערך משותף, למשל שם או קוד.|Joins two layers by a shared value such as a name or code.|يربط طبقتين حسب قيمة مشتركة كالاسم أو الرمز.
+השדה בשכבה הזו|Field in this layer|الحقل في هذه الطبقة
+השדה בשכבה השנייה|Field in the other layer|الحقل في الطبقة الثانية
+נמצאה התאמה|Matched|تم التطابق
+שאילתה וסינון|Query and filter|استعلام وتصفية
+סינון לפי ערכים, מיקום ומרחק, עם סיכום, טבלה וייצוא.|Filter by values, location and distance, with summary, table and export.|تصفية حسب القيم والموقع والمسافة مع ملخص وجدول وتصدير.
+איתור הקרוב ביותר|Find nearest|إيجاد الأقرب
+לכל ישות מוצא את הישויות הקרובות אליה בשכבה אחרת, עם קו ומרחק.|Finds the closest features in another layer, with a line and distance.|يجد أقرب العناصر في طبقة أخرى مع خط ومسافة.
+מאיפה?|From?|من أين؟
+מה מחפשים?|Looking for?|عمّا نبحث؟
+כמה קרובים לכל אחד|How many nearest each|كم من الأقرب لكل عنصر
+מרחק מרבי (מטרים, 0 = בלי הגבלה)|Maximum distance (m, 0 = no limit)|أقصى مسافة (م، 0 = بلا حد)
+דירוג|Rank|الترتيب
+מרחק (מ׳)|Distance (m)|المسافة (م)
+נקודות מרכז|Centroids|نقاط المركز
+נקודה אחת בתוך כל פוליגון או על כל קו.|One point inside each polygon or on each line.|نقطة داخل كل مضلع أو على كل خط.
+נקודות דגימה אקראיות|Random sample points|نقاط عينة عشوائية
+מפזר נקודות אקראיות בתוך פוליגונים, לתכנון סקר או דגימה.|Scatters random points inside polygons for survey or sampling planning.|ينثر نقاطًا عشوائية داخل المضلعات لتخطيط المسح أو أخذ العينات.
+שכבת פוליגונים|Polygon layer|طبقة مضلعات
+נקודות בכל פוליגון|Points per polygon|نقاط في كل مضلع
+מרווח מזערי בין נקודות (מטרים)|Minimum spacing (metres)|أقل تباعد بين النقاط (أمتار)
+יותר מדי נקודות. הקטינו את המספר או סננו את השכבה.|Too many points. Lower the number or filter the layer.|نقاط كثيرة جدًا. قللوا العدد أو صفّوا الطبقة.
+אזור|Area|منطقة
+מספר|Number|رقم
+איפה מרוכזות הישויות: צפיפות לדונם לפי רדיוס חיפוש (Kernel).|Where features concentrate: density per dunam with a search radius (kernel).|أين تتركز العناصر: الكثافة لكل دونم حسب نصف قطر البحث (Kernel).
+רדיוס חיפוש (מטרים)|Search radius (metres)|نصف قطر البحث (أمتار)
+שדה משקל (לא חובה)|Weight field (optional)|حقل الوزن (اختياري)
+החישוב כבד מדי. הגדילו את גודל התא.|The calculation is too heavy. Increase the cell size.|الحساب ثقيل جدًا. كبّروا حجم الخلية.
+צפיפות לדונם|Density per dunam|الكثافة لكل دونم
+אזורים חמים וקרים|Hot and cold spots|المناطق الساخنة والباردة
+איפה הריכוז גבוה או נמוך באופן מובהק סטטיסטית (Getis-Ord Gi*).|Where concentration is significantly high or low (Getis-Ord Gi*).|أين يكون التركّز مرتفعًا أو منخفضًا بدلالة إحصائية (Getis-Ord Gi*).
+שדה מספרי (ריק = ספירה)|Numeric field (empty = count)|حقل رقمي (فارغ = عدّ)
+אין מספיק תאים לניתוח. הקטינו את גודל התא.|Not enough cells. Reduce the cell size.|الخلايا غير كافية. صغّروا حجم الخلية.
+חם, ביטחון 99%|Hot, 99% confidence|ساخن، ثقة 99%
+חם, ביטחון 95%|Hot, 95% confidence|ساخن، ثقة 95%
+חם, ביטחון 90%|Hot, 90% confidence|ساخن، ثقة 90%
+לא מובהק|Not significant|غير دال
+קר, ביטחון 90%|Cold, 90% confidence|بارد، ثقة 90%
+קר, ביטחון 95%|Cold, 95% confidence|بارد، ثقة 95%
+קר, ביטחון 99%|Cold, 99% confidence|بارد، ثقة 99%
+ערך בתא|Cell value|قيمة الخلية
+ציון Z|Z score|درجة Z
+איתור אשכולות|Find point clusters|إيجاد التجمعات
+מקבץ נקודות קרובות לאשכולות (DBSCAN) ומסמן בודדות.|Groups close points into clusters (DBSCAN) and marks isolated ones.|يجمع النقاط المتقاربة في تجمعات (DBSCAN) ويحدد المنفردة.
+מרחק מרבי בין שכנים (מטרים)|Maximum neighbour distance (metres)|أقصى مسافة بين الجيران (أمتار)
+מספר מזערי באשכול|Minimum per cluster|أقل عدد في التجمع
+אשכול|Cluster|تجمع
+בודדת|Isolated|منفردة
+אשכולות|Clusters|التجمعات
+אינטרפולציה|Interpolation|الاستيفاء
+משטח רציף מערכים שנמדדו בנקודות (IDW).|A continuous surface from point values (IDW).|سطح متصل من قيم مقاسة في نقاط (IDW).
+משקל המרחק|Distance power|وزن المسافة
+אין מספיק ערכים מספריים בשדה.|Not enough numeric values in the field.|لا توجد قيم رقمية كافية في الحقل.
+ערך משוער|Estimated value|قيمة تقديرية
+אזורי חיץ|Buffers|مناطق عازلة
+תחום במרחק נתון סביב ישויות. כמה מרחקים יוצרים טבעות.|Zones at a set distance around features. Several distances make rings.|نطاق على مسافة محددة حول العناصر. عدة مسافات تنشئ حلقات.
+מרחקים במטרים (מופרדים בפסיק)|Distances in metres (comma separated)|المسافات بالأمتار (مفصولة بفاصلة)
+איחוד חיצים חופפים|Dissolve overlapping buffers|دمج المناطق المتداخلة
+כתבו לפחות מרחק אחד.|Enter at least one distance.|اكتبوا مسافة واحدة على الأقل.
+תחומי השפעה|Thiessen polygons|مناطق النفوذ
+לכל נקודה השטח שקרוב אליה יותר מאשר לאחרות (Voronoi / Thiessen).|For each point, the area closer to it than to others (Voronoi / Thiessen).|لكل نقطة المساحة الأقرب إليها من غيرها (Voronoi / Thiessen).
+תחום תפוצה|Convex hull|نطاق الانتشار
+הפוליגון הקטן ביותר שעוטף את הנקודות, גם בנפרד לכל קבוצה (למשל לכל מין).|The smallest polygon around the points, also per group such as species.|أصغر مضلع يحيط بالنقاط، أيضًا لكل مجموعة (مثل كل نوع).
+חפיפת שכבות|Overlay layers|تراكب الطبقات
+חיתוך, מחיקה או איחוד בין שתי שכבות פוליגונים.|Intersect, erase or union two polygon layers.|تقاطع أو طرح أو اتحاد طبقتي مضلعات.
+שכבה ראשונה (פוליגונים)|First layer (polygons)|الطبقة الأولى (مضلعات)
+שכבה שנייה (פוליגונים)|Second layer (polygons)|الطبقة الثانية (مضلعات)
+פעולה|Operation|العملية
+רק החלק המשותף|Intersection only|الجزء المشترك فقط
+הראשונה פחות השנייה|First minus second|الأولى ناقص الثانية
+איחוד: כל החלקים|Union: all parts|الاتحاد: كل الأجزاء
+מקור|Source|المصدر
+משותף|Shared|مشترك
+ראשונה|First|الأولى
+שנייה|Second|الثانية
+גזירה לפי תחום|Clip|القص حسب النطاق
+משאיר מהשכבה רק את מה שבתוך הפוליגונים שתבחרו, וחותך קווים ושטחים בגבול.|Keeps only what is inside the chosen polygons, cutting lines and areas at the edge.|يبقي فقط ما داخل المضلعات المختارة ويقطع الخطوط والمساحات عند الحد.
+מה לגזור?|What to clip?|ماذا نقص؟
+לפי איזה תחום?|Clip by?|حسب أي نطاق؟
+איחוד לפי שדה|Dissolve|الدمج حسب حقل
+ממזג ישויות עם אותו ערך לישות אחת, עם סיכום.|Merges features with the same value, with a summary.|يدمج العناصر ذات القيمة نفسها مع ملخص.
+איחוד לפי (ריק = הכול)|Dissolve by (empty = all)|الدمج حسب (فارغ = الكل)
+מיזוג שכבות|Merge layers|ضم الطبقات
+מחבר שתי שכבות מאותו סוג (נקודות, קווים או שטחים) לשכבה אחת.|Combines two layers of the same type into one.|يضم طبقتين من النوع نفسه في طبقة واحدة.
+שכבה ראשונה|First layer|الطبقة الأولى
+שכבה שנייה|Second layer|الطبقة الثانية
+אפשר למזג רק שכבות מאותו סוג.|Only layers of the same type can be merged.|يمكن ضم طبقات من النوع نفسه فقط.
+שכבת מקור|Source layer|طبقة المصدر
+יצירת רשת|Generate grid|إنشاء شبكة
+רשת משושים או ריבועים ממוספרים, לסקרים ולדיגום.|A numbered grid of hexagons or squares for surveys and sampling.|شبكة سداسيات أو مربعات مرقمة للمسوح وأخذ العينات.
+התצוגה הנוכחית|Current view|العرض الحالي
+חישוב שדה|Calculate field|حساب حقل
+מוסיף שדה מחושב: פעולה בין שדות, או בין שדה למספר.|Adds a calculated field from two fields, or a field and a number.|يضيف حقلًا محسوبًا من حقلين أو من حقل ورقم.
+שדה ראשון|First field|الحقل الأول
+שדה שני (ריק = מספר קבוע)|Second field (empty = constant)|الحقل الثاني (فارغ = رقم ثابت)
+מספר קבוע|Constant|رقم ثابت
+שם השדה החדש|New field name|اسم الحقل الجديد
+תוצאה|Result|النتيجة
+הוספת גובה ושיפוע|Add elevation and slope|إضافة الارتفاع والميل
+מוסיף לכל ישות גובה מעל פני הים, שיפוע ומפנה, לפי מודל הגבהים.|Adds elevation, slope and aspect to each feature from the elevation model.|يضيف لكل عنصر الارتفاع والميل والاتجاه من نموذج الارتفاعات.
+גובה (מ׳)|Elevation (m)|الارتفاع (م)
+שיפוע (מעלות)|Slope (degrees)|الميل (درجات)
+כלי ניתוח|Analysis tools|أدوات التحليل
+בחרו שדה…|Choose a field…|اختاروا حقلًا…
+חסר|Missing|ناقص
+אין ישויות לניתוח בשכבה|No features to analyze in layer|لا توجد عناصر للتحليل في الطبقة
+שכבה גדולה: נותחו רק הישויות שנטענו לתצוגה.|Large layer: only features loaded in the view were analyzed.|طبقة كبيرة: حُللت العناصر المحمّلة في العرض فقط.
+לא התקבלו תוצאות.|No results.|لا توجد نتائج.
+לעבד רק את מה שבתצוגה הנוכחית|Process only what is in the current view|معالجة ما في العرض الحالي فقط
+שם שכבת התוצאה|Result layer name|اسم طبقة النتيجة
+ישויות בשכבה החדשה|features in the new layer|عناصر في الطبقة الجديدة
+חזרה לרשימת הכלים|Back to the tool list|العودة إلى قائمة الأدوات
+חיפוש כלי…|Search tools…|البحث عن أداة…
+חיפוש כלי|Search tools|البحث عن أداة
+מטרים|Metres|أمتار
+מ"ר|m²|م²
+הקטר|Hectare|هكتار
+קמ"ר|km²|كم²
+מדידת רדיוס|Measure radius|قياس نصف القطر
+מקטעים|Segments|المقاطع
+מצטבר|Cumulative|التراكمي
+כיוון|Bearing|الاتجاه
+אפשר לגרור את המרכז או את הקצה|Drag the center or the edge|اسحبوا المركز أو الطرف
+גרירת נקודה מתקנת, גרירת נקודה קטנה מוסיפה|Drag a point to adjust; drag a small dot to add one|اسحبوا نقطة للتعديل، واسحبوا النقطة الصغيرة للإضافة
+לחיצה למרכז, ולחיצה נוספת לרדיוס|Click for the center, click again for the radius|نقرة للمركز ونقرة أخرى لنصف القطر
+לחיצה מוסיפה נקודה, לחיצה כפולה או Enter מסיימים|Click to add a point; double-click or Enter to finish|انقروا لإضافة نقطة؛ نقرة مزدوجة أو Enter للإنهاء
+יחידות|Units|الوحدات
+הפרש גובה|Height difference|فرق الارتفاع
+עלייה / ירידה|Ascent / descent|صعود / نزول
+אורך על פני השטח|Surface length|الطول على سطح الأرض
+גובה הנמוך והגבוה|Lowest and highest|أدنى وأعلى ارتفاع
+הצמדה לשכבות|Snap to layers|الالتصاق بالطبقات
+מדידה נוספת|Another measurement|قياس آخر
+העתקה|Copy|نسخ
+הועתק|Copied|تم النسخ
+· היקף:|· Perimeter:|· المحيط:
+רשת ישראל החדשה|Israel TM Grid|شبكة إسرائيل الجديدة
+מעלות עשרוניות|Decimal degrees|درجات عشرية
+מעלות, דקות, שניות|Degrees, minutes, seconds|درجات ودقائق وثوانٍ
+מעלות ודקות|Degrees and minutes|درجات ودقائق
+גיאוגרפי (מעלות)|Geographic (degrees)|جغرافي (درجات)
+הצגת קואורדינטות|Show coordinates|إظهار الإحداثيات
+רשת קואורדינטות|Coordinate grid|شبكة الإحداثيات
+הסתרה|Hide|إخفاء
+מרווח הרשת|Grid interval|تباعد الشبكة
+מערכת|System|النظام
+24 כלים להפעלה על שכבות|24 tools to run on layers|24 أداة للتشغيل على الطبقات
+רדיוס, שטח והיקף של עיגול|Radius, area and circumference of a circle|نصف قطر ومساحة ومحيط دائرة
+וילון, עדשה וציר זמן בין שנים|Swipe, lens and timeline between years|ستارة وعدسة وخط زمني بين السنوات
 `;

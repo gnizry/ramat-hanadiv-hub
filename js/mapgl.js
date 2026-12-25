@@ -18,6 +18,8 @@ import { initPrint } from './mapgl-print.js';
 import { initMeasure, featureTools } from './mapgl-measure.js';
 import { gardenPattern, gardenSpec } from './mapgl-garden.js';
 import { initAnalysis } from './mapgl-analysis.js';
+import { initToolbox } from './mapgl-toolbox.js';
+import { initCoords } from './mapgl-coords.js';
 import { initExplore } from './mapgl-explore.js';
 import { initWeather } from './mapgl-weather.js';
 import { initWxMap } from './mapgl-wxmap.js';
@@ -1345,6 +1347,7 @@ ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLAC
 initAccount(ctx);
 initTools(ctx);
 initCompare(ctx);
+initToolbox(ctx); // ראשון: כלים אחרים מוסיפים את כפתוריהם אחרי שלו
 initAnalysis(ctx);
 initRemote(ctx);
 initTrailProfile(ctx);
@@ -1361,4 +1364,5 @@ initHydro(ctx);
 initMeasure(ctx);
 arrangeToolsMenu();
 initPrint(ctx);
+initCoords(ctx);
 $('.toolbar').appendChild($('#reset-btn')); // איפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

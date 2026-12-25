@@ -31,7 +31,7 @@ function chain(parts) {
 export function initTrailProfile(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.querySelector('[data-an="query"]').insertAdjacentHTML('afterend', '<button data-tr="open">חתך גובה לאורך שביל</button>');
+  menu.querySelector('[data-an="toolbox"]').insertAdjacentHTML('afterend', '<button data-tr="open">חתך גובה לאורך שביל</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
   let lines = new Map(), key = null;

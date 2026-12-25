@@ -238,7 +238,7 @@ export async function areaIndex(ring, key) {
 export function initRemote(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.querySelector('[data-an="query"]').insertAdjacentHTML('afterend', '<button data-rs="open">חישה מרחוק (לוויין)</button>');
+  menu.querySelector('[data-an="toolbox"]').insertAdjacentHTML('afterend', '<button data-rs="open">חישה מרחוק (לוויין)</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel rs-panel'; panel.hidden = true; area.appendChild(panel);
   let state = null; // { key, scene, other, grid, cloud }
   let run = 0, parkMask = null, tab = 'view';

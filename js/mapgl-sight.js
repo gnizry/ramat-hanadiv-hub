@@ -25,7 +25,7 @@ const metres = (lat) => [111320 * Math.cos(rad(lat)), 110940]; // מטרים ל�
 export function initSight(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.querySelector('[data-an="query"]').insertAdjacentHTML('afterend', '<button data-sg="los">קו ראייה</button><button data-sg="view">ניתוח נצפוּת</button>');
+  menu.querySelector('[data-an="toolbox"]').insertAdjacentHTML('afterend', '<button data-sg="los">קו ראייה</button><button data-sg="view">ניתוח נצפוּת</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel'; panel.hidden = true; area.appendChild(panel);
   let mode = null, pts = [], run = 0;
   let lines = [], shown = -1; // כמה קווי ראייה יחד; shown = הקו שהחתך שלו מוצג

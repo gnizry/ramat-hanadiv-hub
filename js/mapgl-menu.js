@@ -3,12 +3,13 @@ const GROUPS = [
   ['מה נמצא איפה', [
     ['[data-ex="here"]', 'information', 'מה יש סביב נקודה שתבחרו'],
     ['[data-ex="near"]', 'pin-tear', 'האתרים הקרובים אליכם ומרחקם'],
-    ['[data-an="query"]', 'filter', 'חיפוש לפי מרחק, שטח או ערך'],
+    ['[data-an="toolbox"]', 'filter', '24 כלים להפעלה על שכבות'],
     ['[data-ex="heat"]', 'heat-chart', 'איפה מרוכזות הנקודות'],
   ]],
   ['מדידה', [
     ['[data-ms="line"]', 'measure', 'אורך קו שמשרטטים'],
     ['[data-ms="area"]', 'measure-area', 'שטח והיקף של אזור'],
+    ['[data-ms="circle"]', 'circle', 'רדיוס, שטח והיקף של עיגול'],
     ['[data-ms="profile"]', 'graph-time-series', 'גרף גבהים לאורך קו'],
   ]],
   ['גובה ונוף', [
@@ -26,7 +27,7 @@ const GROUPS = [
     ['[data-t="share"]', 'share', 'קישור וקוד QR למפה הזו'],
     ['[data-t="goto"]', 'gps-on', 'מעבר לנקודה לפי מספרים'],
     ['[data-t="draw"]', 'pencil', 'סימון והוספת טקסט על המפה'],
-    ['[data-t="swipe"]', 'compare', 'וילון בין שנים שונות'],
+    ['[data-t="swipe"]', 'compare', 'וילון, עדשה וציר זמן בין שנים'],
     ['[data-fd="field"]', 'gps-on', 'המיקום שלי, מה קרוב, ושמירה ללא קליטה'],
     ['[data-fd="report"]', 'exclamation-mark-triangle', 'מפגע או תצפית עם תמונה ומיקום'],
     ['[data-hy="open"]', 'water-drop', 'ערוצי זרימה, אגני ניקוז ואומדן נגר'],
