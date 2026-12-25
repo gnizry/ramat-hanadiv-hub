@@ -281,7 +281,12 @@ export function initDraw(ctx) {
   function down(e) {
     if (!tool || (e.points && e.points.length > 1)) return;
     const p = [e.lngLat.lng, e.lngLat.lat];
-    if (tool === 'free') { e.preventDefault(); pts = [p]; drag = { free: true }; return; }
+    if (tool === 'free') {
+      e.preventDefault(); pts = [p]; drag = { free: true, start: e.point };
+      // לחיצה ארוכה בלי תזוזה: הגרירה מזיזה את המפה במקום לשרטט
+      drag.timer = setTimeout(() => { if (!drag?.free || pts.length > 1) return; drag = { pan: true, last: drag.start }; pts = []; refresh(); map.getContainer().classList.add('is-panning'); }, 450);
+      return;
+    }
     if (tool !== 'select') return;
     const handle = hit(e.point, ['draw-handle']), uid = (handle || hit(e.point, SHAPES))?.properties.uid;
     const f = items.find((x) => x.properties.uid === uid);
@@ -293,6 +298,7 @@ export function initDraw(ctx) {
   }
   function move(e) {
     const p = [e.lngLat.lng, e.lngLat.lat];
+    if (drag.pan) { map.panBy([drag.last.x - e.point.x, drag.last.y - e.point.y], { duration: 0 }); drag.last = e.point; return; }
     if (drag.free) { if (map.project(pts.at(-1)).dist(e.point) > 3) { pts.push(p); refresh(); } return; }
     const dx = p[0] - drag.from[0], dy = p[1] - drag.from[1], { f, vertex } = drag;
     let c = drag.coords.map((q2, i) => (vertex == null || i === vertex ? [q2[0] + dx, q2[1] + dy] : q2));
@@ -304,6 +310,8 @@ export function initDraw(ctx) {
   function up() {
     if (!drag) return;
     const d = drag; drag = null;
+    clearTimeout(d.timer);
+    if (d.pan) return map.getContainer().classList.remove('is-panning');
     if (d.free) return finish();
     map.dragPan.enable();
     if (d.moved) commit();

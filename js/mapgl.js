@@ -913,7 +913,12 @@ async function addAttachments(popup, L, props) {
     host?.appendChild(box);
   } catch { /* אין הרשאה או אין קבצים */ }
 }
+// בזמן גרירת המפה הסמן הוא יד אוחזת, גם כשכלי שרטוט פעיל
+map.on('dragstart', () => map.getContainer().classList.add('is-panning'));
+map.on('dragend', () => map.getContainer().classList.remove('is-panning'));
 map.on('mousemove', (e) => {
+  // לא דורסים סמן של כלי פעיל (צלב, הזזת נקודה, טקסט)
+  if (!['', 'pointer'].includes(map.getCanvas().style.cursor)) return;
   const ids = [...mounted].flatMap((k) => (cache.get(k).ids || []).filter((id) => !/-(case|lbl)$/.test(id)));
   map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? 'pointer' : '';
 });

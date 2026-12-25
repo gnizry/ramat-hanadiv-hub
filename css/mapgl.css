@@ -930,3 +930,6 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .src-all { display: flex; gap: 6px; margin: 4px 0; }
 .src-all button { font: inherit; font-size: 12px; border: 1px solid #bcd2d9; background: #fff; color: #0e566c; border-radius: 7px; padding: 3px 10px; cursor: pointer; }
 .src-all button:disabled { opacity: .6; cursor: progress; }
+
+/* גרירת המפה בזמן שרטוט */
+.is-panning .maplibregl-canvas { cursor: grabbing !important; }
