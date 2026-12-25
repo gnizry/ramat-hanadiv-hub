@@ -5,10 +5,10 @@ import { t } from './i18n.js';
 export function shell(host, pages, { bar = null, onNav }) {
   const wrap = document.createElement('div');
   wrap.className = 'dsh';
-  wrap.innerHTML = `<nav class="dsh-nav" aria-label="עמודי הדשבורד">${pages.map((p) => `<button type="button" data-page="${p.id}"><calcite-icon icon="${p.icon}" scale="s" aria-hidden="true"></calcite-icon><span>${p.title}</span></button>`).join('')}</nav><div class="dsh-main"></div>`;
+  wrap.innerHTML = `<nav class="dsh-nav" aria-label="עמודי הדשבורד">${pages.map((p) => { const inner = `<calcite-icon icon="${p.icon}" scale="s" aria-hidden="true"></calcite-icon><span>${p.title}</span>`; return p.href ? `<a href="${p.href}">${inner}</a>` : `<button type="button" data-page="${p.id}">${inner}</button>`; }).join('')}</nav><div class="dsh-main"></div>`;
   const main = wrap.querySelector('.dsh-main');
   if (bar) { bar.classList.add('dsh-bar'); main.append(bar); }
-  pages.forEach((p) => {
+  pages.filter((p) => !p.href).forEach((p) => {
     const s = document.createElement('section');
     s.className = 'dsh-page'; s.dataset.pageBody = p.id; s.hidden = true;
     s.append(...p.nodes.filter(Boolean));

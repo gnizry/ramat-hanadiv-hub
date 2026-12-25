@@ -20,7 +20,7 @@ const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2001, m, 1).toLocal
 document.title = `${t(cfg.title)} – ${t('רמת הנדיב')}`;
 
 try {
-  const D = await getJSON(`data/${MONITORS[id] ? id : 'roadkill'}.json`);
+  const D = cfg.load ? await cfg.load(getJSON, lang) : await getJSON(`data/${MONITORS[id] ? id : 'roadkill'}.json`);
   const F = D.fields, mainAt = F.indexOf(cfg.main), spAt = F.indexOf(cfg.species || cfg.main);
   // שנה או עונה (למשל ספטמבר עד אוגוסט), וסדר החודשים בהתאם
   const start = cfg.yearStart || 1;
@@ -28,6 +28,7 @@ try {
   const yearName = (y) => (cfg.season ? `${y}-${String(y + 1).slice(2)}` : String(y));
   const months = Array.from({ length: 12 }, (_, i) => ((start - 1 + i) % 12) + 1);
   const binOf = (d) => `${d.slice(5, 7)}${cfg.halfMonths ? (Number(d.slice(8)) < 16 ? 'a' : 'b') : ''}`;
+  const dayName = (d) => (cfg.yearOnly ? d.slice(0, 4) : d);
   const binName = (k) => (cfg.halfMonths ? `${k.endsWith('a') ? 1 : 15}.${Number(k.slice(0, 2))}` : MONTHS[Number(k) - 1]);
   const bins = months.flatMap((m) => (cfg.halfMonths ? [`${String(m).padStart(2, '0')}a`, `${String(m).padStart(2, '0')}b`] : [String(m).padStart(2, '0')]));
   // שם להצגה: מתורגם אם זו קטגוריה, ושם מדעי או השם המקורי אם זה מין
@@ -92,7 +93,7 @@ try {
     }));
     return `${kpiHelp()}<div class="db-kpis">
         ${kpi(measureName(), num(scale(value(now), days), digits()), perYear.map((v) => (v === null ? null : Number(v.toFixed(2)))))}
-        ${kpi(t('ימי סקר'), num(days), ys.map((y) => surveysIn((d, yy) => yy === y)))}
+        ${cfg.yearOnly ? '' : kpi(t('ימי סקר'), num(days), ys.map((y) => surveysIn((d, yy) => yy === y)))}
         ${kpi(t(F[spAt] === 'קבוצה' ? 'קבוצות' : cfg.species ? 'מיני צמחים' : 'מינים'), num(new Set(now.map((r) => r.v[spAt])).size), ys.map((y) => new Set((byYear.get(y) || []).map((r) => r.v[spAt])).size))}
         ${kpi(cfg.season ? t('עונות') : t('שנים'), num(ys.filter((y) => byYear.has(y)).length))}
       </div>
@@ -134,8 +135,8 @@ try {
   function quality() {
     return card(t('איכות הנתונים'), checks([
       [t('שורות בדשבורד'), num(rows.length)],
-      [t('ימי סקר'), num(D.surveys.length)],
-      [t('טווח התאריכים'), `<bdi dir="ltr">${D.surveys[0]} → ${D.surveys.at(-1)}</bdi>`],
+      ...(cfg.yearOnly ? [] : [[t('ימי סקר'), num(D.surveys.length)]]),
+      [t('טווח התאריכים'), `<bdi dir="ltr">${dayName(D.surveys[0])} → ${dayName(D.surveys.at(-1))}</bdi>`],
       [t('שורות בלי מיקום תקין'), num(rows.filter((r) => !r.at).length), t('לא מופיעות במפה, ונכללות בתרשימים.')],
       ...(D.dropped ? [[t('רשומות בלי תאריך'), num(D.dropped), t('לא נכללות בדשבורד, כי אי אפשר לשייך אותן לשנה.')]] : []),
     ]), { note: t('העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.') })
@@ -143,10 +144,10 @@ try {
   }
 
   // --- מבנה הדף ---
-  root.innerHTML = `<section class="page-head">${backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
+  root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['season', 'מתי?', 'clock'], ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.yearOnly ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
   nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
 
@@ -158,7 +159,7 @@ try {
   bar.innerHTML = `${cfg.measures.length > 1 ? sel('measure', t('מה סופרים'), cfg.measures.map((m) => opt(m, t(cfg[m]))).join('')) : ''}
     ${sel('from', t(cfg.season ? 'מעונה' : 'משנה'), years.map((y) => opt(y, yearName(y))).join(''))}
     ${sel('to', t(cfg.season ? 'עד עונה' : 'עד שנה'), years.map((y) => opt(y, yearName(y))).join(''))}
-    ${sel('month', t('חודש'), opt('', t('כל השנה')) + months.map((m) => opt(m, MONTHS[m - 1])).join(''))}
+    ${cfg.yearOnly ? '' : sel('month', t('חודש'), opt('', t('כל השנה')) + months.map((m) => opt(m, MONTHS[m - 1])).join(''))}
     ${F.map((f, i) => sel(`f${i}`, t(f), opt('', t('הכול')) + order(i).map((k) => opt(k, label(i, k), true)).join(''))).join('')}
     <label class="db-check" data-per><input type="checkbox" data-k="per"> ${t('ממוצע ליום סקר')}</label>
     <button type="button" class="db-btn" data-reset>${t('ניקוי הסינון')}</button>
@@ -174,7 +175,7 @@ try {
   const value2 = (r, i) => label(i, r.v[i]);
   const refreshData = dataPanel(nodes.data, {
     columns: [t('תאריך'), ...F.map((f) => t(f)), t(cfg.sum || 'כמות'), t('קו אורך'), t('קו רוחב')],
-    rows: () => filtered().map((r) => [r.d, ...F.map((_, i) => value2(r, i)), r.n, r.at?.[0] ?? '', r.at?.[1] ?? '']).reverse(),
+    rows: () => filtered().map((r) => [dayName(r.d), ...F.map((_, i) => value2(r, i)), r.n, r.at?.[0] ?? '', r.at?.[1] ?? '']).reverse(),
     name: id || 'roadkill', layers: cfg.layers,
   });
 
@@ -185,7 +186,7 @@ try {
     features: [...groupBy(filtered().filter((r) => r.at), (r) => r.at.join())].map(([, l]) => {
       const main = [...groupBy(l, (r) => r.v[mainAt])].sort((a, b) => value(b[1]) - value(a[1]));
       const v = value(l);
-      return { type: 'Feature', geometry: { type: 'Point', coordinates: l[0].at }, properties: { v, color: colorOf(main[0][0]), text: `${main.slice(0, 4).map(([k, x]) => `${label(mainAt, k)}: ${num(value(x))}`).join(' · ')}${l.length === 1 ? ` · ${l[0].d}` : ''}` } };
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: l[0].at }, properties: { v, color: colorOf(main[0][0]), text: `${main.slice(0, 4).map(([k, x]) => `${label(mainAt, k)}: ${num(value(x))}`).join(' · ')}${l.length === 1 ? ` · ${dayName(l[0].d)}` : ''}` } };
     }),
   });
   function drawMap() {
@@ -227,7 +228,7 @@ try {
       s.value = k[0] === 'f' && k !== 'from' ? state.pick[k.slice(1)] ?? '' : state[k] ?? '';
       s.classList.toggle('is-on', k === 'from' ? state.from !== years[0] : k === 'to' ? state.to !== years.at(-1) : k !== 'measure' && s.value !== '');
     });
-    bar.querySelector('[data-per]').hidden = state.measure === 'kinds';
+    bar.querySelector('[data-per]').hidden = cfg.yearOnly || state.measure === 'kinds';
     bar.querySelector('[data-k="per"]').checked = state.per;
     const active = Object.keys(state.pick).length + (state.month !== null) + (state.from !== years[0]) + (state.to !== years.at(-1));
     toggle.textContent = active ? `${t('סינון')} (${active})` : t('סינון');

@@ -2613,4 +2613,31 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ספירות צבאים, חוגלות ובעלי חיים נוספים לאורך השנים.|Counts of gazelles, chukars and other animals over the years.|تعداد الغزلان والحجل وحيوانات أخرى عبر السنوات.
 אילו בעלי חיים נדרסים, מתי ואיפה.|Which animals are run over, when and where.|أي الحيوانات تُدهس ومتى وأين.
 נחיתות דבורים על פרחים לפי גודל דבורה, צמח וחלקה.|Bee landings on flowers by bee size, plant and plot.|هبوط النحل على الأزهار حسب حجم النحلة والنبات والقطعة.
+חקר וכל הנתונים|Explore and all data|استكشاف وكل البيانات
+חזרה לדשבורד|Back to the dashboard|العودة إلى اللوحة
+כל התצפיות של סקר הקינון, לסינון ולחקר עצמי.|All the observations of the nesting survey, to filter and explore.|كل مشاهدات مسح التعشيش للتصفية والاستكشاف.
+כל הרשומות של הסקר: איזה מין נמצא בכל ריבוע ובכל שנה. לסינון ולחקר עצמי.|All the survey records: which species was found in each quadrat and year, to filter and explore.|كل سجلات المسح: أي نوع وُجد في كل مربّع وسنة، للتصفية والاستكشاف.
+כל המינים שדווחו בכל ספירה, לסינון ולחקר עצמי.|All species reported in every count, to filter and explore.|كل الأنواع التي أُبلغ عنها في كل عدّ، للتصفية والاستكشاف.
+לא כל החלקות נדגמו בכל שנה. להשוואה מסודרת בין טיפולים כדאי להשתמש בדשבורד הסקר.|Not every plot was sampled every year. For a proper comparison of treatments use the survey dashboard.|لم تُؤخذ العيّنات من كل القطع كل سنة. للمقارنة المنظمة بين المعالجات استخدموا لوحة المسح.
+מספר ימי הסקר משתנה בין השנים, ולכן כדאי להשוות לפי ממוצע ליום סקר.|The number of survey days varies between years, so compare by the average per survey day.|يتغير عدد أيام المسح بين السنوات، لذا يُفضَّل المقارنة بالمتوسط لكل يوم مسح.
+מספר המשתתפים משתנה בין השנים, ולכן עלייה בספירה לא תמיד אומרת שיש יותר פרפרים.|The number of participants varies between years, so a higher count does not always mean more butterflies.|يتغير عدد المشاركين بين السنوات، لذا ارتفاع العدّ لا يعني دائمًا وجود فراشات أكثر.
+הופעות בריבועים|Occurrences in quadrats|مرات الظهور في المربّعات
+הרכב|Group type|نوع التجمّع
+התנהגות|Behaviour|السلوك
+גיל או זוויג|Age or sex|العمر أو الجنس
+בודד|Single|منفرد
+זוג|Pair|زوج
+משפחה|Family|عائلة
+להקה 1-5|Flock 1-5|سرب 1-5
+להקה 6-10|Flock 6-10|سرب 6-10
+להקה 11-20|Flock 11-20|سرب 11-20
+להקה 21-50|Flock 21-50|سرب 21-50
+להקה מעל 50|Flock over 50|سرب أكثر من 50
+התנהגות טריטוריאלית|Territorial behaviour|سلوك إقليمي
+מעוף גבוה|High flight|طيران مرتفع
+רבייה|Breeding|تكاثر
+בניית קן|Nest building|بناء العش
+גוזל בקן|Nestling|فرخ في العش
+פרחון|Fledgling|فرخ حديث الطيران
+מעורב|Mixed|مختلط
 `;
