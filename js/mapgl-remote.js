@@ -5,6 +5,8 @@ import { toGrid, fromGrid } from './geo-grid.js';
 import { t, lang } from './i18n.js';
 import { PRESETS, trendRange, collectSeries, slopePerYear, labelOf, trendChart, rainFor } from './mapgl-trend.js';
 import { setOverlay, removeOverlay } from './mapgl-overlay.js';
+import { paletteControl } from './rs-palettes.js';
+import { initLab } from './rs-lab.js';
 
 const BUCKET = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/';
 const TILE = 'sentinel-s2-l2a-cogs/36/S/XB/';
@@ -84,7 +86,7 @@ function scenesOf(y, m) {
           const j = await (await fetch(`${BUCKET}${TILE}${key}/${id}/${id}.json`)).json();
           if (!covers(j.geometry)) return null; // תצלום שלא מגיע עד רמת הנדיב (קצה המסלול)
           const p = j.properties;
-          return { id, base: `${BUCKET}${TILE}${key}/${id}/`, date: p.datetime.slice(0, 10), cloud: p['eo:cloud_cover'] ?? 100,
+          return { id, base: `${BUCKET}${TILE}${key}/${id}/`, date: p.datetime.slice(0, 10), sat: (p.platform || id.slice(0, 3)).replace(/^sentinel-2|^S2/i, 'Sentinel-2').replace(/.$/, (x) => x.toUpperCase()), cloud: p['eo:cloud_cover'] ?? 100,
             offset: 0 }; // הערכים במאגר הזה כבר מתוקנים (גם כשהדגל boa_offset_applied כבוי)
         } catch { return null; }
       }));
@@ -239,7 +241,8 @@ export function initRemote(ctx) {
   menu.querySelector('[data-an="query"]').insertAdjacentHTML('afterend', '<button data-rs="open">חישה מרחוק (לוויין)</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel rs-panel'; panel.hidden = true; area.appendChild(panel);
   let state = null; // { key, scene, other, grid, cloud }
-  let run = 0, parkMask = null;
+  let run = 0, parkMask = null, tab = 'view';
+  let colorOf = (idx, range, diff) => (diff ? DIFF : ramp(idx.stops)); // מוחלף כשנבחרת פלטה
   const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'ar' ? 'ar' : 'he-IL');
 
   // מסכת גבול הפארק על רשת הפיקסלים (לחישוב ממוצעים בתוך הפארק בלבד)
@@ -268,6 +271,15 @@ export function initRemote(ctx) {
     const pixel = (e, n) => { const c = Math.floor((e - WIN[0]) / 10), r = Math.floor((WIN[3] - n) / 10); return c < 0 || c >= W || r < 0 || r >= H ? -1 : r * W + c; };
     if (roi.type === 'park') return { px: indices(await mask()) };
     const utm = roi.coords.map(([lon, lat]) => toGrid('utm', lon, lat));
+    if (roi.rings) { // ישות שטחית משכבה: כל הטבעות, כולל חורים
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      g.beginPath();
+      roi.rings.forEach((ring) => { ring.forEach(([lon, lat], i) => { const [e, n] = toGrid('utm', lon, lat); g[i ? 'lineTo' : 'moveTo']((e - WIN[0]) / 10, (WIN[3] - n) / 10); }); g.closePath(); });
+      g.fill('evenodd');
+      const d = g.getImageData(0, 0, W, H).data;
+      return { px: indices(Uint8Array.from({ length: W * H }, (_, i) => (d[i * 4 + 3] > 127 ? 1 : 0))) };
+    }
     if (roi.type === 'point') return { px: [pixel(...utm[0])].filter((i) => i >= 0) };
     if (roi.type === 'line') {
       const px = [], dist = [];
@@ -298,13 +310,13 @@ export function initRemote(ctx) {
     const n = values.length, mean = n ? sum / n : NaN;
     return { values, mean, min: n ? min : NaN, max: n ? max : NaN, std: n ? Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / n) : NaN, clouds: px.length ? clouds / px.length : 0 };
   }
-  const roiName = () => t({ park: 'בתוך גבול הפארק', poly: 'בשטח ששרטטת', line: 'לאורך הקו', point: 'בנקודה שנבחרה' }[roi.type]);
+  const roiName = () => roi.label || t({ park: 'בתוך גבול הפארק', poly: 'בשטח ששרטטת', line: 'לאורך הקו', point: 'בנקודה שנבחרה' }[roi.type]);
   const save = (name, rows) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 
   function drawRoi(coords, type) {
     const feature = (geometry) => ({ type: 'Feature', properties: {}, geometry });
-    const list = coords.map((c) => feature({ type: 'Point', coordinates: c }));
-    if (coords.length > 1) list.push(feature({ type: 'LineString', coordinates: type === 'poly' && coords.length > 2 ? [...coords, coords[0]] : coords }));
+    const list = type === 'rings' ? coords.map((c) => feature({ type: 'LineString', coordinates: c })) : coords.map((c) => feature({ type: 'Point', coordinates: c }));
+    if (type !== 'rings' && coords.length > 1) list.push(feature({ type: 'LineString', coordinates: type === 'poly' && coords.length > 2 ? [...coords, coords[0]] : coords }));
     const data = { type: 'FeatureCollection', features: list };
     if (map.getSource('rs-roi')) map.getSource('rs-roi').setData(data);
     else {
@@ -352,29 +364,36 @@ export function initRemote(ctx) {
 
   function open() {
     panel.innerHTML = `<div class="acct-head"><b>חישה מרחוק</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <label class="an-l">מה להציג?<select data-idx>${[...new Set(Object.values(INDICES).map((v) => v.group))].map((grp) => `<optgroup label="${t(grp)}">${Object.entries(INDICES).filter(([, v]) => v.group === grp).map(([k, v]) => `<option value="${k}">${t(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <div class="src-tabs rs-tabs" role="tablist">${[['view', 'תצוגה'], ['change', 'שינויים'], ['classify', 'סיווג'], ['insights', 'תובנות'], ['help', 'עזרה']].map(([v, x]) => `<button type="button" role="tab" data-tab="${v}" aria-selected="${v === 'view'}">${t(x)}</button>`).join('')}</div>
+      <div data-pane="view"><label class="an-l">מה להציג?<select data-idx>${[...new Set(Object.values(INDICES).map((v) => v.group))].map((grp) => `<optgroup label="${t(grp)}">${Object.entries(INDICES).filter(([, v]) => v.group === grp).map(([k, v]) => `<option value="${k}">${t(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <div class="acct-msg" data-about></div>
-      <div class="an-l" data-a-row>תאריך התצלום<div class="rs-date"><select data-month="a" aria-label="חודש">${monthOptions()}</select><select data-day="a" aria-label="תאריך"></select></div></div>
+      </div>
+      <div data-common><div class="an-l" data-a-row>תאריך התצלום<div class="rs-date"><select data-month="a" aria-label="חודש">${monthOptions()}</select><select data-day="a" aria-label="תאריך"></select></div></div>
+      <div class="rs-src" data-sat></div>
       <label class="rs-check" data-compare-row><input type="checkbox" data-compare> השוואה לתאריך קודם</label>
       <div class="an-l" data-b-row hidden>תאריך להשוואה<div class="rs-date"><select data-month="b" aria-label="חודש להשוואה">${monthOptions()}</select><select data-day="b" aria-label="תאריך להשוואה"></select></div></div>
       <div class="acct-msg" data-msg></div>
+      <div class="an-l">איפה לנתח?<div class="rs-roi"><button type="button" data-roi="park" class="is-on">כל הפארק</button><button type="button" data-roi="poly">שטח</button><button type="button" data-roi="line">קו</button><button type="button" data-roi="point">נקודה</button><button type="button" data-roi="feature">${t('ישות משכבה')}</button></div></div>
+      <div class="acct-row" data-finish-row hidden><button type="button" class="acct-more" data-finish>סיום השרטוט</button></div></div>
+      <div data-pane="change" hidden></div><div data-pane="classify" hidden></div><div data-pane="insights" hidden></div><div data-pane="help" hidden></div>
+      <div data-pane="view">
       <div data-legend></div>
-      <div class="an-l">איפה לנתח?<div class="rs-roi"><button type="button" data-roi="park" class="is-on">כל הפארק</button><button type="button" data-roi="poly">שטח</button><button type="button" data-roi="line">קו</button><button type="button" data-roi="point">נקודה</button></div></div>
-      <div class="acct-row" data-finish-row hidden><button type="button" class="acct-more" data-finish>סיום השרטוט</button></div>
+      <div data-pal-slot></div>
       <div data-stats></div>
       <div data-profile></div>
       <details class="an-d" data-query-box><summary>תחקור: איפה הערך מעל או מתחת לסף?</summary>
         <div class="rs-query"><select data-qop><option value="">ללא</option><option value="gt">מעל</option><option value="lt">מתחת ל־</option><option value="between">בין</option></select>
         <input data-q1 type="number" step="0.05" value="0.3" aria-label="ערך"><input data-q2 type="number" step="0.05" value="0.6" aria-label="ערך עליון" hidden></div>
         <div data-qout></div></details>
-      <label class="an-l">שקיפות<input data-op type="range" min="20" max="100" value="85"></label>
-      <details class="an-d" data-trend-box><summary>מגמה לאורך זמן</summary>
+      </div>
+      <label class="an-l" data-op-row>שקיפות<input data-op type="range" min="20" max="100" value="85"></label>
+      <div data-pane="view"><details class="an-d" data-trend-box><summary>מגמה לאורך זמן</summary>
         <label class="an-l">תקופה<select data-period>${PRESETS.map(([k, name]) => `<option value="${k}"${k === 'months' ? ' selected' : ''}>${t(name)}</option>`).join('')}</select></label>
         <div class="rs-custom" data-custom hidden><label class="an-l">מתאריך<input data-from type="date" min="2017-01-01"></label><label class="an-l">עד תאריך<input data-to type="date"></label>
           <label class="an-l">נקודה לכל<select data-step><option value="day">תצלום</option><option value="week">שבוע</option><option value="month" selected>חודש</option><option value="year">שנה</option></select></label></div>
         <label class="rs-check"><input type="checkbox" data-rain checked> להציג גם משקעים</label>
         <button type="button" class="acct-more" data-trend>הצגת המגמה</button>
-        <div data-chart></div></details>
+        <div data-chart></div></details></div>
       <div class="rs-src" dir="ltr">Contains modified Copernicus Sentinel data · Earth Search / AWS</div>`;
     panel.hidden = false;
     const q = (s) => panel.querySelector(s);
@@ -409,6 +428,8 @@ export function initRemote(ctx) {
       const key = q('[data-idx]').value, idx = INDICES[key], numeric = !!idx.range, dated = !idx.topo;
       const compare = q('[data-compare]').checked && numeric && dated;
       const scene = dated ? day('a') : null, other = compare ? day('b') : null;
+      q('[data-sat]').textContent = dated && scene ? `${t('לוויין')}: ${scene.sat} · ${t('פיקסל של 10 מטר')}` : '';
+      if (tab !== 'view') return;
       q('[data-a-row]').hidden = !dated;
       q('[data-compare-row]').hidden = !(numeric && dated);
       q('[data-b-row]').hidden = !compare;
@@ -442,10 +463,11 @@ export function initRemote(ctx) {
             // ההפרש תמיד "מאוחר פחות מוקדם"
             const sign = scene.date >= other.date ? 1 : -1;
             const diff = grid.map((v, i) => (cloud[i] || oldCloud[i] ? NaN : (v - old[i]) * sign));
-            canvas = paint((i) => (Number.isNaN(diff[i]) ? null : DIFF(diff[i])));
+            const dc = colorOf(idx, [-0.3, 0.3], true);
+            canvas = paint((i) => (Number.isNaN(diff[i]) ? null : dc(diff[i])));
             before.diff = diff;
           } else {
-            const color = ramp(idx.stops);
+            const color = colorOf(idx, idx.range);
             canvas = paint((i) => (Number.isNaN(grid[i]) ? null : color(grid[i])));
           }
         }
@@ -492,7 +514,7 @@ export function initRemote(ctx) {
       } else if (roi.type === 'point') html += row(t('הערך בנקודה'), fmt(now.mean));
       else html += row(t('ממוצע'), fmt(now.mean)) + `<div class="rs-mini"><span>${t('מינימום')} <b dir="ltr">${fmt(now.min)}</b></span><span>${t('מקסימום')} <b dir="ltr">${fmt(now.max)}</b></span><span>${t('סטיית תקן')} <b dir="ltr">${fmt(now.std)}</b></span></div>`;
       if (roi.type !== 'point') { // התפלגות לחמש דרגות
-        const [lo, hi] = before ? [-0.25, 0.25] : idx.range, color = before ? DIFF : ramp(idx.stops);
+        const [lo, hi] = before ? [-0.25, 0.25] : idx.range, color = before ? colorOf(idx, [-0.3, 0.3], true) : colorOf(idx, idx.range);
         const step = (hi - lo) / 5;
         const rows = Array.from({ length: 5 }, (_, k) => ({ label: `<span dir="ltr">${k === 0 ? `< ${(lo + step).toFixed(d)}` : k === 4 ? `> ${(hi - step).toFixed(d)}` : `${(lo + k * step).toFixed(d)} … ${(lo + (k + 1) * step).toFixed(d)}`}</span>`, color: color(lo + (k + 0.5) * step), n: 0 }));
         for (const i of px) { const v = shown[i]; if (!Number.isNaN(v)) rows[Math.max(0, Math.min(4, Math.floor((v - lo) / step)))].n++; }
@@ -503,7 +525,7 @@ export function initRemote(ctx) {
       if (roi.type === 'line') {
         const data = px.map((i, k) => ({ x: dist[k], v: shown[i] })).filter((p) => !Number.isNaN(p.v));
         if (data.length > 1) {
-          lineChart(prof, data, before ? DIFF : ramp(idx.stops), { title: `${t('חתך לאורך הקו')} · ${t(idx.name)}`, d, label: (x) => `${Math.round(x)} ${t('מ׳')}`, ticks: 4 });
+          lineChart(prof, data, before ? colorOf(idx, [-0.3, 0.3], true) : colorOf(idx, idx.range), { title: `${t('חתך לאורך הקו')} · ${t(idx.name)}`, d, label: (x) => `${Math.round(x)} ${t('מ׳')}`, ticks: 4 });
           prof.insertAdjacentHTML('beforeend', `<button type="button" class="acct-more" data-csv>${t('הורדת החתך (CSV)')}</button>`);
           prof.querySelector('[data-csv]').addEventListener('click', () => save('profile.csv', [['distance_m', 'value'], ...data.map((p) => [Math.round(p.x), p.v.toFixed(3)])]));
         }
@@ -535,7 +557,7 @@ export function initRemote(ctx) {
       }
       if (!idx.range) { box.innerHTML = ''; return; }
       const [lo, hi] = compare ? [-0.3, 0.3] : idx.range;
-      const color = compare ? DIFF : ramp(idx.stops);
+      const color = colorOf(idx, [lo, hi], compare);
       const stops = Array.from({ length: 9 }, (_, i) => `rgb(${color(lo + ((hi - lo) * i) / 8).map(Math.round).join(',')})`);
       box.innerHTML = `<div class="rs-ramp" dir="ltr" style="background:linear-gradient(to right,${stops.join(',')})"></div>
         <div class="rs-ends" dir="ltr"><span>${lo} ${t(compare ? 'ירידה' : idx.low)}</span><span>${t(compare ? 'עלייה' : idx.high)} ${hi}</span></div>
@@ -607,7 +629,7 @@ export function initRemote(ctx) {
         const vals = points.map((p) => p[measure]);
         const change = vals[vals.length - 1] - vals[0];
         const best = points.reduce((a, b) => (b[measure] > a[measure] ? b : a)), worst = points.reduce((a, b) => (b[measure] < a[measure] ? b : a));
-        q('[data-series]').innerHTML = `${trendChart({ points, key: measure, step: range.step, digits: d, rain, line, color: measure === 'mean' ? ramp(idx.stops) : () => [224, 0, 180] })}
+        q('[data-series]').innerHTML = `${trendChart({ points, key: measure, step: range.step, digits: d, rain, line, color: measure === 'mean' ? colorOf(idx, idx.range) : () => [224, 0, 180] })}
           <div class="rs-mini"><span>${t('שיא')}: <b dir="ltr">${best[measure].toFixed(d)}</b> (${labelOf(best, range.step)})</span><span>${t('שפל')}: <b dir="ltr">${worst[measure].toFixed(d)}</b> (${labelOf(worst, range.step)})</span>
           <span>${t('שינוי מתחילה לסוף')}: <b dir="ltr">${change > 0 ? '+' : ''}${change.toFixed(d)}</b></span>${line ? `<span style="color:#ea580c">${t('מגמה לשנה')}: <b dir="ltr">${line.k > 0 ? '+' : ''}${line.k.toFixed(d ? 3 : 0)}</b></span>` : ''}</div>`;
         q('[data-series]').querySelectorAll('[data-i]').forEach((c) => c.addEventListener('click', () => goTo(points[+c.dataset.i], range.step)));
@@ -640,7 +662,7 @@ export function initRemote(ctx) {
     }
 
     // --- בחירת אזור העניין ---
-    state = null;
+    state = null; tab = 'view';
     window.__drawing = true; // שלא ייפתחו חלונות מידע של שכבות בזמן שרטוט ובדיקת ערכים
     const finishRow = q('[data-finish-row]');
     function finish() {
@@ -653,6 +675,7 @@ export function initRemote(ctx) {
     }
     panel.onPick = (lngLat) => {
       if (!drawing) return;
+      if (drawing === 'feature') return pickFeature(lngLat);
       const p = [lngLat.lng, lngLat.lat], last = pts[pts.length - 1];
       if (last) { const a = map.project(last), b = map.project(p); if (Math.hypot(a.x - b.x, a.y - b.y) < 6) return; } // לחיצה כפולה
       pts.push(p); drawRoi(pts, drawing);
@@ -664,10 +687,89 @@ export function initRemote(ctx) {
       const type = b.dataset.roi;
       panel.querySelectorAll('[data-roi]').forEach((x) => x.classList.toggle('is-on', x === b));
       removeRoi(); pts = []; q('[data-stats]').innerHTML = ''; q('[data-profile]').innerHTML = ''; q('[data-chart]').innerHTML = '';
+      lab.stop();
       if (type === 'park') { drawing = null; roi = { type }; finishRow.hidden = true; msg.textContent = ''; map.getCanvas().style.cursor = ''; map.doubleClickZoom.enable(); analyze().catch(fail); return; }
-      drawing = type; roi = { type }; finishRow.hidden = type === 'point'; map.getCanvas().style.cursor = 'crosshair'; map.doubleClickZoom.disable();
-      msg.textContent = t({ poly: 'לחצו במפה על פינות השטח, ולחיצה כפולה לסיום.', line: 'לחצו במפה לאורך הקו, ולחיצה כפולה לסיום.', point: 'לחצו על נקודה במפה.' }[type]);
+      drawing = type; roi = { type }; finishRow.hidden = type === 'point' || type === 'feature'; map.getCanvas().style.cursor = 'crosshair'; map.doubleClickZoom.disable();
+      msg.textContent = t({ poly: 'לחצו במפה על פינות השטח, ולחיצה כפולה לסיום.', line: 'לחצו במפה לאורך הקו, ולחיצה כפולה לסיום.', point: 'לחצו על נקודה במפה.', feature: 'לחצו במפה על ישות בשכבה דולקת (שטח, קו או נקודה).' }[type]);
     }));
+
+    // בחירת ישות משכבה קיימת: לוקחים את הגאומטריה המלאה מנתוני השכבה (ולא את החתוכה מהאריח)
+    function pickFeature(lngLat) {
+      const at = map.project(lngLat), box = [[at.x - 6, at.y - 6], [at.x + 6, at.y + 6]];
+      const hits = map.queryRenderedFeatures(box).filter((f) => /^src-/.test(f.source));
+      const size = { Point: 0, LineString: 1, Polygon: 2 };
+      // נקודה לפני קו לפני שטח; בין שטחים – העליון, ולא גבול הפארק
+      hits.sort((a, b) => size[a.geometry.type.replace('Multi', '')] - size[b.geometry.type.replace('Multi', '')]);
+      const hit = hits[0];
+      if (!hit) { msg.textContent = t('אין שם ישות. הדליקו שכבה ולחצו על ישות בה.'); return; }
+      const key = hit.source.slice(4), L = ctx.cache.get(key), cfg = ctx.allLayers.find((l) => ctx.layerKey(l) === key);
+      const same = (ft) => Object.entries(hit.properties).every(([k, v]) => v === null || typeof v === 'object' || String(ft.properties?.[k]) === String(v));
+      // כמה ישויות יכולות להיות עם אותם נתונים: בוחרים את זו שמכילה את הלחיצה, או הקרובה אליה
+      const gap = ({ coordinates, type }) => {
+        let best = Infinity, odd = false;
+        const walk = (c) => {
+          if (typeof c[0] === 'number') { best = Math.min(best, Math.hypot(c[0] - lngLat.lng, c[1] - lngLat.lat)); return; }
+          if (/Polygon/.test(type) && typeof c[0]?.[0] === 'number') c.forEach(([x, y], i) => { const [px, py] = c[(i || c.length) - 1]; if ((y > lngLat.lat) !== (py > lngLat.lat) && lngLat.lng < ((px - x) * (lngLat.lat - y)) / (py - y) + x) odd = !odd; });
+          c.forEach(walk);
+        };
+        walk(coordinates);
+        return odd ? 0 : best;
+      };
+      const full = (L?.geojson?.features || []).filter((ft) => ft.geometry && same(ft)).sort((a, b) => gap(a.geometry) - gap(b.geometry))[0] || hit;
+      const g = full.geometry, name = hit.properties.name || hit.properties.Name || hit.properties.NAME || hit.properties.LabelHeb;
+      const label = `${cfg?.title || t('ישות')}${name ? ` · ${name}` : ''}`;
+      removeRoi();
+      if (/Polygon/.test(g.type)) {
+        const rings = g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
+        roi = { type: 'poly', rings, coords: rings[0], label }; drawRoi(rings, 'rings');
+      } else if (/Line/.test(g.type)) {
+        const coords = g.type === 'LineString' ? g.coordinates : g.coordinates.flat();
+        roi = { type: 'line', coords, label }; drawRoi(coords, 'line');
+        if (map.getLayer('rs-roi-pt')) map.removeLayer('rs-roi-pt');
+      } else {
+        const coords = [g.type === 'Point' ? g.coordinates : g.coordinates[0]];
+        roi = { type: 'point', coords, label }; drawRoi(coords, 'point');
+      }
+      drawing = null; msg.textContent = `${t('נבחר')}: ${label}`; map.getCanvas().style.cursor = ''; setTimeout(() => map.doubleClickZoom.enable(), 300);
+      if (tab === 'view') analyze().catch(fail);
+    }
+
+    // --- פלטת צבעים, לשוניות והכלים המתקדמים ---
+    const palette = paletteControl(() => render());
+    q('[data-pal-slot]').appendChild(palette.el);
+    colorOf = (idx, range, diff) => palette.get(range) || (diff ? DIFF : ramp(idx.stops));
+    const lab = initLab({
+      ctx, map, W, H, INDICES, scenesOf, fmtDate, paint, colorOf: (idx, range) => colorOf(idx, range),
+      sceneA: () => day('a'), sceneB: () => day('b'),
+      showCanvas: (canvas) => show(canvas),
+      clearRaster: () => { removeOverlay(map, 'rs'); removeOverlay(map, 'rs-q'); },
+      toLonLat: (c, r) => fromGrid('utm', WIN[0] + c * 10, WIN[3] - r * 10).map((v) => +v.toFixed(6)),
+      roiPixels: async () => ((roi.type !== 'park' && !roi.coords) ? [] : (await roiPixels()).px),
+      parkPixels: async () => indices(await mask()),
+      // רשת של מדד בתאריך, בלי עננים (ומים, חוץ ממדדי מים)
+      grid: async (scene, key) => {
+        const [g, cloud] = await Promise.all([indexGrid(scene, key), cloudy(scene)]);
+        return g.map((v, i) => (cloud[i] === 1 || (cloud[i] === 2 && !INDICES[key].water && key !== 'ndvi') ? NaN : v));
+      },
+      outline: (rings) => { drawRoi(rings, 'rings'); },
+      needsSecondDate: (on) => { if (tab === 'change') q('[data-b-row]').hidden = !on; },
+    }, Object.fromEntries(['change', 'classify', 'insights', 'help'].map((k) => [k, panel.querySelector(`[data-pane="${k}"]`)])));
+    async function setTab(next) {
+      tab = next; lab.stop();
+      panel.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      panel.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== tab; });
+      const data = tab === 'view' || tab === 'change' || tab === 'classify';
+      q('[data-common]').hidden = !data; q('[data-op-row]').hidden = tab === 'help';
+      removeOverlay(map, 'rs'); removeOverlay(map, 'rs-q');
+      if (roi.type !== 'park' && roi.coords) drawRoi(roi.rings || roi.coords, roi.rings ? 'rings' : roi.type); else if (!drawing) removeRoi();
+      q('[data-compare-row]').hidden = tab !== 'view';
+      if (tab === 'view') return render();
+      q('[data-a-row]').hidden = false;
+      q('[data-b-row]').hidden = tab !== 'change';
+      // לזיהוי שינויים נדרש תאריך שני: ברירת מחדל – אותו חודש לפני שנה
+      if (tab === 'change') { if (!scenes.b.length) await firstMonth('b', q('[data-month="a"]').selectedIndex + 12).catch(fail); lab.syncMethod(); }
+    }
+    panel.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab).catch(fail)));
 
     q('[data-idx]').addEventListener('change', () => { q('[data-chart]').innerHTML = ''; state = null; render(); });
     q('[data-month="a"]').addEventListener('change', () => fillDays('a').then(render).catch(fail));

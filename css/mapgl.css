@@ -271,9 +271,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 /* צבע לכל קטגוריה בחלון הסימבולוגיה */
 
 /* הגדרות נראות קווי הגובה */
-.ct-more { display: block; margin: -4px auto 0; background: none; border: 0; cursor: pointer; font-size: 13px; color: #5b6b73; padding: 0 8px; }
-.toolbar .ct-menu { min-width: 210px; padding: 10px; display: grid; gap: 6px; }
-.toolbar .ct-menu[hidden] { display: none; }
+.ct-menu { display: grid; gap: 6px; margin-top: 8px; }
 .ct-menu label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; }
 .ct-menu input[type=range] { width: 110px; }
 
@@ -691,3 +689,43 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 
 .sg-svg { width: 100%; display: block; touch-action: none; }
 .sg-tip { min-height: 16px; font-size: 12px; color: #5b6b73; }
+
+/* חישה מרחוק: לשוניות, פלטות, קבוצות וממצאים */
+.rs-tabs button { padding-inline: 4px; }
+.rs-panel [data-pane], .rs-panel [data-common] { display: grid; gap: 8px; }
+.rs-panel .rs-roi { grid-template-columns: repeat(3, 1fr); }
+.rs-custom-col { display: flex; gap: 6px; }
+.rs-custom-col input { flex: 1; height: 28px; padding: 0; }
+.rs-class { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; font-size: 12.5px; }
+.rs-class input { width: 24px !important; height: 20px; padding: 0; border: 0; background: none; }
+.rs-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.rs-finding { display: flex; gap: 8px; text-align: start; font: inherit; background: #fff; border: 1px solid #cfdde2; border-radius: 10px; padding: 7px 9px; cursor: pointer; color: inherit; }
+.rs-finding.is-on { border-color: #0f5a6e; box-shadow: 0 0 0 2px #0f5a6e33; }
+.rs-finding i { flex: none; width: 12px; height: 12px; border-radius: 3px; margin-top: 3px; }
+.rs-finding span { display: grid; gap: 2px; font-size: 12.5px; }
+.rs-finding small { color: #5b6b73; font-size: 11.5px; }
+.rs-tip { font-size: 12px; background: #eef7ef; border-radius: 10px; padding: 7px 10px; }
+.rs-help { margin: 4px 0; padding-inline-start: 18px; font-size: 12.5px; display: grid; gap: 4px; }
+
+/* מזג אוויר: לשונית הנתונים */
+.wx-panel.is-wide { width: min(760px, calc(100vw - 120px)); max-width: none; }
+.wx-wide-btn { justify-self: start; }
+.wx-vars { display: flex; flex-wrap: wrap; gap: 4px; }
+.wx-vars button { border: 1px solid #d5e2e6; background: #fff; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; color: inherit; }
+.wx-vars button[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.wx-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.wx-pick[hidden] { display: none; }
+.wx-pick label { display: grid; gap: 2px; font-size: 12px; min-width: 0; }
+.wx-pick select, .wx-pick input { font: inherit; padding: 5px; border: 1px solid #d5e2e6; border-radius: 8px; min-width: 0; }
+.wx-check { display: flex; gap: 6px; align-items: center; font-size: 12.5px; margin-top: 8px; }
+.wx-chart { width: 100%; display: block; }
+.wx-hit { fill: transparent; }
+.wx-hit:hover { fill: rgba(14, 107, 135, .12); }
+.wx-sum { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; margin-bottom: 3px; }
+.wx-sum small { color: #6b7f86; }
+.wx-panel.is-wide [data-charts] { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+.wx-panel.is-wide [data-charts] > :not(.wx-var) { grid-column: 1 / -1; }
+.wx-table summary { cursor: pointer; margin-top: 8px; font-size: 13px; }
+.wx-table > div { max-height: 260px; overflow: auto; }
+.wx-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.wx-table th, .wx-table td { border-bottom: 1px solid #e3ecef; padding: 3px 4px; text-align: center; }

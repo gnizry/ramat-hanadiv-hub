@@ -72,13 +72,14 @@ export function placeRows(marks, x, W, count = 2) {
   return shown;
 }
 
-// הבלטת הקו שעליו נבנה החתך: הילה לבנה וקו כתום, מתחת לשמות. נשמרת גם אחרי החלפת מפת רקע
-function highlight(map, pts) {
+// הבלטת הקו שעליו נבנה החתך: הילה לבנה וקו עבה בצבע המקורי של הקו (קו ששורטט ידנית: כתום), מתחת לשמות.
+// original = { color: ביטוי הצבע של שכבת המקור, properties: נתוני הישות }. נשמרת גם אחרי החלפת מפת רקע
+function highlight(map, pts, original) {
   const draw = () => {
-    if (!map.getSource('prof-line')) map.addSource('prof-line', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: pts } } });
+    if (!map.getSource('prof-line')) map.addSource('prof-line', { type: 'geojson', data: { type: 'Feature', properties: original?.properties || {}, geometry: { type: 'LineString', coordinates: pts } } });
     const L = map.getStyle().layers, last = L.map((l) => l.type === 'line' && !l.id.startsWith('prof-')).lastIndexOf(true);
     const before = L.slice(last + 1).find((l) => l.type === 'symbol')?.id; // מעל קווי השכבות ומתחת לשמות
-    [['prof-line-glow', '#ffffff', 10, 0.85], ['prof-line-core', '#e8590c', 4.5, 1]].forEach(([id, color, width, opacity]) => {
+    [['prof-line-glow', '#ffffff', 11, 0.9], ['prof-line-core', original?.color || '#e8590c', 5, 1]].forEach(([id, color, width, opacity]) => {
       if (!map.getLayer(id)) map.addLayer({ id, type: 'line', source: 'prof-line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, 'line-opacity': opacity } }, before);
     });
   };
@@ -87,7 +88,7 @@ function highlight(map, pts) {
   return () => { map.off('styledata', again); ['prof-line-glow', 'prof-line-core'].forEach((id) => map.getLayer(id) && map.removeLayer(id)); if (map.getSource('prof-line')) map.removeSource('prof-line'); };
 }
 
-export async function showProfile(ctx, pts, name = '') {
+export async function showProfile(ctx, pts, name = '', original) {
   closeProfile();
   dock = document.createElement('div'); dock.className = 'tbl-dock prof-dock';
   dock.innerHTML = '<div class="tbl-head"><b class="prof-title">חתך גובה</b><span class="tbl-count">מחשב…</span><button type="button" class="tbl-x" aria-label="סגירה">×</button></div><div class="prof-body"></div>';
@@ -96,7 +97,7 @@ export async function showProfile(ctx, pts, name = '') {
   if (name) { // שם השביל שנבחר בכותרת, והבלטה שלו על המפה
     const title = dock.querySelector('.prof-title'); title.dataset.i18nSkip = ''; title.textContent = `${t('חתך גובה')}${name.startsWith('שביל') ? ' ' : ' – '}${name}`;
   }
-  unhighlight = highlight(ctx.map, pts);
+  unhighlight = highlight(ctx.map, pts, original);
   const body = dock.querySelector('.prof-body'), info = dock.querySelector('.tbl-count');
   let S;
   try { S = await sampleProfile(pts); } catch { info.textContent = 'שגיאה בטעינת נתוני גובה'; return; }

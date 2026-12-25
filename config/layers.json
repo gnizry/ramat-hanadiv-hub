@@ -263,7 +263,7 @@
         {
           "title": "ספירת הפרפרים הגדולה",
           "itemId": "92a88c8ab54f41a08536242f7c67edd1",
-          "icon": "flower"
+          "icon": "butterfly"
         },
         {
           "title": "עשבוניים – חלקות ניטור",
@@ -291,6 +291,12 @@
           "itemId": "7ebf7e7b8a174ac2a2b95352cc4923f3",
           "layerId": 0,
           "icon": "bee"
+        },
+        {
+          "title": "ניטור דבורים – חתכים",
+          "itemId": "cbf7c956236c400a86aa99d91f557627",
+          "layerId": 1,
+          "color": "#b8860b"
         },
         {
           "title": "תצפיות לילה",
@@ -337,7 +343,10 @@
         {
           "title": "סקר צבאים וחוגלות",
           "itemId": "0df7306b615048ad8fdca655afd26f6f",
-          "icon": "deer"
+          "icon": "x-paw-print",
+          "iconField": "SPECIES",
+          "icons": {"Gazelle": "deer", "Roe Deer": "deer", "Chukar": "x-chicken", "chucker": "x-chicken", "Wild Boar": "x-boar", "Fox": "x-fox-head", "Dog": "x-dog-side", "Cat": "x-cat", "walker": "x-walk", "walkers": "x-walk", "jogger": "x-walk", "bicycle": "x-bike", "cyclist": "x-bike", "Jay": "x-bird", "Kestrel": "x-bird", "Cattle Egret": "x-bird", "Hoopoe": "x-bird", "Lesser Kestrel": "x-bird", "Roller": "x-bird", "Hobby": "x-bird", "Spur Winged Plover": "x-bird", "Smyrna Kingfisher": "x-bird", "Stone Curlew": "x-bird", "Quail": "x-bird", "Cuckoo": "x-bird", "Short Toed Eagle": "x-eagle-head", "Sparrow Hawk": "x-eagle-head", "Common Buzzard": "x-eagle-head", "Vulture": "x-eagle-head", "Long Legged Buzzard": "x-eagle-head", "Lanner Falcon": "x-eagle-head", "Hen Harrier": "x-eagle-head", "Eagle Owl": "x-eagle-head", "Golden Eagle": "x-eagle-head"},
+          "iconColors": {"deer": "#a0522d", "x-chicken": "#c0392b", "x-bird": "#2f7fc1", "x-eagle-head": "#5b3f8c", "x-boar": "#5d4037", "x-fox-head": "#d9730d", "x-dog-side": "#7f8c8d", "x-cat": "#7f8c8d", "x-walk": "#607d8b", "x-bike": "#607d8b", "x-paw-print": "#6d4c41"}
         },
         {
           "title": "תצפיות צבי יבשה",
@@ -446,7 +455,7 @@
         },
         {"title": "עשבוניים", "map": ["עשבוניים – חלקות ניטור", "עשבוניים – חתכי ניטור", "עשבוניים – ריבועי דגימה"]},
         {"title": "פנולוגיה", "map": ["חתך ניטור פנולוגי", "ניטור פנולוגי"]},
-        {"title": "דבורים", "map": ["ניטור דבורים"]},
+        {"title": "ניטור דבורים", "map": ["ניטור דבורים – חתכים", "ניטור דבורים"]},
         {"title": "פרפרים", "map": ["ספירת הפרפרים הגדולה"]},
         {
           "title": "צבאים, חוגלות וצבים",

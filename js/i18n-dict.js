@@ -1436,6 +1436,143 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 ניגודיות|Contrast|التباين
 רוויה|Saturation|الإشباع
 שכבה זו מגיעה מהשרת כתמונה, ולכן אי אפשר לשנות את צבעי הסמלים שבה.|This layer comes from the server as an image, so its symbol colours cannot be changed.|تصل هذه الطبقة من الخادم كصورة، لذلك لا يمكن تغيير ألوان رموزها.
+התחברות למשתמשי רמת הנדיב|Sign-in for Ramat Hanadiv users|تسجيل الدخول لمستخدمي رمات هنديف
+מחובר כ-|Signed in as |مسجّل الدخول باسم 
+שכבות הארגון שאינן ציבוריות מופיעות באטלס, ברשימת השכבות.|The organization's non-public layers appear in the atlas, in the layer list.|تظهر طبقات المؤسسة غير العامة في الأطلس، في قائمة الطبقات.
+אחרי הכניסה מופיעות באטלס גם שכבות הארגון שאינן ציבוריות.|After signing in, the atlas also shows the organization's non-public layers.|بعد تسجيل الدخول يعرض الأطلس أيضًا طبقات المؤسسة غير العامة.
+כניסה דרך ArcGIS Online|Sign in with ArcGIS Online|الدخول عبر ArcGIS Online
+הגדרות|Settings|الإعدادات
+אורח: מוצגות שכבות ציבוריות בלבד.|Guest: only public layers are shown.|زائر: تُعرض الطبقات العامة فقط.
+מתחבר…|Signing in…|جارٍ تسجيل الدخول…
+ירידה חזקה|Strong decrease|انخفاض حاد
+ללא שינוי|No change|بدون تغيير
+עלייה חזקה|Strong increase|ارتفاع حاد
+התאוששות או צמיחה|Recovery or growth|تعافٍ أو نمو
+לא נשרף|Unburned|غير محترق
+שריפה קלה|Low burn severity|حريق خفيف
+שריפה בינונית-קלה|Moderate-low severity|حريق متوسط إلى خفيف
+שריפה בינונית-חמורה|Moderate-high severity|حريق متوسط إلى شديد
+שריפה חמורה|High severity|حريق شديد
+צמיחה והתחדשות|Growth and regrowth|نمو وتجدد
+חשיפת קרקע או פגיעה בצומח|Bare soil exposure or vegetation damage|انكشاف التربة أو ضرر بالنبات
+התייבשות|Drying|جفاف
+שינוי אחר|Other change|تغيير آخر
+צמחייה דלילה ועשבונית|Sparse and herbaceous vegetation|نباتات متفرقة وعشبية
+צמחייה צפופה (חורש ומטעים)|Dense vegetation (woodland and orchards)|نباتات كثيفة (أحراش وبساتين)
+שינוי בצמחייה (NDVI)|Vegetation change (NDVI)|تغيّر الغطاء النباتي (NDVI)
+ההפרש בצמחייה הירוקה בין שני התאריכים, בחמש דרגות. מומלץ להשוות אותה עונה בשנים שונות.|The difference in green vegetation between the two dates, in five levels. Best to compare the same season in different years.|الفرق في النبات الأخضر بين التاريخين بخمس درجات. يُفضّل مقارنة الفصل نفسه في سنوات مختلفة.
+שינוי במדד לבחירה|Change in a chosen index|تغيّر في مؤشر تختارونه
+ההפרש במדד שנבחר (לחות, קרקע חשופה, בינוי ועוד) בחמש דרגות.|The difference in the chosen index (moisture, bare soil, built-up and more) in five levels.|الفرق في المؤشر المختار (الرطوبة، التربة المكشوفة، البناء وغيرها) بخمس درجات.
+חומרת שריפה (dNBR)|Burn severity (dNBR)|شدة الحريق (dNBR)
+מדד NBR לפני פחות אחרי, לפי דרגות החומרה המקובלות של USGS. בחרו תאריך לפני השריפה ותאריך אחריה.|NBR before minus after, using the common USGS severity levels. Choose a date before the fire and one after it.|مؤشر NBR قبل ناقص بعد، حسب درجات الشدة المعتمدة في USGS. اختاروا تاريخًا قبل الحريق وآخر بعده.
+סוג השינוי (ניתוח וקטור שינוי)|Type of change (change vector analysis)|نوع التغيير (تحليل متجه التغيّر)
+משלב צמחייה, לחות וקרקע חשופה: איפה השתנה הכי הרבה, ומה סוג השינוי.|Combines vegetation, moisture and bare soil: where the change is largest and what kind it is.|يدمج النبات والرطوبة والتربة المكشوفة: أين التغيير الأكبر وما نوعه.
+מעברים בין כיסויי שטח|Land cover transitions|تحولات الغطاء الأرضي
+מסווג כל תאריך לסוגי כיסוי, ומראה מה הפך למה.|Classifies each date into cover types and shows what turned into what.|يصنّف كل تاريخ إلى أنواع غطاء ويبيّن ما الذي تحوّل إلى ماذا.
+חריגה מהרגיל לעונה|Unusual for the season|خارج المعتاد للفصل
+משווה את התאריך לחציון של אותו חודש בשנים קודמות. מבדיל בין שינוי עונתי רגיל לשינוי חריג.|Compares the date with the median of the same month in previous years, to separate normal seasonal change from unusual change.|يقارن التاريخ بوسيط الشهر نفسه في السنوات السابقة، للتمييز بين التغير الموسمي المعتاد والتغير غير المعتاد.
+דונם|dunams|دونم
+הפקת שכבה וקטורית|Create vector layer|إنشاء طبقة متجهية
+שיטה|Method|الطريقة
+אין פוליגונים להפקה|No polygons to create|لا توجد مضلعات للإنشاء
+קורא שנים קודמות…|Reading previous years…|جارٍ قراءة السنوات السابقة…
+שיטת הניתוח|Analysis method|طريقة التحليل
+מדד|Index|المؤشر
+סף לשינוי משמעותי|Threshold for a significant change|عتبة التغيير المهم
+כמה שנים אחורה|How many years back|كم سنة إلى الوراء
+שטח מינימלי לכתם (דונם)|Minimum patch area (dunams)|أصغر مساحة للبقعة (دونم)
+זיהוי שינויים|Detect changes|كشف التغيرات
+בחרו תאריכים.|Choose dates.|اختاروا التواريخ.
+בחרו שני תאריכים שונים.|Choose two different dates.|اختاروا تاريخين مختلفين.
+בחרו קודם את האזור.|Choose the area first.|اختاروا المنطقة أولًا.
+אין תצלומים בהירים בשנים קודמות.|No clear images in previous years.|لا توجد صور صافية في السنوات السابقة.
+הבסיס: חציון של|Baseline: median of|الأساس: وسيط
+שטחים ללא שינוי משמעותי אינם צבועים.|Areas with no significant change are not coloured.|المساحات بدون تغيير مهم غير ملوّنة.
+מוצגים רק שטחים ששינו כיסוי.|Only areas whose cover changed are shown.|تظهر فقط المساحات التي تغيّر غطاؤها.
+לא נמצאו מעברים בין כיסויי שטח.|No land cover transitions found.|لم يُعثر على تحولات في الغطاء الأرضي.
+הופך את נתוני הלוויין של התאריך שנבחר לקבוצות, ומהן אפשר להפיק שכבה וקטורית.|Turns the satellite data of the chosen date into classes, from which you can create a vector layer.|يحوّل بيانات القمر الصناعي للتاريخ المختار إلى فئات، ويمكن إنشاء طبقة متجهية منها.
+שיטת הסיווג|Classification method|طريقة التصنيف
+כיסוי קרקע לפי ספים|Land cover by thresholds|الغطاء الأرضي حسب عتبات
+דרגות של מדד לבחירה|Levels of a chosen index|درجات مؤشر تختارونه
+קיבוץ אוטומטי (k-means)|Automatic clustering (k-means)|تجميع تلقائي (k-means)
+NDVI: גבול קרקע חשופה|NDVI: bare soil limit|NDVI: حد التربة المكشوفة
+NDVI: גבול צמחייה צפופה|NDVI: dense vegetation limit|NDVI: حد النبات الكثيف
+גבולות הדרגות, מופרדים בפסיק|Level limits, separated by commas|حدود الدرجات مفصولة بفواصل
+מספר קבוצות|Number of groups|عدد المجموعات
+סיווג|Classify|تصنيف
+כיסוי קרקע|Land cover|الغطاء الأرضي
+הזינו לפחות גבול אחד.|Enter at least one limit.|أدخلوا حدًا واحدًا على الأقل.
+האזור קטן מדי לקיבוץ.|The area is too small for clustering.|المنطقة أصغر من أن تُجمّع.
+קבוצה|Group|مجموعة
+הקבוצות נוצרות לפי דמיון בצמחייה, לחות וקרקע חשופה. את המשמעות שלהן בודקים בשטח או בתצלום אוויר.|Groups are formed by similarity in vegetation, moisture and bare soil. Check their meaning in the field or on an aerial photo.|تتكوّن المجموعات حسب التشابه في النبات والرطوبة والتربة المكشوفة. تحققوا من معناها ميدانيًا أو في صورة جوية.
+חורף: התחדשות עשבונית, שלוליות ומים בנחלים. כדאי להשוות לאותו חודש בשנה שעברה ולבדוק NDWI ו-NDVI.|Winter: herbs regrow, puddles and water in the streams. Compare with the same month last year and check NDWI and NDVI.|الشتاء: تتجدد الأعشاب وتظهر البرك والمياه في الأودية. قارنوا بالشهر نفسه من العام الماضي وافحصوا NDWI وNDVI.
+אביב: שיא הצמחייה. כדאי לחפש כתמים שנשארו חלשים (פגיעה, רעייה או קרקע רדודה).|Spring: peak vegetation. Look for patches that stayed weak (damage, grazing or shallow soil).|الربيع: ذروة النبات. ابحثوا عن بقع بقيت ضعيفة (ضرر أو رعي أو تربة ضحلة).
+קיץ: ייבוש. כדאי לעקוב אחרי NDMI (חומר דליק) ואחרי צלקות שריפה.|Summer: drying. Follow NDMI (flammable material) and burn scars.|الصيف: الجفاف. تابعوا NDMI (المواد القابلة للاشتعال) وآثار الحرائق.
+סתיו: סוף העונה היבשה. כדאי לבדוק עקת יובש בחורש ובמטעים ופגיעות משריפות הקיץ.|Autumn: end of the dry season. Check drought stress in woodland and orchards and summer fire damage.|الخريف: نهاية الموسم الجاف. افحصوا إجهاد الجفاف في الأحراش والبساتين وأضرار حرائق الصيف.
+סורק את שטח הפארק: משווה את התצלום הבהיר האחרון לאותה עונה בשנים קודמות, ומצביע על מקומות שכדאי לבדוק.|Scans the park: compares the latest clear image with the same season in previous years and points to places worth checking.|يمسح المنتزه: يقارن أحدث صورة صافية بالفصل نفسه في السنوات السابقة ويشير إلى أماكن تستحق الفحص.
+סריקת הפארק|Scan the park|مسح المنتزه
+לא נמצא תצלום בהיר בחצי השנה האחרונה.|No clear image found in the last six months.|لم تُعثر على صورة صافية في الأشهر الستة الأخيرة.
+קורא את התצלום…|Reading the image…|جارٍ قراءة الصورة…
+צמחייה חלשה מהרגיל|Weaker vegetation than usual|نبات أضعف من المعتاد
+ירידה ביחס לאותה עונה. אפשרויות: כריתה או דילול, רעייה, עבודות, שריפה או מחלה.|A drop compared with the same season. Possible causes: cutting or thinning, grazing, works, fire or disease.|انخفاض مقارنة بالفصل نفسه. أسباب محتملة: قطع أو تخفيف، رعي، أعمال، حريق أو مرض.
+צמחייה חזקה מהרגיל|Stronger vegetation than usual|نبات أقوى من المعتاد
+יותר ירוק מהרגיל לעונה. אפשרויות: השקיה, נביטה מוקדמת או התאוששות.|Greener than usual for the season. Possible causes: irrigation, early germination or recovery.|أكثر خضرة من المعتاد للفصل. أسباب محتملة: ري أو إنبات مبكر أو تعافٍ.
+יובש חריג בעלווה|Unusually dry foliage|جفاف غير معتاد في الأوراق
+תכולת מים נמוכה מהרגיל. כדאי לבדוק עקת יובש וחומר דליק.|Water content lower than usual. Check drought stress and flammable material.|محتوى الماء أقل من المعتاد. افحصوا إجهاد الجفاف والمواد القابلة للاشتعال.
+חשד לשריפה או חשיפה|Possible fire or clearing|اشتباه بحريق أو انكشاف
+ירידה חדה במדד NBR בשלושת החודשים האחרונים.|A sharp drop in NBR over the last three months.|انخفاض حاد في مؤشر NBR خلال الأشهر الثلاثة الأخيرة.
+מים פתוחים|Open water|مياه مكشوفة
+בריכה, מאגר או שלולית.|A pool, reservoir or puddle.|بركة أو خزان أو تجمع ماء.
+דומה לרגיל לעונה|Normal for the season|معتاد للفصل
+ירוק מהרגיל לעונה|Greener than usual for the season|أخضر من المعتاد للفصل
+פחות ירוק מהרגיל לעונה|Less green than usual for the season|أقل خضرة من المعتاد للفصل
+תצלום מתאריך|Image dated|صورة بتاريخ
+NDVI ממוצע בפארק|Mean NDVI in the park|متوسط NDVI في المنتزه
+רגיל לעונה|Usual for the season|المعتاد للفصل
+לא נמצאו כתמים חריגים בולטים.|No notable unusual patches found.|لم تُعثر على بقع غير معتادة بارزة.
+ליד|Near|بالقرب من
+לחיצה על ממצא מציגה אותו במפה. אלה סימנים לבדיקה, לא קביעה: מאמתים בשטח או בתצלום אוויר.|Click a finding to see it on the map. These are signs to check, not conclusions: confirm in the field or on an aerial photo.|انقروا على نتيجة لرؤيتها في الخريطة. هذه إشارات للفحص وليست استنتاجات: تأكدوا ميدانيًا أو في صورة جوية.
+מקום|Place|المكان
+ממצאי סריקה|Scan findings|نتائج المسح
+מאיפה הנתונים|Where the data comes from|مصدر البيانات
+לווייני Sentinel-2 של תוכנית Copernicus (סוכנות החלל האירופית): כיום בעיקר Sentinel-2B ו-Sentinel-2C.|Sentinel-2 satellites of the Copernicus programme (European Space Agency): today mainly Sentinel-2B and Sentinel-2C.|أقمار Sentinel-2 من برنامج Copernicus (وكالة الفضاء الأوروبية): حاليًا بشكل أساسي Sentinel-2B وSentinel-2C.
+מצלמה רב-ערוצית עם 13 ערוצים, ברזולוציה של 10 עד 60 מטר. מעל אותו מקום עוברים בערך כל 5 ימים.|A multispectral camera with 13 bands at 10 to 60 m resolution. They pass over the same place about every 5 days.|كاميرا متعددة الأطياف بـ13 نطاقًا بدقة 10 إلى 60 مترًا. تمر فوق المكان نفسه كل 5 أيام تقريبًا.
+התצלומים אחרי תיקון אטמוספרי (רמה L2A), מהמאגר הציבורי Earth Search של AWS. גבהים: מודל גבהים פתוח (Terrain Tiles).|Atmospherically corrected images (level L2A) from the public Earth Search catalogue on AWS. Elevation: an open terrain model (Terrain Tiles).|صور مصححة جويًا (المستوى L2A) من مستودع Earth Search العام على AWS. الارتفاعات: نموذج تضاريس مفتوح (Terrain Tiles).
+איך משתמשים|How to use it|طريقة الاستخدام
+תצוגה: בוחרים מדד ותאריך, ולוחצים "השוואה" כדי לראות הפרש.|View: choose an index and date, and tick compare to see the difference.|العرض: اختاروا مؤشرًا وتاريخًا، وفعّلوا المقارنة لرؤية الفرق.
+איפה לנתח: כל הפארק, שטח, קו או נקודה ששרטטתם, או ישות משכבה קיימת בלחיצה עליה במפה.|Where to analyse: the whole park, an area, line or point you draw, or a feature of an existing layer by clicking it on the map.|أين التحليل: المنتزه كله، أو مساحة أو خط أو نقطة ترسمونها، أو عنصر من طبقة موجودة بالنقر عليه في الخريطة.
+שינויים: בוחרים שני תאריכים ושיטה, ומקבלים שטחים לפי דרגות.|Changes: choose two dates and a method, and get areas by level.|التغيرات: اختاروا تاريخين وطريقة، وتحصلون على المساحات حسب الدرجات.
+סיווג: הופך את התצלום לקבוצות. מכל תוצאה אפשר להפיק שכבה וקטורית או להוריד GeoJSON.|Classification: turns the image into classes. From every result you can create a vector layer or download GeoJSON.|التصنيف: يحوّل الصورة إلى فئات. من كل نتيجة يمكن إنشاء طبقة متجهية أو تنزيل GeoJSON.
+תובנות: סריקה של הפארק שמצביעה על מקומות שכדאי לבדוק.|Insights: a scan of the park that points to places worth checking.|الرؤى: مسح للمنتزه يشير إلى أماكن تستحق الفحص.
+המדדים בקצרה|The indices in short|المؤشرات باختصار
+NDVI, EVI, SAVI: כמות הצמחייה הירוקה.|NDVI, EVI, SAVI: the amount of green vegetation.|NDVI وEVI وSAVI: كمية النبات الأخضر.
+NDMI: מים בעלווה. NDWI: מים פתוחים.|NDMI: water in the foliage. NDWI: open water.|NDMI: الماء في الأوراق. NDWI: المياه المكشوفة.
+NBR: שריפות. NDBI, BSI: בינוי וקרקע חשופה.|NBR: fires. NDBI, BSI: built-up and bare land.|NBR: الحرائق. NDBI وBSI: البناء والأرض المكشوفة.
+מה חשוב לזכור|Things to remember|أمور يجب تذكرها
+פיקסל הוא 10 על 10 מטר (בחלק מהערוצים 20). עצם קטן מזה לא נראה בנפרד.|A pixel is 10 by 10 m (20 m in some bands). Smaller objects are not seen separately.|البكسل 10 في 10 أمتار (20 في بعض النطاقات). الأجسام الأصغر لا تظهر منفصلة.
+עננים וצללים מסוננים אוטומטית, אבל לא בצורה מושלמת. בדקו את אחוז העננות.|Clouds and shadows are filtered automatically, but not perfectly. Check the cloud percentage.|تُزال الغيوم والظلال تلقائيًا لكن ليس بشكل كامل. تحققوا من نسبة الغيوم.
+משווים אותה עונה: הפרש בין אביב לקיץ הוא ברובו טבעי.|Compare the same season: a difference between spring and summer is mostly natural.|قارنوا الفصل نفسه: الفرق بين الربيع والصيف طبيعي في معظمه.
+מדעיות (קריאות גם לעיוורי צבעים)|Scientific (colour-blind friendly)|علمية (مقروءة لعمى الألوان)
+רציפות (ColorBrewer)|Sequential (ColorBrewer)|متدرجة (ColorBrewer)
+דו־כיווניות (לשינויים)|Diverging (for changes)|ثنائية الاتجاه (للتغيرات)
+נוף וטבע|Landscape and nature|المناظر والطبيعة
+צבעים|Colours|الألوان
+פלטת צבעים|Colour palette|لوحة الألوان
+ברירת המחדל של המדד|Index default|الافتراضي للمؤشر
+צבעים משלי|My own colours|ألواني
+היפוך הסדר|Reverse order|عكس الترتيب
+דרגות צבע|Colour levels|درجات اللون
+רציף|Continuous|متصل
+ישות משכבה|Feature from a layer|عنصر من طبقة
+שינויים|Changes|التغيرات
+תובנות|Insights|رؤى
+עזרה|Help|مساعدة
+פיקסל של 10 מטר|10 m pixel|بكسل 10 أمتار
+אין שם ישות. הדליקו שכבה ולחצו על ישות בה.|No feature there. Turn on a layer and click a feature in it.|لا يوجد عنصر هناك. شغّلوا طبقة وانقروا على عنصر فيها.
+ישות|Feature|عنصر
+נבחר|Selected|المختار
+לחצו במפה על ישות בשכבה דולקת (שטח, קו או נקודה).|Click a feature of a visible layer on the map (area, line or point).|انقروا في الخريطة على عنصر من طبقة ظاهرة (مساحة أو خط أو نقطة).
+ניטור דבורים – חתכים|Bee monitoring – transects|رصد النحل – مقاطع
 לוויין וצילום אוויר|Satellite and aerial|قمر صناعي وصورة جوية
 לוויין וצילום אוויר ללא שמות|Satellite and aerial, no labels|قمر صناعي وصورة جوية بدون أسماء
 אורתופוטו 2025: רמת הנדיב|2025 orthophoto: Ramat Hanadiv|أورثوفوتو 2025: رمات هنديف
@@ -1541,4 +1678,35 @@ govmap – המרכז למיפוי ישראל|govmap – Survey of Israel|govmap
 שביל מרוצף|Paved path|ممر مبلط
 מדרכה|Sidewalk|رصيف
 שביל הליכה|Walking path|مسار مشي
+הרחבת החלון|Widen the window|توسيع النافذة
+הקטנת החלון|Narrow the window|تصغير النافذة
+מה להציג|What to show|ماذا نعرض
+טווח זמן|Time range|المدى الزمني
+כל נקודה בגרף היא|Each chart point is|كل نقطة في الرسم هي
+השוואה לאותה תקופה שנה קודם (קו מקווקו)|Compare with the same period a year earlier (dashed line)|مقارنة بالفترة نفسها قبل سنة (خط متقطع)
+בחרו לפחות נתון אחד|Choose at least one value|اختاروا قيمة واحدة على الأقل
+אין ערכים לפי שעה עבור|No hourly values for|لا توجد قيم بالساعة لـ
+אין נתונים בתקופה הזו|No data for this period|لا توجد بيانات لهذه الفترة
+שנה קודם|Year before|السنة السابقة
+סה״כ|Total|المجموع
+הגבוה|Highest|الأعلى
+הנמוך|Lowest|الأدنى
+טמפרטורה ממוצעת|Mean temperature|معدل درجة الحرارة
+טמפרטורה מזערית|Minimum temperature|درجة الحرارة الصغرى
+עומס חום (טמפרטורה מורגשת)|Heat load (apparent temperature)|الإجهاد الحراري (الحرارة المحسوسة)
+לחות יחסית|Relative humidity|الرطوبة النسبية
+מהירות רוח|Wind speed|سرعة الرياح
+משבי רוח|Wind gusts|هبات الرياح
+כיוון רוח|Wind direction|اتجاه الرياح
+אידוי-דיות (ET0)|Evapotranspiration (ET0)|التبخر والنتح (ET0)
+מאזן מים (גשם פחות אידוי)|Water balance (rain minus evaporation)|الميزان المائي (المطر ناقص التبخر)
+שעות גשם|Rain hours|ساعات المطر
+קרינת שמש|Solar radiation|الإشعاع الشمسي
+שעות שמש|Sunshine hours|ساعات سطوع الشمس
+3 חודשים|3 months|3 أشهر
+5 שנים|5 years|5 سنوات
+20 שנה|20 years|20 سنة
+תחזית 16 יום|16-day forecast|توقعات 16 يومًا
+תאריכים אחרים|Other dates|تواريخ أخرى
+יום|Day|يوم
 `;

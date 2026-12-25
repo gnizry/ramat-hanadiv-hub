@@ -40,16 +40,17 @@
           <button type="button" id="mode-2d" class="seg__btn" aria-pressed="false">2D</button>
           <button type="button" id="mode-3d" class="seg__btn is-on" aria-pressed="true">3D</button>
         </div>
-        <button type="button" class="tool__btn is-on" id="contours-btn" aria-pressed="true" title="קווי גובה מהשטח">
-          <span>קווי גובה</span>
-        </button>
-        <div class="tool" id="exag">
-          <button type="button" class="tool__btn" id="exag-btn" aria-haspopup="true" aria-expanded="false" title="הגזמת גובה">
-            <calcite-icon icon="altitude" scale="s"></calcite-icon><span>גובה</span>
+        <div class="tool" id="settings">
+          <button type="button" class="tool__btn" id="settings-btn" aria-haspopup="true" aria-expanded="false" title="הגדרות">
+            <calcite-icon icon="gear" scale="s"></calcite-icon><span>הגדרות</span>
           </button>
-          <div class="menu menu--exag" id="exag-menu" hidden>
-            <label for="exag-range">הגזמת גובה <output id="exag-value">×1.5</output></label>
-            <input type="range" id="exag-range" min="1" max="5" step="0.5" value="1.5">
+          <div class="menu settings-menu" id="settings-menu" hidden>
+            <button type="button" class="set-toggle is-on" id="contours-btn" aria-pressed="true">קווי גובה</button>
+            <details id="contour-opts"><summary>נראות קווי הגובה</summary></details>
+            <div id="exag">
+              <label for="exag-range">הגזמת גובה <output id="exag-value">×1.5</output></label>
+              <input type="range" id="exag-range" min="1" max="5" step="0.5" value="1.5">
+            </div>
           </div>
         </div>
         <button type="button" class="tool__btn" id="reset-btn" title="איפוס המפה למצב ההתחלתי"><calcite-icon icon="reset" scale="s"></calcite-icon><span>איפוס</span></button>

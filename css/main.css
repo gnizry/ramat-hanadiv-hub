@@ -527,3 +527,35 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 .lang-short { display: none; }
 @media (max-width: 1100px) { .lang-long { display: none; } .lang-short { display: inline; } .lang-switch button { padding: 3px 7px; } }
 @media (max-width: 480px) { .brand__logo { width: 92px; height: auto; } .lang-switch { gap: 0; padding-inline-start: 4px; border-width: 1px; } .lang-switch svg { width: 14px; height: 14px; margin-inline-end: 1px; } .lang-switch button { font-size: .72rem; padding: 3px 4px; } }
+
+/* התחברות בכותרת */
+.signin { position: relative; }
+.signin__btn { display: flex; align-items: center; gap: 5px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; border: 1.5px solid #0c566e; border-radius: 999px; background: #fff; color: #0c566e; padding: 4px 11px; white-space: nowrap; }
+.signin__btn.is-on { background: #0c566e; color: #fff; }
+.signin__panel { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 40; width: min(280px, 86vw); background: #fff; color: #1c2b33; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.22); padding: 14px; display: grid; gap: 8px; text-align: start; }
+.signin__panel[hidden] { display: none; }
+.signin__panel p { margin: 0; }
+.signin__panel form { display: grid; gap: 8px; }
+.signin__panel input { font: inherit; padding: 7px 10px; border: 1px solid #cfdde2; border-radius: 10px; direction: ltr; }
+.signin__go { font: inherit; font-weight: 600; border: 0; background: #0e6b87; color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.signin__note { font-size: .78rem; color: #5b6b73; }
+.signin__msg { font-size: .82rem; color: #b91c1c; }
+@media (max-width: 1100px) { .signin__btn span { display: none; } .signin__btn { padding: 4px 6px; } }
+@media (max-width: 480px) { .signin__panel { position: fixed; top: var(--header-h); inset-inline: 8px; width: auto; } }
+
+/* כפתור ההגדרות בסרגל הכלים */
+.toolbar .settings-menu { min-width: 236px; padding: 12px 14px; gap: 10px; text-align: start; }
+.toolbar .settings-menu[hidden] { display: none; }
+.settings-menu .set-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: inherit; font-weight: 600; background: none; border: 0; padding: 2px 0; cursor: pointer; color: inherit; }
+.settings-menu .set-toggle::after { content: ''; width: 34px; height: 20px; border-radius: 999px; background: radial-gradient(circle 7px at 25% 50%, #fff 96%, #0000) #b9c8ce; direction: ltr; }
+.settings-menu .set-toggle.is-on::after { background: radial-gradient(circle 7px at 72% 50%, #fff 96%, #0000) #0e6b87; }
+.settings-menu summary { cursor: pointer; font-size: .85rem; color: #0c566e; }
+.settings-menu label { font-size: .88rem; }
+#exag label { font-weight: 600; display: flex; justify-content: space-between; }
+#exag input { width: 100%; accent-color: var(--green-700); }
+#exag[hidden] { display: none; }
+.toolbar:has(#settings-menu:not([hidden])) { z-index: 9; overflow: visible; }
+
+/* כפתור "הוספת שכבות" בראש רשימת השכבות */
+.sidebar__add { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 14px 10px; font: inherit; font-weight: 700; cursor: pointer; border: 1.5px dashed #0e6b87; border-radius: 12px; background: #f2f9fb; color: #0c566e; padding: 8px; flex: none; }
+.settings-menu .set-toggle.is-on::before { content: none; }

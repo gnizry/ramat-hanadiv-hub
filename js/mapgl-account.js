@@ -1,21 +1,20 @@
 // הוספת שכבות מ-ArcGIS Online: חיפוש בשכבות ציבוריות (גם לאורח), וכניסת משתמש (OAuth) לשכבות הארגון והשכבות המשותפות איתו.
 import { altQuery } from './keyboard.js';
 import { renderCatalog, renderUrlForm, addToggle } from './add-sources.js';
-import { getSession, signIn, signInPassword, signOut } from './auth.js';
+import { getSession } from './auth.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
 const TYPES = '(type:"Feature Service" OR type:"Map Service")';
 const PUBLIC_ORG = '8lB32dT1LAPsoSlg'; // הארגון של רמת הנדיב
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function initAccount(ctx, site) {
-  const clientId = site.auth?.clientId || '';
+export function initAccount(ctx) {
   const { sidebar } = ctx;
-  const bar = document.querySelector('.toolbar');
+  // הכפתור יושב בראש חלונית השכבות
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'tool__btn'; btn.id = 'add-layers-btn'; btn.title = 'הוספת שכבות';
+  btn.type = 'button'; btn.className = 'sidebar__add'; btn.id = 'add-layers-btn';
   btn.innerHTML = '<calcite-icon icon="add-layer" scale="s"></calcite-icon><span>הוספת שכבות</span>';
-  bar.appendChild(btn);
+  document.querySelector('.sidebar__head').after(btn);
 
   const panel = document.createElement('div');
   panel.className = 'acct-panel'; panel.hidden = true;
@@ -45,8 +44,7 @@ export function initAccount(ctx, site) {
       <div class="src-tabs" role="tablist">${[['agol', 'ArcGIS Online'], ['catalog', 'מקורות נוספים'], ['url', 'לפי כתובת']].map(([v, x]) => `<button type="button" role="tab" data-tab="${v}" aria-selected="${tab === v}">${x}</button>`).join('')}</div>
       <div data-other ${tab === 'agol' ? 'hidden' : ''}></div>
       <div data-agol ${tab === 'agol' ? '' : 'hidden'}>
-      <div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b> <button type="button" data-out>יציאה</button>` : `אורח: מוצגות שכבות ציבוריות בלבד. ${clientId ? '<button type="button" data-in>התחברות עם משתמש רמת הנדיב</button>' : ''}`}</div>
-      ${!s && !clientId ? `<form class="acct-login" data-login><input name="u" placeholder="שם משתמש ArcGIS Online" autocomplete="username" required style="direction:ltr"><input name="p" type="password" placeholder="סיסמה" autocomplete="current-password" required style="direction:ltr"><button type="submit" class="acct-more">כניסה</button><small>הסיסמה נשלחת ישירות ל-ArcGIS Online ואינה נשמרת באתר. אין תמיכה באימות דו-שלבי.</small></form>` : ''}
+      <div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b>` : 'אורח: מוצגות שכבות ציבוריות בלבד. <button type="button" data-in>התחברות</button>'}</div>
       <div class="acct-row">
         <select data-scope aria-label="היקף חיפוש"><option value="org">${s ? 'הארגון שלי (כולל לא ציבוריות)' : 'שכבות ציבוריות של רמת הנדיב'}</option><option value="all">${s ? 'כל ArcGIS Online (ציבורי ומשותף איתי)' : 'כל ArcGIS Online (ציבורי)'}</option></select>
         <input type="search" data-q placeholder="חיפוש שכבה…" aria-label="חיפוש שכבה" value="${esc(query)}">
@@ -56,14 +54,7 @@ export function initAccount(ctx, site) {
       <button type="button" class="acct-more" data-more hidden>עוד תוצאות</button></div>`;
     q('[data-scope]').value = scope;
     q('.tbl-x').addEventListener('click', () => { panel.hidden = true; });
-    q('[data-in]')?.addEventListener('click', async () => {
-      try { await signIn(clientId); await afterSignIn(); } catch (e) { q('[data-msg]').textContent = e.message; }
-    });
-    q('[data-login]')?.addEventListener('submit', async (e) => {
-      e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; q('[data-msg]').textContent = 'מתחבר…';
-      try { await signInPassword(f.u.value.trim(), f.p.value); f.p.value = ''; await afterSignIn(); } catch (err) { f.p.value = ''; b.disabled = false; q('[data-msg]').textContent = err.message; }
-    });
-    q('[data-out]')?.addEventListener('click', () => { signOut(); afterSignOut(); });
+    q('[data-in]')?.addEventListener('click', (e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('rh-signin-open')); });
     q('[data-scope]').addEventListener('change', (e) => { scope = e.target.value; run(true); });
     let t; q('[data-q]').addEventListener('input', (e) => { clearTimeout(t); query = e.target.value.trim(); t = setTimeout(() => run(true), 350); });
     q('[data-more]').addEventListener('click', () => run(false));
@@ -109,12 +100,12 @@ export function initAccount(ctx, site) {
       (r.results || []).forEach((it) => ctx.addUserLayer(it.title.endsWith('– סקר פוטוגרמטרי 2025') ? 'survey' : 'org-private', it, false));
     } catch { /* ממשיכים בלי */ }
   }
-  async function afterSignIn() { await loadOrgLayers(); if (!panel.hidden) render(); }
-  function afterSignOut() {
-    ctx.removeUserLayers(['org-private']);
-    ctx.removeSignedInLayers('survey');
+  // כניסה או יציאה דרך הכותרת
+  window.addEventListener('rh-auth', async () => {
+    if (authed()) await loadOrgLayers();
+    else { ctx.removeUserLayers(['org-private']); ctx.removeSignedInLayers('survey'); }
     if (!panel.hidden) render();
-  }
+  });
 
   btn.addEventListener('click', () => {
     document.querySelectorAll('.menu').forEach((m) => { m.hidden = true; });

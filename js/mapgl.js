@@ -253,7 +253,7 @@ async function loadExternal(cfg) {
     const ALIAS = type === 'inat' ? { name: 'שם', scientific: 'שם מדעי', date: 'תאריך', accuracy: 'דיוק המיקום', link: 'קישור לתצפית', photo: 'תמונה', credit: 'קרדיט לתמונה', hasPhoto: 'צולמה' } : {};
     const fields = Object.keys(features[0].properties || {}).map((name) => ({ name, alias: ALIAS[name] || name, type: typeof features[0].properties[name] === 'number' ? 'esriFieldTypeDouble' : 'esriFieldTypeString' }));
     features.forEach((f, i) => { f.properties = { ...f.properties }; f.properties.OBJECTID ??= i + 1; });
-    return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID' }, siblings: [], geojson: { type: 'FeatureCollection', features } };
+    return { kind: 'feature', url: null, lid: 0, meta: { geometryType, fields, objectIdField: 'OBJECTID', ...(g.renderer ? { drawingInfo: { renderer: g.renderer } } : {}) }, siblings: [], geojson: { type: 'FeatureCollection', features } };
   }
   // אריחים וקטוריים מ-over.org.il (למשל מפת הסלולר של משרד התקשורת): צביעה לפי ערך מספרי וסינון קבוע
   if (type === 'over') {
@@ -661,8 +661,8 @@ async function buildLayers(cfg) {
       add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
     }
     const single = dense ? { filter: ['!', ['has', 'point_count']] } : {}; // באיגוד: רק הנקודות הבודדות
-    if (dense && !own && !shape) {
-      add({ id: `${sid}-pt`, type: 'circle', ...zr, ...single, paint: { 'circle-color': cs.color, 'circle-radius': 3.2, 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
+    if (dense && !own && !shape && !cfg.icon && !cfg.icons) {
+      add({ id: `${sid}-pt`, type: 'circle', ...zr, ...single, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.6 } });
     } else if (own || shape || cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr;
@@ -676,7 +676,7 @@ async function buildLayers(cfg) {
         for (let i = 0; i < cs.uv.length; i++) args.push(cs.uv[i], await makePin(cs.uvColors[i], glyph(cfg.icons?.[cs.uv[i]] || cfg.icon || 'dot')));
         imageExpr = ['match', ['to-string', ['get', cs.field]], ...args, await makePin(NEUTRAL, glyph(cfg.icon || 'dot'))];
       } else imageExpr = await makePin(typeof cs.color === 'string' ? cs.color : base, glyph(cfg.icon || 'dot'));
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 16, 1.2, 19, 1.5] } });
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, dense ? 0.8 : 0.7, 16, dense ? 1.15 : 1.2, 19, 1.5] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }
@@ -796,7 +796,8 @@ function showPopup(lngLat, items) {
     const nf = nameField(L.meta);
     // שביל שמורכב מכמה ישויות עם אותו שם: אפשר לקבל חתך לכולו
     const name = nf && props[nf.name];
-    if (L.kind === 'feature') featureTools(ctx, popup, popup.getElement()?.querySelector('.rh-pop'), geometry, String(name || ''), name ? L.geojson.features.filter((f) => f.properties?.[nf.name] === name && f.geometry).map((f) => f.geometry) : []);
+    if (L.kind === 'feature') featureTools(ctx, popup, popup.getElement()?.querySelector('.rh-pop'), geometry, String(name || ''), name ? L.geojson.features.filter((f) => f.properties?.[nf.name] === name && f.geometry).map((f) => f.geometry) : [],
+      map.getLayer(`src-${key}-line`) ? { color: map.getPaintProperty(`src-${key}-line`, 'line-color'), properties: props } : undefined);
     addAttachments(popup, L, props);
     addRelated(ctx, popup, L, props, (nf && props[nf.name]) || cfg.title);
   };
@@ -952,12 +953,10 @@ function applyDemContours() {
   if (!C.labels) return;
   map.addLayer({ id: 'dc-lbl', type: 'symbol', source: 'dc', 'source-layer': 'contours', filter: ['all', above, ['==', ['get', 'level'], 1]], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], t(' מ׳')], 'text-font': FONT, 'text-size': 11 }, paint: { 'text-color': onImg ? C.colorDark : C.color, 'text-halo-color': onImg ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.9)', 'text-halo-width': 1.5 } }, before);
 }
-// חלונית נראות קווי הגובה (נפתחת מהחץ שליד הכפתור)
+// נראות קווי הגובה (בתוך תפריט ההגדרות)
 (function contourPanel() {
-  const wrap = document.createElement('div'); wrap.className = 'tool ct-tool';
-  wrap.innerHTML = `<button type="button" class="ct-more" aria-haspopup="true" aria-expanded="false" title="נראות קווי הגובה">⚙</button>
-    <div class="menu ct-menu" hidden>
-      <b>נראות קווי הגובה</b>
+  const wrap = $('#contour-opts');
+  wrap.insertAdjacentHTML('beforeend', `<div class="ct-menu">
       <label>צבע<input type="color" data-c="color"></label>
       <label>צבע על לוויין<input type="color" data-c="colorDark"></label>
       <label>שקיפות<input type="range" min="0.2" max="1.8" step="0.1" data-c="opacity"></label>
@@ -965,8 +964,7 @@ function applyDemContours() {
       <label>מרווח<select data-c="interval"><option value="5">5 מ'</option><option value="10">10 מ'</option><option value="20">20 מ'</option><option value="25">25 מ'</option><option value="50">50 מ'</option></select></label>
       <label><span>תוויות גובה</span><input type="checkbox" data-c="labels"></label>
       <button type="button" data-ct-reset>איפוס לברירת המחדל</button>
-    </div>`;
-  $('#contours-btn').after(wrap);
+    </div>`);
   const inputs = [...wrap.querySelectorAll('[data-c]')];
   const fill = () => inputs.forEach((i) => { if (i.type === 'checkbox') i.checked = contourStyle[i.dataset.c]; else i.value = contourStyle[i.dataset.c]; });
   const save = () => { try { localStorage.setItem('rh.contours', JSON.stringify(contourStyle)); } catch {} };
@@ -981,7 +979,6 @@ function applyDemContours() {
     fill(); applyDemContours();
   });
   fill();
-  bindMenu(wrap.querySelector('.ct-more'), wrap.querySelector('.ct-menu'));
 })();
 $('#contours-btn').addEventListener('click', () => {
   demContours = !demContours;
@@ -1084,7 +1081,7 @@ function bindMenu(btn, menu) {
 }
 document.addEventListener('click', closeMenus);
 bindMenu($('#bm-btn'), $('#bm-menu'));
-bindMenu($('#exag-btn'), $('#exag-menu'));
+bindMenu($('#settings-btn'), $('#settings-menu'));
 
 // הקשר משותף למודולים של אפשרויות שכבה והדפסה
 const ctx = { shadeOn, setShade, j, map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
@@ -1338,7 +1335,7 @@ ctx.removeUserLayers = (catIds) => catIds.forEach((c) => {
 ctx.removeSignedInLayers = (catId) => allLayers.filter((l) => l.category.id === catId && l.user).forEach((l) => ctx.removeUserLayer(l));
 ctx.loadLayer = loadLayer;
 ctx.getPlaces = async () => { if (!PLACES) return []; placesP ||= loadLayer(PLACES).catch(() => null); return (await placesP)?.geojson.features || []; }; ctx.saveHash = saveHash;
-initAccount(ctx, site);
+initAccount(ctx);
 initTools(ctx);
 initAnalysis(ctx);
 initRemote(ctx);

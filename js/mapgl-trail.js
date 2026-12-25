@@ -70,7 +70,11 @@ export function initTrailProfile(ctx) {
     if (line.length < 2) return;
     const b = line.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(line[0], line[0]));
     map.fitBounds(b, { padding: { top: 60, bottom: 300, left: 420, right: 100 }, maxZoom: 16, duration: 700 });
-    showProfile(ctx, line, q('[data-line]').value);
+    const name = q('[data-line]').value;
+    // ההבלטה במפה נשארת בצבע המקורי של השביל
+    const id = `src-${key}-line`, cfg = ctx.allLayers.find((l) => ctx.layerKey(l) === key), L = ctx.cache.get(key);
+    const ft = L?.geojson.features.find((f) => nameOf(cfg, L, f) === name);
+    showProfile(ctx, line, name, map.getLayer(id) ? { color: map.getPaintProperty(id, 'line-color'), properties: ft?.properties } : undefined);
   }
   function close() { panel.hidden = true; window.__drawing = false; closeProfile(); }
 

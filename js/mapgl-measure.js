@@ -36,7 +36,7 @@ function chain(parts) {
 const linesOf = (g) => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []);
 
 // מידות לישות שנבחרה בפופאפ: אורך וחתך גבהים לקו (גם לכל מקטעי השביל יחד), שטח והיקף לפוליגון
-export function featureTools(ctx, popup, host, geometry, name, siblings) {
+export function featureTools(ctx, popup, host, geometry, name, siblings, original) {
   if (!host || !geometry) return;
   const box = document.createElement('div'); box.className = 'rh-geo';
   const parts = linesOf(geometry);
@@ -45,7 +45,7 @@ export function featureTools(ctx, popup, host, geometry, name, siblings) {
     const all = siblings.flatMap(linesOf);
     const profile = (label, list) => {
       const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
-      b.addEventListener('click', () => { popup.remove(); showProfile(ctx, chain(list), name); });
+      b.addEventListener('click', () => { popup.remove(); showProfile(ctx, chain(list), name, original); });
       box.append(b);
     };
     box.innerHTML = `<div>אורך: <b>${fmtLen(sum(parts))}</b></div>`;

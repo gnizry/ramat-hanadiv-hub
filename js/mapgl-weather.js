@@ -1,6 +1,7 @@
 // מזג אוויר ומשקעים (Open-Meteo, חינם וללא מפתח): מצב נוכחי, תחזית ל-7 ימים והיסטוריה.
 // הנתונים ממודל מטאורולוגי לנקודה (לא מתחנה מדידה ברמת הנדיב).
 import { t, lang } from './i18n.js';
+import { wxData } from './wx-data.js';
 
 const NOW = 'https://api.open-meteo.com/v1/forecast';
 const HISTORY = 'https://archive-api.open-meteo.com/v1/archive';
@@ -59,13 +60,15 @@ export function initWeather(ctx) {
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
     view = first;
     panel.innerHTML = `<div class="acct-head"><b>מזג אוויר ומשקעים</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <div class="rs-roi wx-tabs"><button type="button" data-v="now">עכשיו</button><button type="button" data-v="fire">שריפה</button><button type="button" data-v="month">30 יום</button><button type="button" data-v="year">שנה</button><button type="button" data-v="rain">עונות גשם</button></div>
+      <div class="rs-roi wx-tabs"><button type="button" data-v="now">עכשיו</button><button type="button" data-v="data">נתונים</button><button type="button" data-v="fire">שריפה</button><button type="button" data-v="rain">עונות גשם</button></div>
       <div class="acct-msg">רמת הנדיב. אפשר ללחוץ על המפה לבחירת נקודה אחרת.</div>
+      <button type="button" class="acct-more wx-wide-btn" data-wide>הרחבת החלון</button>
       <div data-out></div>
       <div class="rs-src" dir="ltr">Weather data by Open-Meteo.com (CC BY 4.0)</div>`;
     panel.hidden = false; window.__drawing = true;
     q('.tbl-x').addEventListener('click', close);
     panel.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.v; panel.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('is-on', x === b)); render(); }));
+    q('[data-wide]').addEventListener('click', () => { const wide = panel.classList.toggle('is-wide'); q('[data-wide]').textContent = t(wide ? 'הקטנת החלון' : 'הרחבת החלון'); });
     panel.querySelector(`[data-v="${view}"]`).classList.add('is-on');
     render();
   };
@@ -80,9 +83,13 @@ export function initWeather(ctx) {
 
   async function render() {
     const id = ++run, out = q('[data-out]');
+    const pos = { latitude: at[1].toFixed(3), longitude: at[0].toFixed(3) };
+    q('[data-wide]').hidden = view !== 'data';
+    if (view !== 'data') panel.classList.remove('is-wide');
+    if (view === 'data') { wxData(out, pos, () => id !== run); return; }
     out.innerHTML = `<div class="acct-msg">${t('טוען…')}</div>`;
     try {
-      const html = await { now, fire, month, year, rain }[view]({ latitude: at[1].toFixed(3), longitude: at[0].toFixed(3) });
+      const html = await { now, fire, rain }[view](pos);
       if (id !== run) return;
       out.innerHTML = html;
       out.querySelector('[data-csv]')?.addEventListener('click', download);
@@ -132,26 +139,6 @@ export function initWeather(ctx) {
   }
   const yesterday = () => new Date(Date.now() - 86400000);
 
-  async function month(pos) {
-    const to = yesterday(), from = new Date(to.getTime() - 29 * 86400000);
-    const D = await daily(pos, from, to);
-    const labels = D.time.map((s) => `${+s.slice(8)}/${+s.slice(5, 7)}`);
-    table = [['date', 'rain_mm', 'tmax_c', 'tmin_c'], ...D.time.map((s, i) => [s, D.precipitation_sum[i] ?? '', D.temperature_2m_max[i] ?? '', D.temperature_2m_min[i] ?? ''])];
-    return `${stat('סה״כ גשם', `${Math.round(sum(D.precipitation_sum))} mm`)}${stat('ימי גשם', D.precipitation_sum.filter((v) => v >= 1).length)}
-      <div class="rs-title">${t('משקעים (מ״מ)')}</div>${chart({ labels, bars: D.precipitation_sum, unit: 'mm' })}
-      <div class="rs-title">${t('טמפרטורה: מקסימום ומינימום')}</div>${chart({ labels, lines: [{ values: D.temperature_2m_max, color: '#d9480f' }, { values: D.temperature_2m_min, color: '#2f7fc1' }], unit: '°' })}${csvButton()}`;
-  }
-  async function year(pos) {
-    const to = yesterday(), from = new Date(to.getFullYear(), to.getMonth() - 11, 1);
-    const D = await daily(pos, from, to);
-    const months = new Map();
-    D.time.forEach((s, i) => { const k = s.slice(0, 7); if (!months.has(k)) months.set(k, { rain: [], max: [], min: [] }); const m = months.get(k); m.rain.push(D.precipitation_sum[i]); m.max.push(D.temperature_2m_max[i]); m.min.push(D.temperature_2m_min[i]); });
-    const rows = [...months].map(([k, m]) => ({ k, label: `${+k.slice(5)}/${k.slice(2, 4)}`, rain: sum(m.rain), max: avg(m.max), min: avg(m.min) }));
-    table = [['month', 'rain_mm', 'avg_tmax_c', 'avg_tmin_c'], ...rows.map((r) => [r.k, r.rain.toFixed(1), r.max.toFixed(1), r.min.toFixed(1)])];
-    return `${stat('גשם ב-12 החודשים האחרונים', `${Math.round(sum(rows.map((r) => r.rain)))} mm`)}
-      <div class="rs-title">${t('משקעים לפי חודש (מ״מ)')}</div>${chart({ labels: rows.map((r) => r.label), bars: rows.map((r) => r.rain), unit: 'mm' })}
-      <div class="rs-title">${t('טמפרטורה ממוצעת: מקסימום ומינימום')}</div>${chart({ labels: rows.map((r) => r.label), lines: [{ values: rows.map((r) => r.max), color: '#d9480f' }, { values: rows.map((r) => r.min), color: '#2f7fc1' }], unit: '°' })}${csvButton()}`;
-  }
   // עונת גשם: מ-1 בספטמבר עד 31 באוגוסט
   async function rain(pos) {
     const to = yesterday();
