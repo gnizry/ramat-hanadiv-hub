@@ -183,7 +183,14 @@ const map = new maplibregl.Map({
 });
 window.__rh = { map, mounted: new Set(), addPopupResize: (p) => addPopupResize(p) }; // למבחנים
 map.on('error', (e) => { if (!e.tile) console.warn('map error', e.error?.message); }); // שגיאות של אריחים ריקים מתעלמים
-map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+const nav = new maplibregl.NavigationControl({ visualizePitch: true });
+map.addControl(nav, 'bottom-left');
+// כפתור בית ליד + ו-: חזרה למבט ברירת המחדל על רמת הנדיב. השכבות הדולקות לא משתנות
+const homeBtn = document.createElement('button');
+homeBtn.type = 'button'; homeBtn.className = 'home-btn'; homeBtn.title = 'חזרה למבט על רמת הנדיב'; homeBtn.setAttribute('aria-label', homeBtn.title);
+homeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h4.5v-5h3v5H18V10"/></svg>';
+homeBtn.addEventListener('click', () => { map.stop(); map.jumpTo({ pitch: mode === '3d' ? PITCH_3D : 0 }); goHome(); }); // מבט הפתיחה של האתר
+nav._container.prepend(homeBtn);
 map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), 'bottom-left');
 initStreetView(map);
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
@@ -1384,4 +1391,4 @@ initMeasure(ctx);
 arrangeToolsMenu();
 initPrint(ctx);
 initCoords(ctx);
-$('.toolbar').appendChild($('#reset-btn')); // איפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)
+$('.toolbar').append($('#settings'), $('#reset-btn')); // הגדרות ואיפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

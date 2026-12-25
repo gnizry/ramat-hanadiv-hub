@@ -20,7 +20,7 @@ export function initPrint(ctx) {
   const { map } = ctx;
   // כפתור בסרגל
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'tool__btn'; btn.id = 'print-btn'; btn.title = 'הדפסה וייצוא'; btn.innerHTML = '<span>הדפסה</span>';
+  btn.type = 'button'; btn.className = 'tool__btn'; btn.id = 'print-btn'; btn.title = 'הדפסה וייצוא'; btn.innerHTML = '<calcite-icon icon="print" scale="s"></calcite-icon><span>הדפסה</span>';
   $('.toolbar').appendChild(btn);
 
   const dlg = document.createElement('div');
