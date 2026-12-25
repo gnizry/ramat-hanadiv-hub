@@ -14,7 +14,9 @@ export function appCard(app, types) {
   const look = LOOK[app.type] || LOOK.hub;
   const a = document.createElement('a');
   a.className = 'card card--app';
-  a.href = app.url; a.target = '_blank'; a.rel = 'noopener';
+  // דפים של האתר נפתחים באותה לשונית; רק יישומים חיצוניים (ArcGIS וכדומה) בלשונית חדשה
+  a.href = app.url;
+  if (/^https?:/i.test(app.url)) { a.target = '_blank'; a.rel = 'noopener'; }
   a.style.setProperty('--tint', look.tint);
   a.style.setProperty('--ink-type', look.ink);
   a.innerHTML = `
