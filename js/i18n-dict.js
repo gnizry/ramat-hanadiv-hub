@@ -2108,4 +2108,101 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לא, זו ההתנסות הראשונה שלי|No, this is my first time|لا، هذه تجربتي الأولى
 כן, יש לי ניסיון בסיסי בזיהוי פרפרים|Yes, I have basic experience|نعم، لدي خبرة أساسية
 כן, אני מומחה לזיהוי פרפרים|Yes, I am an expert|نعم، أنا خبير
+אינפוגרפיקות|Infographics|إنفوغرافيك
+חיתוכים ופירוט|Breakdowns and details|تقسيمات وتفاصيل
+משפחות הפרפרים|Butterfly families|عائلات الفراشات
+חלקה של כל משפחה מכלל הפרטים.|Each family's share of all individuals.|حصة كل عائلة من مجموع الأفراد.
+תרשים עכביש: שנה מול שנה|Radar: year against year|مخطط العنكبوت: سنة مقابل سنة
+השוואה א|Compare A|المقارنة أ
+השוואה ב|Compare B|المقارنة ب
+מול|vs|مقابل
+אחוז הדיווחים שבהם נצפה כל אחד מהמינים הנפוצים.|Share of reports that saw each common species.|نسبة التقارير التي رصدت كل نوع شائع.
+שעון הספירה|Counting clock|ساعة العد
+מתי ביום יוצאים לספור.|When in the day people count.|في أي ساعة يخرج الناس للعد.
+הרכב המינים בכל שנה|Species mix by year|تركيبة الأنواع حسب السنة
+לוח שנה של הספירה|Count calendar|تقويم العد
+כל משבצת היא יום. משבצת כהה יותר: יותר דיווחים. מקווקו: לא דווח.|Each cell is a day. Darker: more reports. Hatched: no reports.|كل خانة يوم. الأغمق: تقارير أكثر. المخططة: لا تقارير.
+מפת המינים|Species map|خريطة الأنواع
+שטח גדול יותר: יותר פרטים. לחיצה בוחרת מין.|Bigger area: more individuals. Click to pick a species.|مساحة أكبر: أفراد أكثر. انقروا لاختيار نوع.
+כמה מינים רואים בדיווח אחד|Species seen per report|عدد الأنواع في التقرير الواحد
+ניסיון המדווחים|Reporter experience|خبرة المبلغين
+לבניניים|Whites and yellows (Pieridae)|البيضاوات (Pieridae)
+נימפיתיים|Brush-footed (Nymphalidae)|الحوريات (Nymphalidae)
+כחליליים|Blues and coppers (Lycaenidae)|الزرقاوات (Lycaenidae)
+זנב-סנוניתיים|Swallowtails (Papilionidae)|ذيل السنونو (Papilionidae)
+הספריים|Skippers (Hesperiidae)|النطاطات (Hesperiidae)
+מינים בדיווח:|Species in a report:|أنواع في التقرير:
+סקר עשבוניים (גרסה חדשה באתר)|Herbaceous survey (new version on this site)|مسح الأعشاب (نسخة جديدة في الموقع)
+סקר עשבוניים ארוך טווח: חלקות, חתכים, ריבועים ומינים, עם מפה ותרשימים.|Long-term herbaceous survey: plots, transects, quadrats and species, with a map and charts.|مسح طويل الأمد للأعشاب: قطع ومقاطع ومربعات وأنواع، مع خريطة ورسوم.
+ניטור ארוך טווח של הצומח העשבוני: איך הרעייה, הכריתה והיער משפיעים על מגוון המינים.|Long-term monitoring of herbaceous vegetation: how grazing, cutting and woodland affect species diversity.|رصد طويل الأمد للنباتات العشبية: كيف يؤثر الرعي والقطع والأحراج على تنوع الأنواع.
+חלקה|Plot|قطعة
+חתך|Transect|مقطع
+קבוצה תפקודית|Functional group|المجموعة الوظيفية
+מין|Species|النوع
+חיפוש מין|Search a species|ابحثوا عن نوع
+כל החלקות|All plots|كل القطع
+כל החתכים|All transects|كل المقاطع
+כל הריבועים|All quadrats|كل المربعات
+כל הקבוצות|All groups|كل المجموعات
+לחיצה על חלקה, חתך או ריבוע מתמקדת בו.|Click a plot, transect or quadrat to focus on it.|انقروا على قطعة أو مقطع أو مربع للتركيز عليه.
+בוחרים חלקה|Choose a plot|اختاروا قطعة
+11 חלקות ב-5 בתי גידול. בכל כרטיס: הטיפול, הערך הנוכחי והשינוי לאורך השנים.|11 plots in 5 habitats. Each card shows the treatment, the current value and the change over the years.|11 قطعة في 5 موائل. في كل بطاقة: المعالجة والقيمة الحالية والتغير عبر السنين.
+כל שורה היא חתך, וכל משבצת ריבוע דגימה.|Each row is a transect and each cell a sampling quadrat.|كل صف مقطع وكل خانة مربع عيّنة.
+שורה לכל שנת דיגום, משבצת לכל ריבוע לאורך החתך.|A row per sampling year, a cell per quadrat along the transect.|صف لكل سنة أخذ عينات وخانة لكل مربع على طول المقطع.
+אילו מינים נמצאו בריבוע ובאילו שנים. לחיצה על שם מין בוחרת אותו.|Which species were found in the quadrat and when. Click a name to pick it.|أي الأنواع وُجدت في المربع ومتى. انقروا على الاسم لاختياره.
+אחוז מהריבועים שבהם המין נמצא|% of quadrats with the species|% المربعات التي وُجد فيها النوع
+מינים בממוצע לריבוע|Average species per quadrat|معدل الأنواع لكل مربع
+ריבועים שנדגמו|Quadrats sampled|مربعات أُخذت منها عينات
+שנות דיגום|Sampling years|سنوات أخذ العينات
+כיסוי סלע ממוצע|Average rock cover|معدل الغطاء الصخري
+הרכב הקבוצות התפקודיות|Functional group mix|تركيبة المجموعات الوظيفية
+חלקה של כל קבוצה בתצפיות. לחיצה מסננת.|Each group's share of observations. Click to filter.|حصة كل مجموعة من المشاهدات. انقروا للتصفية.
+תרשים עכביש: השוואת פרופיל|Radar: compare profiles|مخطط العنكبوت: مقارنة الملامح
+מינים לריבוע לאורך השנים|Species per quadrat over the years|الأنواع لكل مربع عبر السنين
+שכיחות המין לאורך השנים|Species frequency over the years|تكرار النوع عبر السنين
+הרכב הצומח בכל שנה|Vegetation mix by year|تركيبة الغطاء النباتي حسب السنة
+תחלופה: מינים שנוספו ונעלמו|Turnover: species gained and lost|التبدل: أنواع أضيفت واختفت
+לעומת שנת הדיגום הקודמת, בריבועים שנדגמו בשתי השנים.|Against the previous sampling year, in quadrats sampled in both.|مقارنة بسنة العينات السابقة، في المربعات التي أُخذت في السنتين.
+נוספו|Gained|أضيفت
+נעלמו|Lost|اختفت
+התמדה: בכמה שנים כל מין נמצא|Persistence: in how many years each species appeared|الاستمرارية: في كم سنة ظهر كل نوع
+עמודה גבוהה משמאל: הרבה מינים שמופיעים רק לעיתים.|A tall bar on the left means many species appear only now and then.|عمود عالٍ على اليسار: أنواع كثيرة تظهر أحيانًا فقط.
+מינים שנמצאו בשנים:|Species found in this many years:|أنواع وُجدت في هذا العدد من السنوات:
+40 המינים השכיחים. שטח גדול יותר: נמצא ביותר ריבועים. לחיצה בוחרת מין.|The 40 most frequent species. Bigger area: found in more quadrats. Click to pick one.|أكثر 40 نوعًا انتشارًا. مساحة أكبر: وُجد في مربعات أكثر. انقروا للاختيار.
+טביעת אצבע: קבוצות בכל חלקה|Fingerprint: groups in each plot|البصمة: المجموعات في كل قطعة
+מינים בממוצע לריבוע מכל קבוצה. לחיצה על שם חלקה פותחת אותה.|Average species per quadrat from each group. Click a plot name to open it.|معدل الأنواع لكل مربع من كل مجموعة. انقروا على اسم القطعة لفتحها.
+הנתונים עודכנו בתאריך|Data as of|البيانات محدثة بتاريخ
+ממוצע החלקה|Plot average|معدل القطعة
+טיפול|Treatment|المعالجة
+ביקורת (בלי טיפול)|Control (no treatment)|ضابطة (دون معالجة)
+רעיית בקר|Cattle grazing|رعي أبقار
+רעיית בקר ועיזים|Cattle and goat grazing|رعي أبقار وماعز
+טיפול בקורסת|Brush crushing|سحق الشجيرات
+רעייה בין ברושים|Grazing among cypresses|رعي بين أشجار السرو
+גריגה|Garrigue|الغاريغا
+כבארה|Kabara|كبارة
+אזור חיץ|Fire buffer|منطقة عازلة
+אורנים|Pines|الصنوبر
+ברושים|Cypresses|السرو
+גריגה רעיה|Garrigue, grazed|غاريغا مرعية
+גריגה ביקורת|Garrigue, control|غاريغا ضابطة
+כבארה בקר ועיזים|Kabara, cattle and goats|كبارة أبقار وماعز
+כבארה בקר|Kabara, cattle|كبارة أبقار
+חיץ רעיה וכריתה|Buffer, grazing and cutting|عازلة رعي وقطع
+חיץ ביקורת|Buffer, control|عازلة ضابطة
+אורנים רעיה|Pines, grazed|صنوبر مرعي
+אורנים ביקורת|Pines, control|صنوبر ضابطة
+אורנים קורסת|Pines, brush crushing|صنوبر سحق شجيرات
+ברושים רעיה|Cypresses, grazed|سرو مرعي
+ברושים ביקורת|Cypresses, control|سرو ضابطة
+דו-פסיגיים נוספים|Other forbs|ثنائيات فلقة أخرى
+מורכבים|Daisy family|المركبات
+קטניות|Legumes|البقوليات
+גיאופיטים|Geophytes|الأبصال (جيوفيت)
+דגנים חד שנתיים|Annual grasses|نجيليات حولية
+מטפסים|Climbers|المتسلقات
+סוככיים|Umbellifers|الخيميات
+דגנים רב שנתיים|Perennial grasses|نجيليات معمرة
+מצליבים|Crucifers|الصليبيات
+פרזיטים|Parasites|الطفيليات
 `;

@@ -28,6 +28,16 @@
       "image": "https://www.arcgis.com/sharing/rest/content/items/1a2aa2f65e624d34af11cf1313786af0/info/thumbnail/ago_downloaded.png"
     },
     {
+      "id": "own-herb",
+      "title": "סקר עשבוניים (גרסה חדשה באתר)",
+      "description": "סקר עשבוניים ארוך טווח: חלקות, חתכים, ריבועים ומינים, עם מפה ותרשימים.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "herb.html",
+      "image": "https://www.arcgis.com/sharing/rest/content/items/e3629a7b50f649d7818bc6b2c2befa9b/info/thumbnail/thumbnail1759406646346.png"
+    },
+    {
       "id": "d5063a00afd64441986f53786b221976",
       "title": "סיור וירטואלי בגנים",
       "description": "סיור וירטואלי בגני הזיכרון: תמונות, סיפורים ומפה לאורך השביל.",

@@ -4,167 +4,199 @@
   "sci": "Papilio machaon",
   "en": "Old World Swallowtail",
   "ar": "فراشة ذنب السنونو",
-  "url": "https://zihitiparpar.wixsite.com/parpar/pap-naee"
+  "url": "https://zihitiparpar.wixsite.com/parpar/pap-naee",
+  "family": "papilionidae"
  },
  "TzaavoniHatiltan": {
   "sci": "Colias crocea",
   "en": "Clouded Yellow",
   "ar": "أبو دقيق الأصفر",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tiltan"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tiltan",
+  "family": "pieridae"
  },
  "LimoniHaeshchar": {
   "sci": "Gonepteryx cleopatra",
   "en": "Cleopatra Butterfly",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-limoniteshar"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-limoniteshar",
+  "family": "pieridae"
  },
  "LavninHtznon": {
   "sci": "Pieris rapae",
   "en": "Small White",
   "ar": "أبو دقيق الملفوف",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tsnon"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tsnon",
+  "family": "pieridae"
  },
  "LavninHakruv": {
   "sci": "Pieris brassicae",
   "en": "Large White",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-kruv"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-kruv",
+  "family": "pieridae"
  },
  "YerokKanafMefuspas": {
   "sci": "Euchloe belemia",
   "en": "Green-striped White",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-yarokpasim"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-yarokpasim",
+  "family": "pieridae"
  },
  "LavninHarichpa": {
   "sci": "Pontia daplidice",
   "en": "Bath White",
   "ar": "فراشة باث البيضاء",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-richpa"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-richpa",
+  "family": "pieridae"
  },
  "DromiHasalvadora": {
   "sci": "Colotis phisadia",
   "en": "Blue-Spotted Arab",
   "ar": "أبو دقيق الأزرق المرقط",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-salvadora"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-salvadora",
+  "family": "pieridae"
  },
  "NimfitHurshaf": {
   "sci": "Vanessa cardui",
   "en": "Painted Lady",
   "ar": "السيدة الملونة",
-  "url": "https://zihitiparpar.wixsite.com/parpar/nym-horshaf"
+  "url": "https://zihitiparpar.wixsite.com/parpar/nym-horshaf",
+  "family": "nymphalidae"
  },
  "NimfitHasirpad": {
   "sci": "Vanessa atalanta",
   "en": "Red Admiral",
   "ar": "أدميرال أحمر",
-  "url": "https://zihitiparpar.wixsite.com/parpar/nym-sirpad"
+  "url": "https://zihitiparpar.wixsite.com/parpar/nym-sirpad",
+  "family": "nymphalidae"
  },
  "AvivitMeshuyeshet": {
   "sci": "Melanargia titea",
   "en": "Mediterranean Marbled White",
-  "url": "https://zihitiparpar.wixsite.com/parpar/sat-meshuyeshet"
+  "url": "https://zihitiparpar.wixsite.com/parpar/sat-meshuyeshet",
+  "family": "nymphalidae"
  },
  "KitmitHabutzin": {
   "sci": "Melitaea syriaca",
-  "url": "https://zihitiparpar.wixsite.com/parpar/nym-botsin"
+  "url": "https://zihitiparpar.wixsite.com/parpar/nym-botsin",
+  "family": "nymphalidae"
  },
  "AtzilitHayeara": {
   "sci": "Limenitis reducta",
   "en": "Southern White Admiral",
   "ar": "أميرال أبيض جنوبي",
-  "url": "https://zihitiparpar.wixsite.com/parpar/nym-yaara"
+  "url": "https://zihitiparpar.wixsite.com/parpar/nym-yaara",
+  "family": "nymphalidae"
  },
  "KachlilHashavrak": {
   "sci": "Polyommatus icarus",
   "en": "Common Blue",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-shabrak"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-shabrak",
+  "family": "lycaenidae"
  },
  "HumitHayablit": {
   "sci": "Lasiommata maera",
   "en": "Large Wall Brown",
   "ar": "بني الحائط الكبير",
-  "url": "https://zihitiparpar.wixsite.com/parpar/sat-yablit"
+  "url": "https://zihitiparpar.wixsite.com/parpar/sat-yablit",
+  "family": "nymphalidae"
  },
  "TabaiitZutit": {
   "sci": "Ypthima asterope",
   "en": "Common Three-ring",
   "ar": "ثلاثي الحلقات الشائع",
-  "url": "https://zihitiparpar.wixsite.com/parpar/sat-tabaat"
+  "url": "https://zihitiparpar.wixsite.com/parpar/sat-tabaat",
+  "family": "nymphalidae"
  },
  "SatiritPkucha": {
   "sci": "Maniola telmessia",
   "en": "Persian Meadow Brown",
   "ar": "بني المرج الفارسي",
-  "url": "https://zihitiparpar.wixsite.com/parpar/product-page/%D7%A1%D7%98%D7%99%D7%A8%D7%99%D7%AA-%D7%A4%D7%A7%D7%95%D7%97%D7%94"
+  "url": "https://zihitiparpar.wixsite.com/parpar/product-page/%D7%A1%D7%98%D7%99%D7%A8%D7%99%D7%AA-%D7%A4%D7%A7%D7%95%D7%97%D7%94",
+  "family": "nymphalidae"
  },
  "KachlonHakotev": {
   "sci": "Zizeeria karsandra",
   "en": "Dark Grass Blue",
   "ar": "فراشة الحشائش الداكنة الزرقاء",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-kotev"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-kotev",
+  "family": "lycaenidae"
  },
  "KachlonHaaspeset": {
   "sci": "Leptotes pirithous",
   "en": "Lang's Short-tailed Blue",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-aspeset"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-aspeset",
+  "family": "lycaenidae"
  },
  "KachlonHaafun": {
   "sci": "Lampides boeticus",
   "en": "Pea Blue",
   "ar": "فراشة الزرقاء ذات الذيل الطويل",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-afun"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-afun",
+  "family": "lycaenidae"
  },
  "NehushtanHchumaa": {
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-humaa"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-humaa",
+  "family": "lycaenidae"
  },
  "NechushatHanashran": {
   "sci": "Thymelicus sylvestris",
   "en": "Small Skipper",
   "ar": "نطاطة صغيرة",
-  "url": "https://zihitiparpar.wixsite.com/parpar/hesp-nashran"
+  "url": "https://zihitiparpar.wixsite.com/parpar/hesp-nashran",
+  "family": "hesperiidae"
  },
  "AforitHachelmit": {
   "sci": "Carcharodus alceae",
   "en": "Mallow Skipper",
   "ar": "نطاطة الخبازة",
-  "url": "https://zihitiparpar.wixsite.com/parpar/hesp-helmit"
+  "url": "https://zihitiparpar.wixsite.com/parpar/hesp-helmit",
+  "family": "hesperiidae"
  },
  "HesperitShchora": {
   "sci": "Gegenes pumilio",
   "en": "Pygmy Skipper",
   "ar": "نطاطة قزمة",
-  "url": "https://zihitiparpar.wixsite.com/parpar/hesp-shchora"
+  "url": "https://zihitiparpar.wixsite.com/parpar/hesp-shchora",
+  "family": "hesperiidae"
  },
  "KachlilHamidbar": {
   "sci": "Plebejidea loewii",
   "en": "Loew's Blue",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-midbar"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-midbar",
+  "family": "lycaenidae"
  },
  "KachlilArvati": {
   "sci": "Kretania philbyi",
   "en": "Philbi Blue",
-  "url": "https://zihitiparpar.wixsite.com/parpar/arvati"
+  "url": "https://zihitiparpar.wixsite.com/parpar/arvati",
+  "family": "lycaenidae"
  },
  "KarkashiHasne": {
   "sci": "Iolana alfierii",
   "en": "Burning Bush Blue",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-karakash"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-karakash",
+  "family": "lycaenidae"
  },
  "TchiltanHaarnug": {
   "sci": "Iolaus glaucus",
   "en": "Arab Sapphire",
-  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-harnog"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lyc-harnog",
+  "family": "lycaenidae"
  },
  "KachlonHashita": {
   "sci": "Azanus ubaldus",
   "en": "Bright Babul Blue",
-  "url": "https://zihitiparpar.wixsite.com/parpar/copy-of-97"
+  "url": "https://zihitiparpar.wixsite.com/parpar/copy-of-97",
+  "family": "lycaenidae"
  },
  "KtomKatzeMidbari": {
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-midbari"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-midbari",
+  "family": "pieridae"
  },
  "YerokKanafTzhavhav": {
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tsehavhav"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tsehavhav",
+  "family": "pieridae"
  },
  "YerokKanafHamorika": {
-  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tsehavhav"
+  "url": "https://zihitiparpar.wixsite.com/parpar/lav-tsehavhav",
+  "family": "pieridae"
  }
 }
