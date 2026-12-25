@@ -4,6 +4,8 @@ import { TOOLS, GROUPS } from './an-tools.js';
 import { showTable } from './mapgl-table.js';
 import { loadTurf, readable } from './mapgl-analysis.js';
 import { t } from './i18n.js';
+import { searchableSelect } from './layer-picker.js';
+import { inputFilter, clearFilterMarks } from './input-filter.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GEOM = { polygon: 'esriGeometryPolygon' };
@@ -20,22 +22,29 @@ export function initToolbox(ctx) {
   const q = (s) => panel.querySelector(s);
   let run = 0;
 
-  const close = () => { run++; panel.hidden = true; };
+  const close = () => { run++; clearFilterMarks(map); panel.hidden = true; };
   menu.querySelector('[data-an="toolbox"]').addEventListener('click', () => {
     menu.hidden = true;
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
     list();
   });
 
-  const head = (title, back) => `<div class="acct-head">${back ? '<button type="button" class="tb-back" data-back aria-label="חזרה לרשימת הכלים">→</button>' : ''}<b>${title}</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>`;
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const BACK = svg('M5 12h14M13 6l6 6-6 6'), CHEVRON = svg('M15 6l-6 6 6 6'), PLAY = svg('M8 5l11 7-11 7z');
+  // כותרת: לכלי יש אייקון בצבע הקבוצה שלו ושם הקבוצה מעל שם הכלי
+  const head = (title, tool) => `<div class="acct-head tb-head"${tool ? ` data-group="${tool.group}"` : ''}>
+    ${tool ? `<button type="button" class="tb-back" data-back title="חזרה לרשימת הכלים" aria-label="חזרה לרשימת הכלים">${BACK}</button><i class="tb-ico" aria-hidden="true">${tool.icon}</i>` : ''}
+    <span class="tb-title">${tool ? `<small>${GROUPS.find(([g]) => g === tool.group)[1]}</small>` : ''}<b>${title}</b></span>
+    <button type="button" class="tbl-x" aria-label="סגירה">×</button></div>`;
   const wire = () => { q('.tbl-x').addEventListener('click', close); q('[data-back]')?.addEventListener('click', list); };
 
   // --- רשימת הכלים ------------------------------------------------------------------------
   function list() {
     run++;
+    clearFilterMarks(map);
     panel.innerHTML = `${head('כלי ניתוח')}
       <input type="search" class="tb-search" placeholder="חיפוש כלי…" aria-label="חיפוש כלי">
-      ${GROUPS.map(([g, name]) => `<details class="tb-group" data-group="${g}" open><summary>${name}</summary>${TOOLS.filter((x) => x.group === g).map((x) => `<button type="button" class="tb-tool" data-tool="${x.id}"><i aria-hidden="true">${x.icon}</i><span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</details>`).join('')}`;
+      ${GROUPS.map(([g, name]) => { const tools = TOOLS.filter((x) => x.group === g); return `<details class="tb-group" data-group="${g}" open><summary><span>${name}</span><em>${tools.length}</em></summary>${tools.map((x) => `<button type="button" class="tb-tool" data-tool="${x.id}"><i class="tb-ico" aria-hidden="true">${x.icon}</i><span><b>${x.name}</b><small>${x.desc}</small></span>${CHEVRON}</button>`).join('')}</details>`; }).join('')}`;
     panel.hidden = false;
     wire();
     q('.tb-search').addEventListener('input', (e) => {
@@ -70,20 +79,37 @@ export function initToolbox(ctx) {
   function form(tool) {
     const id = ++run;
     const control = (i) => {
-      if (i.type === 'layer') return `<select data-in="${i.key}">${layerOptions(i)}</select>`;
+      if (i.type === 'layer') return `<select data-in="${i.key}"${i.optional ? ' data-optional' : ''}>${layerOptions(i)}</select>`;
       if (i.type === 'field') return `<select data-in="${i.key}"><option value="">${t(i.optional ? 'ללא' : 'בחרו שדה…')}</option></select>`;
       if (i.type === 'select') return `<select data-in="${i.key}">${i.options.map(([v, n]) => `<option value="${v}">${t(n)}</option>`).join('')}</select>`;
       if (i.type === 'number') return `<input data-in="${i.key}" type="number" value="${i.value}" ${i.min != null ? `min="${i.min}"` : ''} ${i.max != null ? `max="${i.max}"` : ''}>`;
       return `<input data-in="${i.key}" type="text" value="${esc(t(i.value))}">`;
     };
-    panel.innerHTML = `${head(tool.name, true)}
-      <div class="acct-msg">${tool.desc}</div>
-      ${tool.inputs.map((i) => (i.type === 'check' ? `<label class="an-check" data-row="${i.key}"><input type="checkbox" data-in="${i.key}"${i.value ? ' checked' : ''}> ${i.label}</label>` : `<label class="an-l" data-row="${i.key}">${i.label}${control(i)}</label>`)).join('')}
-      <label class="an-check"><input type="checkbox" data-view> לעבד רק את מה שבתצוגה הנוכחית</label>
-      ${tool.table ? '' : `<label class="an-l">שם שכבת התוצאה<input data-name type="text" value="${esc(t(tool.name))}"></label>`}
-      <div class="acct-row"><button type="button" class="acct-more an-run" data-run>הפעלה</button></div>
-      <div class="acct-msg" data-msg></div>
-      <div data-out></div>`;
+    const toggle = (attrs, text, row = '') => `<label class="an-check tb-switch"${row}><span>${text}</span><input type="checkbox" role="switch" ${attrs}></label>`;
+    const row = (i) => {
+      if (i.type === 'check') return toggle(`data-in="${i.key}"${i.value ? ' checked' : ''}`, i.label, ` data-row="${i.key}"`);
+      // בחירת שכבה היא רכיב עם חיפוש, ולכן לא עוטפים אותה ב-label
+      const tag = i.type === 'layer' ? 'div' : 'label';
+      return `<${tag} class="an-l" data-row="${i.key}"><span>${i.label}</span>${control(i)}</${tag}>`;
+    };
+    const card = (title, body) => (body ? `<section class="tb-card"><h4>${title}</h4>${body}</section>` : '');
+    const layers = tool.inputs.filter((i) => i.type === 'layer' || i.type === 'field'), settings = tool.inputs.filter((i) => !layers.includes(i));
+    panel.innerHTML = `${head(tool.name, tool)}
+      <p class="tb-desc">${tool.desc}</p>
+      ${card('שכבות קלט', `${layers.map(row).join('')}${toggle('data-view', 'לעבד רק את מה שבתצוגה הנוכחית')}`)}
+      ${card('הגדרות הכלי', settings.map(row).join(''))}
+      ${tool.table ? '' : card('תוצאה', `<label class="an-l"><span>שם שכבת התוצאה</span><input data-name type="text" value="${esc(t(tool.name))}"></label>`)}
+      <div class="acct-msg tb-msg" data-msg role="status"></div>
+      <div data-out></div>
+      <div class="tb-foot"><button type="button" class="an-run" data-run>${PLAY}<span>הפעלת הכלי</span></button></div>`;
+    panel.scrollTop = 0;
+    clearFilterMarks(map);
+    // לכל שכבת קלט: בחירה עם חיפוש וסינון ישויות
+    const filters = {};
+    tool.inputs.filter((i) => i.type === 'layer').forEach((i) => {
+      searchableSelect(q(`[data-in="${i.key}"]`));
+      filters[i.key] = inputFilter(ctx, q(`[data-row="${i.key}"]`), { layerOptions, loaded, byKey });
+    });
     wire();
     const msg = q('[data-msg]');
     const value = (i) => { const el = q(`[data-in="${i.key}"]`); return i.type === 'check' ? el.checked : i.type === 'number' ? Number(el.value) : el.value; };
@@ -110,14 +136,17 @@ export function initToolbox(ctx) {
         sync();
       } catch (e) { msg.textContent = e.message; }
     }
-    tool.inputs.forEach((i) => q(`[data-in="${i.key}"]`).addEventListener('change', () => { sync(); if (i.type === 'layer') fillFields(i); }));
+    tool.inputs.forEach((i) => q(`[data-in="${i.key}"]`).addEventListener('change', (e) => {
+      sync();
+      if (i.type === 'layer') { fillFields(i); filters[i.key].layer(e.target.value).catch((err) => { msg.textContent = err.message; }); }
+    }));
     sync();
 
     q('[data-run]').addEventListener('click', async () => {
       const chosen = values(), btn = q('[data-run]'), out = q('[data-out]');
       const missing = tool.inputs.find((i) => (i.type === 'layer' || i.type === 'field') && !i.optional && !chosen[i.key]);
       if (missing) { msg.textContent = `${t('חסר')}: ${t(missing.label)}`; return; }
-      btn.disabled = true; msg.textContent = t('מחשב…'); out.innerHTML = '';
+      btn.disabled = true; btn.classList.add('is-busy'); msg.textContent = t('מחשב…'); out.innerHTML = '';
       try {
         const turf = await loadTurf();
         const b = map.getBounds(), view = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
@@ -129,6 +158,7 @@ export function initToolbox(ctx) {
           const L = await loaded(chosen[i.key]), cfg = byKey(chosen[i.key]);
           let features = readable(ctx, cfg, L).features;
           if (i.geom === 'polygon' && L.meta.geometryType !== GEOM.polygon) throw new Error(t('שכבת האזורים צריכה להיות שכבת פוליגונים.'));
+          features = await filters[i.key].apply(turf, features, L.meta.geometryType);
           if (onlyView && i.key !== 'area') features = features.filter((f) => turf.booleanIntersects(f, window_));
           if (!features.length) throw new Error(`${t('אין ישויות לניתוח בשכבה')}: ${cfg.title}`);
           if (L.big) notes.push(t('שכבה גדולה: נותחו רק הישויות שנטענו לתצוגה.'));
@@ -137,13 +167,15 @@ export function initToolbox(ctx) {
         await new Promise((r) => setTimeout(r, 30)); // כדי שההודעה "מחשב" תוצג לפני חישוב כבד
         const result = await tool.run(args);
         if (id !== run) return;
+        clearFilterMarks(map); // כדי שההדגשה לא תסתיר את התוצאה
         if (result.note) notes.push(result.note);
         if (result.table) showStats(out, tool, result.table);
         else if (!result.features.length) notes.push(t('לא התקבלו תוצאות.'));
         else await addResult(out, tool, result, q('[data-name]').value.trim() || t(tool.name));
         msg.textContent = notes.join(' ');
       } catch (e) { console.warn(e); msg.textContent = e.message; }
-      btn.disabled = false;
+      btn.disabled = false; btn.classList.remove('is-busy');
+      (out.firstElementChild || msg).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   }
 

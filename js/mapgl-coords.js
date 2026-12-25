@@ -21,9 +21,9 @@ const SYSTEMS = {
 const EXTRA = [['elev', 'גובה'], ['slope', 'שיפוע'], ['aspect', 'מפנה'], ['scale', 'קנה מידה']];
 // רשתות שאפשר לצייר, והמרווחים האפשריים (מטרים או מעלות)
 const GRIDS = {
-  itm: { name: 'רשת ישראל החדשה', steps: [10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000] },
-  utm: { name: 'UTM 36N', steps: [10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000] },
-  geo: { name: 'גיאוגרפי (מעלות)', geo: true, steps: [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1] },
+  itm: { name: 'רשת ישראל החדשה', short: 'ITM', steps: [10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000] },
+  utm: { name: 'UTM 36N', short: 'UTM', steps: [10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000] },
+  geo: { name: 'גיאוגרפי (מעלות)', short: '°', geo: true, steps: [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1] },
 };
 
 // סמל הקיפול: חץ כפול שמאלה, לכיוון הכפתור שאליו הסרגל מתכווץ
@@ -108,7 +108,7 @@ export function initCoords(ctx) {
     const sel = box.querySelector('[data-gstep]');
     sel.innerHTML = `<option value="0">${t('אוטומטי')}</option>${GRIDS[state.gridCrs].steps.map((s) => `<option value="${s}">${stepName(s)}</option>`).join('')}`;
     sel.value = String(state.gridStep);
-    bar.querySelector('[data-bargrid]')?.setAttribute('aria-pressed', state.grid);
+    syncBarGrid();
   }
   const setGrid = (patch) => { Object.assign(state, patch); save(); syncSettings(); drawGrid(); };
   box.querySelector('[data-grid]').addEventListener('click', () => setGrid({ grid: !state.grid }));
@@ -129,20 +129,42 @@ export function initCoords(ctx) {
     const field = (key) => `<span class="cbar-f"><select data-sys="${key}" aria-label="${t('מערכת קואורדינטות')}">${options(state[key], key === 'b')}</select>${state[key] ? `<button type="button" data-copy="${key}" title="${t('העתקה')}"><bdi dir="ltr">—</bdi></button>` : ''}</span>`;
     bar.innerHTML = `${field('a')}${field('b')}
       ${EXTRA.filter(([k]) => state.show[k]).map(([k, name]) => `<span class="cbar-f"><small>${t(name)}</small><b data-v="${k}">—</b></span>`).join('')}
-      <span class="cbar-f"><button type="button" data-bargrid aria-pressed="${state.grid}" title="${t('רשת קואורדינטות')}" aria-label="${t('רשת קואורדינטות')}">▦</button>
+      <span class="cbar-f"><button type="button" dir="auto" data-bargrid aria-expanded="false" title="${t('בחירת רשת קואורדינטות על המפה')}"></button>
         <button type="button" data-more aria-expanded="false" title="${t('מה להציג')}" aria-label="${t('מה להציג')}">⋯</button>
         <button type="button" data-close title="${t('הסתרה')}" aria-label="${t('הסתרה')}">${HIDE}</button></span>
-      <div class="cbar-pop" hidden>${EXTRA.map(([k, name]) => `<label><input type="checkbox" data-show="${k}"${state.show[k] ? ' checked' : ''}> ${t(name)}</label>`).join('')}<small data-step></small></div>`;
+      <div class="cbar-pop" hidden>${EXTRA.map(([k, name]) => `<label><input type="checkbox" data-show="${k}"${state.show[k] ? ' checked' : ''}> ${t(name)}</label>`).join('')}<small data-step></small></div>
+      <div class="cbar-pop cbar-grid" hidden><b>${t('רשת קואורדינטות על המפה')}</b>
+        ${[['', 'ללא רשת'], ...Object.entries(GRIDS).map(([k, g]) => [k, g.name])].map(([k, name]) => `<label><input type="radio" name="cbar-grid" value="${k}"${(state.grid ? state.gridCrs : '') === k ? ' checked' : ''}> ${t(name)}</label>`).join('')}
+        <label class="cbar-step">${t('מרווח')} <select data-bstep></select></label></div>`;
     bar.querySelectorAll('[data-sys]').forEach((s) => s.addEventListener('change', () => { state[s.dataset.sys] = s.value; save(); render(); }));
     bar.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
       const value = b.querySelector('bdi').textContent;
       try { await navigator.clipboard.writeText(value); b.querySelector('bdi').textContent = t('הועתק'); setTimeout(values, 900); } catch { /* אין גישה ללוח */ }
     }));
-    bar.querySelectorAll('[data-show]').forEach((c) => c.addEventListener('change', () => { state.show[c.dataset.show] = c.checked; save(); render(); bar.querySelector('.cbar-pop').hidden = false; terrain(); }));
-    bar.querySelector('[data-bargrid]').addEventListener('click', () => setGrid({ grid: !state.grid }));
-    bar.querySelector('[data-more]').addEventListener('click', (e) => { const pop = bar.querySelector('.cbar-pop'); pop.hidden = !pop.hidden; e.currentTarget.setAttribute('aria-expanded', !pop.hidden); });
+    bar.querySelectorAll('[data-show]').forEach((c) => c.addEventListener('change', () => { state.show[c.dataset.show] = c.checked; save(); render(); bar.querySelector('.cbar-pop:not(.cbar-grid)').hidden = false; terrain(); }));
+    // שתי חלוניות: בחירת הרשת, ומה להציג בסרגל. פתיחת אחת סוגרת את השנייה
+    const pops = [[bar.querySelector('[data-bargrid]'), bar.querySelector('.cbar-grid')], [bar.querySelector('[data-more]'), bar.querySelector('.cbar-pop:not(.cbar-grid)')]];
+    pops.forEach(([button, pop]) => button.addEventListener('click', () => {
+      const open = pop.hidden;
+      pops.forEach(([b, x]) => { x.hidden = true; b.setAttribute('aria-expanded', 'false'); });
+      pop.hidden = !open; button.setAttribute('aria-expanded', open);
+    }));
+    bar.querySelectorAll('[name="cbar-grid"]').forEach((r) => r.addEventListener('change', () => setGrid(r.value ? { grid: true, gridCrs: r.value, gridStep: r.value === state.gridCrs ? state.gridStep : 0 } : { grid: false })));
+    bar.querySelector('[data-bstep]').addEventListener('change', (e) => setGrid({ gridStep: +e.target.value }));
+    syncBarGrid();
     bar.querySelector('[data-close]').addEventListener('click', () => { state.open = false; save(); render(); });
     values(); info();
+  }
+  // כפתור הרשת מראה איזו רשת דולקת, והחלונית מסונכרנת עם "הגדרות"
+  function syncBarGrid() {
+    const button = bar.querySelector('[data-bargrid]'); if (!button) return;
+    button.textContent = `▦ ${t('רשת')}${state.grid ? `: ${GRIDS[state.gridCrs].short}` : ''} ▴`;
+    button.classList.toggle('is-on', state.grid);
+    bar.querySelectorAll('[name="cbar-grid"]').forEach((r) => { r.checked = r.value === (state.grid ? state.gridCrs : ''); });
+    const sel = bar.querySelector('[data-bstep]');
+    sel.innerHTML = `<option value="0">${t('אוטומטי')}</option>${GRIDS[state.gridCrs].steps.map((s) => `<option value="${s}">${stepName(s)}</option>`).join('')}`;
+    sel.value = String(state.gridStep);
+    bar.querySelector('.cbar-step').hidden = !state.grid;
   }
   function info() { const el = bar.querySelector('[data-step]'); if (el) el.textContent = state.grid && drawn ? `${t('מרווח הרשת')}: ${stepName(drawn)}` : ''; }
   // ערכים מהירים (בלי קריאת נתונים)

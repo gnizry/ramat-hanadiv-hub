@@ -1,6 +1,7 @@
 // ניתוח ושאילתות: סינון שכבה לפי ערך ו/או לפי מיקום (מרחק מנקודה או משכבה אחרת, בתוך שטח משורטט), סיכום, טבלה וייצוא.
 // הכל מחושב בדפדפן (Turf.js, נטען רק כשפותחים את הכלי).
 import { showTable } from './mapgl-table.js';
+import { searchableSelect } from './layer-picker.js';
 import { t, lang } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,6 +33,22 @@ export function readable(ctx, cfg, L) {
   const features = L.geojson.features.filter((ft) => ft.geometry).map((ft) => ({ type: 'Feature', geometry: ft.geometry, properties: Object.fromEntries(fields.map((x) => [x.name, value(x, ft.properties?.[x.f.name])])) }));
   return { fields, features };
 }
+
+// השוואת ערך (כטקסט) לתנאי. משמש גם את סינון שכבות הקלט בארגז הכלים
+const compare = (v, val) => (!isNaN(v) && !isNaN(val) ? +v - +val : v.toLowerCase().localeCompare(val.toLowerCase(), 'he', { numeric: true }));
+export const testValue = (v, op, val, val2) => {
+  const a = v.toLowerCase(), b = val.toLowerCase();
+  const same = (x) => a === x || (a !== '' && !isNaN(a) && +a === +x);
+  if (op === 'empty' || op === 'nempty') return (v === '') === (op === 'empty');
+  if (op === 'has') return a.includes(b);
+  if (op === 'starts') return a.startsWith(b);
+  if (op === 'in') return b.split(',').map((x) => x.trim()).filter(Boolean).some(same);
+  if (op === 'eq' || op === 'ne') return same(b) === (op === 'eq');
+  if (v === '') return false;
+  const c = compare(v, val);
+  if (op === 'between') { const d = compare(v, val2 || val); return (c >= 0 && d <= 0) || (c <= 0 && d >= 0); }
+  return op === 'gt' ? c > 0 : op === 'gte' ? c >= 0 : op === 'lt' ? c < 0 : c <= 0;
+};
 
 export function initAnalysis(ctx) {
   const { map } = ctx;
@@ -192,6 +209,7 @@ export function initAnalysis(ctx) {
       q('[data-draw]').textContent = t(w === 'point' ? 'בחירת נקודה במפה' : 'שרטוט שטח במפה');
       q('[data-finish]').hidden = true; hint.textContent = '';
     }
+    panel.querySelectorAll('[data-target], [data-src], [data-zones]').forEach(searchableSelect);
     where.addEventListener('change', () => { stopDraw(); shape = null; pts = []; if (map.getSource('an-area')) setData('an-area', []); syncRows(); });
     q('[data-draw]').addEventListener('click', () => {
       const poly = where.value === 'poly';
@@ -248,7 +266,7 @@ export function initAnalysis(ctx) {
           return areas.some((a) => bb[0] <= a.bb[2] && bb[2] >= a.bb[0] && bb[1] <= a.bb[3] && bb[3] >= a.bb[1] && turf.booleanIntersects(ft, a.ft));
         };
         let match = L.geojson.features.filter((ft) => {
-          if (rules.length && !rules[any ? 'some' : 'every']((r) => test(read(ft, r.name), r.op, r.val, r.val2))) return false;
+          if (rules.length && !rules[any ? 'some' : 'every']((r) => testValue(read(ft, r.name), r.op, r.val, r.val2))) return false;
           return !areas || inArea(ft) !== not;
         });
         const sortBy = sortSel.value, limit = +q('[data-limit]').value;
@@ -271,21 +289,6 @@ export function initAnalysis(ctx) {
     });
     syncRows();
   }
-
-  const compare = (v, val) => (!isNaN(v) && !isNaN(val) ? +v - +val : v.toLowerCase().localeCompare(val.toLowerCase(), 'he', { numeric: true }));
-  const test = (v, op, val, val2) => {
-    const a = v.toLowerCase(), b = val.toLowerCase();
-    const same = (x) => a === x || (a !== '' && !isNaN(a) && +a === +x);
-    if (op === 'empty' || op === 'nempty') return (v === '') === (op === 'empty');
-    if (op === 'has') return a.includes(b);
-    if (op === 'starts') return a.startsWith(b);
-    if (op === 'in') return b.split(',').map((x) => x.trim()).filter(Boolean).some(same);
-    if (op === 'eq' || op === 'ne') return same(b) === (op === 'eq');
-    if (v === '') return false;
-    const c = compare(v, val);
-    if (op === 'between') { const d = compare(v, val2 || val); return (c >= 0 && d <= 0) || (c <= 0 && d >= 0); }
-    return op === 'gt' ? c > 0 : op === 'gte' ? c >= 0 : op === 'lt' ? c < 0 : c <= 0;
-  };
 
   // גודל של ישות: שטח בדונמים או אורך בק"מ
   const SIZE = { esriGeometryPolygon: 'שטח (דונם)', esriGeometryPolyline: 'אורך (ק"מ)' };

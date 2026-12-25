@@ -442,7 +442,7 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 [dir="ltr"] .toolbar, [dir="ltr"] .acct-panel, [dir="ltr"] .tbl-dock { direction: ltr; }
 @media (min-width: 761px) and (min-height: 521px) {
   [dir="ltr"] .map-area .toolbar { left: auto; right: 16px; }
-  [dir="ltr"] .acct-panel { left: auto; right: 84px; }
+  [dir="ltr"] .acct-panel { left: 84px; right: auto; } /* משמאל, כדי לא להסתתר מתחת לרשימת השכבות */
 }
 [dir="ltr"] .pr-dialog { justify-content: flex-end; }
 

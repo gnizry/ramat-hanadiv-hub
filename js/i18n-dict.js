@@ -1956,4 +1956,16 @@ NBR: שריפות. NDBI, BSI: בינוי וקרקע חשופה.|NBR: fires. NDBI
 24 כלים להפעלה על שכבות|24 tools to run on layers|24 أداة للتشغيل على الطبقات
 רדיוס, שטח והיקף של עיגול|Radius, area and circumference of a circle|نصف قطر ومساحة ومحيط دائرة
 וילון, עדשה וציר זמן בין שנים|Swipe, lens and timeline between years|ستارة وعدسة وخط زمني بين السنوات
+בחירת רשת קואורדינטות על המפה|Choose a coordinate grid on the map|اختيار شبكة إحداثيات على الخريطة
+רשת קואורדינטות על המפה|Coordinate grid on the map|شبكة الإحداثيات على الخريطة
+ללא רשת|No grid|بلا شبكة
+רשת|Grid|شبكة
+שכבות קלט|Input layers|طبقات الإدخال
+הגדרות הכלי|Tool settings|إعدادات الأداة
+הפעלת הכלי|Run tool|تشغيل الأداة
+סינון ישויות|Filter features|تصفية العناصر
+לפי תנאים|By conditions|حسب الشروط
+לפי מיקום|By location|حسب الموقع
+ללא הגבלה|No limit|بلا قيود
+חופף או נוגע בשכבה אחרת|Overlaps or touches another layer|يتقاطع مع طبقة أخرى أو يلامسها
 `;
