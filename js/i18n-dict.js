@@ -1999,4 +1999,10 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 אתרים היסטוריים, מעיינות ומערות|Historic sites, springs and caves|مواقع تاريخية وينابيع ومغارات
 תחנות אוטובוס ורכבת|Bus and train stops|محطات الحافلات والقطار
 קווי חשמל|Power lines|خطوط الكهرباء
+מדידת מרחק ושטח|Measure distance and area|قياس المسافة والمساحة
+אורך קו, ובסגירת הצורה גם שטח|Line length, and area when the shape is closed|طول الخط، والمساحة عند إغلاق الشكل
+שטח על פני השטח|Area on terrain|المساحة على سطح الأرض
+היקף על פני השטח|Perimeter on terrain|المحيط على سطح الأرض
+סגירה לשטח|Close to area|إغلاق كمساحة
+לחיצה על הנקודה הראשונה סוגרת שטח. לחיצה כפולה מסיימת קו|Click the first point to close an area. Double-click ends a line|انقروا على النقطة الأولى لإغلاق مساحة. النقر المزدوج ينهي الخط
 `;

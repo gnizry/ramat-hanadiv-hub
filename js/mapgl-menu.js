@@ -7,8 +7,7 @@ const GROUPS = [
     ['[data-ex="heat"]', 'heat-chart', 'איפה מרוכזות הנקודות'],
   ]],
   ['מדידה', [
-    ['[data-ms="line"]', 'measure', 'אורך קו שמשרטטים'],
-    ['[data-ms="area"]', 'measure-area', 'שטח והיקף של אזור'],
+    ['[data-ms="line"]', 'measure', 'אורך קו, ובסגירת הצורה גם שטח'],
     ['[data-ms="circle"]', 'circle', 'רדיוס, שטח והיקף של עיגול'],
     ['[data-ms="profile"]', 'graph-time-series', 'גרף גבהים לאורך קו'],
   ]],
