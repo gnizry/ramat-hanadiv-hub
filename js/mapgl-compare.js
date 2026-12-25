@@ -331,7 +331,7 @@ export function initCompare(ctx) {
   const cat = document.querySelector('.cat[data-cat="imagery"] .cat__layers');
   if (cat) {
     const bar = document.createElement('div'); bar.className = 'preset';
-    bar.innerHTML = '<button type="button" class="preset__go cx-open">השוואה בין שנים</button>';
+    bar.innerHTML = '<button type="button" class="cx-open">השוואה בין שנים</button>';
     bar.firstChild.addEventListener('click', () => { document.querySelector('.map-shell')?.classList.remove('sidebar-open'); open(); });
     cat.before(bar);
   }
