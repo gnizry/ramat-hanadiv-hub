@@ -12,6 +12,9 @@ const ATTR = {
   ofm: '© OpenMapTiles, © OpenStreetMap contributors (OpenFreeMap)',
 };
 const $ = (s, r = document) => r.querySelector(s);
+const SCALES = [500, 1000, 2000, 2500, 5000, 10000, 15000, 20000, 25000, 30000, 50000];
+// תחום גבול רמת הנדיב (אורך, רוחב): ברירת המחדל להדפסה היא כל הפארק בעמוד אחד
+const PARK = [[34.93354, 32.53516], [34.95708, 32.56221]];
 
 export function initPrint(ctx) {
   const { map } = ctx;
@@ -25,7 +28,7 @@ export function initPrint(ctx) {
   dlg.innerHTML = `
     <div class="pr-card" role="dialog" aria-label="הדפסה וייצוא">
       <h3>הדפסה וייצוא מפה</h3>
-      <label>כותרת<input id="pr-title" value="${t('רמת הנדיב – מפה')}"></label>
+      <label>כותרת<input id="pr-title" value="${t('מפת רמת הנדיב')}"></label>
       <label>כותרת משנה<input id="pr-sub" placeholder="לא חובה"></label>
       <div class="pr-grid">
         <label>גודל דף<select id="pr-paper"><option>A4</option><option>A3</option><option>A5</option><option>A2</option></select></label>
@@ -34,9 +37,9 @@ export function initPrint(ctx) {
         <label>סוג קובץ<select id="pr-fmt"><option value="pdf" selected>PDF</option><option value="png">PNG</option><option value="jpg">JPEG</option><option value="print">הדפסה ישירה</option></select></label>
       </div>
       <div class="pr-grid">
-        <label>קנה מידה<select id="pr-scale-n"><option value="0">לפי המסך</option>${[500, 1000, 2000, 2500, 5000, 10000, 25000, 50000].map((n) => `<option value="${n}">1:${n.toLocaleString('en')}</option>`).join('')}<option value="custom">מותאם אישית…</option></select></label>
+        <label>קנה מידה<select id="pr-scale-n"><option value="0">לפי המסך</option>${SCALES.map((n) => `<option value="${n}">1:${n.toLocaleString('en')}</option>`).join('')}<option value="custom">מותאם אישית…</option></select></label>
         <label id="pr-scale-box" hidden>קנה מידה 1:<input type="number" id="pr-scale-custom" min="100" max="2000000" step="100" inputmode="numeric" placeholder="למשל 7500"></label>
-        <label>גריד קואורדינטות<select id="pr-grid"><option value="">ללא</option><option value="itm">ישראל החדשה (ITM)</option><option value="utm">UTM 36N</option><option value="geo">גיאוגרפי (WGS84)</option></select></label>
+        <label>גריד קואורדינטות<select id="pr-grid"><option value="">ללא</option><option value="itm" selected>ישראל החדשה (ITM)</option><option value="utm">UTM 36N</option><option value="geo">גיאוגרפי (WGS84)</option></select></label>
         <label>מרווח גריד<select id="pr-grid-i"></select></label>
       </div>
       <div class="pr-checks">
@@ -163,8 +166,31 @@ export function initPrint(ctx) {
   addEventListener('resize', updateFrame);
   const open = () => { dlg.hidden = false; frame.hidden = false; updateFrame(); };
   const close = () => { dlg.hidden = true; frame.hidden = true; };
-  btn.addEventListener('click', open);
-  $('#pr-cancel').addEventListener('click', close);
+  // ברירת המחדל בפתיחת הכלי: מפה דו-ממדית עם צפון למעלה, כל הפארק ב-A4 לאורך, בקנה המידה העגול הקטן ביותר שמכיל אותו
+  let before = null; // המבט שלפני ההדפסה, להחזרה בסגירה
+  function fitPark() {
+    before = { mode: ctx.getMode(), center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    ctx.setMode('2d');
+    $('#pr-paper').value = 'A4'; $('#pr-orient').value = 'p';
+    const [[w, s], [e, n]] = PARK, lat = ((s + n) / 2) * Math.PI / 180;
+    const wm = (e - w) * 111320 * Math.cos(lat), hm = (n - s) * 110900; // מטרים
+    dlg.hidden = false;
+    const L = layout(opts());
+    const need = Math.max(wm / (L.mapW / 1000), hm / (L.mapH / 1000)) * 1.03; // שוליים קטנים
+    const scale = SCALES.find((v) => v >= need) || SCALES.at(-1);
+    $('#pr-scale-n').value = String(scale); $('#pr-scale-box').hidden = true;
+    frame.hidden = false;
+    const f = updateFrame(), mpp = ((L.mapW / 1000) * scale) / f.w; // כך שהמסגרת על המסך מראה בדיוק את תחום ההדפסה
+    map.stop();
+    map.jumpTo({ center: [(w + e) / 2, (s + n) / 2], zoom: Math.log2((40075016.686 * Math.cos(lat)) / (512 * mpp)), pitch: 0, bearing: 0 });
+  }
+  const restore = () => {
+    if (!before) return;
+    const { mode, ...camera } = before; before = null;
+    ctx.setMode(mode); map.stop(); map.jumpTo(camera);
+  };
+  btn.addEventListener('click', () => { if (dlg.hidden) fitPark(); open(); });
+  $('#pr-cancel').addEventListener('click', () => { close(); restore(); });
 
   // --- צילום המפה ברזולוציה גבוהה מהאזור שבמסגרת -------------------------------------------
   async function captureMap(fw, fh, targetPx, o, L) {

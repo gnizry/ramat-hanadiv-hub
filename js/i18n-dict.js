@@ -319,6 +319,7 @@ UTM 36N: מזרח, צפון|UTM 36N: East, North|UTM 36N: شرق، شمال
 מכין קובץ…|Preparing file…|جارٍ تجهيز الملف…
 לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.|Could not create the file. Try a lower resolution.|تعذر إنشاء الملف. جرّبوا دقة أقل.
 רמת הנדיב – מפה|Ramat Hanadiv – Map|رمات هنديف – خريطة
+מפת רמת הנדיב|Ramat Hanadiv Map|خريطة رمات هنديف
 ~הופק: |Created: |أُنتج في: 
 ~קנ"מ|Scale|المقياس
 כניסה|Sign in|تسجيل الدخول

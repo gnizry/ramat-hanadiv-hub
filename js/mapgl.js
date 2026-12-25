@@ -1118,6 +1118,8 @@ ctx.remount = async (key) => {
   syncTrees();
 };
 ctx.syncTrees = syncTrees;
+ctx.getMode = () => mode;
+ctx.setMode = (m) => { if (m !== mode) setMode(m); };
 ctx.restack = restack;
 // טעינת נתוני שכבה (גם כשהיא כבויה): לכלי הניתוח
 // הדלקת שכבה מתוך כלי (אם כבויה): מסומנת גם ברשימת השכבות
