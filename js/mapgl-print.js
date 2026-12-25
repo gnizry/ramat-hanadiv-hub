@@ -28,6 +28,7 @@ export function initPrint(ctx) {
   dlg.innerHTML = `
     <div class="pr-card" role="dialog" aria-label="הדפסה וייצוא">
       <h3>הדפסה וייצוא מפה</h3>
+      <button type="button" id="pr-peek" class="pr-peek">הצגת המפה</button>
       <label>כותרת<input id="pr-title" value="${t('מפת רמת הנדיב')}"></label>
       <label>כותרת משנה<input id="pr-sub" placeholder="לא חובה"></label>
       <div class="pr-grid">
@@ -57,6 +58,8 @@ export function initPrint(ctx) {
       <div class="pr-actions"><button type="button" id="pr-view" class="pr-primary">תצוגה מקדימה</button><button type="button" id="pr-go">ייצוא</button><button type="button" id="pr-cancel">סגירה</button></div>
     </div>`;
   document.body.appendChild(dlg);
+  // בטלפון: כיווץ החלונית לכפתורים בלבד, כדי לראות ולהזיז את המסגרת על המפה
+  dlg.querySelector('#pr-peek').addEventListener('click', (e) => { e.target.textContent = dlg.classList.toggle('is-mini') ? 'חזרה להגדרות' : 'הצגת המפה'; });
   // חלון התצוגה המקדימה: העמוד המוכן, בדיוק כפי שייוצא או יודפס
   const pv = document.createElement('div');
   pv.className = 'pr-preview'; pv.hidden = true;

@@ -2205,4 +2205,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 דגנים רב שנתיים|Perennial grasses|نجيليات معمرة
 מצליבים|Crucifers|الصليبيات
 פרזיטים|Parasites|الطفيليات
+הצגת המפה|Show map|عرض الخريطة
+הגדלת הרשימה|Expand list|توسيع القائمة
+חזרה להגדרות|Back to settings|العودة إلى الإعدادات
 `;

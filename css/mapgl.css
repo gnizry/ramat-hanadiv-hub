@@ -946,3 +946,36 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .li-dialog dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .li-dialog ul { columns: 2; font-size: .85rem; padding-inline-start: 18px; }
 .li-none { color: #8a5a00; background: #fff5dc; border-radius: 8px; padding: 6px 10px; }
+
+/* --- אטלס בטלפון: רשימת שכבות בגובה מלא, ויעדי מגע גדולים --- */
+.sheet-size { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  .sidebar { top: 8px; bottom: 84px; height: auto; }
+  .sidebar.is-peek { top: auto; height: 34%; }
+  .sheet-size { display: inline-block; margin-inline: 4px; border: 1px solid #0e6b87; background: #fff; color: #0e566c; font: inherit; font-size: .82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .sidebar__head { gap: 4px; padding: 10px 12px 6px; }
+  .sidebar__clear { padding: 6px 12px; }
+  .sidebar__close { display: block; min-width: 40px; min-height: 40px; }
+  #sidebar-body { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .sb-list { overflow: visible; }
+  .sb-search input, .acct-row input, .acct-row select, .gl-search input { font-size: 16px; } /* פחות מ-16 גורם לדפדפן בטלפון להתקרב */
+  .quick__btn { min-height: 40px; }
+  .cat > summary { min-height: 48px; }
+  .sidebar .switch { min-height: 44px; }
+  .sidebar .info-btn, .sidebar li:has(input:checked) .opts-btn { min-width: 38px; min-height: 38px; }
+  .opt-btns button { min-height: 38px; }
+  .acct-panel { max-height: calc(100% - 152px); }
+  .acct-list button { min-height: 38px; }
+  #tools-menu:not([hidden]), [dir="rtl"] #tools-menu:not([hidden]), [dir="ltr"] #tools-menu:not([hidden]) { left: 8px; right: 8px; inset-inline: 8px; width: auto; }
+  #tools-menu button { min-height: 46px; }
+}
+.pr-peek { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  /* הדפסה בטלפון: חלונית תחתונה, הכפתורים תמיד גלויים */
+  .pr-dialog { align-items: flex-end; justify-content: center; padding: 8px; }
+  .pr-card { width: 100%; max-height: calc(100dvh - 16px); overflow-y: auto; }
+  .pr-card select, .pr-card input:not([type=checkbox]) { font-size: 16px; min-width: 0; }
+  .pr-peek { display: block; flex: none; border: 1px solid #0e6b87; background: #fff; color: #0e566c; font: inherit; font-weight: 700; padding: 9px; border-radius: 10px; }
+  .pr-actions { position: sticky; bottom: -2px; background: #fff; padding-block: 6px; flex: none; }
+  .pr-dialog.is-mini .pr-card > :not(.pr-peek):not(.pr-actions) { display: none; }
+}

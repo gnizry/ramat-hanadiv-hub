@@ -1145,6 +1145,8 @@ const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, s
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
+// בטלפון: הקטנת הרשימה כדי לראות את המפה, והגדלה בחזרה
+$('#sheet-size').addEventListener('click', (e) => { e.target.textContent = $('#sidebar').classList.toggle('is-peek') ? 'הגדלת הרשימה' : 'הצגת המפה'; });
 $('#sidebar-close').addEventListener('click', () => { shell.classList.remove('sidebar-open'); syncToggle(); });
 if (innerWidth > 760) shell.classList.add('sidebar-open');
 if (!state.center) goHome();
