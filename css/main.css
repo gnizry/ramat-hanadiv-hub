@@ -519,14 +519,17 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 @media (max-width: 480px) { .header-end { gap: 4px; } .help-link { width: 24px; height: 24px; font-size: .8rem; } }
 
 /* בורר השפה */
-.lang-switch { flex: none; display: flex; align-items: center; gap: 2px; padding: 2px; padding-inline-start: 7px; border: 1.5px solid #0c566e; border-radius: 999px; background: #fff; color: #0c566e; }
-.lang-switch svg { flex: none; margin-inline-end: 3px; }
-.lang-switch button { font: inherit; font-size: .82rem; font-weight: 600; border: 0; background: none; color: inherit; border-radius: 999px; padding: 3px 9px; cursor: pointer; }
-.lang-switch button:hover { background: #e8f2f5; }
-.lang-switch button[aria-pressed="true"] { background: #0c566e; color: #fff; }
-.lang-short { display: none; }
-@media (max-width: 1100px) { .lang-long { display: none; } .lang-short { display: inline; } .lang-switch button { padding: 3px 7px; } }
-@media (max-width: 480px) { .brand__logo { width: 92px; height: auto; } .lang-switch { gap: 0; padding-inline-start: 4px; border-width: 1px; } .lang-switch svg { width: 14px; height: 14px; margin-inline-end: 1px; } .lang-switch button { font-size: .72rem; padding: 3px 4px; } }
+.lang-switch { flex: none; position: relative; }
+.lang-btn { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1.5px solid #0c566e; border-radius: 999px; background: #fff; color: #0c566e; cursor: pointer; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: #e8f2f5; }
+.lang-btn i { width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); }
+.lang-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; display: grid; min-width: 130px; padding: 5px; background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.22); }
+[dir="rtl"] .lang-menu { right: auto; left: 0; }
+.lang-menu[hidden] { display: none; }
+.lang-menu button { font: inherit; font-size: .9rem; font-weight: 600; text-align: center; border: 0; background: none; color: #17313a; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.lang-menu button:hover, .lang-menu button:focus-visible { background: #e8f2f5; }
+.lang-menu button[aria-checked="true"] { background: #0c566e; color: #fff; }
+@media (max-width: 480px) { .brand__logo { width: 92px; height: auto; } .lang-btn { padding: 0 6px; height: 30px; border-width: 1px; } }
 
 /* התחברות בכותרת */
 .signin { position: relative; }
@@ -540,7 +543,11 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 .signin__go { font: inherit; font-weight: 600; border: 0; background: #0e6b87; color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .signin__note { font-size: .78rem; color: #5b6b73; }
 .signin__msg { font-size: .82rem; color: #b91c1c; }
-@media (max-width: 1100px) { .signin__btn span { display: none; } .signin__btn { padding: 4px 6px; } }
+.signin__btn { justify-content: center; min-width: 32px; height: 32px; padding-block: 0; }
+.signin__btn:not(.is-on) { width: 32px; padding: 0; }
+.signin__btn span:empty { display: none; }
+.signin__btn span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .signin__btn span { display: none; } .signin__btn.is-on { width: 32px; padding: 0; } }
 @media (max-width: 480px) { .signin__panel { position: fixed; top: var(--header-h); inset-inline: 8px; width: auto; } }
 
 /* כפתור ההגדרות בסרגל הכלים */

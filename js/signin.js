@@ -13,10 +13,10 @@ export function signinControl(clientId = '') {
 
   function render() {
     const s = getSession();
-    const text = s ? (s.fullName || s.username).split(' ')[0] : 'התחברות';
+    const text = s ? (s.fullName || s.username).split(' ')[0] : ''; // בלי חיבור: רק סמל
     label.textContent = text; label.toggleAttribute('data-i18n-skip', !!s);
     btn.classList.toggle('is-on', !!s);
-    btn.title = 'התחברות למשתמשי רמת הנדיב'; btn.setAttribute('aria-label', btn.title);
+    btn.title = s ? `${t('מחובר כ-')}${s.fullName || s.username}` : t('התחברות למשתמשי רמת הנדיב'); btn.setAttribute('aria-label', btn.title);
     panel.innerHTML = s
       ? `<p>מחובר כ-<b data-i18n-skip>${esc(s.fullName || s.username)}</b></p><p class="signin__note">שכבות הארגון שאינן ציבוריות מופיעות באטלס, ברשימת השכבות.</p><button type="button" class="signin__go" data-out>יציאה</button>`
       : `<b>התחברות למשתמשי רמת הנדיב</b><p class="signin__note">אחרי הכניסה מופיעות באטלס גם שכבות הארגון שאינן ציבוריות.</p>${clientId

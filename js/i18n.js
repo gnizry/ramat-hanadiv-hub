@@ -48,27 +48,30 @@ function translate(node) {
   node.childNodes.forEach(translate);
 }
 
-// בורר השפה בכותרת האתר: גלובוס, וכל שפה כתובה בכתב שלה וגלויה תמיד,
-// כדי שגם מי שלא קורא את שפת הממשק יזהה איפה מחליפים. במסך צר מוצגים השמות הקצרים.
-const SHORT = { he: 'עב', en: 'EN', ar: 'ع' };
-const GLOBE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
+// בורר השפה בכותרת האתר: כפתור גלובוס שפותח רשימה. ה-tooltip ושמות השפות כתובים בכל שפה בכתב שלה,
+// כדי שגם מי שלא קורא את שפת הממשק יזהה איפה מחליפים.
+const GLOBE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
+const TITLE = 'שפה · Language · اللغة';
 export function languageSwitcher() {
   const box = document.createElement('div');
   box.className = 'lang-switch'; box.dir = 'ltr'; box.dataset.i18nSkip = '';
-  box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language / שפה / اللغة');
-  box.innerHTML = GLOBE;
+  box.innerHTML = `<button type="button" class="lang-btn" title="${TITLE}" aria-label="${TITLE}" aria-haspopup="true" aria-expanded="false">${GLOBE}<i aria-hidden="true"></i></button><div class="lang-menu" role="menu" hidden></div>`;
+  const button = box.querySelector('.lang-btn'), menu = box.querySelector('.lang-menu');
+  const show = (open) => { menu.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
   Object.entries(LANGS).forEach(([v, name]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.lang = v; b.title = name; b.setAttribute('aria-label', name);
-    b.setAttribute('aria-pressed', String(v === lang));
-    b.innerHTML = `<span class="lang-long">${name}</span><span class="lang-short">${SHORT[v]}</span>`;
+    b.type = 'button'; b.lang = v; b.textContent = name; b.dir = v === 'en' ? 'ltr' : 'rtl';
+    b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(v === lang));
     b.addEventListener('click', () => {
-      if (v === lang) return;
+      if (v === lang) return show(false);
       try { localStorage.setItem('rh.lang', v); } catch {}
       const u = new URL(location.href); u.searchParams.set('lang', v); location.replace(u);
     });
-    box.appendChild(b);
+    menu.appendChild(b);
   });
+  button.addEventListener('click', () => show(menu.hidden));
+  document.addEventListener('click', (e) => { if (!e.composedPath().includes(box)) show(false); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { show(false); button.focus(); } });
   return box;
 }
 
