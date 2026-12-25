@@ -5,7 +5,8 @@ import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { PALETTE, OTHER, legend, donut, radar, lines, stacked, diverging, columns, treemap, heat } from './charts.js';
-import { overview } from './herb-overview.js';
+import { overview, TREAT_COLOR } from './herb-overview.js';
+import { research } from './herb-research.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
 
 const { site } = await loadConfig();
@@ -90,17 +91,18 @@ try {
       <p class="db-note hb-source"><span>הנתונים עודכנו בתאריך</span> <b data-i18n-skip>${new Date(D.updated).toLocaleDateString(LOCALE)}</b>. <button type="button" class="db-btn" data-csv>הורדת CSV</button></p>
     </div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
-  const PAGES = ['overview', 'treatment', 'trends', 'habitats', 'explore', 'charts', 'quality'];
+  const PAGES = ['overview', 'composition', 'treatment', 'trends', 'habitats', 'explore', 'charts', 'quality'];
   // מעביר את אזורי החקירה לעמודים. הקוד שמעדכן אותם ממשיך לעבוד כמו שהוא
   const db = $('.db');
   const box = (attrs) => { const e = document.createElement('div'); e.className = 'hb-over'; e.setAttribute(attrs, ''); return e; };
-  const [oMain, oTreat, oTrend, oHab, oQual] = ['data-o-main', 'data-o-treat', 'data-o-trend', 'data-o-hab', 'data-o-qual'].map(box);
+  const [oMain, oComp, oTreat, oTrend, oHab, oQual] = ['data-o-main', 'data-o-comp', 'data-o-treat', 'data-o-trend', 'data-o-hab', 'data-o-qual'].map(box);
   const scope = document.createElement('div');
   scope.className = 'hb-explore';
   scope.append($('[data-levels]'), $('.hb-scope'));
   const exploreKpis = $('[data-kpis]'), main = $('.hb-main'), grid = $('.db-grid'), more = $('.hb-more'), source = $('.hb-source');
   const show = shell(db, [
     { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [oMain] },
+    { id: 'composition', title: 'אתר או טיפול?', icon: 'graph-scatter-plot', nodes: [oComp] },
     { id: 'treatment', title: 'מה הטיפול עושה?', icon: 'compare', nodes: [oTreat] },
     { id: 'trends', title: 'מה משתנה?', icon: 'graph-line', nodes: [oTrend] },
     { id: 'habitats', title: 'מה גדל איפה?', icon: 'organization', nodes: [oHab] },
@@ -297,7 +299,13 @@ try {
   let shown = false;
   function drawOverview() {
     const o = overview({ D, visits, sp, TREAT, HABITAT, MAIN, num });
-    oMain.innerHTML = o.kpis + o.park; oTreat.innerHTML = o.treat + o.groups; oTrend.innerHTML = o.change; oHab.innerHTML = o.habitats;
+    const r = research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num });
+    oMain.innerHTML = r.questions() + o.kpis + o.park; oTrend.innerHTML = r.persistence() + o.change; oHab.innerHTML = o.habitats + r.distribution();
+    // בחירת מדד או מסלול מציירת מחדש רק את הכרטיס שלה
+    const treat = (m) => { oTreat.innerHTML = r.treatment(m) + r.plotTable() + r.hetero() + o.groups; };
+    treat('transect'); oComp.innerHTML = r.composition(null);
+    oTreat.onclick = (e) => { const b = e.target.closest('[data-metric]'); if (b) treat(b.dataset.metric); };
+    oComp.onchange = (e) => { if (e.target.matches('[data-traj]')) oComp.innerHTML = r.composition(e.target.value === '' ? null : e.target.value); };
     // איכות נתונים: כמה ריבועים נדגמו בכל חלקה ושנה
     const cells = plots.map((_, p) => years.map((_, y) => visits.filter((v) => v.p === p && v.y === y).length));
     oQual.innerHTML = `<section class="db-card"><header><h2>${t('איכות הנתונים')}</h2></header>${checks([

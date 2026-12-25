@@ -2281,4 +2281,50 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ה׳|Thu|خمي
 ו׳|Fri|جمع
 ש׳|Sat|سبت
+100 ומעלה|100 and more|100 فأكثر
+אז מה לשמר?|So what should be conserved?|إذًا ماذا نحافظ؟
+אחוז הריבועים (כל השנים) לפי מספר המינים שבהם. התפלגות רחבה יותר: מרחב מגוון יותר.|Share of quadrats (all years) by the number of species in them. A wider spread means a more varied space.|نسبة المربعات (كل السنوات) حسب عدد الأنواع فيها. توزيع أوسع يعني مساحة أكثر تنوعًا.
+אפשר לשמר הרכב קבוע? והאם לדאוג לכל מין שנעלם?|Can a fixed composition be kept? Should every vanished species worry us?|هل يمكن الحفاظ على تركيبة ثابتة؟ وهل نقلق من كل نوع يختفي؟
+בין בתי גידול, באותה שנה|Between habitats, same year|بين الموائل، في السنة نفسها
+בין טיפולים באותו בית גידול, באותה שנה|Between treatments in the same habitat, same year|بين المعالجات في الموئل نفسه، في السنة نفسها
+בין טיפולים באותו בית גידול:|Between treatments in the same habitat:|بين المعالجات في الموئل نفسه:
+בין שנים, באותה חלקה|Between years, same plot|بين السنوات، في القطعة نفسها
+בריבוע אחד בלבד|In one quadrat only|في مربع واحد فقط
+גם בסקר הקודם|Also in the previous survey|أيضًا في المسح السابق
+האם עושר ומגוון מינים מתאימים ככלי לניהול?|Are species richness and diversity useful for management?|هل يصلح غنى الأنواع وتنوعها أداة للإدارة؟
+האתר משפיע יותר מממשק הרעייה. לכל בית גידול הרכב מינים אופייני.|The site matters more than grazing management. Each habitat has its own species composition.|تأثير الموقع أكبر من تأثير إدارة الرعي. لكل موئل تركيبة أنواع خاصة به.
+ההשוואה בכל בית גידול, לפי חמישה מדדים.|The comparison in each habitat, by five measures.|المقارنة في كل موئل حسب خمسة مقاييس.
+הטרוגניות במרחב: כמה מינים בריבוע|Spatial heterogeneity: species per quadrat|التباين المكاني: عدد الأنواع في المربع
+המטרה: למצוא ממשק שישמור לאורך זמן על הרכב חברת הצומח, עם עושר ומגוון גבוהים, קבוצות תפקודיות מגוונות ומינים נדירים.|The goal: find the management that keeps the plant community composition over time, with high richness and diversity, varied functional groups and rare species.|الهدف: إيجاد إدارة تحافظ مع الزمن على تركيبة المجتمع النباتي، مع غنى وتنوع مرتفعين ومجموعات وظيفية متنوعة وأنواع نادرة.
+הרכב חברה בטווח הארוך, והטרוגניות במרחב שמאפשרת אותו, בין השאר באמצעות רעייה.|The community composition over the long term, and the spatial heterogeneity that makes it possible, partly through grazing.|تركيبة المجتمع على المدى الطويل، والتباين المكاني الذي يتيحها، ومن ذلك عبر الرعي.
+התמדה: אותם מינים משנה לשנה?|Persistence: the same species year after year?|الثبات: هل هي الأنواع نفسها من سنة لأخرى؟
+התפלגות מספר המינים בריבוע בכל חלקה.|The distribution of species per quadrat in each plot.|توزيع عدد الأنواع في المربع في كل قطعة.
+התשובות מסכמות את ההרצאה של ד"ר ליאת הדר ושותפים (מרץ 2024, נתוני 2003–2022). המספרים מתחתיהן מחושבים מהנתונים העדכניים.|The answers summarise the talk by Dr Liat Hadar and colleagues (March 2024, data 2003–2022). The figures under them are calculated from the current data.|الإجابات تلخص محاضرة د. ليئات هدار وزملائها (آذار 2024، بيانات 2003–2022). الأرقام تحتها محسوبة من البيانات الحالية.
+יש תחלופה רבה ולא כיוונית, ולכן הרכב קבוע אינו יעד. מין שנעלם מהסקר לא בהכרח נעלם מהשטח.|Turnover is high and has no direction, so a fixed composition is not a target. A species missing from the survey has not necessarily vanished from the field.|التبدل كبير وبلا اتجاه، لذا ليست التركيبة الثابتة هدفًا. النوع الغائب عن المسح لم يختفِ بالضرورة من الميدان.
+כל נקודה היא חלקה בשנה אחת. ככל שהנקודות קרובות, הרכב המינים דומה יותר. עיגול חלול: ביקורת.|Each point is a plot in one year. The closer the points, the more alike the species composition. Hollow circle: control.|كل نقطة هي قطعة في سنة واحدة. كلما تقاربت النقاط تشابهت تركيبة الأنواع. دائرة مفرغة: ضابطة.
+כמה שונה ההרכב (0 זהה, 100 שונה לגמרי)|How different the composition is (0 identical, 100 entirely different)|مدى اختلاف التركيبة (0 متطابقة، 100 مختلفة تمامًا)
+כמה שכיח כל מין|How common each species is|مدى شيوع كل نوع
+לא. המערכת עמידה מאוד לשינוי במדדים האלה. ככלל העושר בחתך גבוה יותר ברעייה, אבל בחורשת הברושים ההשפעה שלילית ובגריגה לא נמצאה השפעה.|No. The system is very resistant to change in these measures. Richness per transect is generally higher under grazing, but the effect is negative in the cypress grove and none was found in the garrigue.|لا. النظام شديد المقاومة للتغير في هذه المقاييس. الغنى في المقطع أعلى عمومًا مع الرعي، لكن التأثير سلبي في حرج السرو ولم يوجد تأثير في الجاريغا.
+להרצאה|The talk|إلى المحاضرة
+למה מנטרים, ומה נמצא|Why we monitor, and what was found|لماذا نرصد وماذا وجدنا
+לתרשים|See chart|إلى الرسم
+מדד Shannon|Shannon index|مؤشر Shannon
+מדד Simpson|Simpson index|مؤشر Simpson
+מה משפיע יותר על הרכב הצומח?|What affects plant composition more?|ما الذي يؤثر أكثر في تركيبة النبات؟
+מה קובע את הרכב המינים: האתר או הטיפול?|What decides species composition: the site or the treatment?|ما الذي يحدد تركيبة الأنواع: الموقع أم المعالجة؟
+אתר או טיפול?|Site or treatment?|الموقع أم المعالجة؟
+מודגש: הערך הגבוה ביותר באותה שנה.|Highlighted: the highest value that year.|المظلل: أعلى قيمة في تلك السنة.
+מין שלא נרשם בסקר לא בהכרח נעלם מהשטח.|A species not recorded in a survey has not necessarily vanished from the field.|النوع غير المسجل في المسح لم يختفِ بالضرورة من الميدان.
+מינים בחלקה כולה|Species in the whole plot|الأنواع في القطعة كلها
+מינים בחתך|Species per transect|الأنواع في المقطع
+מינים בסקר|Species in the survey|الأنواع في المسح
+מינים שחוזרים בסקר הבא:|Species found again in the next survey:|أنواع تظهر مجددًا في المسح التالي:
+מינים שנרשמו בכל הסקרים:|Species recorded in every survey:|أنواع سُجلت في كل المسوح:
+מינים שנרשמו בכל סקר, וכמה מהם נרשמו גם בסקר הקודם.|Species recorded in each survey, and how many were also recorded in the previous one.|الأنواع المسجلة في كل مسح، وكم منها سُجل أيضًا في المسح السابق.
+מסלול של חלקה לאורך השנים|A plot's path over the years|مسار قطعة عبر السنين
+מספר המינים לפי מספר ההופעות בריבועים, בכל שנות הניטור.|Number of species by how many quadrat records they have, over all monitoring years.|عدد الأنواع حسب عدد مرات ظهورها في المربعات، عبر كل سنوات الرصد.
+מפה דו-ממדית (PCoA) של מרחקי Bray-Curtis. בהרצאה הוצגה שיטה קרובה (NMDS), והתמונה דומה.|A two-dimensional map (PCoA) of Bray-Curtis distances. The talk used a related method (NMDS), with a similar picture.|خريطة ثنائية الأبعاد (PCoA) لمسافات Bray-Curtis. عرضت المحاضرة طريقة قريبة (NMDS) بصورة مشابهة.
+עושר המינים בחלקה כולה (כ-3.5 דונם)|Species richness of the whole plot (about 0.35 ha)|غنى الأنواع في القطعة كلها (نحو 3.5 دونم)
+עמודה: ממוצע ששת החתכים בחלקה. קו: סטיית תקן בין החתכים (במדד לחלקה כולה אין). לא נערך כאן מבחן מובהקות.|Bar: mean of the plot's six transects. Line: standard deviation between transects (none for the whole-plot measure). No significance test is run here.|العمود: متوسط المقاطع الستة في القطعة. الخط: الانحراف المعياري بين المقاطع (لا يوجد لمقياس القطعة كلها). لم يُجرَ هنا اختبار دلالة.
+שוני בהרכב בין בתי גידול:|Difference in composition between habitats:|الاختلاف في التركيبة بين الموائل:
 `;

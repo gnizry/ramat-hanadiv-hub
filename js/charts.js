@@ -121,3 +121,44 @@ export function clock(values, { unit = '' } = {}) {
   const marks = [0, 6, 12, 18].map((h) => { const [x, y] = polar(cx, cy, 136, (h / 24) * Math.PI * 2); return `<text x="${x}" y="${y + 4}" text-anchor="middle" class="ch-axis">${h}:00</text>`; }).join('');
   return `<svg viewBox="0 0 300 300" direction="ltr" class="ch-svg ch-clock" role="img"><circle cx="${cx}" cy="${cy}" r="120" class="ch-grid"/><circle cx="${cx}" cy="${cy}" r="77" class="ch-grid"/>${slices}${marks}</svg>`;
 }
+
+// עמודות מקובצות עם קו סטיית תקן (errors). null = לא נדגם
+export function bars(xs, series, { digits = 1, unit = '', wide = false } = {}) {
+  // בטלפון ציור צר יותר, כדי שהכיתוב לא יוקטן
+  const narrow = globalThis.innerWidth < 600;
+  const W = wide ? 900 : narrow ? 360 : 560, H = 250, L = 38, B = 24, T = 10, R = 4;
+  const max = Math.max(0.001, ...series.flatMap((s) => s.values.map((v, i) => (v === null ? 0 : v + (s.errors?.[i] || 0))))) * 1.05;
+  const y = (v) => T + (1 - v / max) * (H - T - B), slot = (W - L - R) / xs.length, w = Math.min(26, (slot * 0.8) / series.length);
+  const fmt = (v) => v.toLocaleString('en-US', { maximumFractionDigits: digits });
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+  let grid = '';
+  for (let k = 0; k * step <= max; k++) grid += `<line x1="${L}" x2="${W - R}" y1="${y(k * step)}" y2="${y(k * step)}" class="ch-grid"/><text x="${L - 6}" y="${y(k * step) + 4}" text-anchor="end" class="ch-axis">${+(k * step).toFixed(3)}</text>`;
+  const every = xs.length > (narrow ? 7 : 9) && !wide ? 2 : 1;
+  const body = xs.map((x, i) => {
+    const x0 = L + slot * i + (slot - w * series.length) / 2;
+    const cols = series.map((s, k) => {
+      const v = s.values[i];
+      if (v === null) return '';
+      const err = s.errors?.[i] || 0, cx = x0 + w * k + w / 2;
+      return `<rect x="${x0 + w * k + 1}" y="${y(v)}" width="${Math.max(2, w - 2)}" height="${Math.max(0, y(0) - y(v))}" rx="2" fill="${s.color}"${attr(`${s.name} · ${x}: ${fmt(v)}${unit}${err ? ` ±${fmt(err)}` : ''}`)}/>${err ? `<line x1="${cx}" x2="${cx}" y1="${y(v + err)}" y2="${y(Math.max(0, v - err))}" stroke="#40565e" stroke-width="1.2" pointer-events="none"/>` : ''}`;
+    }).join('');
+    return cols + ((xs.length - 1 - i) % every ? '' : `<text x="${L + slot * (i + 0.5)}" y="${H - 6}" text-anchor="middle" class="ch-axis">${esc(x)}</text>`);
+  }).join('');
+  return `<div class="${wide ? 'ch-wide' : ''}"><svg viewBox="0 0 ${W} ${H}" direction="ltr" class="ch-svg" role="img">${grid}${body}</svg></div>${legend(series.map((s) => ({ label: s.name, color: s.color })))}`;
+}
+
+// פיזור נקודות (בלי צירים מספריים): path = מסלול לפי הסדר, tags = שמות קבוצות
+export function scatter(points, { path = [], tags = [] } = {}) {
+  const W = 560, H = 440, P = 24;
+  const span = (k) => [Math.min(...points.map((p) => p[k])), Math.max(...points.map((p) => p[k]))];
+  const [x0, x1] = span('x'), [y0, y1] = span('y');
+  const sx = (v) => P + ((v - x0) / (x1 - x0 || 1)) * (W - 2 * P), sy = (v) => H - P - ((v - y0) / (y1 - y0 || 1)) * (H - 2 * P);
+  const dots = points.map((p) => `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.dim ? 4 : 6}" fill="${p.hollow ? '#fff' : p.color}" stroke="${p.hollow ? p.color : '#fff'}" stroke-width="${p.hollow ? 2.5 : 1.5}" opacity="${p.dim ? 0.18 : 1}"${attr(p.tip)}/>${p.label ? `<text x="${sx(p.x) + 8}" y="${sy(p.y) - 6}" class="ch-axis">${esc(p.label)}</text>` : ''}`).join('');
+  const line = path.length > 1 ? `<polyline points="${path.map(([a, b]) => `${sx(a)},${sy(b)}`).join(' ')}" fill="none" stroke="#40565e" stroke-width="1.5"/>` : '';
+  // שמות שנופלים זה על זה מוזזים מטה
+  const placed = [];
+  const spots = tags.map((g) => ({ text: g.text, x: sx(g.x), y: sy(g.y) })).sort((a, b) => a.y - b.y);
+  spots.forEach((g) => { placed.forEach((o) => { if (Math.abs(o.x - g.x) < 90 && Math.abs(o.y - g.y) < 20) g.y = o.y + 20; }); placed.push(g); });
+  const names = spots.map((g) => `<text x="${g.x}" y="${g.y}" text-anchor="middle" class="ch-tag">${esc(g.text)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" direction="ltr" class="ch-svg" role="img"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="10" fill="none" class="ch-grid"/>${line}${dots}${names}</svg>`;
+}

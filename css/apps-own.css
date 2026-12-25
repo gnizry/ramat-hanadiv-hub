@@ -338,3 +338,30 @@
   .dsh-nav button { flex: none; padding: 9px 10px; }
   .dsh .db-kpi { flex-basis: 45%; }
 }
+
+/* שאלות המחקר והניתוחים של הסקר */
+.hb-goal { margin: 0 0 12px; font-size: 1.02rem; color: #12323c; }
+.hb-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.hb-qs article { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e1eaed; border-top: 4px solid #0e6b87; border-radius: 12px; padding: 10px 12px; background: #fbfdfd; }
+.hb-qs h3 { margin: 0; font-size: .95rem; color: #0c566e; }
+.hb-qs p { margin: 0; font-size: .9rem; }
+.hb-qs small { color: #52666e; font-size: .8rem; margin-top: auto; }
+.hb-qs .db-btn { align-self: flex-start; }
+.hb-metric { flex-wrap: wrap; }
+.hb-comp { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.hb-comp h3 { font-size: .95rem; margin: 0 0 8px; }
+.ch-tag { font-size: 16px; font-weight: 800; fill: #12323c; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.hb-gaps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.hb-gaps li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .86rem; }
+.hb-gaps i { grid-row: 2; grid-column: 1; height: 10px; background: #e4eef1; border-radius: 5px; overflow: hidden; }
+.hb-gaps em { display: block; height: 100%; background: #0e6b87; }
+.hb-gaps b { grid-row: 2; grid-column: 2; line-height: 1; }
+.hb-traj { display: grid; gap: 3px; font-size: .8rem; color: #52666e; }
+.hb-traj select { font: inherit; font-size: .9rem; border: 1.5px solid #c3d4da; border-radius: 10px; background: #fff; padding: 7px 9px; }
+.hb-freq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px; }
+.hb-top { margin: 0; padding-inline-start: 22px; display: grid; gap: 3px; font-size: .88rem; }
+.hb-top button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: #9aa7ad; color: inherit; }
+.hb-rich td { text-align: center; }
+.hb-rich td.is-max { background: #dcecf2; font-weight: 800; }
+@media (max-width: 800px) { .hb-comp { grid-template-columns: minmax(0, 1fr); } .ch-wide { overflow-x: auto; } .ch-wide svg { min-width: 640px; } }
+.ov-habs.hb-2col { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); }

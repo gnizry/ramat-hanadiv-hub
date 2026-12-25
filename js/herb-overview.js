@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { esc } from './own-common.js';
 import { lines } from './charts.js';
 import { kpiCard } from './dash-shell.js';
+import { HAB_COLOR } from './herb-research.js';
 
 export const TREAT_COLOR = { Control: '#5d7079', CattleGrazing: '#257de0', GoatCattleGrazing: '#f47230', Koreset: '#00b894', CypressGrazing: '#e09a00' };
 const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
@@ -64,17 +65,10 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
   // צבע מתפצל: כחול יותר מינים מהביקורת, אדום פחות, אפור בלי הבדל
   const div = (v) => { const a = Math.min(1, Math.abs(v) / 1.5); const to = v > 0 ? [37, 110, 200] : [204, 62, 50]; const c = [236, 240, 241].map((x, k) => Math.round(x + (to[k] - x) * a)); return `background:rgb(${c});color:${a > 0.55 ? '#fff' : '#12323c'}`; };
 
-  const habCards = habitats.map((h) => {
-    const ys = years.map((_, y) => y).filter((y) => h.ids.some((i) => richness[i][y] !== null));
-    const series = h.ids.map((i) => ({ name: t(TREAT[plots[i].treatment]), color: TREAT_COLOR[plots[i].treatment], values: ys.map((y) => richness[i][y]) }));
-    const facts = h.pairs.map((x) => `<li><button type="button" data-go="p:${x.i}"><i style="background:${TREAT_COLOR[plots[x.i].treatment]}"></i>${t(TREAT[plots[x.i].treatment])}</button> <b>${signed(x.diff)}</b> <span>${t('מינים לריבוע')}. ${t('גבוה יותר בשנים:')} <bdi dir="ltr">${x.higher}/${x.n}</bdi></span></li>`).join('');
-    return `<article class="ov-hab"><h3>${t(HABITAT[h.key])}</h3><p class="db-note">${t(h.control === undefined ? 'אין חלקת ביקורת. ההשוואה מול רעיית בקר.' : 'ההשוואה מול חלקת הביקורת.')}</p><ul>${facts}</ul>${lines(ys.map((y) => String(years[y])), series)}</article>`;
-  }).join('');
-
   const groupRows = habitats.flatMap((h) => h.pairs.map((x) => `<tr><th data-go="p:${x.i}">${t(plots[x.i].name)}<small>${t('מול')} ${t(plots[x.base].name)}</small></th>${x.groups.map((v, k) => `<td style="${div(v)}" data-tip="${esc(`${t(plots[x.i].name)} · ${t(MAIN[k])}: ${v > 0 ? '+' : ''}${num(v, 2)}`)}">${signed(v)}</td>`).join('')}</tr>`)).join('');
 
   const coreNames = coreYears.map((y) => String(years[y]));
-  const trendSeries = habitats.map((h, k) => ({ name: t(HABITAT[h.key]), color: ['#257de0', '#f47230', '#00b894', '#e09a00', '#c45aa0'][k], ids: h.ids.filter((i) => core.includes(i)) })).filter((s) => s.ids.length)
+  const trendSeries = habitats.map((h) => ({ name: t(HABITAT[h.key]), color: HAB_COLOR[h.key], ids: h.ids.filter((i) => core.includes(i)) })).filter((s) => s.ids.length)
     .map((s) => ({ ...s, values: coreYears.map((y) => mean(s.ids.flatMap((i) => byPlotYear[i][y]).map((v) => v.list.length))) }));
   const delta = (vals) => mean(vals.slice(-2)) - mean(vals.slice(0, 2));
   // לכל מדד גרף זעיר לפי שנות החלקות הרציפות
@@ -89,9 +83,6 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
       ${kpi(t('מינים לריבוע, השנים האחרונות'), num(mean(parkRich.slice(-2)), 1), parkRich.map((v) => Number(v.toFixed(1))))}
       ${kpi(t('שינוי'), signed(delta(parkRich)))}
     </div>
-    <section class="db-card"><header><h2>${t('טיפול מול ביקורת, בכל בית גידול')}</h2></header>
-      <p class="db-note">${t('ממוצע ההפרש במינים לריבוע, בשנים שבהן שתי החלקות נדגמו. יש חלקה אחת לכל טיפול, ולכן זו אינדיקציה ולא הוכחה סטטיסטית.')}</p>
-      <div class="ov-habs">${habCards}</div></section>
     <section class="db-card"><header><h2>${t('מגמה ארוכת טווח בכל הפארק')}</h2></header>
       <p class="db-note">${t('מינים בממוצע לריבוע לפי בית גידול. רק חלקות שנדגמו ברציפות ושנים שבהן כולן נדגמו. חלק מהשינויים בין שנים נובע מהגשם, ולכן את השפעת הטיפול בודקים מול הביקורת.')}</p>
       <ul class="ov-deltas">${trendSeries.map((s) => `<li><i style="background:${s.color}"></i>${s.name} <b>${signed(delta(s.values))}</b></li>`).join('')}</ul>
@@ -111,6 +102,6 @@ export function overview({ D, visits, sp, TREAT, HABITAT, MAIN, num }) {
       <div class="ch-scroll"><table class="ov-table"><thead><tr><th></th>${MAIN.map((m) => `<th>${t(m)}</th>`).join('')}</tr></thead><tbody>${groupRows}</tbody></table></div></details>`;
   const part = document.createElement('template');
   part.innerHTML = html;
-  const [kpis, treat, park, change, habitatsCard, groups] = [...part.content.children].map((e) => e.outerHTML);
-  return { kpis, treat, park, change, habitats: habitatsCard, groups };
+  const [kpis, park, change, habitatsCard, groups] = [...part.content.children].map((e) => e.outerHTML);
+  return { kpis, park, change, habitats: habitatsCard, groups };
 }
