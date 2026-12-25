@@ -920,3 +920,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .tb-frow { display: flex; gap: 6px; flex-wrap: wrap; }
 .tb-frow button, .tb-fbody .an-add { font: inherit; font-size: 12px; border: 1px solid #bcd2d9; background: #fff; color: #0e566c; border-radius: 7px; padding: 4px 10px; cursor: pointer; }
 .tb-msg, .tb-panel [data-out] > * { scroll-margin-bottom: 76px; }
+
+/* שרטוט כקלט (js/draw-input.js) */
+.tb-draw { display: grid; gap: 4px; font-weight: 400; font-size: 12px; color: #48626b; }
+.tb-draw .tb-frow { align-items: center; }
+.tb-draw [data-active] { display: grid; gap: 4px; border: 1px dashed #7c3aed; border-radius: 8px; padding: 6px 8px; }
+.tb-draw [data-active][hidden] { display: none; }
+.tb-draw button.is-main { background: #0e6b87; border-color: #0e6b87; color: #fff; }
+.src-all { display: flex; gap: 6px; margin: 4px 0; }
+.src-all button { font: inherit; font-size: 12px; border: 1px solid #bcd2d9; background: #fff; color: #0e566c; border-radius: 7px; padding: 3px 10px; cursor: pointer; }
+.src-all button:disabled { opacity: .6; cursor: progress; }

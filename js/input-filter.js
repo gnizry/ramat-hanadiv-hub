@@ -32,7 +32,7 @@ function show(map, id, features) {
 }
 
 let drawing = null; // { map, kind, pts, done, preview }
-function stopDraw() {
+export function stopDraw() {
   if (!drawing) return;
   const { map, click, dbl } = drawing;
   map.off('click', click); map.off('dblclick', dbl);
@@ -40,26 +40,33 @@ function stopDraw() {
   setTimeout(() => map.doubleClickZoom.enable(), 300);
   drawing = null;
 }
-function startDraw(map, kind, preview, done) {
+// kind: ‏point (נקודה אחת), ‏points (כמה נקודות), ‏line, ‏poly
+const MIN = { point: 1, points: 1, line: 2, poly: 3 };
+export function startDraw(map, kind, preview, done) {
   stopDraw();
   const pts = [];
+  const shapeOf = () => (kind === 'poly' ? { type: 'Polygon', coordinates: [[...pts, pts[0]]] } : kind === 'line' ? { type: 'LineString', coordinates: pts } : kind === 'points' ? { type: 'MultiPoint', coordinates: pts } : { type: 'Point', coordinates: pts[0] });
   const finish = () => {
-    if (kind === 'poly' && pts.length < 3) return;
-    const shape = kind === 'poly' ? { type: 'Polygon', coordinates: [[...pts, pts[0]]] } : { type: 'Point', coordinates: pts[0] };
-    stopDraw(); done(shape);
+    if (pts.length < MIN[kind]) return;
+    stopDraw(); done(shapeOf());
   };
   const click = (e) => {
     const p = [e.lngLat.lng, e.lngLat.lat], last = pts[pts.length - 1];
     if (last) { const a = map.project(last), b = map.project(p); if (Math.hypot(a.x - b.x, a.y - b.y) < 6) return; } // לחיצה כפולה
     pts.push(p);
     if (kind === 'point') return finish();
-    preview([...(pts.length > 2 ? [feature({ type: 'Polygon', coordinates: [[...pts, pts[0]]] })] : pts.length === 2 ? [feature({ type: 'LineString', coordinates: pts })] : []), ...pts.map((x) => feature({ type: 'Point', coordinates: x }))]);
+    const outline = kind === 'poly' && pts.length > 2 ? { type: 'Polygon', coordinates: [[...pts, pts[0]]] } : kind !== 'points' && pts.length > 1 ? { type: 'LineString', coordinates: pts } : null;
+    preview([...(outline ? [feature(outline)] : []), ...pts.map((x) => feature({ type: 'Point', coordinates: x }))]);
   };
   const dbl = (e) => { e.preventDefault(); finish(); };
   window.__drawing = true; map.doubleClickZoom.disable(); map.getCanvas().style.cursor = 'crosshair';
   map.on('click', click); map.on('dblclick', dbl);
   drawing = { map, click, dbl, finish };
 }
+// סיום מבחוץ (כפתור "סיום")
+export function finishDraw() { drawing?.finish(); }
+// תצוגת השרטוט על המפה
+export function showSketch(map, features) { show(map, 'tbf-area', features); }
 
 export function clearFilterMarks(map) {
   stopDraw();

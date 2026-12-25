@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { osmFeatures } from './osm.js';
 import { autoStyle } from './auto-style.js';
 import { altQuery } from './keyboard.js';
 import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
@@ -247,8 +248,8 @@ async function loadExternal(cfg) {
     const q = new URLSearchParams({ service: 'WMS', version: '1.1.1', request: 'GetMap', layers: cfg.ext.layer, styles: '', format: 'image/png', transparent: 'true', srs: 'EPSG:3857', width: 256, height: 256 });
     return { kind: 'raster', url, tileUrl: `${url}${url.includes('?') ? '&' : '?'}${q}&bbox={bbox-epsg-3857}`, bounds: cfg.ext.bounds };
   }
-  if (type === 'geojson' || type === 'inat') {
-    const g = type === 'inat' ? await inatFeatures(url, cfg.ext.layer) : await j(url);
+  if (type === 'geojson' || type === 'inat' || type === 'osm') {
+    const g = type === 'inat' ? await inatFeatures(url, cfg.ext.layer) : type === 'osm' ? await osmFeatures(cfg.ext.layer) : await j(url);
     const features = (g.features || []).filter((f) => f.geometry);
     if (!features.length) throw new Error('אין ישויות בשכבה');
     const t = features[0].geometry.type;
@@ -1281,6 +1282,7 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
   if (turnOn) {
     const key = layerKey(cfg);
     sidebar.setChecked(key, true); sidebar.openCategory(catId); await setLayerVisible(cfg, true);
+    if (item.noZoom) return; // למשל שרטוט של המשתמש: נשארים איפה שהוא
     // קפיצה לשכבה שנוספה (היא עלולה להיות מחוץ לתצוגה הנוכחית); שכבה בלי ישויות מסומנת
     const L = cache.get(key); if (!L) return;
     // שכבת אריחים נטענת רק מזום מסוים: מתקרבים אליו

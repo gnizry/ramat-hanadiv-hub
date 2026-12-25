@@ -8,7 +8,7 @@ let config;
 const load = () => (config ||= fetch('config/sources.json').then((r) => r.json()));
 
 const extId = (ext) => `ext-${hash(`${ext.url}|${ext.layer || ''}`)}`;
-const addExternal = (ctx, title, ext, clip) => ctx.addUserLayer('added', { id: extId(ext), title, ext, clip }, true);
+const addExternal = (ctx, title, ext, clip, on = true) => ctx.addUserLayer('added', { id: extId(ext), title, ext, clip }, on);
 
 // כפתור הוספה/הסרה לשורה ברשימה: שכבה שהמשתמש הוסיף אפשר להסיר; שכבה מובנית באתר מסומנת "נוספה"
 const toggles = new Set();
@@ -35,12 +35,33 @@ export async function renderCatalog(ctx, box) {
   for (const g of cfg.groups) {
     const el = document.createElement('details'); el.className = 'src-group';
     el.innerHTML = `<summary>${esc(g.title)} <small>${g.layers.length}</small></summary><ul class="acct-list"></ul>`;
+    // כל הקבוצה בלחיצה אחת. בקבוצה קטנה השכבות נדלקות, בגדולה הן נוספות כבויות כדי לא להעמיס על המפה
+    const rows = [];
+    el.querySelector('ul').insertAdjacentHTML('beforebegin', `<div class="src-all"><button type="button" data-all>${t('הוספת כל הקבוצה')}</button><button type="button" data-none>${t('הסרת כל הקבוצה')}</button></div><div class="acct-msg" data-allmsg></div>`);
+    const allMsg = el.querySelector('[data-allmsg]');
+    el.querySelector('[data-all]').addEventListener('click', async (e) => {
+      const missing = rows.filter((r) => !ctx.allLayers.some((l) => l.itemId === r.id)), on = missing.length <= 5;
+      if (!missing.length) return;
+      e.target.disabled = true; let failed = 0;
+      for (const [n, r] of missing.entries()) {
+        allMsg.textContent = `${t('מוסיף')} ${n + 1} / ${missing.length}…`;
+        try { await r.add(on); } catch (err) { console.warn(err); failed++; }
+        toggles.forEach((x) => x.sync());
+      }
+      allMsg.textContent = `${t(on ? 'השכבות נוספו ונדלקו.' : 'השכבות נוספו כבויות. מדליקים מתוך "שכבות שהוספתי".')}${failed ? ` ${t('לא נטענו')}: ${failed}` : ''}`;
+      e.target.disabled = false;
+    });
+    el.querySelector('[data-none]').addEventListener('click', () => {
+      rows.forEach((r) => ctx.removeItem(r.id)); toggles.forEach((x) => x.sync()); allMsg.textContent = '';
+    });
     const addRow = (l) => {
       const ext = { type: l.type || 'arcgis', url: l.url, layer: l.layer, minzoom: l.minzoom, vt: l.vt, style: l.style };
       const li = document.createElement('li');
       li.innerHTML = `<div><strong>${esc(l.title)}</strong>${l.note ? `<small>${esc(l.note)}</small>` : ''}</div><button type="button"></button>`;
       el.querySelector('ul').append(li);
-      addToggle(ctx, li.querySelector('button'), extId(ext), () => addExternal(ctx, `${l.title} (${g.title})`, ext, l.clip === false ? undefined : cfg.clip));
+      const clip = l.clip === false ? undefined : cfg.clip;
+      rows.push({ id: extId(ext), add: (on) => addExternal(ctx, `${l.title} (${g.title})`, ext, clip, on) });
+      addToggle(ctx, li.querySelector('button'), extId(ext), () => addExternal(ctx, `${l.title} (${g.title})`, ext, clip));
     };
     g.layers.forEach(addRow);
     // תיקיית שירותים שלמה: הרשימה נקראת מהשרת בדפדפן בפתיחה הראשונה

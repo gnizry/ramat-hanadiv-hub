@@ -8,6 +8,83 @@
  ],
  "groups": [
   {
+   "title": "OpenStreetMap (מפה קהילתית)",
+   "layers": [
+    {
+     "title": "כבישים ורחובות",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "roads",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "שבילים ודרכי עפר",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "paths",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "מבנים",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "buildings",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "שימושי קרקע וצומח",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "landuse",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "נחלים ותעלות",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "water",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "נקודות עניין ושירותים",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "poi",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "אתרים היסטוריים, מעיינות ומערות",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "historic",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "תחנות אוטובוס ורכבת",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "stops",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    },
+    {
+     "title": "קווי חשמל",
+     "type": "osm",
+     "url": "https://overpass-api.de/api/interpreter",
+     "layer": "power",
+     "clip": false,
+     "note": "© תורמי OpenStreetMap, רישיון ODbL"
+    }
+   ]
+  },
+  {
    "title": "תכנון: תכניות ויעודי קרקע",
    "layers": [
     {

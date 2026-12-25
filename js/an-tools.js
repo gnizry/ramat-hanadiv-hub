@@ -84,6 +84,46 @@ function gridCells(turf, { shape, size, area, data, view }) {
   return cells;
 }
 
+// רצועה ברוחב אחיד סביב קו: כל נקודה מוזזת בניצב לכיוון הקו לשני הצדדים
+function ribbon(coords, half) {
+  const left = [], right = [];
+  coords.forEach((c, i) => {
+    const a = toXY(coords[Math.max(0, i - 1)]), b = toXY(coords[Math.min(coords.length - 1, i + 1)]);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const dx = (-(b[1] - a[1]) / len) * half / mLon(32.55), dy = ((b[0] - a[0]) / len) * half / M_LAT;
+    left.push([c[0] + dx, c[1] + dy]); right.push([c[0] - dx, c[1] - dy]);
+  });
+  return { type: 'Polygon', coordinates: [[...left, ...right.reverse(), left[0]]] };
+}
+
+// --- ניתוח לאורך קו: הקווים מחולקים למקטעים, וכל נקודה משויכת למקטע הקרוב אליה (עד מרחק נתון) ---
+function alongLines(turf, lines, size, width, data) {
+  const pieces = lines.filter(isLine).flatMap((l) => turf.flatten(l).features);
+  if (!pieces.length) fail('לניתוח לאורך קו צריך לבחור שכבת קווים או לשרטט קו.');
+  const total = pieces.reduce((s, l) => s + turf.length(l, { units: 'meters' }), 0);
+  limit(total / size, 3000, 'המקטעים קצרים מדי לאורך הקו הזה. הגדילו את אורך המקטע.');
+  const segments = pieces.flatMap((l) => turf.lineChunk(l, size, { units: 'meters' }).features)
+    .map((line) => ({ line, length: turf.length(line, { units: 'meters' }), in: [] }))
+    .filter((s) => s.length > 1);
+  const xy = segments.map((s) => s.line.geometry.coordinates.map(toXY));
+  limit(data.length * xy.reduce((n, c) => n + c.length, 0), 3e7, 'החישוב כבד מדי. הגדילו את אורך המקטע או סננו.');
+  data.forEach((f) => {
+    const p = toXY(pointOf(turf, f));
+    let best = null, near = width;
+    xy.forEach((c, i) => {
+      for (let k = 1; k < c.length; k++) {
+        const [ax, ay] = c[k - 1], dx = c[k][0] - ax, dy = c[k][1] - ay;
+        const u = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy || 1)));
+        const d = Math.hypot(p[0] - ax - u * dx, p[1] - ay - u * dy);
+        if (d <= near) { near = d; best = segments[i]; }
+      }
+    });
+    best?.in.push(f);
+  });
+  // כל מקטע מוצג כרצועה צרה לאורך הקו, עם קצוות ישרים כדי שמקטעים סמוכים לא יכסו זה את זה
+  segments.forEach((s, i) => { s.n = i + 1; s.zone = ribbon(s.line.geometry.coordinates, Math.min(width, 25)); s.at = toXY(turf.along(s.line, s.length / 2, { units: 'meters' }).geometry.coordinates); });
+  return segments;
+}
 // --- שדות קלט חוזרים ---
 const layer = (key, label, geom, extra = {}) => ({ key, label, type: 'layer', geom, ...extra });
 const number = (key, label, value, extra = {}) => ({ key, label, type: 'number', value, ...extra });
@@ -92,6 +132,8 @@ const field = (key, label, of, extra = {}) => ({ key, label, type: 'field', of, 
 const check = (key, label, value = false) => ({ key, label, type: 'check', value });
 const SHAPES = [['hex', 'משושים'], ['square', 'ריבועים']];
 const AREA = layer('area', 'בתוך איזה שטח? (לא חובה)', 'polygon', { optional: true, none: 'תחום הנתונים' });
+const LINE = layer('line', 'לאורך קו (לא חובה, למשל כביש)', 'line', { optional: true, none: 'בלי, על פני השטח' });
+const WIDTH = number('width', 'מרחק מרבי מהקו (מטרים)', 50, { min: 5, when: (v) => !!v.line });
 
 // --- הכלים ---
 export const GROUPS = [['summarize', 'סיכום נתונים'], ['find', 'איתור'], ['pattern', 'ניתוח דפוסים'], ['near', 'קרבה'], ['manage', 'שכבות וגאומטריה'], ['terrain', 'שטח וגובה']];
@@ -117,8 +159,16 @@ export const TOOLS = [
   },
   {
     id: 'aggregate', group: 'summarize', icon: '⬢', name: 'צבירת נקודות לתאים', desc: 'מחלק את השטח למשושים או ריבועים וסופר כמה נקודות בכל תא.',
-    inputs: [layer('data', 'שכבת נקודות'), select('shape', 'צורת התא', SHAPES), number('size', 'גודל תא (מטרים)', 100, { min: 10 }), field('value', 'שדה מספרי (לא חובה)', 'data', { numeric: true, optional: true }), select('how', 'איך לסכם את השדה', HOW), AREA],
-    run({ turf, data, shape, size, value, how, area }) {
+    inputs: [layer('data', 'שכבת נקודות'), select('shape', 'צורת התא', SHAPES, { when: (v) => !v.line }), number('size', 'גודל תא (מטרים)', 100, { min: 10 }), field('value', 'שדה מספרי (לא חובה)', 'data', { numeric: true, optional: true }), select('how', 'איך לסכם את השדה', HOW), AREA, LINE, WIDTH],
+    run({ turf, data, shape, size, value, how, area, line, width }) {
+      if (line) {
+        const out = alongLines(turf, line, size, width, data).map((s) => {
+          const p = { 'מקטע': s.n, 'כמות': s.in.length, 'ל-100 מ׳': round((s.in.length * 100) / s.length, 2) };
+          if (value) p[`${value} (${t(HOW.find((h) => h[0] === how)[1])})`] = stat(s.in.map((f) => f.properties[value]), how);
+          return feature(s.zone, p);
+        });
+        return { features: out, renderer: graduate(out, 'כמות') };
+      }
       const cells = gridCells(turf, { shape, size, area, data });
       const idx = indexed(turf, data.map((f) => feature({ type: 'Point', coordinates: pointOf(turf, f) }, f.properties)));
       const out = [];
@@ -252,10 +302,10 @@ export const TOOLS = [
   },
   {
     id: 'density', group: 'pattern', icon: '🔥', name: 'מפת צפיפות', desc: 'איפה מרוכזות הישויות: צפיפות לדונם לפי רדיוס חיפוש (Kernel).',
-    inputs: [layer('data', 'שכבה'), number('radius', 'רדיוס חיפוש (מטרים)', 150, { min: 10 }), number('size', 'גודל תא (מטרים)', 30, { min: 5 }), field('weight', 'שדה משקל (לא חובה)', 'data', { numeric: true, optional: true }), AREA],
-    run({ turf, data, radius, size, weight, area }) {
+    inputs: [layer('data', 'שכבה'), number('radius', 'רדיוס חיפוש (מטרים)', 150, { min: 10 }), select('shape', 'צורת התא', [...SHAPES].reverse()), number('size', 'גודל תא (מטרים)', 30, { min: 5 }), field('weight', 'שדה משקל (לא חובה)', 'data', { numeric: true, optional: true }), AREA],
+    run({ turf, data, shape, radius, size, weight, area }) {
       const pts = data.map((f) => [toXY(pointOf(turf, f)), weight ? Number(f.properties[weight]) || 0 : 1]);
-      const cells = gridCells(turf, { shape: 'square', size, area, data });
+      const cells = gridCells(turf, { shape, size, area, data });
       limit(cells.length * pts.length, 6e7, 'החישוב כבד מדי. הגדילו את גודל התא.');
       const out = [];
       cells.forEach((c) => {
@@ -269,18 +319,22 @@ export const TOOLS = [
   },
   {
     id: 'hotspot', group: 'pattern', icon: '♨', name: 'אזורים חמים וקרים', desc: 'איפה הריכוז גבוה או נמוך באופן מובהק סטטיסטית (Getis-Ord Gi*).',
-    inputs: [layer('data', 'שכבה'), number('size', 'גודל תא (מטרים)', 100, { min: 20 }), field('value', 'שדה מספרי (ריק = ספירה)', 'data', { numeric: true, optional: true }), AREA],
-    run({ turf, data, size, value, area }) {
-      const cells = gridCells(turf, { shape: 'hex', size, area, data });
-      limit(cells.length, 4000, 'התאים קטנים מדי לשטח הזה. הגדילו את גודל התא.');
-      const hull = area ? null : turf.convex(turf.featureCollection(data.map((f) => turf.point(pointOf(turf, f)))));
-      const pts = indexed(turf, data.map((f) => feature({ type: 'Point', coordinates: pointOf(turf, f) }, f.properties)));
-      const list = cells.map((c) => ({ c, at: toXY(turf.centroid(c).geometry.coordinates), in: hits(turf, pts, c) }))
-        .filter((x) => x.in.length || !hull || turf.booleanIntersects(x.c, hull));
-      if (list.length < 10) fail('אין מספיק תאים לניתוח. הקטינו את גודל התא.');
+    inputs: [layer('data', 'שכבה'), select('shape', 'צורת התא', SHAPES, { when: (v) => !v.line }), number('size', 'גודל תא או אורך מקטע (מטרים)', 100, { min: 20 }), field('value', 'שדה מספרי (ריק = ספירה)', 'data', { numeric: true, optional: true }), AREA, LINE, WIDTH],
+    run({ turf, data, shape, size, value, area, line, width }) {
+      let list;
+      if (line) list = alongLines(turf, line, size, width, data).map((s) => ({ c: { geometry: s.zone }, at: s.at, in: s.in }));
+      else {
+        const cells = gridCells(turf, { shape, size, area, data });
+        limit(cells.length, 4000, 'התאים קטנים מדי לשטח הזה. הגדילו את גודל התא.');
+        const hull = area ? null : turf.convex(turf.featureCollection(data.map((f) => turf.point(pointOf(turf, f)))));
+        const pts = indexed(turf, data.map((f) => feature({ type: 'Point', coordinates: pointOf(turf, f) }, f.properties)));
+        list = cells.map((c) => ({ c, at: toXY(turf.centroid(c).geometry.coordinates), in: hits(turf, pts, c) }))
+          .filter((x) => x.in.length || !hull || turf.booleanIntersects(x.c, hull));
+      }
+      if (list.length < 10) fail(line ? 'אין מספיק מקטעים לניתוח. קצרו את אורך המקטע.' : 'אין מספיק תאים לניתוח. הקטינו את גודל התא.');
       list.forEach((x) => { x.v = value ? stat(x.in.map((f) => f.properties[value]), 'mean') ?? 0 : x.in.length; });
       const n = list.length, mean = list.reduce((s, x) => s + x.v, 0) / n, sd = Math.sqrt(list.reduce((s, x) => s + x.v * x.v, 0) / n - mean * mean) || 1;
-      const reach = size * 3.2; // בערך שתי טבעות של שכנים
+      const reach = size * (line ? 2.2 : shape === 'hex' ? 3.2 : 2.3); // בערך שתי טבעות של שכנים (לאורך קו: שני מקטעים לכל צד)
       const CLASSES = [['חם, ביטחון 99%', '#b2182b'], ['חם, ביטחון 95%', '#ef8a62'], ['חם, ביטחון 90%', '#fddbc7'], ['לא מובהק', '#eeeeee'], ['קר, ביטחון 90%', '#d1e5f0'], ['קר, ביטחון 95%', '#67a9cf'], ['קר, ביטחון 99%', '#2166ac']];
       const out = list.map((x) => {
         let w = 0, wx = 0;
@@ -307,12 +361,12 @@ export const TOOLS = [
   },
   {
     id: 'idw', group: 'pattern', icon: '≈', name: 'אינטרפולציה', desc: 'משטח רציף מערכים שנמדדו בנקודות (IDW).',
-    inputs: [layer('data', 'שכבת נקודות'), field('value', 'שדה מספרי', 'data', { numeric: true }), number('size', 'גודל תא (מטרים)', 40, { min: 5 }), number('power', 'משקל המרחק', 2, { min: 1, max: 5 }), AREA],
-    run({ turf, data, value, size, power, area }) {
+    inputs: [layer('data', 'שכבת נקודות'), field('value', 'שדה מספרי', 'data', { numeric: true }), select('shape', 'צורת התא', [...SHAPES].reverse()), number('size', 'גודל תא (מטרים)', 40, { min: 5 }), number('power', 'משקל המרחק', 2, { min: 1, max: 5 }), AREA],
+    run({ turf, data, value, shape, size, power, area }) {
       const pts = data.filter((f) => typeof f.properties[value] === 'number').map((f) => [toXY(pointOf(turf, f)), f.properties[value]]);
       if (pts.length < 3) fail('אין מספיק ערכים מספריים בשדה.');
       const hull = area ? null : turf.convex(turf.featureCollection(data.map((f) => turf.point(pointOf(turf, f)))));
-      let cells = gridCells(turf, { shape: 'square', size, area, data });
+      let cells = gridCells(turf, { shape, size, area, data });
       if (hull) cells = cells.filter((c) => turf.booleanIntersects(c, hull));
       limit(cells.length * pts.length, 6e7, 'החישוב כבד מדי. הגדילו את גודל התא.');
       const out = cells.map((c) => {

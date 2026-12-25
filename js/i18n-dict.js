@@ -1968,4 +1968,35 @@ NBR: שריפות. NDBI, BSI: בינוי וקרקע חשופה.|NBR: fires. NDBI
 לפי מיקום|By location|حسب الموقع
 ללא הגבלה|No limit|بلا قيود
 חופף או נוגע בשכבה אחרת|Overlaps or touches another layer|يتقاطع مع طبقة أخرى أو يلامسها
+או שרטוט על המפה|Or draw on the map|أو ارسموا على الخريطة
+שרטוט|Drawing|رسم
+עוד לא שורטט כלום.|Nothing has been drawn yet.|لم يُرسم شيء بعد.
+לחצו על כל נקודה, ואז "סיום".|Click each point, then "Finish".|انقروا على كل نقطة ثم "إنهاء".
+לחצו לאורך הקו. לחיצה כפולה מסיימת קו, ואפשר להתחיל עוד אחד.|Click along the line. Double-click ends a line, and you can start another.|انقروا على امتداد الخط. النقر المزدوج ينهي الخط ويمكن بدء آخر.
+לחצו על פינות השטח. לחיצה כפולה מסיימת שטח, ואפשר להתחיל עוד אחד.|Click the corners of the area. Double-click ends it, and you can start another.|انقروا على زوايا المنطقة. النقر المزدوج ينهيها ويمكن بدء أخرى.
+לניתוח לאורך קו צריך לבחור שכבת קווים או לשרטט קו.|To analyze along a line, choose a line layer or draw a line.|للتحليل على امتداد خط اختاروا طبقة خطوط أو ارسموا خطًا.
+המקטעים קצרים מדי לאורך הקו הזה. הגדילו את אורך המקטע.|Segments are too short for this line. Increase the segment length.|المقاطع قصيرة جدًا لهذا الخط. زيدوا طول المقطع.
+החישוב כבד מדי. הגדילו את אורך המקטע או סננו.|Too heavy to compute. Increase the segment length or filter.|الحساب ثقيل جدًا. زيدوا طول المقطع أو صفّوا.
+לאורך קו (לא חובה, למשל כביש)|Along a line (optional, e.g. a road)|على امتداد خط (اختياري، مثل شارع)
+בלי, על פני השטח|No, across the whole area|بلا، على كل المساحة
+מרחק מרבי מהקו (מטרים)|Maximum distance from the line (meters)|أقصى بعد عن الخط (بالأمتار)
+גודל תא או אורך מקטע (מטרים)|Cell size or segment length (meters)|حجم الخلية أو طول المقطع (م)
+אין מספיק מקטעים לניתוח. קצרו את אורך המקטע.|Not enough segments. Shorten the segment length.|لا توجد مقاطع كافية. قصّروا طول المقطع.
+מקטע|Segment|مقطع
+ל-100 מ׳|Per 100 m|لكل 100 م
+הוספת כל הקבוצה|Add whole group|إضافة المجموعة كلها
+הסרת כל הקבוצה|Remove whole group|إزالة المجموعة كلها
+מוסיף|Adding|جارٍ الإضافة
+השכבות נוספו ונדלקו.|The layers were added and turned on.|أضيفت الطبقات وشُغّلت.
+השכבות נוספו כבויות. מדליקים מתוך "שכבות שהוספתי".|The layers were added turned off. Turn them on under "Layers I added".|أضيفت الطبقات مطفأة. شغّلوها من "الطبقات التي أضفتها".
+לא נטענו|Failed to load|لم تُحمّل
+OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMap (خريطة مجتمعية)
+כבישים ורחובות|Roads and streets|الطرق والشوارع
+שבילים ודרכי עפר|Paths and dirt roads|المسارات والطرق الترابية
+שימושי קרקע וצומח|Land use and vegetation|استخدامات الأرض والغطاء النباتي
+נחלים ותעלות|Streams and channels|الأودية والقنوات
+נקודות עניין ושירותים|Points of interest and services|نقاط اهتمام وخدمات
+אתרים היסטוריים, מעיינות ומערות|Historic sites, springs and caves|مواقع تاريخية وينابيع ومغارات
+תחנות אוטובוס ורכבת|Bus and train stops|محطات الحافلات والقطار
+קווי חשמל|Power lines|خطوط الكهرباء
 `;

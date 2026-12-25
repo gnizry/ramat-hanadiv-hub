@@ -6,9 +6,10 @@ import { loadTurf, readable } from './mapgl-analysis.js';
 import { t } from './i18n.js';
 import { searchableSelect } from './layer-picker.js';
 import { inputFilter, clearFilterMarks } from './input-filter.js';
+import { drawInput } from './draw-input.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const GEOM = { polygon: 'esriGeometryPolygon' };
+const GEOM = { polygon: 'esriGeometryPolygon', line: 'esriGeometryPolyline' };
 const save = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 // תא שמתחיל ב- = + @ עלול להתפרש ב-Excel כנוסחה
 const csv = (rows) => '\ufeff' + rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/^([=+@])/, "'$1").replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -107,7 +108,18 @@ export function initToolbox(ctx) {
     // לכל שכבת קלט: בחירה עם חיפוש וסינון ישויות
     const filters = {};
     tool.inputs.filter((i) => i.type === 'layer').forEach((i) => {
-      searchableSelect(q(`[data-in="${i.key}"]`));
+      const select = q(`[data-in="${i.key}"]`);
+      searchableSelect(select);
+      drawInput(ctx, q(`[data-row="${i.key}"]`), i.geom, (cfg) => {
+        if (id !== run || !cfg) return;
+        // השכבה החדשה מתווספת לכל הרשימות, ונבחרת בזו שממנה שרטטו
+        panel.querySelectorAll('select[data-in]').forEach((other) => {
+          const input = tool.inputs.find((x) => x.key === other.dataset.in); if (input.type !== 'layer') return;
+          const value = other === select ? ctx.layerKey(cfg) : other.value;
+          other.innerHTML = layerOptions(input); other.value = value;
+        });
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
       filters[i.key] = inputFilter(ctx, q(`[data-row="${i.key}"]`), { layerOptions, loaded, byKey });
     });
     wire();
@@ -158,8 +170,9 @@ export function initToolbox(ctx) {
           const L = await loaded(chosen[i.key]), cfg = byKey(chosen[i.key]);
           let features = readable(ctx, cfg, L).features;
           if (i.geom === 'polygon' && L.meta.geometryType !== GEOM.polygon) throw new Error(t('שכבת האזורים צריכה להיות שכבת פוליגונים.'));
+          if (i.geom === 'line' && L.meta.geometryType !== GEOM.line) throw new Error(t('לניתוח לאורך קו צריך לבחור שכבת קווים או לשרטט קו.'));
           features = await filters[i.key].apply(turf, features, L.meta.geometryType);
-          if (onlyView && i.key !== 'area') features = features.filter((f) => turf.booleanIntersects(f, window_));
+          if (onlyView && i.key !== 'area' && i.key !== 'line') features = features.filter((f) => turf.booleanIntersects(f, window_));
           if (!features.length) throw new Error(`${t('אין ישויות לניתוח בשכבה')}: ${cfg.title}`);
           if (L.big) notes.push(t('שכבה גדולה: נותחו רק הישויות שנטענו לתצוגה.'));
           names[i.key] = cfg.title; args[i.key] = features;
