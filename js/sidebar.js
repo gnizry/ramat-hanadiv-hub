@@ -40,7 +40,7 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
   const groupsOnLi = (li) => { for (let g = li.parentElement.closest('li.lg'); g; g = g.parentElement.closest('li.lg')) if (!g.dataset.bundle && !g.querySelector('.lg-head input').checked) return false; return true; };
 
   // --- שכבות שהולכות יחד (cat.groups ב-config): מתג לקבוצה כולה, ומתג לכל שכבה בתוכה ---
-  const foldGroup = (li, open) => { const ul = li.querySelector('ul'), tg = li.querySelector('.lg-tg'); ul.hidden = !open; tg.setAttribute('aria-expanded', String(open)); tg.textContent = open ? '▾' : '▸'; };
+  const foldGroup = (li, open) => { const ul = li.querySelector('ul'), tg = li.querySelector('.lg-tg'); ul.hidden = !open; tg.setAttribute('aria-expanded', String(open)); };
   // מתג הקבוצה משקף את השכבות שבתוכה: כולן, חלקן או אף אחת
   function syncBundle(li) {
     const bundle = li.parentElement?.closest('li.lg[data-bundle]'); if (!bundle) return;
@@ -66,7 +66,7 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
       syncBundle(members[0].li); updateCount(d);
       onGroup?.(members.map((e) => e.layer), head.checked, cat);
     });
-    li.querySelector('.lg-tg').addEventListener('click', () => foldGroup(li, li.querySelector('ul').hidden));
+    li.querySelectorAll('.lg-tg, .lg-n').forEach((b) => b.addEventListener('click', () => foldGroup(li, li.querySelector('ul').hidden)));
     foldGroup(li, members.some((e) => e.input.checked));
     syncBundle(members[0].li);
   }
@@ -76,13 +76,13 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     const host = (def.parent && groupList(d, cat, def.parent)) || d.querySelector('.cat__layers');
     const li = document.createElement('li');
     li.className = 'lg'; li.dataset.title = def.title;
-    li.innerHTML = `<div class="lg-head"><button type="button" class="lg-tg" aria-expanded="true" aria-label="קיפול הקבוצה">▾</button>
+    li.innerHTML = `<div class="lg-head"><button type="button" class="lg-tg" aria-expanded="true" aria-label="קיפול הקבוצה"></button>
       <label class="switch"><input type="checkbox" role="switch" class="lg-in"><span class="switch__track" aria-hidden="true"></span><span class="switch__label" data-i18n-skip></span></label></div><ul class="cat__layers lg__layers" data-lg="${id}"></ul>`;
     li.querySelector('.switch__label').textContent = def.title;
     if (def.exclusive) li.dataset.exclusive = '1';
     const input = li.querySelector('input'), ul = li.querySelector('ul'), tg = li.querySelector('.lg-tg');
     input.checked = def.visible;
-    tg.addEventListener('click', () => { ul.hidden = !ul.hidden; tg.setAttribute('aria-expanded', String(!ul.hidden)); tg.textContent = ul.hidden ? '▸' : '▾'; });
+    tg.addEventListener('click', () => { ul.hidden = !ul.hidden; tg.setAttribute('aria-expanded', String(!ul.hidden)); });
     input.addEventListener('change', () => {
       if (input.checked) alone(li);
       inputs.forEach((e) => { if (li.contains(e.li)) onToggle(e.layer, e.input.checked && groupsOnLi(e.li), cat); });
