@@ -602,3 +602,23 @@
 .about-study ul { margin: 6px 0; padding-inline-start: 20px; }
 .about-study > a { display: inline-block; margin-top: 6px; font-weight: 600; }
 @media (max-width: 1220px) { .about-study { margin-inline: 12px; } }
+
+/* חקר חופשי בעשבוניים (js/herb-explore.js) */
+.hx-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 10px; }
+.hx-bar label { display: grid; gap: 3px; font-size: 13px; font-weight: 700; }
+.hx-bar select { font: inherit; padding: 6px 10px; border: 1px solid #cfdde2; border-radius: 10px; max-width: 320px; }
+.hx-habs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.hx-habs fieldset { border: 1px solid #dde6e9; border-radius: 10px; padding: 6px 10px; margin: 0; min-width: 0; }
+.hx-habs legend button { display: flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; padding: 0 4px; }
+.hx-habs legend i { width: 10px; height: 10px; border-radius: 50%; }
+.hx-habs label { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.hx-chart { width: 100%; height: auto; display: block; }
+.hx-rain { display: flex; gap: 4px; align-items: end; margin: 6px 0; }
+.hx-rain div { flex: 1; display: grid; justify-items: center; min-width: 0; }
+.hx-rain em { font-style: normal; font-size: 10px; color: #52666e; }
+.hx-rain span { height: 70px; width: 100%; max-width: 28px; display: flex; align-items: end; }
+.hx-rain b { display: block; width: 100%; background: #2a86c4; border-radius: 3px 3px 0 0; }
+.hx-rain b.is-est { background: repeating-linear-gradient(45deg, #9cc7e4 0 4px, #cfe3f2 4px 8px); }
+.hx-rain small { font-size: 11px; color: #52666e; }
+.hx h3 { font-size: .95rem; margin: 14px 0 4px; }
+.hx-chart { max-height: 360px; }

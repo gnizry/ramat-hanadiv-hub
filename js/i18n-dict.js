@@ -3302,4 +3302,22 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ניטור ארוך טווח|Long-term monitoring|الرصد طويل الأمد
 הסקרים שאפשר לחקור באתר. המספרים נקראים מקובצי הנתונים של הדשבורדים.|Surveys you can explore on the site. The numbers are read from the dashboards' data files.|المسوحات التي يمكن استكشافها في الموقع. الأرقام مقروءة من ملفات بيانات اللوحات.
 ביקורים בריבועי דגימה|sampling square visits|زيارات لمربعات العيّنة
+חקר חופשי: ביקורת מול טיפול לאורך השנים|Free exploration: control vs treatment over the years|استكشاف حر: الشاهد مقابل المعالجة عبر السنين
+עושר: מינים בחתך|Richness: species per transect|الغنى: أنواع في المقطع
+עושר: מינים בריבוע|Richness: species per square|الغنى: أنواع في المربع
+עושר: מינים בחלקה כולה|Richness: species in the whole plot|الغنى: أنواع في القطعة كلها
+מגוון: מדד Shannon|Diversity: Shannon index|التنوع: مؤشر Shannon
+מגוון: מדד Simpson|Diversity: Simpson index|التنوع: مؤشر Simpson
+שפע: קבוצה תפקודית (מינים בריבוע)|Abundance: functional group (species per square)|الوفرة: مجموعة وظيفية (أنواع في المربع)
+שפע: מין (אחוז מהריבועים)|Abundance: a species (percent of squares)|الوفرة: نوع (نسبة المربعات)
+מין (80 השכיחים)|Species (80 most common)|النوع (الأكثر شيوعًا 80)
+ערכים|Values|القيم
+הפרש מהביקורת|Difference from control|الفرق عن الشاهد
+מעל האפס: יותר מאשר בחלקת הביקורת באותו בית גידול. בבית גידול בלי ביקורת אין הפרש.|Above zero means more than in the control plot of the same habitat. A habitat with no control has no difference.|فوق الصفر يعني أكثر من قطعة الشاهد في الموئل نفسه. لا فرق لموئل بلا شاهد.
+קו מקווקו: חלקת ביקורת בלי רעייה. לחיצה על שם בית גידול מציגה רק אותו.|Dashed line: ungrazed control plot. Click a habitat name to show only it.|الخط المتقطع: قطعة شاهد بلا رعي. انقروا على اسم الموئل لعرضه وحده.
+בחרו לפחות חלקה אחת להשוואה|Choose at least one plot to compare|اختاروا قطعة واحدة على الأقل للمقارنة
+כל החלקות והשנים|All plots and years|كل القطع والسنين
+קשר שנראה בתרשים אינו מוכיח סיבה. לא נערך כאן מבחן מובהקות, ומספר הריבועים שנדגמו משתנה בין שנים.|A relation seen in a chart does not prove a cause. No significance test is run here, and the number of sampled squares varies between years.|العلاقة الظاهرة في الرسم لا تثبت سببًا. لا يُجرى هنا اختبار دلالة، وعدد المربعات المأخوذة يختلف بين السنين.
+גשם בחורף שלפני הסקר (מ"מ)|Rain in the winter before the survey (mm)|أمطار الشتاء قبل المسح (ملم)
+עמודה מלאה: התחנה ברמת הנדיב. עמודה מפוספסת: אומדן ממודל, כשאין נתוני תחנה.|Solid bar: the Ramat Hanadiv station. Striped bar: a model estimate, where station data is missing.|العمود الكامل: محطة رمات هنديف. العمود المخطط: تقدير نموذجي عند غياب بيانات المحطة.
 `;

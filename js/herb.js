@@ -8,6 +8,7 @@ import { placeMap } from './place-map.js';
 import { PALETTE, OTHER, legend, donut, radar, lines, stacked, diverging, columns, treemap, heat } from './charts.js';
 import { overview, TREAT_COLOR } from './herb-overview.js';
 import { research } from './herb-research.js';
+import { explorer } from './herb-explore.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
 import { info, kpiHelp } from './explain.js';
 
@@ -311,7 +312,11 @@ try {
       areas: plots.map((p, i) => ({ rings: p.rings, color: TREAT_COLOR[p.treatment], label: t(p.name), pick: String(i), text: `${t(p.name)} · ${t(TREAT[p.treatment] || p.treatment)}` })),
       key: [...new Set(plots.map((p) => p.treatment))].map((k) => ({ label: t(TREAT[k] || k), color: TREAT_COLOR[k] })) });
     // בחירת מדד או מסלול מציירת מחדש רק את הכרטיס שלה
-    const treat = (m) => { oTreat.innerHTML = r.treatment(m) + r.plotTable() + r.hetero() + o.groups; };
+    // החקר החופשי יושב בקופסה משלו, כדי שהבחירות בו לא יתאפסו כשמחליפים מדד בכרטיסים שמתחתיו
+    const exBox = document.createElement('div'), restBox = document.createElement('div');
+    oTreat.replaceChildren(exBox, restBox);
+    explorer({ el: exBox, D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num });
+    const treat = (m) => { restBox.innerHTML = r.treatment(m) + r.plotTable() + r.hetero() + o.groups; };
     treat('transect'); oComp.innerHTML = r.composition(null);
     oTreat.onclick = (e) => { const b = e.target.closest('[data-metric]'); if (b) treat(b.dataset.metric); };
     oComp.onchange = (e) => { if (e.target.matches('[data-traj]')) oComp.innerHTML = r.composition(e.target.value === '' ? null : e.target.value); };
