@@ -596,6 +596,9 @@
 .about-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; align-items: start; }
 @media (max-width: 800px) { .about-more { grid-template-columns: minmax(0, 1fr); } }
 .about-study summary { cursor: pointer; font-weight: 600; }
+/* פתיחת הסבר מסומנת בכפתור i (כמו ב-.i-btn) במקום בשברון, צמוד לכותרת */
+.about-study details.acc > summary::after { content: "i"; -webkit-mask: none; mask: none; transform: none; box-sizing: border-box; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-inline-start: 0; border-radius: 50%; border: 1.5px solid #0e6b87; background: #fff; color: #0e6b87; font: italic 700 13px/1 Georgia, serif; }
+.about-study details.acc[open] > summary::after { transform: none; background: #0e6b87; color: #fff; }
 .about-study ul { margin: 6px 0; padding-inline-start: 20px; }
 .about-study > a { display: inline-block; margin-top: 6px; font-weight: 600; }
 @media (max-width: 1220px) { .about-study { margin-inline: 12px; } }

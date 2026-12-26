@@ -586,10 +586,10 @@ function clearIcons() {
     if (changed) map.getSource(`src-${k}`)?.setData(L.geojson);
   }
 }
-// קווי מסלול (מתכנן טיול, הקלטה בשטח) מצוירים מתחת לנקודות
+// קווי מסלול, קו מובלט וקו של חתך גובה מצוירים מתחת לנקודות
 function liftLines() {
   const first = [...cache].filter(([k, L]) => L?.ids?.length && rank(k) >= 2000).sort((a, b) => rank(a[0]) - rank(b[0]))[0]?.[1].ids.find((id) => map.getLayer(id));
-  if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
+  if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l', 'prof-line-glow', 'prof-line-core', 'rh-hl-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
 }
 
 // שקיפות ברירת מחדל לשטחים: סוגים שונים לפי ערך בצבע מלא יותר; צבע אחד עדין, ועדין יותר כשיש הרבה יחידות
@@ -862,6 +862,7 @@ function highlight(geometry) {
     map.addLayer({ id: 'rh-hl-p', type: 'circle', source: 'rh-hl', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 17, 'circle-color': 'rgba(0,229,255,.15)', 'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 3 } });
   }
   ['rh-hl-l', 'rh-hl-p'].forEach((id) => map.getLayer(id) && map.moveLayer(id));
+  liftLines(); // הקו המובלט לא מכסה נקודות
 }
 // פופאפ אחד לכל הישויות שנמצאות בנקודת הלחיצה, עם דפדוף ביניהן (כמו ב-Map Viewer)
 let infoPopup = null;
@@ -872,6 +873,8 @@ function showPopup(lngLat, items, options) {
   const show = () => {
     const { key, props, geometry } = items[at], cfg = allLayers.find((l) => layerKey(l) === key), L = cache.get(key);
     popup.rhRoots = [];
+    const c = popup.getElement()?.querySelector('.maplibregl-popup-content'); // רוחב שנקבע אוטומטית לישות הקודמת
+    if (c?.dataset.auto) { delete c.dataset.auto; c.style.width = ''; c.style.maxWidth = ''; }
     popup.setHTML(popupHtml(cfg, L, props));
     if (items.length > 1) {
       const nav = document.createElement('div'); nav.className = 'rh-pager';
@@ -950,6 +953,7 @@ function addPopupResize(popup) {
       const x0 = e.clientX, y0 = e.clientY, w0 = content.offsetWidth, h0 = content.offsetHeight;
       const sx = c.endsWith('r') ? 1 : -1, sy = c.startsWith('t') ? -1 : 1; // כיוון הגדלה לפי הפינה
       const move = (ev) => {
+        delete content.dataset.auto;
         sz = { w: Math.max(220, Math.min(innerWidth - 24, w0 + sx * (ev.clientX - x0) * 2)), h: Math.max(120, Math.min(Math.round(innerHeight * 0.75), h0 + sy * (ev.clientY - y0))) };
         apply();
       };

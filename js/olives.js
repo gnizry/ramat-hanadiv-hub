@@ -127,12 +127,13 @@ try {
     const select = nodes.mothers.querySelector('[data-site]'); if (select) select.value = state.site;
     drawNear(keepView);
   }
-  // אורתופוטו: כל הפארק, ומעליו תצלום מפורט של אוסף הזיתים
+  // אורתופוטו רק בזום קרוב מאוד (מרחוק מוצגת מפת הרקע הרגילה): כל הפארק, ומעליו תצלום מפורט של אוסף הזיתים
+  const ORTHO_ZOOM = 16.5;
   function addOrtho(map) {
     map.addSource('world', { type: 'raster', tiles: ['https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHOrtho2025/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, minzoom: 12, maxzoom: 20 });
     map.addSource('ortho', { type: 'raster', tiles: [ORTHO], tileSize: 256, minzoom: 14, maxzoom: 22, bounds: [34.9405, 32.5465, 34.9430, 32.5490] });
-    map.addLayer({ id: 'world', type: 'raster', source: 'world' });
-    map.addLayer({ id: 'ortho', type: 'raster', source: 'ortho' });
+    map.addLayer({ id: 'world', type: 'raster', source: 'world', minzoom: ORTHO_ZOOM });
+    map.addLayer({ id: 'ortho', type: 'raster', source: 'ortho', minzoom: ORTHO_ZOOM });
   }
   function drawNear(keepView) {
     const map = maps.near;
@@ -176,7 +177,7 @@ try {
     map.on('load', () => {
       addOrtho(map);
       map.addSource('trees', { type: 'geojson', data: parkData() });
-      map.addLayer({ id: 'trees', type: 'circle', source: 'trees', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 17, 5, 20, 10], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
+      map.addLayer({ id: 'trees', type: 'circle', source: 'trees', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 3, 17, 5, 20, 10], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 17, 1] } });
       hover(map, 'trees');
       fit();
     });

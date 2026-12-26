@@ -95,7 +95,8 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
   openTab(`rel:${nameKey(L, rel)}:${oid ?? 'all'}`, `${relName(L, rel)}${oid != null && label ? ` · ${label}` : ''}`, dock);
   const cnt = dock.querySelector('.tbl-count');
   try {
-    const recs = await fetchRecords(ctx, L, rel, oid);
+    const fetched = await fetchRecords(ctx, L, rel, oid);
+    const recs = sortedIndexes(fetched, newestFirst(visFields(rel))).map((i) => fetched[i]);
     const rels = await getRelations(ctx, T).catch(() => []); // קשרים של הטבלה עצמה
     const oids = recs.map((x) => x[T.meta.objectIdField || 'OBJECTID']).filter((x) => x != null);
     const counts = rels.map(() => new Map());
@@ -122,6 +123,8 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
   } catch (e) { cnt.textContent = 'שגיאה בטעינת רשומות קשורות'; }
 }
 
+// בלי מיון שנבחר: טבלה עם שדה תאריך מוצגת מהחדש לישן
+const newestFirst = (fields) => { const d = fields.find((f) => f.type === 'esriFieldTypeDate'); return d ? { f: d.name, dir: -1 } : null; };
 // הגדרות תצוגה של טבלה מקושרת (נשמרות בדפדפן): מצב (אקורדיון/גריד), שדות כותרת, שדות פרטים ושדות הגריד
 const VIEWS = 'rh.relview';
 const visFields = (rel) => (rel.meta.fields || []).filter((f) => !HIDDEN.test(f.name) && !/Geometry|GUID|GlobalID/.test(f.type));
@@ -135,7 +138,7 @@ function getView(L, rel) {
   // סדר השדות שנבחר; שדות חדשים בשירות נוספים בסוף
   const order = [...(o.order || []).filter((n) => fs.includes(n)), ...fs.filter((n) => !(o.order || []).includes(n))];
   const inOrder = (list) => order.filter((n) => list.includes(n));
-  return { mode: o.mode || 'acc', order, title: inOrder(o.title || [first]), details: inOrder(o.details || fs.filter((n) => n !== first)), grid: inOrder(o.grid || fs), sort: fs.includes(o.sort?.f) ? o.sort : null };
+  return { mode: o.mode || 'acc', order, title: inOrder(o.title || [first]), details: inOrder(o.details || fs.filter((n) => n !== first)), grid: inOrder(o.grid || fs), sort: fs.includes(o.sort?.f) ? o.sort : newestFirst(vf) };
 }
 // מספר הרשומות לפי הסדר שנבחר (המספרים המקוריים נשמרים כדי שענפים פתוחים יישארו במקומם)
 function sortedIndexes(recs, sort) {
@@ -232,6 +235,7 @@ function renderNode(ctx, box, node, popup, depth = 0) {
     setMode(b.dataset.m);
     // כל הטבלאות הפתוחות בפופאפ עוברות יחד לאותו מצב
     (popup.rhRoots || [{ box, node }]).forEach((t) => renderNode(ctx, t.box, t.node, popup, 0));
+    if (b.dataset.m === 'grid') requestAnimationFrame(() => { const el = popup.getElement()?.querySelector('.rh-recs'); if (el) { widenPopup(ctx, el); fitPopup(ctx, popup); } });
     // במעבר לגריד גוללים את הפופאפ כך שכל הגריד (כולל פס הגלילה האופקי) ייראה
     if (b.dataset.m === 'grid' && content && depth === 0) requestAnimationFrame(() => { fitGrids(content); const g = $('.rh-gridw'); const d = g.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom + 8; if (d > 0) content.scrollTop += d; });
   }));
@@ -290,7 +294,7 @@ async function addKids(ctx, wrap, node, popup, depth, own, headOf) {
         else {
           b.disabled = true;
           try { node.kids.set(key, newNode(T, c, await fetchRecords(ctx, T, c, oids[i]))); } catch { b.querySelector('i').textContent = 'שגיאה'; return; } finally { b.disabled = false; }
-          widenPopup(wrap);
+          widenPopup(ctx, wrap);
         }
         b.setAttribute('aria-expanded', String(node.kids.has(key)));
         drawBranch(ctx, row, node, key, popup, depth, headOf(node.recs[i], i));
@@ -324,10 +328,16 @@ function drawBranch(ctx, row, node, key, popup, depth, title) {
 }
 
 // עץ צריך מקום: בפתיחת ענף ראשון מרחיבים פופאפ צר (אם המשתמש לא קבע גודל בעצמו)
-function widenPopup(el) {
+// הרוחב לפי התוכן: לפחות 460, ובטבלה עד 700, בלי לחרוג מהמפה
+function widenPopup(ctx, el) {
   const c = el.closest('.maplibregl-popup-content');
-  if (!c || c.style.width || c.offsetWidth >= 460) return;
-  c.style.boxSizing = 'border-box'; c.style.maxWidth = 'none'; c.style.width = Math.min(480, innerWidth - 24) + 'px';
+  if (!c || (c.style.width && !c.dataset.auto)) return;
+  const grid = c.querySelector('.rh-grid');
+  const want = Math.min(Math.max(460, grid ? grid.scrollWidth + 40 : 0), 700, ctx.map.getContainer().clientWidth - 24);
+  if (c.offsetWidth >= want) return;
+  c.dataset.auto = '1';
+  c.style.boxSizing = 'border-box'; c.style.maxWidth = 'none'; c.style.width = `${want}px`;
+  requestAnimationFrame(() => fitGrids(c));
 }
 
 // אחרי שהתוכן גדל: MapLibre בוחר מחדש את כיוון הפופאפ, ואם הוא עדיין חורג מהמפה מזיזים אותה
@@ -338,7 +348,8 @@ function fitPopup(ctx, popup) {
     const el = popup.getElement(); if (!el) return;
     const r = el.getBoundingClientRect(), m = ctx.map.getContainer().getBoundingClientRect();
     const dy = r.top < m.top + 8 ? r.top - m.top - 8 : r.bottom > m.bottom - 8 ? Math.min(r.bottom - m.bottom + 8, r.top - m.top - 8) : 0;
-    if (dy) ctx.map.panBy([0, dy], { duration: 250 });
+    const dx = r.left < m.left + 8 ? r.left - m.left - 8 : r.right > m.right - 8 ? Math.min(r.right - m.right + 8, r.left - m.left - 8) : 0;
+    if (dx || dy) ctx.map.panBy([dx, dy], { duration: 250 });
   });
 }
 
@@ -369,7 +380,7 @@ export async function addRelated(ctx, popup, L, props, title) {
       try { recs = await fetchRecords(ctx, L, r, oid); } catch (e) { a.querySelector('span').textContent = `שגיאה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 50)})`; return; }
       a.querySelector('span').textContent = `${recs.length} רשומות`;
       a.title = 'פתיחה בטבלה'; a.addEventListener('click', (e) => { e.preventDefault(); if (recs.length) showRelatedTable(ctx, L, r, oid, title); });
-      if (recs.length && popup.isOpen()) { (popup.rhRoots ||= []).push({ box: item, node: newNode(L, r, recs) }); renderNode(ctx, item, popup.rhRoots.at(-1).node, popup); fitPopup(ctx, popup); }
+      if (recs.length && popup.isOpen()) { (popup.rhRoots ||= []).push({ box: item, node: newNode(L, r, recs) }); renderNode(ctx, item, popup.rhRoots.at(-1).node, popup); widenPopup(ctx, item); fitPopup(ctx, popup); }
     });
   } catch { /* אין הרשאה או אין קשרים */ }
 }

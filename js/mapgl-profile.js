@@ -78,7 +78,9 @@ function highlight(map, pts, original) {
   const draw = () => {
     if (!map.getSource('prof-line')) map.addSource('prof-line', { type: 'geojson', data: { type: 'Feature', properties: original?.properties || {}, geometry: { type: 'LineString', coordinates: pts } } });
     const L = map.getStyle().layers, last = L.map((l) => l.type === 'line' && !l.id.startsWith('prof-')).lastIndexOf(true);
-    const before = L.slice(last + 1).find((l) => l.type === 'symbol')?.id; // מעל קווי השכבות ומתחת לשמות
+    // מתחת לסמלי הנקודות; אם אין שכבת נקודות, מעל קווי השכבות ומתחת לשמות
+    const points = L.find((l) => (l.type === 'circle' || l.type === 'symbol') && /^src-.*-(pt|dot|cl)$/.test(l.id))?.id;
+    const before = points || L.slice(last + 1).find((l) => l.type === 'symbol')?.id;
     [['prof-line-glow', '#ffffff', 11, 0.9], ['prof-line-core', original?.color || '#e8590c', 5, 1]].forEach(([id, color, width, opacity]) => {
       if (!map.getLayer(id)) map.addLayer({ id, type: 'line', source: 'prof-line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, 'line-opacity': opacity } }, before);
     });
