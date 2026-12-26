@@ -45,7 +45,7 @@ import { withToken } from './auth.js';
 import { filterPanel, filterGeojson, isFiltered, totalCount, clearFilter } from './layer-filter.js';
 
 // קטגוריות של שכבות המשתמש (מוגדרות כאן כי טעינת שכבה כבר בודקת אותן)
-const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] } };
+const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] }, webmap: { id: 'webmap', title: 'מפה מהאונליין', icon: 'map', color: '#0e6b87', layers: [] } };
 
 const { site, categories } = await loadConfig();
 renderLayout('map', site, { footer: false });
@@ -360,7 +360,7 @@ async function loadLayer(cfg) {
     const wkid = fe?.spatialReference?.latestWkid || fe?.spatialReference?.wkid;
     const bounds = wkid === 3857 || wkid === 102100 ? [...merc(fe.xmin, fe.ymin), ...merc(fe.xmax, fe.ymax)] : wkid === 4326 ? [fe.xmin, fe.ymin, fe.xmax, fe.ymax] : undefined;
     // שירות אריחים (cache): כתובות /tile/z/y/x; שירות דינמי: export
-    return { kind: 'raster', priv: item.access && item.access !== 'public', url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? Math.min(m.tileInfo.lods.at(-1).level, m.maxLOD ?? 99) : undefined };
+    return { kind: 'raster', priv: cfg.ext?.priv || (item.access && item.access !== 'public'), url, tiled: !!m.singleFusedMapCache, bounds, maxzoom: m.tileInfo?.lods ? Math.min(m.tileInfo.lods.at(-1).level, m.maxLOD ?? 99) : undefined };
   }
   let lid = cfg.layerId;
   const m = url.match(/\/(FeatureServer|MapServer)\/(\d+)$/);
@@ -371,6 +371,7 @@ async function loadLayer(cfg) {
   const siblings = cfg.user && cfg.layerId == null && !m && (svc.layers || []).length > 1 ? svc.layers.map((x) => ({ id: x.id, name: x.name, visible: x.defaultVisibility !== false })) : [];
   const meta = await j(`${url}/${lid}?f=json`);
   if (wl?.layerDefinition?.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(wl.layerDefinition.drawingInfo.renderer) };
+  else if (cfg.renderer) meta.drawingInfo = { renderer: normRenderer(cfg.renderer) }; // הסימול כפי שנשמר במפה מהאונליין
   else if ((cfg.user || cfg.style === 'item') && meta.drawingInfo?.renderer) meta.drawingInfo = { renderer: normRenderer(meta.drawingInfo.renderer) }; // שכבה שהוספה: הסימול המקורי של הפריט
   const st = cfg.ext?.style;
   if (st?.outline) meta.drawingInfo = { renderer: { type: 'simple', symbol: { type: 'esriSFS', color: null, outline: { color: null } } }, outline: st.outline };
@@ -402,6 +403,7 @@ async function loadLayer(cfg) {
   // בשכבות של האטלס עצמו (לא כאלה שהמשתמש הוסיף) לא מציגים פרטי קשר אישיים
   if (!USER_CATS[cfg.category?.id]) stripPrivate(meta, features);
   if (cfg.heights) await addHeights(features, cfg.heights).catch((e) => console.warn('heights', e));
+  if (cfg.fieldNames) (meta.fields || []).forEach((f) => { if (cfg.fieldNames[f.name]) f.alias = cfg.fieldNames[f.name]; });
   return { kind: 'feature', url, lid, meta, siblings, geojson: { type: 'FeatureCollection', features } };
 }
 
@@ -760,6 +762,9 @@ async function setLayerVisible(cfg, on) {
       if (cache.get(key).kind === 'feature') { addTableItems(ctx, sidebar, key, cache.get(key), cfg); addSiblings(cfg, cache.get(key)); }
     }
     if (cfg.category.id === 'added') autoStyle(cfg, cache.get(key)); // צבע ואייקון לפי הנושא
+    const fresh = cache.get(key);
+    if (cfg.opacity != null && cfg.opacity < 0.99 && !fresh.opts) fresh.opts = { opacity: Math.round(cfg.opacity * 100) / 100 };
+    if (cfg.noPopup) fresh.popup = false;
     if (!active.has(key) || mounted.has(key)) return;
     await styleReady();
     try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
@@ -1335,11 +1340,11 @@ ctx.sidebar = sidebar;
 ctx.addUserLayer = async (catId, item, turnOn) => {
   const cat = USER_CATS[catId] || categories.find((c) => c.id === catId);
   sidebar.addCategory(cat);
-  if (allLayers.some((l) => l.itemId === item.id)) return;
+  if (catId !== 'webmap' && allLayers.some((l) => l.itemId === item.id && l.category.id !== 'webmap')) return;
   // בקטגוריה קבועה (סקר 2025) שם הקטגוריה כבר אומר את זה, ולכן מורידים את הסיומת מהכותרת
   const title = USER_CATS[catId] ? item.title : item.title.replace(/ – סקר פוטוגרמטרי 2025$/, '');
-  const cfg = { title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true, ...(item.ext ? { ext: item.ext, clip: item.clip } : {}) };
-  cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), 1000 + allLayers.length);
+  const cfg = { title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true, ...(item.ext ? { ext: item.ext, clip: item.clip } : {}), ...item.extra };
+  cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), cfg.rank ?? 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
   if (!turnOn && active.has(layerKey(cfg))) await setLayerVisible(cfg, true); // נשמר בכתובת מקודם: טוענים גם בפועל
   if (turnOn) {
@@ -1384,6 +1389,30 @@ function addSiblings(cfg, L) {
     sidebar.setChecked(key, true); setLayerVisible(c, true);
   });
 }
+// פתיחת מפה מהאונליין: כל השכבות האחרות נכבות, ונדלקות שכבות המפה כפי שנשמרו בה
+ctx.openWebMap = async (item, { layers, bounds }) => {
+  ctx.removeUserLayers(['webmap']);
+  setPreset(null);
+  allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
+  USER_CATS.webmap.title = `${t('מפה')}: ${item.title}`;
+  // ברשימה השכבה העליונה במפה מופיעה ראשונה, כמו באונליין
+  const list = layers.map((l, i) => ({ ...l, i })).reverse();
+  for (const l of list) {
+    await ctx.addUserLayer('webmap', { id: l.itemId || `wm-${item.id}-${l.wmId}`, title: l.title, ext: { ...l.ext, priv: true },
+      extra: { id: `wm-${item.id.slice(0, 8)}-${l.wmId}`.replace(/[^\w-]/g, '-'), where: l.where, renderer: l.renderer, fieldNames: l.labels, rank: 1000 + l.i, noPopup: l.noPopup, opacity: l.opacity } }, false);
+  }
+  sidebar.openCategory('webmap');
+  // בראש הרשימה, כדי שיראו מיד את שכבות המפה שנפתחה
+  const group = document.querySelector('#sidebar-body details[data-cat="webmap"]');
+  if (group) { group.parentNode.prepend(group); setTimeout(() => group.scrollIntoView({ block: 'nearest' }), 100); }
+  if (!bounds && item.extent?.length === 2) bounds = item.extent; // אין תצוגה שמורה: לפי תחום המפה
+  if (bounds) map.fitBounds(bounds, { padding: 40, maxZoom: 18, duration: 600 });
+  await Promise.all(USER_CATS.webmap.layers.map(async (cfg, n) => {
+    if (!list[n].visible) return;
+    sidebar.setChecked(layerKey(cfg), true);
+    await setLayerVisible(cfg, true);
+  }));
+};
 ctx.removeUserLayer = (cfg) => {
   const key = layerKey(cfg);
   setLayerVisible(cfg, false); sidebar.removeLayer(key);

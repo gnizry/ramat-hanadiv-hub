@@ -2,6 +2,7 @@
 import { altQuery } from './keyboard.js';
 import { renderCatalog, renderUrlForm, addToggle } from './add-sources.js';
 import { getSession } from './auth.js';
+import { renderWebMaps } from './webmaps.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
 const TYPES = '(type:"Feature Service" OR type:"Map Service")';
@@ -57,9 +58,10 @@ export function initAccount(ctx) {
 
   function render() {
     const s = sess();
+    if (tab === 'maps' && !s) tab = 'agol';
     panel.innerHTML = `
       <div class="acct-head"><b>הוספת שכבות</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>
-      <div class="src-tabs" role="tablist">${[['agol', 'ArcGIS Online'], ['catalog', 'מקורות נוספים'], ['url', 'לפי כתובת']].map(([v, x]) => `<button type="button" role="tab" data-tab="${v}" aria-selected="${tab === v}">${x}</button>`).join('')}</div>
+      <div class="src-tabs" role="tablist">${[...(s ? [['maps', 'מפות מהאונליין']] : []), ['agol', 'ArcGIS Online'], ['catalog', 'מקורות נוספים'], ['url', 'לפי כתובת']].map(([v, x]) => `<button type="button" role="tab" data-tab="${v}" aria-selected="${tab === v}">${x}</button>`).join('')}</div>
       <div data-other ${tab === 'agol' ? 'hidden' : ''}></div>
       <div data-agol ${tab === 'agol' ? '' : 'hidden'}>
       <div class="acct-user">${s ? `מחובר כ-<b>${esc(s.fullName || s.username)}</b>` : 'אורח: מוצגות שכבות ציבוריות בלבד. <button type="button" data-in>התחברות</button>'}</div>
@@ -80,7 +82,8 @@ export function initAccount(ctx) {
     let t; q('[data-q]').addEventListener('input', (e) => { clearTimeout(t); query = e.target.value.trim(); t = setTimeout(() => run(true), 350); });
     q('[data-more]').addEventListener('click', () => run(false));
     panel.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
-    if (tab === 'catalog') renderCatalog(ctx, q('[data-other]'));
+    if (tab === 'maps' && s) renderWebMaps(ctx, q('[data-other]'), { session: s, groups, onDone: (close) => { if (close) { panel.hidden = true; document.querySelector('.map-shell')?.classList.add('sidebar-open'); } } });
+    else if (tab === 'catalog') renderCatalog(ctx, q('[data-other]'));
     else if (tab === 'url') renderUrlForm(ctx, q('[data-other]'));
     else run(true);
   }
@@ -125,7 +128,7 @@ export function initAccount(ctx) {
   // כניסה או יציאה דרך הכותרת
   window.addEventListener('rh-auth', async () => {
     scope = '';
-    ctx.removeUserLayers(['org-private', 'my-content']); ctx.removeSignedInLayers('survey');
+    ctx.removeUserLayers(['org-private', 'my-content', 'webmap']); ctx.removeSignedInLayers('survey');
     await loadGroups();
     if (authed()) await loadOrgLayers();
     if (!panel.hidden) render();

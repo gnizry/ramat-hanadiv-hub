@@ -2668,4 +2668,17 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מיקום|Location|الموقع
 סוג תצפית|Observation type|نوع المشاهدة
 דיוק התצפית|Observation accuracy|دقة المشاهدة
+מפות מהאונליין|Online web maps|خرائط أونلاين
+מפה מהאונליין|Online web map|خريطة أونلاين
+אילו מפות להציג|Which maps to show|أي خرائط تُعرض
+המפות שלי|My maps|خرائطي
+כל מפות הארגון|All organization maps|كل خرائط المؤسسة
+חיפוש מפה…|Search for a map…|البحث عن خريطة…
+חיפוש מפה|Search for a map|البحث عن خريطة
+מפות|Maps|خرائط
+לא נמצאו מפות|No maps found|لم يُعثر على خرائط
+טוען את המפה…|Loading the map…|جارٍ تحميل الخريطة…
+אין במפה שכבות שאפשר להציג כאן|The map has no layers that can be shown here|لا توجد في الخريطة طبقات يمكن عرضها هنا
+שכבות שלא נטענו כאן|Layers not loaded here|طبقات لم تُحمَّل هنا
+המפה נפתחה|The map is open|فُتحت الخريطة
 `;
