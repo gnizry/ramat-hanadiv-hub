@@ -1,0 +1,1414 @@
+{
+ "_readme": "אטלס האתגרים (challenges.html). כל נושא: תחום, כותרת והסבר ב-3 שפות (he,en,ar), מצב הנתונים full/partial/prep, סדרה מ-data/challenges.json, שכבות למפה וקישורים. להשלמת נושא: מוסיפים series ומעדכנים status.",
+ "themes": [
+  [
+   "invasive",
+   [
+    "מינים פולשים",
+    "Invasive species",
+    "الأنواع الغازية"
+   ],
+   "#b5532f"
+  ],
+  [
+   "climate",
+   [
+    "שינוי אקלים",
+    "Climate change",
+    "تغير المناخ"
+   ],
+   "#2b7bb9"
+  ],
+  [
+   "nature",
+   [
+    "שמירת טבע",
+    "Nature conservation",
+    "حفظ الطبيعة"
+   ],
+   "#3a8a4d"
+  ],
+  [
+   "park",
+   [
+    "ממשק הפארק",
+    "Park management",
+    "إدارة الحديقة"
+   ],
+   "#9a7b1f"
+  ],
+  [
+   "people",
+   [
+    "אדם וטבע",
+    "People and nature",
+    "الإنسان والطبيعة"
+   ],
+   "#7a57a8"
+  ]
+ ],
+ "indicators": [
+  {
+   "id": "fireant",
+   "theme": "invasive",
+   "title": [
+    "נמלת האש הקטנה",
+    "The little fire ant",
+    "نملة النار الصغيرة"
+   ],
+   "status": "full",
+   "text": [
+    "נמלה זעירה שעוקצת אנשים וחיות ודוחקת פרוקי רגליים אחרים. היא הגיעה לרמת הנדיב ב-2018 והתפשטה במהירות בגני הזיכרון. מאז ממפים את תפוצתה, מדבירים ומנטרים את התאוששות חברת פרוקי הרגליים.",
+    "A tiny ant that stings people and pets and displaces other arthropods. It reached Ramat Hanadiv in 2018 and spread quickly through the Memorial Gardens. Since then its spread is mapped, it is being eradicated and the arthropod community is monitored.",
+    "نملة صغيرة جدًا تلدغ الناس والحيوانات وتطرد مفصليات أرجل أخرى. وصلت إلى رمات هنديف عام 2018 وانتشرت بسرعة في حدائق الذكرى. منذ ذلك الحين يُرصد انتشارها وتُكافَح ويُتابَع تعافي مفصليات الأرجل."
+   ],
+   "unit": [
+    "אחוז מנקודות הניטור שנמצאו נגועות",
+    "percent of monitoring points found infested",
+    "نسبة نقاط الرصد المصابة"
+   ],
+   "series": "fireant",
+   "map": [
+    {
+     "item": "c79a99c5edfa448f88cba27f049d777d",
+     "layer": 0,
+     "where": "date01 >= timestamp '2026-01-01 00:00:00' AND infestlevel01 IN (0,1,2)",
+     "by": {
+      "field": "infestlevel01",
+      "values": [
+       [
+        "0",
+        "#3a8a4d",
+        "ללא|None|لا شيء"
+       ],
+       [
+        "1",
+        "#f2b23a",
+        "נמוכה|Low|منخفضة"
+       ],
+       [
+        "2",
+        "#c0392b",
+        "גבוהה|High|مرتفعة"
+       ]
+      ]
+     }
+    }
+   ],
+   "big": "last",
+   "good": "down",
+   "links": [
+    [
+     "Dealing with the Little Fire Ant at Ramat Hanadiv: Mapping, Treatment and Monitoring",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/dealing-with-the-little-fire-ant-at-ramat-hanadiv-mapping-treatment-and-monitoring/"
+    ],
+    [
+     "Treatment Protocol for the Little Fire Ant",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2020/06/Treatment-Protocol-for-the-Little-Fire-Ant.pdf"
+    ],
+    [
+     "Full Scientific report (in Hebrew)",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2020/06/%D7%A0%D7%9E%D7%9C%D7%AA_%D7%90%D7%A9_%D7%A7%D7%98%D7%A0%D7%94_%D7%91%D7%A8%D7%9E%D7%AA_%D7%94%D7%A0%D7%93%D7%99%D7%91_%D7%93%D7%95%D7%97_%D7%A1%D7%95%D7%A4%D7%99_2020.pdf"
+    ]
+   ],
+   "colors": [
+    "#c0392b",
+    "#f2b23a"
+   ]
+  },
+  {
+   "id": "myna",
+   "theme": "invasive",
+   "title": [
+    "מיינה מצויה",
+    "Common myna",
+    "المينا الشائع"
+   ],
+   "status": "full",
+   "text": [
+    "ציפור שיר ממשפחת הזרזיריים שנמלטה מהצפארי בתל אביב ב-1997. היא נמנית עם מאה המינים הפולשים המזיקים בעולם לפי IUCN. הנתונים כאן מגיעים מסקר קינון ציפורי השיר.",
+    "A songbird of the starling family that escaped from the Tel Aviv bird park in 1997. IUCN lists it among the 100 worst invasive species. The data here come from the nesting songbird survey.",
+    "طائر مغرد من فصيلة الزرزوريات هرب من حديقة الطيور في تل أبيب عام 1997. يعدّه الاتحاد الدولي لحفظ الطبيعة من أسوأ مئة نوع غازٍ. البيانات هنا من مسح تعشيش الطيور المغردة."
+   ],
+   "unit": [
+    "מיינות בממוצע ליום סקר",
+    "mynas per survey day",
+    "مينا في يوم المسح"
+   ],
+   "series": "myna",
+   "page": "birds.html",
+   "map": [
+    {
+     "local": "birds",
+     "species": "Acridotheres",
+     "color": "#c0392b"
+    }
+   ],
+   "big": "last",
+   "good": "down",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/reducing-the-presence-and-activity-of-the-common-myna-in-protected-landscapes/"
+    ]
+   ]
+  },
+  {
+   "id": "weevil",
+   "theme": "invasive",
+   "title": [
+    "חדקונית הדקל האדומה",
+    "Red palm weevil",
+    "سوسة النخيل الحمراء"
+   ],
+   "status": "prep",
+   "text": [
+    "בגנים פועלים בגישת הדברה משולבת, ונמנעים ככל האפשר מרעלים. כשצמחים נפגעים ממזיקים מתערבים באמצעים ידידותיים לסביבה.",
+    "The gardens use integrated pest management and avoid chemical poisons as much as possible. When pests damage plants, environmentally friendly control is used.",
+    "تتبع الحدائق المكافحة المتكاملة للآفات وتتجنب السموم قدر الإمكان، وتتدخل بوسائل صديقة للبيئة عند تضرر النباتات."
+   ],
+   "missing": [
+    "נתוני לכידות חדקוניות לפי שנה (באטלס הקודם הופיע מספר אחד: 293 לכידות בשנה).",
+    "Yearly weevil trap counts (the previous atlas showed a single figure: 293 a year).",
+    "أعداد السوس المصطاد سنويًا (عرض الأطلس السابق رقمًا واحدًا: 293 في السنة)."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/professional-and-sustainable-horticulture/sustainable-gardening/controlling-plant-pests-in-the-memorial-gardens/"
+    ]
+   ]
+  },
+  {
+   "id": "tetraclinis",
+   "theme": "invasive",
+   "title": [
+    "טטרקליניס (ערער מפריק)",
+    "Sandarac tree (Tetraclinis)",
+    "العفصية (تتراكلينس)"
+   ],
+   "status": "partial",
+   "text": [
+    "עץ מחטני מאגן הים התיכון המערבי, שניטע לייעור בגלל עמידותו ליובש. ברמת הנדיב הוא מתפשט אל החורש הטבעי.",
+    "A conifer from the western Mediterranean, planted for forestry because it tolerates drought. At Ramat Hanadiv it spreads into the natural woodland.",
+    "شجرة صنوبرية من غرب المتوسط زُرعت للتحريج لتحملها الجفاف، وتنتشر في رمات هنديف داخل الأحراج الطبيعية."
+   ],
+   "unit": [
+    "אתרים ופרטים שתועדו",
+    "records of sites and plants",
+    "تسجيلات لمواقع ونباتات"
+   ],
+   "missing": [
+    "סקר חוזר מהשנים האחרונות, כדי לדעת אם ההתפשטות נבלמה.",
+    "A recent resurvey to tell whether the spread has been stopped.",
+    "مسح حديث لمعرفة ما إذا توقف الانتشار."
+   ],
+   "series": "tetraclinis",
+   "map": [
+    {
+     "item": "5a508871c7a944dbb91e085a2484afc0",
+     "layer": 0,
+     "where": "SpLatinName LIKE 'Tetraclinis%'",
+     "color": "#b5532f"
+    }
+   ],
+   "big": "big",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/proliferation-and-spread-of-an-alien-species-tetraclinis-articulata-vahl-mast-in-mediterranean-woodland-in-israel/"
+    ]
+   ]
+  },
+  {
+   "id": "plants",
+   "theme": "invasive",
+   "title": [
+    "צמחים פולשים",
+    "Invasive plant species",
+    "النباتات الغازية"
+   ],
+   "status": "partial",
+   "text": [
+    "עשרות מיני צמחים פולשים זוהו ברמת הנדיב (37 לפי טקסט האטלס). הם מטופלים במסגרת תוכנית הממשק לפי סדרי עדיפות ומידת הסיכון למערכת האקולוגית.",
+    "Dozens of invasive plant species have been identified at Ramat Hanadiv (37 according to the atlas text). They are treated under the park plan by priority and risk to the ecosystem.",
+    "رُصدت في رمات هنديف عشرات أنواع النباتات الغازية (37 بحسب نص الأطلس)، وتُعالج ضمن خطة الإدارة حسب الأولوية والخطر على النظام البيئي."
+   ],
+   "unit": [
+    "תיעודים בסקר הצמחים הפולשים",
+    "records in the invasive plant survey",
+    "تسجيلات في مسح النباتات الغازية"
+   ],
+   "series": "invasive",
+   "map": [
+    {
+     "item": "5a508871c7a944dbb91e085a2484afc0",
+     "layer": 0,
+     "color": "#b5532f"
+    }
+   ],
+   "big": "big",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/vegetation-management/species-of-invasive-plants-at-ramat-hanadiv/"
+    ]
+   ]
+  },
+  {
+   "id": "boar",
+   "theme": "invasive",
+   "title": [
+    "חזיר בר",
+    "Wild boar",
+    "الخنزير البري"
+   ],
+   "status": "partial",
+   "text": [
+    "אוכלוסיות חזירי הבר התרחבו בארץ ובעולם, בעיקר ליד יישובים וחקלאות, והקונפליקט עם האדם גדל. ציד מוגבר עלול לגרום לנקבות להתרבות מוקדם יותר.",
+    "Wild boar have expanded in Israel and worldwide, especially near towns and farming, and conflicts with people grow. Heavy hunting can make females breed earlier.",
+    "توسعت أعداد الخنازير البرية في البلاد والعالم، خاصة قرب البلدات والزراعة، وازداد الصراع مع الإنسان. وقد يدفع الصيد المكثف الإناث إلى التكاثر أبكر."
+   ],
+   "unit": [
+    "חזירי בר שנדרסו בכבישים שסביב הפארק",
+    "wild boar road-killed around the park",
+    "خنازير برية دُهست حول الحديقة"
+   ],
+   "missing": [
+    "ספירות חזירים במצלמות ובמעביר שמתחת לכביש.",
+    "Boar counts from cameras and the road underpass.",
+    "أعداد الخنازير من الكاميرات ومن المعبر تحت الشارع."
+   ],
+   "series": "boar",
+   "page": "monitor.html?m=roadkill",
+   "map": [
+    {
+     "local": "roadkill",
+     "species": "חזיר בר",
+     "color": "#6d4c41"
+    }
+   ],
+   "big": "last",
+   "good": "down",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/the-effects-of-hunting-and-landscape-structure-on-wild-boar-behavior/"
+    ]
+   ]
+  },
+  {
+   "id": "jays",
+   "theme": "invasive",
+   "title": [
+    "אורנים, עורבנים וטריפת קינים",
+    "Pines, jays and nest predation",
+    "الصنوبر وأبو زريق وافتراس الأعشاش"
+   ],
+   "status": "full",
+   "text": [
+    "התפשטות אורן ירושלים אל החורש משנה את הרכב וגובה הצומח, ועלולה לשנות את תנועת הטורפים ולהגביר טריפה של קיני ציפורי שיר.",
+    "The spread of Aleppo pine into the woodland changes the vegetation, may change how predators move and can raise predation on songbird nests.",
+    "انتشار صنوبر حلب في الأحراج يغير تركيب الغطاء النباتي وارتفاعه، وقد يغير حركة المفترسات ويزيد افتراس أعشاش الطيور المغردة."
+   ],
+   "unit": [
+    "עורבנים בממוצע ליום סקר",
+    "jays per survey day",
+    "أبو زريق في يوم المسح"
+   ],
+   "series": "jays",
+   "page": "birds.html",
+   "map": [
+    {
+     "local": "birds",
+     "species": "Garrulus",
+     "color": "#2b7bb9"
+    }
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/the-effect-of-aleppo-pine-invasion-on-nests-predation/"
+    ]
+   ]
+  },
+  {
+   "id": "oaks",
+   "theme": "climate",
+   "title": [
+    "אלון מצוי ובצורת",
+    "Common oak and drought",
+    "البلوط والجفاف"
+   ],
+   "status": "full",
+   "text": [
+    "בעשור שלפני 2009 נצפתה התייבשות רחבה של אלונים. מאז עוקבים אחר כ-440 עצים בשלוש חלקות, ומודדים את צפיפות העלווה.",
+    "Massive oak dieback led to long-term monitoring from 2009 of about 440 trees in three plots, measuring canopy density.",
+    "أدى الجفاف الواسع لأشجار البلوط إلى رصد طويل الأمد منذ 2009 لنحو 440 شجرة في ثلاث قطع، بقياس كثافة الأوراق."
+   ],
+   "unit": [
+    "אחוז צפיפות עלווה ממוצעת",
+    "percent average canopy density",
+    "نسبة كثافة الأوراق"
+   ],
+   "missing": [
+    "דגימות אחרי 2021.",
+    "Samplings after 2021.",
+    "قياسات بعد 2021."
+   ],
+   "series": "oaks",
+   "map": [
+    {
+     "item": "cc2251eb963d424fbbd39fb13229cfee",
+     "layer": 0,
+     "color": "#3a8a4d"
+    }
+   ],
+   "big": "last",
+   "good": "up",
+   "links": [
+    [
+     "A Story Map The Story of the Oaks at Ramat Hanadiv",
+     "https://ramathanadiv.maps.arcgis.com/apps/MapJournal/index.html?appid=f03c84e5d5d34773992f8b940eadaedd"
+    ],
+    [
+     "Report oak monitoring 2013-2021 (Hebrew)",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2019/09/%D7%93%D7%95%D7%97-%D7%9E%D7%A1%D7%9B%D7%9D-%D7%9C%D7%A0%D7%99%D7%98%D7%95%D7%A8-%D7%90%D7%9C%D7%95%D7%A0%D7%99%D7%9D-2013-2021.pdf"
+    ],
+    [
+     "Canopy density estimation: reference guide",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2019/09/Pictures-oaks-compressed.pdf"
+    ],
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/%d7%a0%d7%99%d7%98%d7%95%d7%a8-%d7%90%d7%a8%d7%95%d7%9a-%d7%98%d7%95%d7%95%d7%97-%d7%a9%d7%9c-%d7%90%d7%95%d7%9b%d7%9c%d7%95%d7%a1%d7%99%d7%99%d7%aa-%d7%94%d7%90%d7%9c%d7%95%d7%9f-%d7%94%d7%9e%d7%a6/"
+    ]
+   ]
+  },
+  {
+   "id": "rain",
+   "theme": "climate",
+   "title": [
+    "משקעים",
+    "Rainfall",
+    "الأمطار"
+   ],
+   "status": "partial",
+   "text": [
+    "תחנה מטאורולוגית ברמת הנדיב מודדת מאז 2002. כאן מוצג סך המשקעים בכל עונת גשמים.",
+    "A weather station at Ramat Hanadiv has been recording since 2002. Total rainfall per rainy season is shown.",
+    "تسجل محطة الأرصاد في رمات هنديف منذ 2002. يُعرض مجموع الأمطار في كل موسم."
+   ],
+   "unit": [
+    "מ״מ בעונה",
+    "mm per season",
+    "ملم في الموسم"
+   ],
+   "missing": [
+    "משקעים אחרי פברואר 2023, וטמפרטורות.",
+    "Rainfall after February 2023, and temperatures.",
+    "الأمطار بعد شباط 2023 ودرجات الحرارة."
+   ],
+   "series": "rain",
+   "big": "last",
+   "links": [
+    [
+     "Meteorological Data The Meteorological station in Ramat Hanadiv was installed in 2002 for monitoring the climatic conditions of the area and creating a climate database for research purposes. The measurements recorded at the Ramat Hanadiv Weather Station dating back to September 2002 can be accessed at: http://www.meteo-tech.co.il/hanadiv_new/hanadiv_he.asp",
+     "http://www.meteo-tech.co.il/hanadiv_new/hanadiv_he.asp"
+    ],
+    [
+     "Hydrology and Climate",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/nature-landscape-heritage/nature-park-background/hydrology-and-climate/"
+    ],
+    [
+     "Meteorological Data",
+     "https://www.meteo-tech.co.il/hanadiv_new/hanadiv_he.asp"
+    ]
+   ]
+  },
+  {
+   "id": "spring",
+   "theme": "climate",
+   "title": [
+    "מעיין עין צור",
+    "Ein Tzur spring",
+    "نبع عين تسور"
+   ],
+   "status": "full",
+   "text": [
+    "עין צור הוא המעיין היחיד ברמת הנדיב. הספיקה שלו נמדדת כדי להבין את השפעת השינוי באקלים על זמינות המים ועל המערכת האקולוגית.",
+    "Ein Tzur is the only spring at Ramat Hanadiv. Its discharge is measured to understand how climate change affects water availability and the ecosystem.",
+    "عين تسور هو النبع الوحيد في رمات هنديف. يُقاس تصريفه لفهم أثر تغير المناخ على توفر المياه والنظام البيئي."
+   ],
+   "unit": [
+    "מ״ק ביום בממוצע שנתי",
+    "m³ per day, yearly average",
+    "متر مكعب في اليوم، معدل سنوي"
+   ],
+   "series": "spring",
+   "big": "last",
+   "good": "up",
+   "links": [
+    [
+     "Report Aquatic invertebrate survey 2007 (Hebrew)",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2019/09/%D7%90%D7%9C%D7%A8%D7%95%D7%9F-2007-%D7%A1%D7%A7%D7%A8-%D7%93%D7%95-%D7%97%D7%99%D7%99%D7%9D-%D7%95%D7%97%D7%A1%D7%A8%D7%99-%D7%97%D7%95%D7%9C%D7%99%D7%95%D7%AA-%D7%91%D7%9E%D7%A7%D7%95%D7%95%D7%99-%D7%9E%D7%99%D7%9D-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A0%D7%93%D7%99%D7%91-2006-07.pdf"
+    ],
+    [
+     "Report Aquatic invertebrate survey 2011-12 (Hebrew)",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2019/09/%D7%A9%D7%9E%D7%95%D7%9F-2012-%D7%A1%D7%A7%D7%A8-%D7%93%D7%95-%D7%97%D7%99%D7%99%D7%9D-%D7%95%D7%97%D7%A1%D7%A8%D7%99-%D7%97%D7%95%D7%9C%D7%99%D7%95%D7%AA-%D7%91%D7%9E%D7%A7%D7%95%D7%95%D7%99-%D7%9E%D7%99%D7%9D-%D7%91%D7%A8%D7%9E%D7%AA-%D7%94%D7%A0%D7%93%D7%99%D7%91-2011-12.pdf"
+    ],
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/mehkarim/%d7%a1%d7%a7%d7%a8-%d7%93%d7%95-%d7%97%d7%99%d7%99%d7%9d-%d7%95%d7%97%d7%a1%d7%a8%d7%99-%d7%97%d7%95%d7%9c%d7%99%d7%95%d7%aa-%d7%91%d7%9e%d7%a7%d7%95%d7%95%d7%99-%d7%9e%d7%99%d7%9d-%d7%9e%d7%aa%d7%95/#"
+    ]
+   ]
+  },
+  {
+   "id": "remote",
+   "theme": "climate",
+   "title": [
+    "חישה מרחוק של עצי הגן",
+    "Remote sensing of garden trees",
+    "الاستشعار عن بعد لأشجار الحديقة"
+   ],
+   "status": "full",
+   "text": [
+    "מצב עצי גני הזיכרון הוערך מצילום אוויר רב-ערוצי (NDVI) ב-2016 וב-2021. כל אחד מ-25 אזורי ההשקיה דורג לפי שיעור העצים שמצבם מתחת לממוצע של מינם.",
+    "Tree condition in the Memorial Gardens was assessed from multispectral aerial imagery (NDVI) in 2016 and 2021. Each of 25 irrigation zones was rated by the share of trees below their species average.",
+    "قُيمت حالة أشجار حدائق الذكرى بتصوير جوي متعدد الأطياف (NDVI) في 2016 و2021، وصُنفت كل من 25 منطقة ري حسب نسبة الأشجار دون معدل نوعها."
+   ],
+   "unit": [
+    "דונם שמצב העצים בהם איכותי",
+    "dunams with high-quality trees",
+    "دونم بأشجار عالية الجودة"
+   ],
+   "series": "remote",
+   "map": [
+    {
+     "svc": "RH_ZONES1",
+     "layer": 0,
+     "where": "1=1",
+     "by": {
+      "field": "Zn_STT2021",
+      "values": [
+       [
+        "איכותי",
+        "#1f7a4a",
+        "איכותי|High quality|جودة عالية"
+       ],
+       [
+        "טוב",
+        "#a6c84c",
+        "טוב|Good|جيدة"
+       ],
+       [
+        "נמוך",
+        "#d9822b",
+        "נמוך|Low|منخفضة"
+       ]
+      ]
+     }
+    }
+   ],
+   "big": "first",
+   "links": [
+    [
+     "Estimating the condition of Memorial gardens' trees using multispectral image analysis: a comparative study",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2023/07/%D7%94%D7%A2%D7%A8%D7%9B%D7%AA-%D7%9E%D7%A6%D7%91-%D7%A2%D7%A6%D7%99-%D7%94%D7%92%D7%9F-%D7%91%D7%90%D7%9E%D7%A6%D7%A2%D7%95%D7%AA-%D7%A6%D7%99%D7%9C%D7%95%D7%9D-%D7%90%D7%99%D7%A0%D7%A4%D7%A8%D7%90-%D7%90%D7%93%D7%95%D7%9D.pdf"
+    ],
+    [
+     "Remote sensing in the garden's service",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/remote-sensing-in-the-gardens-service/"
+    ]
+   ],
+   "colors": [
+    "#1f7a4a",
+    "#a6c84c",
+    "#d9822b"
+   ]
+  },
+  {
+   "id": "phenology",
+   "theme": "climate",
+   "title": [
+    "פנולוגיה: מתי פורחים",
+    "Plant phenology",
+    "مواعيد الإزهار"
+   ],
+   "status": "full",
+   "text": [
+    "מאז חורף 2014-15 עוקבים כל חורף אחר הפריחה לאורך מסלול עם 15 נקודות דיגום, כדי לזהות שינויים בעונות הפריחה.",
+    "Since winter 2014-15 flowering is monitored every winter along a route with 15 sample points, to detect changes in flowering seasons.",
+    "منذ شتاء 2014-15 يُرصد الإزهار كل شتاء على مسار فيه 15 نقطة، لكشف التغير في مواسم الإزهار."
+   ],
+   "unit": [
+    "מינים שנרשמו בפריחה בעונה",
+    "species recorded in flower per season",
+    "أنواع مزهرة في الموسم"
+   ],
+   "series": "phenology",
+   "page": "monitor.html?m=phenology",
+   "map": [
+    {
+     "local": "phenology",
+     "color": "#c4498a"
+    }
+   ],
+   "big": "last",
+   "links": [
+    [
+     "Phenological Monitoring at Ramat Hanadiv",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/phenological-monitoring-at-ramat-hanadiv-changes-in-flowering-habits/"
+    ],
+    [
+     "Phenological monitoring report 2021-2022",
+     "https://www.ramat-hanadiv.org.il/wp-content/uploads/2019/09/%D7%93%D7%95%D7%97-%D7%9E%D7%A1%D7%9B%D7%9D-%D7%A4%D7%A0%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94-2022-2021-.pdf"
+    ]
+   ]
+  },
+  {
+   "id": "vegetation",
+   "theme": "climate",
+   "title": [
+    "מבנה הצומח",
+    "Vegetation structure",
+    "بنية الغطاء النباتي"
+   ],
+   "status": "full",
+   "text": [
+    "מיפוי יחידות מבנה צומח מתוך נתוני לידאר, כבסיס לממשק לפי מבנה במקום לפי תצורה.",
+    "Vegetation structural units mapped from LiDAR, as a basis for structure-based management.",
+    "رسم وحدات بنية الغطاء النباتي من بيانات الليدار كأساس للإدارة حسب البنية."
+   ],
+   "unit": [
+    "הקטרים לפי טיפוס",
+    "hectares by type",
+    "هكتارات حسب النوع"
+   ],
+   "series": "vegetation",
+   "map": [
+    {
+     "svc": "VegetationStructuralTypesUpdated2019",
+     "layer": 0,
+     "by": {
+      "field": "Class_name",
+      "values": [
+       [
+        "Low open",
+        "#d9d28a",
+        "נמוך דליל|Low open|منخفض متفرق"
+       ],
+       [
+        "Medium sparse",
+        "#b7c96a",
+        "בינוני דליל|Medium sparse|متوسط متفرق"
+       ],
+       [
+        "Medium dense",
+        "#7ea24a",
+        "בינוני צפוף|Medium dense|متوسط كثيف"
+       ],
+       [
+        "Tall dense",
+        "#3f7a3a",
+        "גבוה צפוף|Tall dense|مرتفع كثيف"
+       ],
+       [
+        "Trees sparse",
+        "#8fbfae",
+        "חורשה דלילה|Sparse grove|حرش متفرق"
+       ],
+       [
+        "Trees dense",
+        "#1f5a4a",
+        "חורשה צפופה|Dense grove|حرش كثيف"
+       ]
+      ]
+     }
+    }
+   ],
+   "big": "none",
+   "links": [
+    [
+     "Automated segmentation of vegetation structure units in a Mediterranean landscape",
+     "https://www.tandfonline.com/doi/full/10.1080/01431161.2010.532173"
+    ],
+    [
+     "The natural vegetation of Ramat Hanadiv",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/nature-landscape-heritage/nature-park-background/flora/"
+    ],
+    [
+     "Change in Vegetation Height 2005-2012",
+     "https://ramathanadiv.maps.arcgis.com/home/item.html?id=9b325164577e4e459d898480265a728a"
+    ]
+   ]
+  },
+  {
+   "id": "fragmentation",
+   "theme": "nature",
+   "title": [
+    "קיטוע נופי ומסדרונות",
+    "Landscape fragmentation",
+    "تجزؤ المشهد والممرات"
+   ],
+   "status": "partial",
+   "text": [
+    "העיור סביב רמת הנדיב מאיים לבודד אותה. צבי, דרבן או תן שינסו לחצות כביש עלולים להידרס, והאוכלוסיות המבודדות עלולות להיכחד. לכן עוסקים בקישוריות ובמסדרונות אקולוגיים.",
+    "Urbanisation around Ramat Hanadiv threatens to isolate it. Animals crossing roads may be killed and isolated populations may disappear, hence the work on ecological corridors.",
+    "يهدد التمدن حول رمات هنديف بعزلها. قد تُدهس الحيوانات عند عبور الطرق وقد تنقرض الجماعات المعزولة، ولذلك يُعمل على الممرات البيئية."
+   ],
+   "missing": [
+    "ספירות בעלי חיים במעביר שמתחת לכביש 652 (באטלס הקודם: 2,902 תצפיות).",
+    "Animal counts at the road 652 underpass (previous atlas: 2,902 observations).",
+    "أعداد الحيوانات في المعبر تحت شارع 652 (في الأطلس السابق: 2,902)."
+   ],
+   "map": [
+    {
+     "item": "802151468c3f4f04823023181656918a",
+     "layer": 2,
+     "color": "#1f4e79"
+    },
+    {
+     "local": "roadkill",
+     "color": "#c0392b"
+    }
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/connectivity-wildlife-corridors/why-doesnt-the-gazelle-cross-the-road/"
+    ]
+   ]
+  },
+  {
+   "id": "roadkill",
+   "theme": "nature",
+   "title": [
+    "בעלי חיים שנדרסו",
+    "Roadkill",
+    "الحيوانات المدهوسة"
+   ],
+   "status": "full",
+   "text": [
+    "התנגשויות בין רכבים לבעלי חיים פוגעות בפרטים, באוכלוסיות ובאדם. ניטור קבוע בכבישים שסביב הפארק רושם מין, מקום ותאריך ומאתר מגמות ומוקדי סיכון.",
+    "Collisions affect animals, populations and people. Regular monitoring on the roads around the park records species, place and date to find trends and hot spots.",
+    "تؤثر حوادث الدهس على الحيوانات وجماعاتها وعلى الإنسان. يسجل الرصد المنتظم على الطرق المحيطة النوع والمكان والتاريخ لتحديد الاتجاهات ونقاط الخطر."
+   ],
+   "unit": [
+    "בעלי חיים בשנה",
+    "animals per year",
+    "حيوانات في السنة"
+   ],
+   "series": "roadkill",
+   "page": "monitor.html?m=roadkill",
+   "map": [
+    {
+     "local": "roadkill",
+     "color": "#c0392b"
+    }
+   ],
+   "big": "last",
+   "good": "down",
+   "links": [
+    [
+     "Long Term Monitoring of Roadkill Counts: 652 highway",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/roadkill-counts-eng/"
+    ]
+   ]
+  },
+  {
+   "id": "gazelles",
+   "theme": "nature",
+   "title": [
+    "צבאים וחוגלות",
+    "Gazelles and chukars",
+    "الغزلان والحجل"
+   ],
+   "status": "partial",
+   "text": [
+    "הצבי הארץ-ישראלי והחוגלה הם מינים מפתח שרגישים לשינויים בגריגה ובמבנה הנוף, ולכן נבחרו לניטור ארוך טווח.",
+    "The mountain gazelle and the chukar are key species sensitive to changes in the garrigue, so they were chosen for long-term monitoring.",
+    "الغزال الجبلي والحجل نوعان مؤشران حساسان لتغيرات الجريغا، ولذلك اختيرا للرصد طويل الأمد."
+   ],
+   "unit": [
+    "צבאים בממוצע לסקר",
+    "gazelles per survey",
+    "غزلان في المسح"
+   ],
+   "missing": [
+    "נתוני ניטור אחרי 2012.",
+    "Monitoring data after 2012.",
+    "بيانات رصد بعد 2012."
+   ],
+   "series": "gazelles",
+   "page": "monitor.html?m=gazelles",
+   "map": [
+    {
+     "local": "gazelles",
+     "species": "צבי",
+     "color": "#a0642c"
+    }
+   ],
+   "big": "last",
+   "good": "up",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/long-term-monitoring-of-gazelles-and-partridges/"
+    ]
+   ]
+  },
+  {
+   "id": "nesting",
+   "theme": "nature",
+   "title": [
+    "ציפורי שיר מקננות",
+    "Nesting songbirds",
+    "الطيور المغردة المعششة"
+   ],
+   "status": "full",
+   "text": [
+    "סקר קינון ציפורי השיר חוזר כל שלוש שנים באביב ובוחן את הרכב החברה ושכיחות המינים.",
+    "The nesting songbird survey repeats every three years in spring and follows the community and how common each species is.",
+    "يتكرر مسح تعشيش الطيور المغردة كل ثلاث سنوات في الربيع لمتابعة تركيبة المجتمع وشيوع الأنواع."
+   ],
+   "unit": [
+    "תצפיות בממוצע ליום סקר",
+    "observations per survey day",
+    "مشاهدات في يوم المسح"
+   ],
+   "series": "nesting",
+   "page": "birds.html",
+   "map": [
+    {
+     "local": "birds",
+     "color": "#2b7bb9"
+    }
+   ],
+   "big": "last",
+   "good": "up",
+   "links": [
+    [
+     "Learn more Singing all the way to the nest",
+     "https://www.ramat-hanadiv.org.il/en/magazine/singing-all-the-way-to-the-nest/"
+    ],
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/long-term-monitoring-of-gazelles-and-partridges/"
+    ]
+   ]
+  },
+  {
+   "id": "bees",
+   "theme": "nature",
+   "title": [
+    "דבורי בר ודבורת הדבש",
+    "Wild and honey bees",
+    "النحل البري ونحل العسل"
+   ],
+   "status": "full",
+   "text": [
+    "אוכלוסיות החרקים המעופפים, ובהם הדבורים, בירידה בעולם. ברמת הנדיב סופרים ביקורי דבורים בפרחים לאורך חתכים קבועים.",
+    "Flying insects, bees included, are declining worldwide. At Ramat Hanadiv bee visits to flowers are counted along fixed transects.",
+    "تتراجع الحشرات الطائرة ومنها النحل في العالم. في رمات هنديف تُعد زيارات النحل للأزهار على مسارات ثابتة."
+   ],
+   "unit": [
+    "דבורי בר בממוצע ליום סקר",
+    "wild bees per survey day",
+    "نحل بري في يوم المسح"
+   ],
+   "series": "bees",
+   "page": "monitor.html?m=bees",
+   "map": [
+    {
+     "local": "bees",
+     "color": "#d99a00"
+    }
+   ],
+   "big": "last",
+   "good": "up",
+   "links": [
+    [
+     "Bee Monitoring at Ramat Hanadiv Raaya Rodich, Yossi Ben Mior Much evidence from recent years indicates that populations of flying insects in general and bees in particular are declining significantly. A German study reported a 75% decrease in the total biomass of flying insects between 1990 and 2015. The reasons for this worrying phenomenon are not clear, but it appears that the bee crisis stems from a combination of several factors: climate change, fragmentation and destruction of the habitats that serve as foraging territory and a source of nectar and pollen, increased use of chemical pesticides, environmental pollution, pests and disease vectors and more.",
+     "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0185809&_ga=2.42103269.1751527880.1531267200-635596102.1531267200"
+    ],
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/bee-monitoring-at-ramat-hanadiv/"
+    ]
+   ]
+  },
+  {
+   "id": "insects",
+   "theme": "nature",
+   "title": [
+    "היעלמות החרקים",
+    "Insect decline",
+    "تراجع الحشرات"
+   ],
+   "status": "partial",
+   "text": [
+    "מתקן לאיסוף חרקים מעופפים הותקן ברמת הנדיב כדי לתרום למחקר על היעלמות החרקים. החרקים נבדקים במוזיאון הטבע ע״ש שטיינהרדט. נתוני ספירת הפרפרים מוצגים בדשבורד נפרד.",
+    "A trap for flying insects at Ramat Hanadiv contributes to research on insect decline; samples are studied at the Steinhardt Museum. Butterfly counts have their own dashboard.",
+    "رُكب في رمات هنديف جهاز لجمع الحشرات الطائرة للمساهمة في دراسة تراجعها، وتُفحص العينات في متحف شتاينهاردت. لعدّ الفراشات لوحة خاصة."
+   ],
+   "missing": [
+    "תוצאות מתקן איסוף החרקים.",
+    "Results from the insect trap.",
+    "نتائج جهاز جمع الحشرات."
+   ],
+   "page": "dashboard.html?d=butterflies",
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/magazine/studying-insects/"
+    ]
+   ]
+  },
+  {
+   "id": "predators",
+   "theme": "nature",
+   "title": [
+    "טורפים בינוניים",
+    "Meso-predators",
+    "المفترسات المتوسطة"
+   ],
+   "status": "partial",
+   "text": [
+    "טורפים בינוניים כמו שועל, תן ונמייה מושפעים מפעילות האדם. כאן מוצגות התצפיות ממלכודות המצלמה בחורף 2013.",
+    "Medium-sized carnivores such as fox, jackal and mongoose are affected by human activity. Records from camera traps in winter 2013 are shown.",
+    "تتأثر المفترسات المتوسطة كالثعلب وابن آوى والنمس بنشاط الإنسان. تُعرض تسجيلات كاميرات المراقبة في شتاء 2013."
+   ],
+   "unit": [
+    "תצפיות במצלמות, חורף 2013",
+    "camera records, winter 2013",
+    "تسجيلات الكاميرات، شتاء 2013"
+   ],
+   "missing": [
+    "סקרי מצלמות מהשנים האחרונות.",
+    "Recent camera-trap surveys.",
+    "مسوح كاميرات حديثة."
+   ],
+   "series": "predators",
+   "map": [
+    {
+     "item": "2a84ca9785624c1f9b9b752b5e30f192",
+     "layer": 3,
+     "color": "#6d4c41"
+    }
+   ],
+   "big": "sum",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/mehkarim/%d7%94%d7%a9%d7%a4%d7%a2%d7%95%d7%aa-%d7%90%d7%93%d7%9d-%d7%a2%d7%9c-%d7%92%d7%99%d7%9c%d7%93%d7%aa-%d7%94%d7%98%d7%95%d7%a8%d7%a4%d7%99%d7%9d-%d7%91%d7%a0%d7%95%d7%a3-%d7%97%d7%a7%d7%9c%d7%90%d7%99/"
+    ]
+   ]
+  },
+  {
+   "id": "tortoises",
+   "theme": "nature",
+   "title": [
+    "צב היבשה",
+    "Land tortoise",
+    "السلحفاة البرية"
+   ],
+   "status": "partial",
+   "text": [
+    "מחקר על ״מעגל החיים״ של צב היבשה המצוי: השפעת הטמפרטורה על קביעת הזוויג, דפוסי הפעילות, בתי הגידול ותחום המחיה. זוחלים רגישים במיוחד לשינוי האקלים.",
+    "A study of the life cycle of the spur-thighed tortoise: temperature and sex determination, activity, habitat preference and home range. Reptiles are especially sensitive to climate change.",
+    "دراسة دورة حياة السلحفاة البرية: أثر الحرارة على تحديد الجنس، ونمط النشاط والموائل ونطاق الحركة. الزواحف حساسة بشكل خاص لتغير المناخ."
+   ],
+   "missing": [
+    "סיכום תוצאות המחקר. מיקומי צבים לא מוצגים במפה ציבורית, כדי להגן עליהם.",
+    "A summary of the results. Tortoise locations are not mapped publicly, to protect them.",
+    "ملخص نتائج البحث. لا تُعرض مواقع السلاحف على خريطة عامة لحمايتها."
+   ],
+   "big": "last",
+   "links": []
+  },
+  {
+   "id": "rare",
+   "theme": "nature",
+   "title": [
+    "צמחים נדירים",
+    "Rare plant species",
+    "النباتات النادرة"
+   ],
+   "status": "prep",
+   "text": [
+    "מינים נדירים הם צמחים שמספר פרטיהם בטבע קטן ותפוצתם הולכת ומצטמצמת, ויש חשש שייכחדו. לא כל צמח נדיר מוגן בחוק.",
+    "Rare species have few plants in the wild and a shrinking range, with a risk of extinction. Not every rare plant is protected by law.",
+    "الأنواع النادرة قليلة الأفراد في الطبيعة ونطاقها يتقلص ومهددة بالانقراض، وليست كلها محمية بالقانون."
+   ],
+   "missing": [
+    "רשימת המינים ומגמה במספר הפרטים. מיקומים לא יוצגו, כדי להגן על הצמחים.",
+    "A species list and population trend. Locations will not be shown, to protect the plants.",
+    "قائمة الأنواع واتجاه أعدادها. لن تُعرض المواقع لحماية النباتات."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/vegetation-management/rare-species/"
+    ]
+   ]
+  },
+  {
+   "id": "goats",
+   "theme": "park",
+   "title": [
+    "רעיית עיזים",
+    "Goat grazing",
+    "رعي الماعز"
+   ],
+   "status": "partial",
+   "text": [
+    "רעייה מנוהלת היא כלי ממשק בחורש ובגריגה: רועים מקבלים מרעה, ומנהלי השטח מקבלים שירות של הפחתת צומח.",
+    "Managed grazing is a tool in woodland and scrub: herders get pasture and land managers get vegetation reduction.",
+    "الرعي المنظم أداة إدارة في الأحراج: يحصل الرعاة على مرعى ويحصل مديرو الأرض على تقليل الغطاء النباتي."
+   ],
+   "unit": [
+    "הקטרים ברעיית עיזים (עד 2021)",
+    "hectares grazed by goats (to 2021)",
+    "هكتارات يرعاها الماعز (حتى 2021)"
+   ],
+   "missing": [
+    "לוחות רעייה ולחץ רעייה לפי שנה.",
+    "Grazing schedules and pressure per year.",
+    "جداول الرعي وكثافته سنويًا."
+   ],
+   "series": "goats",
+   "map": [
+    {
+     "svc": "GrazingAreasInTheParkPublicView",
+     "layer": 0,
+     "where": "GrazingManagement LIKE '%Goat%'",
+     "color": "#9a7b1f"
+    }
+   ],
+   "big": "big",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/vegetation-management/goat-grazing-in-israel-in-general-and-at-ramat-hanadiv-specifically/"
+    ]
+   ]
+  },
+  {
+   "id": "cattle",
+   "theme": "park",
+   "title": [
+    "רעיית בקר",
+    "Cattle grazing",
+    "رعي الأبقار"
+   ],
+   "status": "partial",
+   "text": [
+    "רעיית בקר (ועיזים) משמשת להפחתת סיכון השריפות בשטחים הפתוחים, והיא חלק מממשק הפארק עוד לפני שריפת זכרון יעקב ב-2016.",
+    "Cattle (and goats) reduce wildfire risk in open land and were part of park management well before the 2016 Zichron Yaakov fires.",
+    "تقلل الأبقار (والماعز) خطر الحرائق، وكانت جزءًا من إدارة الحديقة قبل حرائق زخرون يعقوب 2016 بزمن."
+   ],
+   "unit": [
+    "הקטרים ברעיית בקר",
+    "hectares grazed by cattle",
+    "هكتارات ترعاها الأبقار"
+   ],
+   "series": "cattle",
+   "map": [
+    {
+     "svc": "GrazingAreasInTheParkPublicView",
+     "layer": 0,
+     "where": "GrazingManagement LIKE '%Cattle%'",
+     "color": "#8d5524"
+    }
+   ],
+   "big": "big",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/wildfires-prevention/the-herding-principle/"
+    ]
+   ]
+  },
+  {
+   "id": "fire",
+   "theme": "park",
+   "title": [
+    "מניעת שריפות",
+    "Wildfire prevention",
+    "منع الحرائق"
+   ],
+   "status": "partial",
+   "text": [
+    "שריפות בשטחים פתוחים בארץ נגרמות בידי אדם, בטעות או בכוונה, ועוברות בין היער ליישובים. קווי חיץ, רעייה ודילול מקטינים את הסיכון.",
+    "Fires in open landscapes here are caused by people and can move between woodland and towns. Fuel breaks, grazing and thinning reduce the risk.",
+    "حرائق المناطق المفتوحة يسببها الإنسان وتنتقل بين الأحراج والبلدات. خطوط العزل والرعي والتخفيف تقلل الخطر."
+   ],
+   "missing": [
+    "שכבת קווי החיץ והטיפולים בהם לפי שנה. במפה: שטחי שריפת 1980.",
+    "A layer of fuel breaks and yearly treatments. The map shows the 1980 fire.",
+    "طبقة خطوط العزل ومعالجتها سنويًا. تعرض الخريطة حريق 1980."
+   ],
+   "map": [
+    {
+     "item": "db45296a548042ae8e50250f0ca7ca67",
+     "layer": 4,
+     "color": "#d35400"
+    }
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/wildfires-prevention/firebreaks-to-prevent-fires-in-open-landscapes/"
+    ]
+   ]
+  },
+  {
+   "id": "forestry",
+   "theme": "park",
+   "title": [
+    "ממשק היערות",
+    "Forest management",
+    "إدارة الأحراج"
+   ],
+   "status": "partial",
+   "text": [
+    "יער הוא גם תצורת צומח וגם יחידת נוף. ברמת הנדיב ניטעו חורשות מחטניים, והממשק בהן השתנה עם השנים.",
+    "A forest is both a vegetation form and a landscape unit. Conifer groves were planted at Ramat Hanadiv and their management has changed over the years.",
+    "الحرش تشكيلة نباتية ووحدة مشهد. زُرعت في رمات هنديف أحراج صنوبرية وتغيرت إدارتها عبر السنين."
+   ],
+   "unit": [
+    "הקטרים של חורשות נטועות",
+    "hectares of planted groves",
+    "هكتارات من الأحراج المزروعة"
+   ],
+   "series": "forestry",
+   "map": [
+    {
+     "item": "5fec1a4f55914ebeabcac9d5ff532113",
+     "layer": 7,
+     "color": "#1f5a4a"
+    }
+   ],
+   "big": "big",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/sharing-our-knowledge/research-and-ecosysten-management/open-landscape-management/vegetation-management/a-brief-history-of-conifer-forest-management-at-ramat-hanadiv/"
+    ]
+   ]
+  },
+  {
+   "id": "pine",
+   "theme": "park",
+   "title": [
+    "התפשטות אורן ירושלים",
+    "Aleppo pine colonisation",
+    "انتشار صنوبر حلب"
+   ],
+   "status": "prep",
+   "text": [
+    "זריעים של אורן ירושלים מתבססים מחוץ לחורשות הנטועות ומשנים את מבנה הצומח הטבעי.",
+    "Aleppo pine seedlings establish outside the planted groves and change the structure of the natural vegetation.",
+    "تنمو بادرات صنوبر حلب خارج الأحراج المزروعة وتغير بنية الغطاء الطبيعي."
+   ],
+   "missing": [
+    "ספירת זריעים או שטח התפשטות לפי שנה.",
+    "Seedling counts or colonised area per year.",
+    "أعداد البادرات أو مساحة الانتشار سنويًا."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/%d7%a2%d7%95%d7%9c%d7%9d-%d7%94%d7%99%d7%93%d7%a2-%d7%a9%d7%9c%d7%a0%d7%95/%d7%9e%d7%97%d7%a7%d7%a8-%d7%95%d7%a0%d7%99%d7%94%d7%95%d7%9c-%d7%a9%d7%98%d7%97%d7%99%d7%9d-%d7%a4%d7%aa%d7%95%d7%97%d7%99%d7%9d/%d7%a0%d7%99%d7%94%d7%95%d7%9c-%d7%a9%d7%98%d7%97%d7%99%d7%9d-%d7%a4%d7%aa%d7%95%d7%97%d7%99%d7%9d/%d7%a0%d7%99%d7%94%d7%95%d7%9c-%d7%a6%d7%95%d7%9e%d7%97/%d7%94%d7%aa%d7%91%d7%a1%d7%a1%d7%95%d7%aa-%d7%90%d7%95%d7%a8%d7%9f-%d7%99%d7%a8%d7%95%d7%a9%d7%9c%d7%99%d7%9d-%d7%91%d7%97%d7%95%d7%a8%d7%a9-%d7%94%d7%98%d7%91%d7%a2%d7%99-%d7%91%d7%a8%d7%9e%d7%aa/"
+    ]
+   ]
+  },
+  {
+   "id": "olives",
+   "theme": "park",
+   "title": [
+    "אוסף הזיתים",
+    "Olive collection",
+    "مجموعة الزيتون"
+   ],
+   "status": "full",
+   "text": [
+    "מטעי זיתים שבהם נשמרים ריבויים של עצים עתיקים ממקומות שונים בארץ, לפי מוצא עץ האם.",
+    "Olive groves that keep propagations of old trees from around the country, recorded by the mother tree’s origin.",
+    "كروم تحفظ إكثارًا لأشجار زيتون عتيقة من أنحاء البلاد، مسجلة حسب منشأ الشجرة الأم."
+   ],
+   "unit": [
+    "עצים באוסף",
+    "trees in the collection",
+    "أشجار في المجموعة"
+   ],
+   "series": "olives",
+   "map": [
+    {
+     "item": "c950e9fca67845fab58163e952931f06",
+     "layer": 0,
+     "where": "PointStatus = 'עץ'",
+     "color": "#6b7d2a"
+    }
+   ],
+   "big": "big",
+   "links": []
+  },
+  {
+   "id": "herb",
+   "theme": "park",
+   "title": [
+    "צומח עשבוני",
+    "Herbaceous vegetation",
+    "الغطاء العشبي"
+   ],
+   "status": "full",
+   "text": [
+    "סקר ארוך טווח של הצומח העשבוני בחברות צומח שונות, עם ובלי רעייה.",
+    "A long-term survey of herbaceous plants in several plant communities, with and without grazing.",
+    "مسح طويل الأمد للنباتات العشبية في مجتمعات نباتية مختلفة، مع الرعي ومن دونه."
+   ],
+   "unit": [
+    "מינים בממוצע לריבוע דגימה",
+    "species per quadrat",
+    "أنواع في المربع"
+   ],
+   "series": "herb",
+   "page": "herb.html",
+   "map": [
+    {
+     "local": "herb",
+     "color": "#7a9a2e"
+    }
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/mehkarim/%d7%a0%d7%99%d7%98%d7%95%d7%a8-%d7%90%d7%a8%d7%95%d7%9a-%d7%98%d7%95%d7%95%d7%97-%d7%a9%d7%9c-%d7%a6%d7%95%d7%9e%d7%97-%d7%a2%d7%a9%d7%91%d7%95%d7%a0%d7%99/#"
+    ]
+   ]
+  },
+  {
+   "id": "experience",
+   "theme": "people",
+   "title": [
+    "הכחדת חוויית הטבע",
+    "Extinction of nature experience",
+    "اندثار تجربة الطبيعة"
+   ],
+   "status": "prep",
+   "text": [
+    "אנשים מתרחקים מהטבע, וכך מאבדים תועלות לבריאות ולרווחה וגם את הזיקה לשמירתו. מחקר ברמת הנדיב בוחן איך לשפר את העניין והחיבור לטבע.",
+    "People are increasingly disconnected from nature, losing health and well-being benefits and the will to protect it. A study at Ramat Hanadiv looks for ways to strengthen the connection.",
+    "يبتعد الناس عن الطبيعة فيخسرون فوائد صحية ونفسية والرغبة في حمايتها. يبحث مشروع في رمات هنديف عن طرق لتعزيز هذا الارتباط."
+   ],
+   "missing": [
+    "מדד הקשר לטבע מסקרי המבקרים.",
+    "A nature-connectedness score from visitor surveys.",
+    "مؤشر الارتباط بالطبيعة من استطلاعات الزوار."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/understanding-and-enhancing-the-experience-of-nature-of-visitors-in-ramat-hanadiv/"
+    ]
+   ]
+  },
+  {
+   "id": "visitors",
+   "theme": "people",
+   "title": [
+    "התנהגות המבקרים",
+    "Visitor behaviour",
+    "سلوك الزوار"
+   ],
+   "status": "partial",
+   "text": [
+    "כ-700,000 מבקרים בשנה מגיעים לרמת הנדיב. מחקר משותף עם המחלקה לגאוגרפיה באוניברסיטה העברית בחן איך הם נעים בגנים ובפארק.",
+    "About 700,000 people visit Ramat Hanadiv each year. A study with the Hebrew University geography department examined how they move through the gardens and park.",
+    "يزور رمات هنديف نحو 700,000 شخص سنويًا. بحثت دراسة مع قسم الجغرافيا في الجامعة العبرية كيفية تنقلهم في الحدائق والمتنزه."
+   ],
+   "missing": [
+    "ספירות מבקרים לפי שנה וחודש.",
+    "Visitor counts per year and month.",
+    "أعداد الزوار حسب السنة والشهر."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/%d7%94%d7%aa%d7%a0%d7%94%d7%92%d7%95%d7%aa-%d7%9e%d7%91%d7%a7%d7%a8%d7%99%d7%9d-%d7%91%d7%a8%d7%9e%d7%aa-%d7%94%d7%a0%d7%93%d7%99%d7%91/"
+    ]
+   ]
+  },
+  {
+   "id": "visual",
+   "theme": "people",
+   "title": [
+    "הדמיות נוף ככלי מחקר",
+    "Landscape visual models",
+    "نماذج بصرية للمشهد"
+   ],
+   "status": "prep",
+   "text": [
+    "שינויי נוף משפיעים על המראה והתפקוד שלו, ולכן להחלטות ממשק יש גם רכיב סובייקטיבי. המחקר בוחן הדמיות חזותיות ככלי להערכת נופים עתידיים.",
+    "Landscape change affects looks and function, so management decisions also have a subjective side. The study tests visual models for assessing future landscapes.",
+    "تؤثر تغيرات المشهد على شكله ووظيفته، ولذلك لقرارات الإدارة جانب ذاتي. تختبر الدراسة النماذج البصرية لتقييم المشاهد المستقبلية."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/visual-models-as-predictive-sciencebased-tools-for-assessing-future-ecological-landscapes-a-study-of-viewpoints-and-management-decisions-compared-to-standard-scientific-tools/"
+    ]
+   ]
+  },
+  {
+   "id": "biking",
+   "theme": "people",
+   "title": [
+    "רכיבת שטח באופניים",
+    "Mountain biking",
+    "ركوب الدراجات الجبلية"
+   ],
+   "status": "partial",
+   "text": [
+    "רכיבת שטח פופולרית וגדלה, אך השפעתה האקולוגית נחקרה מעט יחסית. סקירה וההמלצות לממשק נכתבו עבור שטחים מוגנים.",
+    "Mountain biking keeps growing but its ecological impact is little studied. A review with management recommendations was written for protected areas.",
+    "ركوب الدراجات الجبلية في ازدياد لكن أثره البيئي قليل البحث. كُتبت مراجعة وتوصيات إدارية للمناطق المحمية."
+   ],
+   "unit": [
+    "ק״מ מסלולי אופניים מסומנים",
+    "km of marked cycling routes",
+    "كم من مسارات الدراجات"
+   ],
+   "missing": [
+    "ספירת רוכבים לפי שנה (באטלס הקודם: כ-25,000 בשנה).",
+    "Rider counts per year (previous atlas: about 25,000 a year).",
+    "أعداد الراكبين سنويًا (في الأطلس السابق: نحو 25,000)."
+   ],
+   "series": "biking",
+   "map": [
+    {
+     "item": "f7a09509fdf0401686baf537323ac937",
+     "layer": 0,
+     "color": "#7a57a8"
+    }
+   ],
+   "big": "sum",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/impacts-of-mountain-biking-on-biodiversity-and-the-environment/"
+    ]
+   ]
+  },
+  {
+   "id": "hiking",
+   "theme": "people",
+   "title": [
+    "שבילי הליכה",
+    "Hiking trails",
+    "مسارات المشي"
+   ],
+   "status": "full",
+   "text": [
+    "כמה מסלולים מעגליים מסומנים עוברים בנוף הים-תיכוני של פארק הטבע, לצד תצפיות, אתרים קדומים ומעיין.",
+    "Several marked loop trails cross the Mediterranean landscape of the Nature Park, past lookouts, ancient sites and a spring.",
+    "عدة مسارات دائرية معلّمة تعبر المشهد المتوسطي في المتنزه، قرب مطلات ومواقع أثرية ونبع."
+   ],
+   "unit": [
+    "ק״מ של שבילים מסומנים",
+    "km of marked trails",
+    "كم من المسارات المعلمة"
+   ],
+   "series": "hiking",
+   "map": [
+    {
+     "item": "46977411ceee4c25a68a4535a0fb3ac7",
+     "layer": 5,
+     "color": "#c0392b"
+    }
+   ],
+   "big": "sum",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/discover-the-place/nature-park/walking-trails/"
+    ]
+   ]
+  },
+  {
+   "id": "heritage",
+   "theme": "people",
+   "title": [
+    "עצים לשימור",
+    "Heritage trees",
+    "الأشجار المحفوظة"
+   ],
+   "status": "full",
+   "text": [
+    "עצים ייחודיים ברמת הנדיב ובסביבתה ממופים לפי מין, גודל, גיל משוער ומצב בריאותי.",
+    "Special trees at Ramat Hanadiv and around it are mapped with species, size, estimated age and health.",
+    "تُرسم الأشجار المميزة في رمات هنديف ومحيطها حسب النوع والحجم والعمر التقديري والحالة."
+   ],
+   "unit": [
+    "עצים ממופים",
+    "trees mapped",
+    "أشجار مرسومة"
+   ],
+   "series": "heritage",
+   "map": [
+    {
+     "item": "4e8d7ade752f4670acb6c99b6479cde4",
+     "layer": 0,
+     "color": "#3a8a4d"
+    }
+   ],
+   "big": "big",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/%d7%9c%d7%92%d7%9c%d7%95%d7%aa-%d7%90%d7%aa-%d7%94%d7%9e%d7%a7%d7%95%d7%9d/%d7%9c%d7%aa%d7%95%d7%a9%d7%91%d7%99-%d7%94%d7%90%d7%96%d7%95%d7%a8/%d7%9e%d7%99%d7%96%d7%9e%d7%99%d7%9d-%d7%91%d7%a7%d7%94%d7%99%d7%9c%d7%94/%d7%9e%d7%99%d7%96%d7%9d-%d7%a2%d7%a6%d7%99-%d7%9e%d7%95%d7%a8%d7%a9%d7%aa/#"
+    ]
+   ]
+  },
+  {
+   "id": "air",
+   "theme": "people",
+   "title": [
+    "צומח וזיהום אוויר",
+    "Vegetation and air pollution",
+    "النبات وتلوث الهواء"
+   ],
+   "status": "prep",
+   "text": [
+    "מחקר משותף של האוניברסיטה העברית ו-UC Berkeley על הקשר בין זיהום אוויר (בעיקר אוזון), תפקוד הצמחים (פוטוסינתזה ודיות) ושינוי האקלים.",
+    "Joint research by the Hebrew University and UC Berkeley on air pollution (mainly ozone), plant functioning (photosynthesis, transpiration) and climate change.",
+    "بحث مشترك للجامعة العبرية وجامعة بيركلي حول تلوث الهواء (الأوزون خصوصًا) وعمل النبات (التمثيل الضوئي والنتح) وتغير المناخ."
+   ],
+   "missing": [
+    "נתוני המדידות מהמחקר.",
+    "Measurement data from the study.",
+    "بيانات القياس من البحث."
+   ],
+   "big": "last",
+   "links": [
+    [
+     "",
+     "https://www.ramat-hanadiv.org.il/en/mehkarim/the-interrelationship-between-vegetation-and-air-pollution/"
+    ]
+   ]
+  }
+ ]
+}

@@ -2795,4 +2795,21 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לכרטיס הצמח|Plant card|بطاقة النبتة
 לא הצלחנו לטעון את נתוני הגן. נסו לרענן.|Could not load the garden data. Try refreshing.|تعذر تحميل بيانات الحديقة. حاولوا التحديث.
 צמחים בסך הכול|plants in total|نبتة في المجموع
+אטלס האתגרים|Challenges Atlas|أطلس التحديات
+אטלס האתגרים הסביבתיים|Environmental Challenges Atlas|أطلس التحديات البيئية
+אטלס האתגרים הסביבתיים – רמת הנדיב|Environmental Challenges Atlas – Ramat Hanadiv|أطلس التحديات البيئية – رمات هنديف
+האתגרים הסביבתיים של רמת הנדיב: מדדים, מגמות, מפות ומה עוד חסר.|Ramat Hanadiv's environmental challenges: indicators, trends, maps and what is still missing.|التحديات البيئية في رمات هنديف: مؤشرات واتجاهات وخرائط وما ينقص بعد.
+שינוי אקלים, עיור והשפעת האדם מאתגרים את שימור הנוף, הטבע והמורשת. כאן מוצגים האתגרים של רמת הנדיב, הנתונים שנאספו עליהם ומה עוד חסר.|Climate change, urbanisation and human influence challenge the conservation of landscape, nature and heritage. Here are Ramat Hanadiv's challenges, the data collected on them and what is still missing.|يتحدى تغير المناخ والتمدن وتأثير الإنسان حفظ المشهد والطبيعة والتراث. هنا تحديات رمات هنديف والبيانات المجموعة عنها وما ينقص بعد.
+יש נתונים|With data|توجد بيانات
+נתונים חלקיים|Partial data|بيانات جزئية
+בהכנה|In preparation|قيد الإعداد
+כל התחומים|All themes|كل المجالات
+כל הנושאים|All topics|كل المواضيع
+לעומת|vs|مقارنة بـ
+הקו האדום הוא הממוצע:|The red line is the average:|الخط الأحمر هو المعدل:
+מה עוד חסר|What is still missing|ما ينقص بعد
+לדשבורד המלא|Full dashboard|اللوحة الكاملة
+לקריאה נוספת|Further reading|للمزيد من القراءة
+עוד באתר רמת הנדיב|More on the Ramat Hanadiv website|المزيد في موقع رمات هنديف
+לא הצלחנו לטעון את המפה.|Could not load the map.|تعذر تحميل الخريطة.
 `;

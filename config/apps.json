@@ -8,6 +8,17 @@
   },
   "apps": [
     {
+      "id": "own-challenges",
+      "title": "אטלס האתגרים",
+      "description": "האתגרים הסביבתיים של רמת הנדיב: מדדים, מגמות, מפות ומה עוד חסר.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "challenges.html",
+      "cover": "assets/apps/challenges.jpg",
+      "new": true
+    },
+    {
       "id": "own-garden",
       "title": "סייר הגן",
       "description": "כל צמחי גני הזיכרון על מפה: תמונות, סיפורים, מה לידי, סיור אישי וחידון.",
