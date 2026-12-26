@@ -673,3 +673,9 @@ main:focus { outline: none; }
   .about-btn { width: 24px; height: 24px; padding: 0; border: 1.5px solid #0c566e; border-radius: 50%; font-size: 0; text-decoration: none; }
   .about-btn::before { content: "i"; font: italic 700 14px/1 Georgia, serif; }
 }
+
+/* אותו chevron עדין לכל שאר האקורדיונים, במקום המשולש של הדפדפן */
+.so > summary, .mn-full > summary, .tbl-cols > summary, .tb-group > summary, #contour-opts > summary, .rs-panel details:not([class]) > summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.so > summary::-webkit-details-marker, .mn-full > summary::-webkit-details-marker, .tbl-cols > summary::-webkit-details-marker, .tb-group > summary::-webkit-details-marker, #contour-opts > summary::-webkit-details-marker, .rs-panel details:not([class]) > summary::-webkit-details-marker { display: none; }
+.so > summary::after, .mn-full > summary::after, .tbl-cols > summary::after, .tb-group > summary::after, #contour-opts > summary::after, .rs-panel details:not([class]) > summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-inline-start: auto; background: #5f7d87; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; transition: transform .2s ease; }
+.so[open] > summary::after, .mn-full[open] > summary::after, .tbl-cols[open] > summary::after, .tb-group[open] > summary::after, #contour-opts[open] > summary::after, .rs-panel details:not([class])[open] > summary::after { transform: rotate(180deg); }
