@@ -2,6 +2,8 @@
 // כל הכפתורים כאן נושאים data-g, והלחיצות מגיעות מ-garden.js אל click().
 import { t } from './i18n.js';
 import { esc } from './own-common.js';
+import { icon } from './garden-icons.js';
+import { createMoreGames } from './garden-games-more.js';
 
 export function createGames(api) {
   const { body, map, species, img, n, store, nearest, far, shuffle, mark, fit } = api;
@@ -29,7 +31,7 @@ export function createGames(api) {
     body.innerHTML = `${head('ציד צמחים')}<p class="gd-note">מצאו את ששת הצמחים בגן. עומדים ליד הצמח ולוחצים "מצאתי".</p>
       <div class="gd-progress"><i style="width:${(h.found.length / h.list.length) * 100}%"></i></div>
       <p class="gd-note"><span>נמצאו</span> ${h.found.length}/${h.list.length}</p>
-      ${done ? '<p class="gd-win">🏆 <span>כל הכבוד, מצאתם את כולם!</span></p>' : ''}
+      ${done ? `<p class="gd-win">${icon('trophy', 26)} <span>כל הכבוד, מצאתם את כולם!</span></p>` : ''}
       ${me ? '' : '<button type="button" class="gd-btn" data-locate>הפעלת המיקום שלי</button>'}
       <ul class="gd-hunt">${h.list.map((k) => { const s = find(k), ok = h.found.includes(k);
         return `<li class="${ok ? 'is-found' : ''}">${img(s, 300)}<div><b data-i18n-skip>${esc(s.name)}</b>${me && !ok ? `<small>${far(nearest(s, me).d)}</small>` : ''}
@@ -99,7 +101,7 @@ export function createGames(api) {
       cards[x].classList.add('is-done'); cards[y].classList.add('is-done'); g.open = []; g.pairs++;
       if (g.pairs === g.cards.length / 2) {
         const top = best('memory', g.moves, true);
-        body.querySelector('.gd-after').innerHTML = `<p class="gd-win">🎉 <span>סיימתם!</span> <span>השיא:</span> ${top}</p><button type="button" class="gd-btn is-main" data-g="memory">עוד פעם</button>`;
+        body.querySelector('.gd-after').innerHTML = `<p class="gd-win">${icon('trophy', 26)} <span>סיימתם!</span> <span>השיא:</span> ${top}</p><button type="button" class="gd-btn is-main" data-g="memory">עוד פעם</button>`;
       }
       return;
     }
@@ -132,7 +134,9 @@ export function createGames(api) {
     mark([top], true);
   }
 
+  const more = createMoreGames(api, { head, best });
   const START = {
+    ...more.START,
     hunt: () => hunt(false),
     where: () => { cur = { game: 'where', list: shuffle(withPhoto.filter((s) => s.spots.length >= 2)).slice(0, ROUNDS), i: 0, score: 0 }; where(); },
     memory: () => {
@@ -149,6 +153,7 @@ export function createGames(api) {
       const g = b.dataset.g;
       if (g === 'menu') { reset(); api.menu(); }
       else if (START[g]) { reset(); START[g](); body.scrollTop = 0; }
+      else if (more.ACT[g]) more.ACT[g](b);
       else if (g === 'found') found(b.dataset.k);
       else if (g === 'hint') { const s = find(b.dataset.k); api.lower(); mark([s], true); }
       else if (g === 'newhunt') { hunt(true); body.scrollTop = 0; }

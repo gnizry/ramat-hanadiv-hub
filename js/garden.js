@@ -9,6 +9,7 @@ import { localizeMap } from './basemap-labels.js';
 import { GARDEN } from './mapgl-garden.js';
 import { createGames } from './garden-games.js';
 import { createTrees3d } from './garden-3d.js';
+import { icon } from './garden-icons.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site, { footer: false });
@@ -32,8 +33,8 @@ const store = {
 
 // --- קבוצות צורת חיים ואזורי מוצא, מתוך הטקסט החופשי באנגלית ---
 const FORMS = [
-  ['tree', 'עצים', '🌳'], ['shrub', 'שיחים', '🌿'], ['herb', 'עשבוניים ודגניים', '🌾'], ['bulb', 'בצל ופקעת', '🌷'],
-  ['climber', 'מטפסים', '🍃'], ['palm', 'דקלים', '🌴'], ['succulent', 'סוקולנטים', '🌵'],
+  ['tree', 'עצים'], ['shrub', 'שיחים'], ['herb', 'עשבוניים ודגניים'], ['bulb', 'בצל ופקעת'],
+  ['climber', 'מטפסים'], ['palm', 'דקלים'], ['succulent', 'סוקולנטים'],
 ];
 const formOf = (life, type) => {
   const s = keyOf(life);
@@ -176,7 +177,7 @@ locate.on('geolocate', (e) => {
 let tab = 'all', open = null, drawn = 0;
 const state = { q: '', form: '', region: '', family: '', withText: false, sort: 'photos', limit: 40 };
 let mine = store.get('rh.garden.mine', []);
-const img = (s, w) => (s.photos[0] ? `<img src="${esc(s.photos[0])}?w=${w}" loading="lazy" alt="">` : `<span class="gd-noimg" style="--c:${COLORS[s.form] || '#6b7c74'}">${FORMS.find((f) => f[0] === s.form)?.[2] || '🌱'}</span>`);
+const img = (s, w) => (s.photos[0] ? `<img src="${esc(s.photos[0])}?w=${w}" loading="lazy" alt="">` : `<span class="gd-noimg" style="--c:${COLORS[s.form] || '#6b7c74'}">${icon(s.form || 'herb', 30)}</span>`);
 const card = (s, note) => `<li><button type="button" data-sp="${esc(s.k)}">${img(s, 160)}<span><b data-i18n-skip>${esc(s.name)}</b><em data-i18n-skip>${esc(s.sub)}</em><small>${note ?? `${n(s.spots.length)} ${t('בגן')}`}</small></span></button></li>`;
 
 function filtered() {
@@ -203,7 +204,7 @@ function catalogue() {
   const day = withPhoto[Math.floor(Date.now() / 864e5) * 37 % withPhoto.length];
   const opt = (v, l, cur, skip) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}${skip ? ' data-i18n-skip' : ''}>${esc(l)}</option>`;
   body.innerHTML = `<input type="search" class="gd-search" placeholder="חיפוש צמח או משפחה…" aria-label="חיפוש צמח או משפחה" value="${esc(state.q)}">
-    <div class="gd-chips">${FORMS.map(([k, label, icon]) => `<button type="button" data-form="${k}" aria-pressed="${state.form === k}" style="--c:${COLORS[k]}">${icon} <span>${label}</span></button>`).join('')}</div>
+    <div class="gd-chips">${FORMS.map(([k, label]) => `<button type="button" data-form="${k}" aria-pressed="${state.form === k}" style="--c:${COLORS[k]}">${icon(k, 16)} <span>${label}</span></button>`).join('')}</div>
     <div class="gd-selects">
       <select data-s="region" aria-label="מוצא">${opt('', t('כל אזורי המוצא'), state.region)}${REGIONS.map(([k, l]) => opt(k, t(l), state.region)).join('')}</select>
       <select data-s="family" aria-label="משפחה">${opt('', t('כל המשפחות'), state.family)}${families.map((f) => opt(f, f, state.family, true)).join('')}</select>
@@ -241,7 +242,7 @@ const actions = (s) => `<div class="gd-actions">
   <button type="button" class="gd-btn" data-fav aria-pressed="${mine.includes(s.k)}">${mine.includes(s.k) ? '★ ' : '☆ '}<span>${mine.includes(s.k) ? 'שמור ברשימה שלי' : 'שמירה לרשימה שלי'}</span></button>
   <button type="button" class="gd-btn" data-go>ניווט לקרוב ביותר</button>
   <button type="button" class="gd-btn" data-share="${esc(s.k)}">שיתוף</button>
-  ${s.text && 'speechSynthesis' in window ? '<button type="button" class="gd-btn" data-say>🔊 <span>הקראה</span></button>' : ''}</div>`;
+  ${s.text && 'speechSynthesis' in window ? `<button type="button" class="gd-btn" data-say>${icon('sound', 16)} <span>הקראה</span></button>` : ''}</div>`;
 function links(s) {
   const urls = String(s.a.Web_Ref || '').split(/[|\s]+/).filter((u) => /^https?:\/\//i.test(u));
   return urls.length ? `<p class="gd-links"><span>למידע נוסף:</span> ${urls.slice(0, 4).map((u) => { let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch {} return `<a href="${esc(u)}" target="_blank" rel="noopener" data-i18n-skip>${esc(host)}</a>`; }).join(' ')}</p>` : '';
@@ -278,12 +279,16 @@ let games = null, trees3d = null;
 // חידון: איזה צמח בתמונה?
 let game = null;
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-const GAMES = [['quiz', '📷', 'איזה צמח בתמונה?', 'עשר תמונות, ארבע תשובות'], ['hunt', '🔎', 'ציד צמחים', 'שישה צמחים למצוא בגן'],
-  ['where', '📍', 'איפה זה גדל?', 'מנחשים על המפה'], ['memory', '🃏', 'משחק הזיכרון', 'מתאימים תמונה לשם'], ['versus', '⚖️', 'מי נפוץ יותר בגן?', 'כמה תשובות ברצף?']];
+// [מפתח, צבע, שם, תיאור]; המפתח הוא גם שם האייקון ('photo' הוא חידון התמונות)
+const GAMES = [['photo', '#1d5c39', 'איזה צמח בתמונה?', 'עשר תמונות, ארבע תשובות'], ['hunt', '#b0621c', 'ציד צמחים', 'שישה צמחים למצוא בגן'],
+  ['where', '#c0392b', 'איפה זה גדל?', 'מנחשים על המפה'], ['reveal', '#6a4c93', 'מה מסתתר?', 'חושפים משבצות ומנחשים'],
+  ['puzzle', '#1b6ca8', 'פאזל תמונה', 'מרכיבים את הצמח מתשעה חלקים'], ['memory', '#2f8f7a', 'משחק הזיכרון', 'מתאימים תמונה לשם'],
+  ['versus', '#9a7b0a', 'מי נפוץ יותר בגן?', 'כמה תשובות ברצף?'], ['odd', '#b8457a', 'מי יוצא דופן?', 'שלושה מאותה משפחה ואחד לא'],
+  ['origin', '#2e7d32', 'מאיפה הגעתי?', 'אזור המוצא של הצמח']];
 function menu() {
   mark([], false);
   game = null;
-  body.innerHTML = `<ul class="gd-games">${GAMES.map(([k, icon, title, sub]) => `<li><button type="button" ${k === 'quiz' ? 'data-start' : `data-g="${k}"`}><i>${icon}</i><span><b>${title}</b><small>${sub}</small></span></button></li>`).join('')}</ul>`;
+  body.innerHTML = `<ul class="gd-games">${GAMES.map(([k, color, title, sub]) => `<li><button type="button" ${k === 'photo' ? 'data-start' : `data-g="${k}"`}><i style="--c:${color}">${icon(k, 28)}</i><span><b>${title}</b><small>${sub}</small></span></button></li>`).join('')}</ul>`;
 }
 function quiz() {
   mark([], false);
@@ -416,7 +421,7 @@ try {
   trees3d = createTrees3d(map, species);
   tilt.disabled = false;
   const lower = () => { if (phone()) { panel.classList.add('is-low'); panel.classList.remove('is-high'); setTimeout(() => map.resize(), 250); } };
-  games = createGames({ body, map, species, img, n, store, nearest, far, shuffle, mark, fit, menu, lower, getMe: () => me, home: () => map.fitBounds(HOME, { duration: 600 }) });
+  games = createGames({ body, map, species, img, n, store, nearest, far, shuffle, mark, fit, menu, regions: REGIONS, lower, getMe: () => me, home: () => map.fitBounds(HOME, { duration: 600 }) });
   const hash = new URLSearchParams(location.hash.slice(1));
   const shared = (hash.get('l') || '').split(',').filter((k) => byKey.has(k));
   if (shared.length) { mine = [...new Set([...mine, ...shared])]; store.set('rh.garden.mine', mine); tab = 'mine'; }

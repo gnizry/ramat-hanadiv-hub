@@ -2853,4 +2853,16 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 רמז במפה|Hint on the map|تلميح على الخريطة
 רצף:|Streak:|متتالية:
 שישה צמחים למצוא בגן|Six plants to find in the gardens|ست نباتات للعثور عليها في الحدائق
+מה מסתתר?|What's hidden?|ماذا يختبئ؟
+חושפים משבצות ומנחשים|Uncover tiles and guess|اكشفوا المربعات وخمّنوا
+פאזל תמונה|Photo puzzle|أحجية الصورة
+מרכיבים את הצמח מתשעה חלקים|Rebuild the plant from nine pieces|ركّبوا النبتة من تسع قطع
+מי יוצא דופן?|Odd one out|من المختلف؟
+שלושה מאותה משפחה ואחד לא|Three from one family, one is not|ثلاثة من عائلة واحدة وواحد لا
+מאיפה הגעתי?|Where am I from?|من أين أتيت؟
+אזור המוצא של הצמח|The plant's region of origin|منطقة منشأ النبتة
+לחצו על שני חלקים כדי להחליף ביניהם.|Tap two pieces to swap them.|انقروا على قطعتين لتبديلهما.
+לחצו על משבצת כדי לחשוף עוד. התשובה שווה עכשיו:|Tap a tile to see more. A correct answer is now worth:|انقروا على مربع لكشف المزيد. قيمة الإجابة الآن:
+שלושה מהם מאותה משפחה. מי מהמשפחה האחרת?|Three belong to one family. Which is from another?|ثلاثة من العائلة نفسها. أيّها من عائلة أخرى؟
+מוצא:|Origin:|المنشأ:
 `;
