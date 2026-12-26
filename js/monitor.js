@@ -1,4 +1,5 @@
 // דשבורד ניטור כללי (monitor.html?m=...): מסננים משותפים לכל העמודים, לחיצה על עמודה מסננת, מפה וטבלת נתונים.
+import { beeLinks } from './bee-links.js';
 import { butterflyCredit } from './partner-credit.js';
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
@@ -46,7 +47,7 @@ try {
   const leaders = totals(mainAt).map((n, k) => [k, n]).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k]) => k);
   const colorOf = (k) => (leaders.includes(k) ? PALETTE[leaders.indexOf(k)] : OTHER);
 
-  const state = { view: 'overview', measure: cfg.measures[0], per: false, from: years[0], to: years.at(-1), month: null, pick: {}, dim: spAt, split: 'year' };
+  const state = { level: 2, view: 'overview', measure: cfg.measures[0], per: false, from: years[0], to: years.at(-1), month: null, pick: {}, dim: spAt, split: 'year' };
   const readHash = () => {
     new URLSearchParams(location.hash.slice(1)).forEach((v, k) => {
       if (k === 'view') state.view = v;
@@ -149,7 +150,7 @@ try {
   root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
   nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
 
@@ -241,7 +242,9 @@ try {
     const active = Object.keys(state.pick).length + (state.month !== null) + (state.from !== years[0]) + (state.to !== years.at(-1));
     toggle.textContent = active ? `${t('סינון')} (${active})` : t('סינון');
     wrap.hidden = state.view === 'quality';
-    if (state.view === 'overview') nodes.overview.innerHTML = overview() + `<p class="db-note">${t(cfg.note)}</p>`;
+    const bee = (only) => { const at = (name) => F.indexOf(name), L = cfg.links; return beeLinks(filtered(), { t, num, label, colorOf, levels: L.levels.map(at), target: at(L.target), plot: at(L.plot), transect: at(L.transect), F, level: state.level, picked: state.pick, card, heat, only }); };
+    if (state.view === 'overview') nodes.overview.innerHTML = overview() + (cfg.links && filtered().length ? bee('who') : '') + `<p class="db-note">${t(cfg.note)}</p>`;
+    else if (state.view === 'links') nodes.links.innerHTML = filtered().length ? bee() : empty;
     else if (state.view === 'info') info2.render(nodes.info, filtered(), { card, empty, surveysOf });
     else if (state.view === 'season') nodes.season.innerHTML = season();
     else if (state.view === 'breakdown') nodes.breakdown.innerHTML = breakdown();
@@ -263,6 +266,8 @@ try {
   root.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-pick]');
     if (pick) { const [i, k] = pick.dataset.pick.split(':').map(Number); setPick(i, state.pick[i] === k ? null : k); draw(); return; }
+    const level = e.target.closest('[data-level]');
+    if (level) { state.level = Number(level.dataset.level); draw(); return; }
     if (e.target.closest('[data-reset]')) { Object.assign(state, { from: years[0], to: years.at(-1), month: null, pick: {}, per: false }); draw(); }
     const share = e.target.closest('[data-share]');
     if (share) navigator.clipboard.writeText(location.href).then(() => { share.textContent = t('הקישור הועתק'); });

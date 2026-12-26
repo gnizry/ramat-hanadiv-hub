@@ -555,3 +555,27 @@
 .ol-pair figcaption { font-weight: 700; margin-bottom: 6px; }
 .ol-pair .db-map { height: 640px; }
 @media (max-width: 800px) { .ol-pair { grid-template-columns: minmax(0, 1fr); } .ol-pair .db-map { height: 60vh; } }
+
+/* דבורים וצמחים: היררכיה, מועדפים ומבקרים */
+.bee-tree { display: grid; gap: 2px; }
+.bee-row, .bee-visit button, .bee-favs button { display: grid; align-items: center; gap: 8px; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; border-radius: 6px; padding: 2px 6px; }
+.bee-row { grid-template-columns: minmax(130px, 30%) 1fr 62px 44px; font-size: .86rem; }
+.bee-row.is-l0 { font-weight: 800; font-size: .95rem; margin-top: 8px; }
+.bee-row.is-l1 span { padding-inline-start: 18px; }
+.bee-row.is-l2 span { padding-inline-start: 38px; color: #52666e; }
+.bee-row i, .bee-visit i, .bee-favs i { display: flex; height: 10px; background: #edf1ea; border-radius: 5px; overflow: hidden; }
+.bee-row b, .bee-favs i b { display: block; height: 100%; }
+.bee-row.is-l2 i { height: 7px; }
+.bee-row em, .bee-visit em, .bee-favs em { font-style: normal; text-align: end; font-variant-numeric: tabular-nums; }
+.bee-row small { color: #52666e; text-align: end; }
+.bee-row:hover, .bee-row.is-on, .bee-visit button:hover, .bee-favs button:hover { background: #f1f5ea; }
+.bee-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.bee-favs figure { margin: 0; border: 1px solid #e3e9da; border-top: 4px solid var(--c); border-radius: 12px; padding: 8px; }
+.bee-favs figcaption { display: grid; padding: 0 6px 4px; } .bee-favs small { color: #52666e; font-size: .76rem; }
+.bee-favs button { grid-template-columns: minmax(0, 1.4fr) 1fr 36px; width: 100%; font-size: .8rem; }
+.bee-favs i b { background: var(--c); }
+.bee-visit { display: grid; gap: 3px; margin-bottom: 8px; }
+.bee-visit button { grid-template-columns: minmax(120px, 28%) 1fr 56px; font-size: .84rem; }
+.bee-visit i { height: 14px; } .bee-visit i b { display: block; height: 100%; }
+.bee-favs .bee-mix { height: 16px; margin: 0 6px 8px; }
+.bee-mix b { display: block; height: 100%; }

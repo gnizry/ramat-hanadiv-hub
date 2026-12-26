@@ -2044,6 +2044,33 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עדכון הנתונים|Data updated|تحديث البيانات
 עדכון הפריט|Item updated|تحديث العنصر
 מקור וקרדיט|Source and credit|المصدر والإسناد
+דבורים, צמחים ובתי גידול|Bees, plants and habitats|النحل والنبات والموائل
+מעט נתונים|little data|بيانات قليلة
+בתי הגידול: מי נמצא בכל חלקה|Habitats: who is in each plot|الموائل: من يوجد في كل قطعة
+הפס הצבעוני מראה את הרכב הדבורים בחלקה, ומתחתיו הצמחים שעליהם נחתו הכי הרבה. מספר הביקורים שונה בין החלקות, ולכן משווים אחוזים.|The coloured bar shows the mix of bees in the plot, and below it the plants they landed on most. Visits differ between plots, so compare percentages.|الشريط الملون يبين تركيب النحل في القطعة، وتحته النباتات الأكثر هبوطًا عليها. عدد الزيارات يختلف بين القطع، لذا قارنوا النسب.
+חתכי הניטור|Monitoring transects|مقاطع الرصد
+המספר הוא נחיתות. צבע כהה: חלק גדול יותר מהדבורים בחתך.|The number is landings. A darker colour means a larger share of the bees in the transect.|الرقم هو عدد الهبوط. اللون الأغمق يعني حصة أكبر من النحل في المقطع.
+מי הדבורים, על אילו צמחים כל אחת נוחתת, ומה נמצא בכל חלקה וחתך.|Who the bees are, which plants each lands on, and what is in each plot and transect.|من هي النحلات وعلى أي نباتات تهبط وماذا يوجد في كل قطعة ومقطع.
+דבורים וצמחים|Bees and plants|النحل والنبات
+סוג מדעי|Genus|الجنس
+דבורת הדבש|Honey bee|نحل العسل
+משפחה לא זוהתה|Family not identified|العائلة غير محددة
+סוג לא זוהה|Genus not identified|الجنس غير محدد
+אנדרנה|Andrena|Andrena
+גזרנית|Megachile|Megachile
+הליקטית|Halictus|Halictus
+חבלבלית|Colletes|Colletes
+מדרונית|Melitta|Melitta
+מחושית|Eucera|Eucera
+מי הדבורים|Who the bees are|من هي النحلات
+שלוש רמות: סוג דבורה, משפחה וסוג מדעי. לחיצה על שורה מסננת את כל הדשבורד.|Three levels: bee type, family and genus. Click a row to filter the whole dashboard.|ثلاثة مستويات: نوع النحلة والعائلة والجنس. النقر على صف يصفّي اللوحة كلها.
+איזו דבורה על איזה צמח|Which bee on which plant|أي نحلة على أي نبات
+פס עבה יותר: יותר נחיתות. בוחרים את רמת הפירוט של הדבורים.|A thicker band means more landings. Choose the level of detail for the bees.|شريط أعرض يعني هبوطًا أكثر. اختاروا مستوى تفصيل النحل.
+הצמחים המועדפים על כל דבורה|Each bee's favourite plants|النباتات المفضلة لكل نحلة
+האחוז הוא מתוך כל הנחיתות של אותה דבורה.|The percentage is out of all the landings of that bee.|النسبة من مجموع هبوط تلك النحلة.
+מי מבקר בכל צמח|Who visits each plant|من يزور كل نبات
+כל פס הוא צמח, והצבעים מראים אילו דבורים נחתו עליו.|Each bar is a plant, and the colours show which bees landed on it.|كل شريط نبات، والألوان تبين أي النحل هبط عليه.
+מי הדבורים, על אילו צמחים כל אחת נוחתת, ומי מבקר בכל צמח.|Who the bees are, which plants each lands on, and who visits each plant.|من هي النحلات وعلى أي نباتات تهبط ومن يزور كل نبات.
 סביב פסח: קו לכל שנה|Around Passover: one line per year|حول عيد الفصح: خط لكل سنة
 הספירה נערכת כל שנה סביב חול המועד פסח. 0 הוא היום הראשון של החג, וימים 1 עד 6 הם חול המועד.|The count is held every year around the intermediate days of Passover. 0 is the first day of the holiday, and days 1 to 6 are the intermediate days.|يُجرى التعداد كل سنة حول أيام عيد الفصح. 0 هو اليوم الأول من العيد، والأيام 1 إلى 6 هي أيام وسط العيد.
 כל ספירה סביב פסח|Every count around Passover|كل تعداد حول عيد الفصح

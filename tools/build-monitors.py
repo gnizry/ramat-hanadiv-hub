@@ -124,7 +124,7 @@ save('phenology', ['מין', 'קבוצה', 'צורת חיים', 'שפע הפרי
 B = 'service_4c7a2ddffd1d456bb4411bf650fbc21e'
 visits = layer(B, 0, ['globalid', 'MonitoringDate', 'MonitoringLineTransectID'], True)
 where = {a['globalid']: point(a['_g']) for a in visits}
-raw = layer(B, 1, ['parentglobalid', 'LineMonitoringDate', 'BeeType', 'BeeQuantity', 'VegSpecies', 'MonitoringAreaName', 'BeeSpeciesFamily', 'LineTransectID'])
+raw = layer(B, 1, ['parentglobalid', 'LineMonitoringDate', 'BeeType', 'BeeQuantity', 'VegSpecies', 'MonitoringAreaName', 'BeeSpeciesFamily', 'BeeTypeUserInput', 'LineTransectID'])
 rows = []
 surveys = {day(a['MonitoringDate']) for a in visits if a['MonitoringDate']}
 for a in raw:
@@ -132,5 +132,13 @@ for a in raw:
     if not d or not a['BeeQuantity']:
         continue
     surveys.add(d)
-    rows.append([d, a['BeeType'] or 'לא צוין', a['BeeSpeciesFamily'] or 'לא צוין', a['VegSpecies'] or 'לא צוין', a['MonitoringAreaName'] or 'לא צוין', str(a['LineTransectID'] or ''), int(a['BeeQuantity']), where.get(a['parentglobalid'])])
-save('bees', ['סוג דבורה', 'משפחה או סוג', 'צמח', 'חלקה', 'חתך'], rows, surveys, source=len(raw), lines=lines('BeeMonitoringCypersses2019AreasAndTransects', 1))
+    # היררכיה: סוג דבורה (לפי גודל) ← משפחה ← סוג מדעי (אנדרנה, מחושית וכו'). הגודל מוסר משם הסוג
+    family = a['BeeSpeciesFamily'] or ('דבש' if a['BeeType'] == 'דבש' else '')
+    family = 'דבורת הדבש' if family == 'דבש' else 'משפחה לא זוהתה' if not family or family.endswith('ב.מ.') else family
+    genus = (a['BeeTypeUserInput'] or '').split(' ')[0]
+    genus = 'דבורת הדבש' if family == 'דבורת הדבש' else genus if genus not in ('', 'קטנה', 'בינונית', 'גדולה', 'דבש') else 'סוג לא זוהה'
+    # כשלא נרשם שם החלקה, הוא נגזר מאות החתך (F חייץ, G שיחייה, M מרוות, S שדה)
+    plot = a['MonitoringAreaName'] or {'F': 'חייץ', 'G': 'שיחייה', 'M': 'מרוות', 'S': 'שדה'}.get(str(a['LineTransectID'] or '')[:1], '')
+    rows.append([d, a['BeeType'] or 'לא צוין', family, a['VegSpecies'] or 'לא צוין', plot or 'לא צוין', str(a['LineTransectID'] or ''), int(a['BeeQuantity']), where.get(a['parentglobalid'])])
+    rows[-1].insert(-2, genus)
+save('bees', ['סוג דבורה', 'משפחה', 'צמח', 'חלקה', 'חתך', 'סוג מדעי'], rows, surveys, source=len(raw), lines=lines('BeeMonitoringCypersses2019AreasAndTransects', 1))
