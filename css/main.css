@@ -579,3 +579,20 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 .card--app .card__credit { position: absolute; bottom: 4px; left: 8px; z-index: 1; direction: ltr; color: #fff; font-size: .66rem; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .cards__split { grid-column: 1 / -1; margin: 18px 0 0; font-size: 1.1rem; color: #52666e; border-top: 1px solid var(--line); padding-top: 14px; }
 .card--app .card__thumb img ~ calcite-icon { display: none; }
+/* אקורדיון עדין: שברון בצד הסוף (שמאל בעברית) */
+details.acc { border: 1px solid #e1ebee; border-radius: 12px; margin: 8px 0; background: #fff; }
+details.acc > summary { display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer; font-weight: 600; list-style: none; border-radius: 12px; }
+details.acc > summary > span { flex: 1; min-width: 0; }
+details.acc > summary em { font-style: normal; font-size: .74rem; background: #e8f1f3; color: #0b566f; border-radius: 999px; padding: 0 8px; }
+details.acc > summary small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 400; color: #5b6b73; font-size: .84rem; }
+details.acc[open] > summary small { display: none; }
+details.acc > summary:hover { background: #f4f9fa; }
+.acc-body { padding: 2px 12px 10px; white-space: pre-line; overflow-wrap: anywhere; font-size: .9rem; }
+.acc-body > ul, .acc-body > p { white-space: normal; margin: 0; }
+details.acc > summary::-webkit-details-marker, .hb-more > summary::-webkit-details-marker, .ms-seg > summary::-webkit-details-marker, .wx-table > summary::-webkit-details-marker, .settings-menu summary::-webkit-details-marker { display: none; }
+.hb-more > summary, .ms-seg > summary, .wx-table > summary, .settings-menu summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+details.acc > summary::after, .hb-more > summary::after, .ms-seg > summary::after, .wx-table > summary::after, .settings-menu summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-inline-start: auto; background: #5f7d87; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; transition: transform .2s ease; }
+details.acc[open] > summary::after, .hb-more[open] > summary::after, .ms-seg[open] > summary::after, .wx-table[open] > summary::after, .settings-menu details[open] > summary::after { transform: rotate(180deg); }
+/* קישור שנפתח בדף אחר: סמל במקום חץ, ומשתקף בעברית ובערבית */
+a.ext::after { content: ""; display: inline-block; width: .95em; height: .95em; margin-inline-start: .35em; vertical-align: -.1em; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 4h6v6M20 4l-9 9M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.500v-12A1.5 1.5 0 0 1 5.500 5H10' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 4h6v6M20 4l-9 9M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.500v-12A1.5 1.5 0 0 1 5.500 5H10' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; }
+[dir="rtl"] a.ext::after { transform: scaleX(-1); }

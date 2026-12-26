@@ -8,6 +8,17 @@
   },
   "apps": [
     {
+      "id": "own-oaks",
+      "title": "ניטור אלונים",
+      "description": "אלון אחר אלון משנת 2009: צפיפות עלווה, בלוטים, מטפסים, מפה לאורך השנים ותמונות.",
+      "type": "dashboard",
+      "lang": "he",
+      "featured": true,
+      "url": "oaks.html",
+      "cover": "assets/apps/oaks.jpg",
+      "new": true
+    },
+    {
       "id": "own-challenges",
       "title": "אטלס האתגרים",
       "description": "האתגרים הסביבתיים של רמת הנדיב: מדדים, מגמות, מפות ומה עוד חסר.",

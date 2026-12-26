@@ -219,7 +219,7 @@ try {
       <p><b>${num(base.length ? (100 * now.length) / base.length : 0, 1)}%</b><span>מהדיווחים ראו אותו</span></p>
       <p><b>${num(now.length ? sum(now, value) / now.length : 0, 1)}</b><span>פרטים בממוצע כשנצפה</span></p>
       <p><b>${best?.[1] ? best[0] : '–'}</b><span>השנה הטובה ביותר</span></p>
-      ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">איך מזהים אותו? ↗</a>` : ''}`;
+      ${s.url ? `<a class="ext" href="${esc(s.url)}" target="_blank" rel="noopener">איך מזהים אותו?</a>` : ''}`;
   }
 
   function infographics(now) {

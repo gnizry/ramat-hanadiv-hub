@@ -3,6 +3,7 @@ import { layerKey } from './config.js';
 import { lang, t } from './i18n.js';
 import { isPrivate } from './private-fields.js';
 import { relatedApps } from './related-apps.js';
+import { acc, textBlock } from './fold.js';
 
 const ITEMS = 'https://www.arcgis.com/sharing/rest/content/items';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,23 +40,30 @@ export async function showLayerInfo(ctx, cfg) {
   }
   const related = await relatedApps(cfg, url);
   if (dialog.run !== run) return;
-  const about = [item.description, layer.description, service.serviceDescription, service.description].map(plain).find(Boolean);
+  const about = [item.description, layer.description, service.serviceDescription, service.description].map(plain).find(Boolean) || '';
+  const summary = plain(item.snippet);
   const fields = (layer.fields || []).filter((f) => !isPrivate(f) && !/^(objectid|fid|globalid|shape)/i.test(f.name));
-  const rows = [
-    ['תקציר', plain(item.snippet)],
-    ['תיאור', about],
-    ['סוג', GEOM[layer.geometryType] ? t(GEOM[layer.geometryType]) : ''],
-    ['מספר רשומות', count != null ? count.toLocaleString('en-US') : ''],
+  const geom = GEOM[layer.geometryType] ? t(GEOM[layer.geometryType]) : '';
+  // מדדים: רק מה שידוע על השכבה הזו
+  const kpis = [
+    ['רשומות', count != null ? count.toLocaleString('en-US') : ''],
+    ['שדות', fields.length || ''],
     ['עדכון הנתונים', day(layer.editingInfo?.dataLastEditDate || layer.editingInfo?.lastEditDate)],
-    ['עדכון הפריט', day(item.modified)],
-    ['מקור וקרדיט', plain(item.accessInformation || layer.copyrightText || service.copyrightText)],
-    ['תנאי שימוש', plain(item.licenseInfo)],
-  ].filter(([, v]) => v);
+    ['צפיות', item.numViews ? item.numViews.toLocaleString('en-US') : ''],
+  ].filter(([, v]) => v !== '');
+  const meta = [['מקור וקרדיט', plain(item.accessInformation || layer.copyrightText || service.copyrightText)], ['נוצר', day(item.created)], ['עדכון הפריט', day(item.modified)]].filter(([, v]) => v);
+  const terms = plain(item.licenseInfo);
+  const tags = (item.tags || []).slice(0, 12);
   const link = cfg.itemId && !cfg.ext ? `https://www.arcgis.com/home/item.html?id=${cfg.itemId}` : url;
   const apps = related.length ? `<h3 class="li-apps-title">אפשר לראות את הנתונים גם כאן</h3><ul class="li-apps">${related.map((a) => `<li><a href="${esc(a.url)}">${a.cover ? `<img src="${esc(a.cover)}" alt="">` : `<i>${a.icon}</i>`}<span><b data-i18n-skip>${esc(a.title)}</b><small>${a.kind}</small></span></a></li>`).join('')}</ul>` : '';
-  dialog.innerHTML = `${head}${apps}
-    ${about || item.snippet ? '' : '<p class="li-none">לשכבה הזו עדיין לא נכתב תיאור.</p>'}
-    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd>`).join('')}</dl>
-    ${fields.length ? `<details><summary>שדות (${fields.length})</summary><ul data-i18n-skip>${fields.map((f) => `<li>${esc(f.alias || f.name)}</li>`).join('')}</ul></details>` : ''}
-    ${/^https?:/.test(link) ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">לדף המקור ↗</a></p>` : ''}`;
+  dialog.innerHTML = `${head.replace('</h2>', `</h2>${geom ? `<span class="li-chip">${geom}</span>` : ''}`)}
+    ${kpis.length ? `<dl class="li-kpis">${kpis.map(([k, v]) => `<div><dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${summary || about ? '' : '<p class="li-none">לשכבה הזו עדיין לא נכתב תיאור.</p>'}
+    ${textBlock('תקציר', summary)}${about === summary ? '' : textBlock('תיאור', about)}
+    ${apps}
+    ${meta.length ? `<dl class="li-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${tags.length ? `<p class="li-tags" data-i18n-skip>${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
+    ${terms ? acc('תנאי שימוש', `<p data-i18n-skip>${esc(terms)}</p>`) : ''}
+    ${fields.length ? acc('שדות', `<ul class="li-fields" data-i18n-skip>${fields.map((f) => `<li>${esc(f.alias || f.name)}</li>`).join('')}</ul>`, fields.length) : ''}
+    ${/^https?:/.test(link) ? `<p class="li-source"><a class="ext" href="${esc(link)}" target="_blank" rel="noopener">לדף המקור</a></p>` : ''}`;
 }

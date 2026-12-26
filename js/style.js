@@ -237,7 +237,7 @@ function popupContent(layer, fields, category, cfg) {
       const dd = document.createElement('dd');
       if (/^https?:\/\/\S+$/.test(text)) {
         const a = document.createElement('a');
-        a.href = text; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'פתיחת הקישור ↗';
+        a.href = text; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'פתיחת הקישור'; a.className = 'ext';
         dd.appendChild(a);
       } else {
         dd.textContent = text;

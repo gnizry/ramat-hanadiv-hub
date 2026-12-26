@@ -2873,4 +2873,78 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 בעלים|Owner|المالك
 נוצר|Created|تاريخ الإنشاء
 תגיות|Tags|الوسوم
+ללא עלווה|No foliage|بلا أوراق
+ללא בלוטים|No acorns|بلا ثمار بلوط
+מעט בלוטים|Few acorns|قليل من البلوط
+כמות בינונית של בלוטים|Moderate acorns|كمية متوسطة من البلوط
+שפע בלוטים|Many acorns|وفرة من البلوط
+חי|Alive|حي
+במצב קשה|Struggling|في حالة سيئة
+מת|Dead|ميت
+לא נמצא|Not found|لم يُعثر عليه
+עצים בניטור|Trees monitored|أشجار تحت الرصد
+עצים חיים במצב האחרון|Alive at last check|أشجار حية في آخر فحص
+צפיפות עלווה ממוצעת|Average foliage density|متوسط كثافة الأوراق
+עלים יבשים בממוצע|Average dry leaves|متوسط الأوراق الجافة
+עצים עם בלוטים|Trees with acorns|أشجار عليها بلوط
+זריעי אלון שתועדו|Oak seedlings recorded|بادرات بلوط موثقة
+סקר זריעים|Seedling survey|مسح البادرات
+צפיפות העלווה לפי חלקה|Foliage density by plot|كثافة الأوراق حسب القطعة
+ממוצע אחוז צפיפות העלווה של העצים שנדגמו בכל שנה. בשנים 2009–2011 ההערכה הייתה בקטגוריות, ולכן ההשוואה אליהן גסה.|Average foliage density of the trees sampled each year. In 2009–2011 it was estimated in categories, so comparisons with those years are rough.|متوسط كثافة أوراق الأشجار التي فُحصت كل سنة. في 2009–2011 كان التقدير بفئات، لذا المقارنة بها تقريبية.
+מצב העצים היום|Tree status today|حالة الأشجار اليوم
+חלקה מול שנה|Plot by year|القطعة مقابل السنة
+משבצת כהה יותר: עלווה צפופה יותר.|Darker cell: denser foliage.|الخانة الأغمق: أوراق أكثف.
+כמה עצים בכל דרגת עלווה|Trees in each foliage class|عدد الأشجار في كل درجة أوراق
+החלק של כל דרגה מתוך העצים שנדגמו באותה שנה.|Share of each class among the trees sampled that year.|حصة كل درجة من الأشجار المفحوصة في تلك السنة.
+לא נדגם|Not sampled|لم تُفحص
+עצים עם נתונים בכל ארבע השנים|Trees with data in all four years|أشجار لها بيانات في السنوات الأربع
+ס"מ|cm|سم
+פס לכל אלון|A stripe for every oak|شريط لكل شجرة بلوط
+כל שורה היא עץ אחד לאורך השנים. לחיצה על שורה פותחת את כרטיס העץ.|Each row is one tree over the years. Click a row to open the tree card.|كل سطر شجرة واحدة عبر السنين. النقر على سطر يفتح بطاقة الشجرة.
+מסלולי העצים בין דרגות העלווה|How trees moved between foliage classes|انتقال الأشجار بين درجات الأوراق
+רוחב הזרם הוא מספר העצים שעברו מדרגה לדרגה.|Stream width is the number of trees that moved between classes.|عرض التيار هو عدد الأشجار التي انتقلت بين الدرجات.
+שנות בלוטים|Acorn years|سنوات البلوط
+אלונים מניבים בגלים: יש שנות שפע ושנים דלות.|Oaks bear in waves: rich years and poor years.|البلوط يثمر على موجات: سنوات وفيرة وأخرى شحيحة.
+עלים יבשים|Dry leaves|أوراق جافة
+מי השתפר ומי התדרדר|Who improved and who declined|من تحسّن ومن تراجع
+עלו|Up|ارتفعت
+ירדו|Down|انخفضت
+מספר העצים שצפיפות העלווה שלהם השתנתה ביותר מ-10 נקודות מהמדידה הקודמת.|Trees whose foliage density changed by more than 10 points since the previous measurement.|عدد الأشجار التي تغيرت كثافة أوراقها بأكثر من 10 نقاط عن القياس السابق.
+כיסוי מטפסים על הצמרת|Climbers on the crown|تغطية المتسلقات للتاج
+גובה העץ מול העלווה|Tree height and foliage|ارتفاع الشجرة والأوراق
+ימינה: עץ גבוה יותר. למעלה: עלווה צפופה יותר (במדידה האחרונה).|Right: taller tree. Up: denser foliage (latest measurement).|يمينًا: شجرة أعلى. أعلى: أوراق أكثف (آخر قياس).
+כמה גזעים לאלון|Stems per oak|عدد الجذوع لكل بلوطة
+אלונים שנכרתו או נשרפו בעבר צומחים מחדש בכמה גזעים.|Oaks that were cut or burnt regrow with several stems.|البلوط الذي قُطع أو احترق ينمو من جديد بعدة جذوع.
+מתוך כל 100 עצים|Out of every 100 trees|من كل 100 شجرة
+עץ־עץ|Tree by tree|شجرة شجرة
+צפיפות עלווה|Foliage density|كثافة الأوراق
+מצב|Status|الحالة
+מספר גזעים|Number of stems|عدد الجذوع
+שנות מדידה|Years measured|سنوات القياس
+בחירת עץ|Choose a tree|اختيار شجرة
+טוען תמונות…|Loading photos…|جارٍ تحميل الصور…
+העץ לאורך השנים|The tree over the years|الشجرة عبر السنين
+בלוטים|Acorns|البلوط
+עיגול גדול יותר: יותר בלוטים.|Bigger circle: more acorns.|دائرة أكبر: بلوط أكثر.
+אין תמונות לעץ הזה.|No photos for this tree.|لا توجد صور لهذه الشجرة.
+לא ניתן לטעון את התמונות כרגע.|Photos can't be loaded right now.|لا يمكن تحميل الصور حاليًا.
+כמה עצים נמדדו בכל שנה|Trees measured each year|عدد الأشجار المقاسة كل سنة
+לא כל עץ נמדד בכל שנה. ב-2013 חלקה אחת לא נדגמה, ובשנים האחרונות עצים מתים או שלא נמצאו אינם נמדדים. לכן ממוצע שעולה יכול לנבוע גם מהרכב העצים שנמדדו.|Not every tree was measured every year. One plot was not sampled from 2013, and in recent years dead or missing trees are not measured. A rising average may therefore also reflect which trees were measured.|لم تُقَس كل شجرة كل سنة. لم تُفحص قطعة واحدة منذ 2013، وفي السنوات الأخيرة لا تُقاس الأشجار الميتة أو المفقودة. لذا قد يعكس ارتفاع المتوسط أيضًا تركيبة الأشجار المقاسة.
+עצים בנתונים|Trees in the data|الأشجار في البيانات
+שיטת ההערכה|Estimation method|طريقة التقدير
+צפיפות העלווה ועלים יבשים נרשמו בקטגוריות, והומרו לאחוזים. משנת 2013 נרשמו אחוזים.|Foliage density and dry leaves were recorded in categories and converted to percentages. Since 2013 percentages were recorded.|سُجلت كثافة الأوراق والأوراق الجافة بفئات وحُولت إلى نسب. منذ 2013 تُسجل النسب.
+עצים בלי סטטוס|Trees without a status|أشجار بلا حالة
+אחרי 2021|After 2021|بعد 2021
+בשכבות הציבוריות אין מדידות חדשות יותר.|The public layers have no newer measurements.|لا توجد قياسات أحدث في الطبقات العامة.
+מצב האלונים בשלוש חלקות ניטור בפארק הטבע, משנת 2009: צפיפות העלווה, עלים יבשים, מטפסים, בלוטים וזריעים.|Oaks in three monitoring plots in the Nature Park since 2009: foliage density, dry leaves, climbers, acorns and seedlings.|حالة أشجار البلوط في ثلاث قطع رصد في منتزه الطبيعة منذ 2009: كثافة الأوراق والأوراق الجافة والمتسلقات والبلوط والبادرات.
+צפיפות העלווה בשנת|Foliage density in|كثافة الأوراق في سنة
+הצגת זריעים|Show seedlings|إظهار البادرات
+מצב העץ|Tree status|حالة الشجرة
+ממוצעים בלי עצים חסרי עלווה|Averages without leafless trees|المتوسطات دون الأشجار العارية
+אלון אחר אלון משנת 2009: צפיפות עלווה, בלוטים, מטפסים, מפה לאורך השנים ותמונות.|Oak by oak since 2009: foliage, acorns, climbers, a map over the years and photos.|بلوطة بلوطة منذ 2009: الأوراق والبلوط والمتسلقات وخريطة عبر السنين وصور.
+דשבורד ניטור אלונים|Oak monitoring dashboard|لوحة رصد البلوط
+לדף המקור|Source page|صفحة المصدر
+איך מזהים אותו?|How to identify it (Hebrew)|كيف نتعرف عليه (بالعبرية)
+ניווט לכאן|Directions|اتجاهات
+שדות|Fields|الحقول
 `;

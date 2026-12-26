@@ -505,3 +505,20 @@
 .ig-small figcaption { font-weight: 800; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ig-small small { color: #52666e; }
 .ig-radial { max-width: 560px; font-size: 13px; }
+
+/* דשבורד ניטור אלונים */
+#oaks .db { max-width: 1200px; margin: 0 auto; padding: 0 16px 24px; }
+.ok-stripes rect { shape-rendering: crispEdges; } .ok-stripes g { cursor: pointer; } .ok-stripes g:hover rect { stroke: #000; stroke-width: .6; }
+.ok-flow path:hover { fill-opacity: .8; }
+.ok-waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 320px; margin: 0 auto 10px; }
+.ok-waffle i { aspect-ratio: 1; border-radius: 4px; }
+.ok-pick { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ok-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 10px; }
+.ok-facts div { background: #f2f6f0; border-radius: 10px; padding: 8px 10px; } .ok-facts dt { font-size: .76rem; color: #52666e; } .ok-facts dd { margin: 0; font-weight: 800; }
+.ok-photos { display: flex; gap: 10px; overflow-x: auto; }
+.ok-photos figure { margin: 0; flex: none; text-align: center; } .ok-photos img { height: 260px; max-width: 80vw; object-fit: cover; border-radius: 12px; display: block; }
+.ok-acorns { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: center; direction: ltr; }
+.ok-acorns span { display: grid; justify-items: center; gap: 4px; } .ok-acorns i { width: var(--s); height: var(--s); border-radius: 50%; }
+.ok-time { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; direction: ltr; } .ok-time input { flex: 1; accent-color: #2f7d4a; }
+@media (max-width: 700px) { .ok-stripes, .ok-flow { min-width: 620px; } #oaks .db-card { overflow-x: auto; } }
+#oaks .ch-stack { gap: 3px; } #oaks .ch-stack > div { min-width: 0; } #oaks .ch-stack small { font-size: .64rem; }

@@ -124,12 +124,12 @@ try {
           ${s2.main ? `<figure class="st-inline"><button type="button" data-src="${s2.main.src}" data-cap="${esc(s2.main.caption)}"><img src="${s2.main.src}?w=900" alt="${esc(s2.main.caption)}" loading="lazy"></button></figure>` : ''}
           ${s2.video ? `<video class="st-video${bigVideo(s2) ? ' st-video--big' : ''}" src="${s2.video}" controls preload="metadata" playsinline></video>` : ''}
           <div class="st-text" data-i18n-skip>${s2.body}</div>
-          ${s2.links.map((l) => `<a class="st-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-i18n-skip>${esc(l.title)} ↗</a>`).join('')}
+          ${s2.links.map((l) => `<a class="st-link ext" href="${esc(l.url)}" target="_blank" rel="noopener" data-i18n-skip>${esc(l.title)}</a>`).join('')}
           ${s2.photos.length ? `<div class="st-thumbs">${s2.photos.map((p) => `<button type="button" data-src="${p.src}" data-cap="${esc(p.caption)}"><img src="${p.src}?w=400" alt="${esc(p.caption)}" loading="lazy"></button>`).join('')}</div>` : ''}
           <div class="st-actions">
             ${speech ? `<button type="button" data-say="${i}" aria-pressed="false">🔊 השמעה</button>` : ''}
             ${s2.at ? `<a href="map.html#map=18.5/${s2.at[1].toFixed(5)}/${s2.at[0].toFixed(5)}">פתיחת המקום באטלס</a>
-            <a href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${s2.at[1].toFixed(5)},${s2.at[0].toFixed(5)}" target="_blank" rel="noopener">ניווט לכאן ↗</a>` : ''}
+            <a href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${s2.at[1].toFixed(5)},${s2.at[0].toFixed(5)}" target="_blank" rel="noopener" class="ext">ניווט לכאן</a>` : ''}
           </div>
           ${i < stops.length - 1 ? `<a class="st-next" href="#stop-${i + 2}"><span>לתחנה הבאה:</span> <b data-i18n-skip>${esc(stops[i + 1].title)}</b> ↓</a>` : `<div class="st-end"><h3>סיימתם את הסיור</h3><a class="own-btn own-btn--solid" href="#stop-1">מההתחלה</a> <a class="own-btn" href="apps.html">כל האפליקציות</a> <a class="own-btn" href="map.html">לאטלס</a></div>`}
         </article>`;

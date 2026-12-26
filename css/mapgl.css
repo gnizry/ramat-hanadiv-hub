@@ -937,14 +937,28 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 /* מידע על השכבה */
 .info-btn { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #7a8c94; background: transparent; color: #5b6b73; font: italic 700 12px/1 Georgia, serif; padding: 0; cursor: pointer; align-self: center; }
 .info-btn:hover, .info-btn:focus-visible { border-color: #0e6b87; color: #0e6b87; }
-.li-dialog { border: 0; border-radius: 16px; width: min(520px, 94vw); max-height: 82vh; padding: 0 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); line-height: 1.6; }
+.li-dialog { border: 0; overflow-x: hidden; border-radius: 16px; width: min(520px, 94vw); max-height: 82vh; padding: 0 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); line-height: 1.6; }
 .li-dialog::backdrop { background: rgba(10,30,40,.45); }
-.li-dialog header { position: sticky; top: 0; background: #fff; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 0 8px; }
-.li-dialog h2 { margin: 0; font-size: 1.15rem; color: #0c566e; }
-.li-dialog header button { border: 0; background: none; font-size: 24px; cursor: pointer; }
-.li-dialog dt { font-weight: 700; font-size: .82rem; color: #5b6b73; margin-top: 8px; }
-.li-dialog dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.li-dialog ul { columns: 2; font-size: .85rem; padding-inline-start: 18px; }
+.li-dialog header { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; margin: 0 -18px 10px; padding: 12px 18px; background: linear-gradient(120deg, #0c4a60, #0e6b87); color: #fff; }
+.li-dialog h2 { margin: 0; font-size: 1.15rem; flex: 1; min-width: 0; }
+.li-dialog header button { border: 0; background: rgba(255,255,255,.16); color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+.li-chip { border-radius: 999px; padding: 1px 10px; background: rgba(255,255,255,.18); font-size: .76rem; white-space: nowrap; }
+.li-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.li-kpis div { display: flex; flex-direction: column-reverse; justify-content: flex-end; background: linear-gradient(160deg, #f3f9fa, #e6f1f4); border: 1px solid #d7e7ec; border-radius: 12px; padding: 8px 6px; text-align: center; }
+.li-kpis dt { font-size: .74rem; color: #4f6a74; }
+.li-kpis dd { margin: 0; font-size: 1.15rem; font-weight: 800; color: #0c566e; font-variant-numeric: tabular-nums; }
+.li-text h3 { margin: 8px 0 2px; font-size: .8rem; color: #5b6b73; }
+.li-text p { margin: 0 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.li-meta { margin: 8px 0; border-top: 1px solid #e6eef0; }
+.li-meta div { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #e6eef0; }
+.li-meta dt { flex: none; font-size: .8rem; font-weight: 700; color: #5b6b73; }
+.li-meta dd { margin: 0; text-align: end; overflow-wrap: anywhere; white-space: pre-line; font-size: .9rem; }
+.li-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.li-tags span { background: #eef4f0; color: #3d5a49; border-radius: 999px; padding: 0 9px; font-size: .76rem; }
+.li-fields { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.li-fields li { background: #fff; border: 1px solid #dbe7ea; border-radius: 8px; padding: 1px 8px; font-size: .8rem; }
+.li-source a { display: inline-flex; align-items: center; border: 1px solid #b9d3db; border-radius: 999px; padding: 4px 14px; text-decoration: none; color: #0c566e; font-weight: 600; font-size: .9rem; }
+.li-source a:hover { background: #eef6f8; }
 .li-none { color: #8a5a00; background: #fff5dc; border-radius: 8px; padding: 6px 10px; }
 
 /* --- אטלס בטלפון: רשימת שכבות בגובה מלא, ויעדי מגע גדולים --- */
@@ -1098,3 +1112,4 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .wm-details ul { margin: 0; padding-inline-start: 18px; }
 .wm-details .wm-group { font-weight: 700; list-style: square; }
 .acct-list .wm-details li { display: list-item; border: 0; padding: 1px 0; }
+@media (max-width: 520px) { .li-kpis { grid-template-columns: repeat(2, 1fr); } }

@@ -1,5 +1,6 @@
 // פתיחת מפות מהאונליין (Web Map) למשתמש מחובר: המפות שלי, של הקבוצות שלי ושל הארגון.
 // נטענות אותן שכבות, באותו סדר, עם הסימול, הסינון, השקיפות והנראות שנשמרו במפה.
+import { acc, textBlock } from './fold.js';
 import { t } from './i18n.js';
 
 const SEARCH = 'https://www.arcgis.com/sharing/rest/search';
@@ -112,11 +113,11 @@ export function renderWebMaps(ctx, host, { session, groups, onDone }) {
     try { c = contents(await dataOf(item.id)); } catch { /* מציגים את פרטי הפריט גם בלי רשימה */ }
     const plain = (html) => new DOMParser().parseFromString(String(html || '').replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, '$&\n'), 'text/html').body.textContent.replace(/\n{3,}/g, '\n\n').trim();
     const day = (v) => (v ? new Date(v).toLocaleDateString('he-IL') : '');
-    const rows = [['תקציר', plain(item.snippet)], ['תיאור', plain(item.description)], ['בעלים', item.owner], ['נוצר', day(item.created)], ['עדכון הפריט', day(item.modified)],
+    const rows = [['בעלים', item.owner], ['נוצר', day(item.created)], ['עדכון הפריט', day(item.modified)],
       ['תגיות', (item.tags || []).join(', ')], ['מקור וקרדיט', plain(item.accessInformation)], ['תנאי שימוש', plain(item.licenseInfo)], ['צפיות', item.numViews?.toLocaleString('en-US')]].filter(([, v]) => v);
-    const names = (title, list) => (list.length ? `<h4>${title} (${list.filter((x) => !x.group).length})</h4><ul data-i18n-skip>${list.map((x) => `<li style="margin-inline-start:${x.depth * 14}px"${x.group ? ' class="wm-group"' : ''}>${esc(x.title)}</li>`).join('')}</ul>` : '');
-    box.innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd>`).join('')}</dl>${names('שכבות', c.layers)}${names('טבלאות', c.tables)}
-      <p><a href="https://www.arcgis.com/home/item.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener">לדף המקור ↗</a></p>`;
+    const names = (title, list) => (list.length ? acc(title, `<ul data-i18n-skip>${list.map((x) => `<li style="margin-inline-start:${x.depth * 14}px"${x.group ? ' class="wm-group"' : ''}>${esc(x.title)}</li>`).join('')}</ul>`, list.filter((x) => !x.group).length) : '');
+    box.innerHTML = `${textBlock('תקציר', plain(item.snippet))}${textBlock('תיאור', plain(item.description))}<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd>`).join('')}</dl>${names('שכבות', c.layers)}${names('טבלאות', c.tables)}
+      <p><a class="ext" href="https://www.arcgis.com/home/item.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener">לדף המקור</a></p>`;
   }
   async function open(item, button) {
     button.disabled = true; msg.textContent = 'טוען את המפה…';

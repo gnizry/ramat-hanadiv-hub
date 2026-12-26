@@ -178,6 +178,7 @@ async function fillInfo(box, cfg, layer, site) {
   const a = document.createElement('a');
   a.href = `${site.portalUrl}/home/item.html?id=${cfg.itemId}`;
   a.target = '_blank'; a.rel = 'noopener';
-  a.textContent = 'לדף הפריט המלא ב-ArcGIS ↗';
+  a.textContent = 'לדף הפריט המלא ב-ArcGIS';
+  a.classList.add('ext');
   box.appendChild(a);
 }
