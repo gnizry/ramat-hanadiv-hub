@@ -105,6 +105,7 @@ export const MONITORS = {
     title: 'ניטור דבורים',
     intro: 'סופרים דבורים שנוחתות על פרחים לאורך חתכים קבועים בחלקות הניטור, ורושמים את גודל הדבורה ואת הצמח.',
     weather: true,
+    sunWeather: true,
     main: 'סוג דבורה', species: 'צמח', links: { levels: ['סוג דבורה', 'משפחה', 'סוג מדעי'], target: 'צמח', plot: 'חלקה', transect: 'חתך' }, measures: ['sum', 'rows', 'kinds'], sum: 'נחיתות', rows: 'רשומות', kinds: 'מיני צמחים',
     layers: [{ title: 'ניטור דבורים', key: '7ebf7e7b8a174ac2a2b95352cc4923f3:0' }, { title: 'ניטור דבורים – חתכים', key: 'cbf7c956236c400a86aa99d91f557627:1' }],
     note: 'מספר ימי הניטור משתנה בין השנים, ולכן כדאי להשוות גם לפי ממוצע ליום.',

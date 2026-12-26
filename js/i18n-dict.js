@@ -3404,4 +3404,19 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מרכז התצפיות (חציון)|Middle of the records (median)|منتصف المشاهدات (الوسيط)
 הופעה אחרונה|Last appearance|الظهور الأخير
 המועד מול הגשם|date against rain|الموعد مقابل المطر
+קמ"ש|km/h|كم/س
+נמוך|Low|منخفض
+בינוני|Medium|متوسط
+גבוה|High|مرتفع
+ימי ניטור|survey days|أيام رصد
+(הפרש מממוצע החודש)|(difference from the month average)|(الفرق عن معدل الشهر)
+שמש, עננות, טמפרטורה ורוח ביום הניטור|Sun, cloud, temperature and wind on survey days|الشمس والغيوم والحرارة والرياح في أيام الرصد
+אין מספיק ימי ניטור להעריך קשר.|Not enough survey days to assess a relation.|أيام الرصد لا تكفي لتقدير علاقة.
+בימים עם ערך גבוה יותר נצפה יותר.|More was recorded on days with a higher value.|سُجل أكثر في الأيام ذات القيمة الأعلى.
+בימים עם ערך גבוה יותר נצפה פחות.|Less was recorded on days with a higher value.|سُجل أقل في الأيام ذات القيمة الأعلى.
+להשוות בתוך אותו חודש|Compare within the same month|المقارنة داخل الشهر نفسه
+100% הוא הממוצע של ימי הניטור באותו חודש. כך ההבדל בין פברואר ליוני לא נראה כהשפעה של השמש.|100% is the average of survey days in the same month, so the difference between February and June does not look like an effect of the sun.|100% هو معدل أيام الرصد في الشهر نفسه، فلا يظهر الفرق بين شباط وحزيران كأنه تأثير الشمس.
+מה קשור למה|What relates to what|ما المرتبط بماذا
+כתום: נצפה יותר כשהערך גבוה. כחול: נצפה פחות. צבע חזק: קשר חזק יותר. לחיצה על משבצת מציגה אותה בתרשימים למעלה.|Orange: more recorded when the value is high. Blue: less. Stronger colour means a stronger relation. Click a cell to show it in the charts above.|برتقالي: سُجل أكثر عند القيمة المرتفعة. أزرق: أقل. اللون الأقوى علاقة أقوى. النقر على خانة يعرضها أعلاه.
+מזג האוויר הוא ממוצע השעות 9:00 עד 14:00 ממודל (ERA5), ולא מדידה בשעת הסקר ובמקומו. יוצאים לניטור בעיקר בימים נוחים, ולכן טווח התנאים צר והקשרים עשויים להיראות חלשים. זה רמז ולא הוכחה.|Weather is the 9:00 to 14:00 average from a model (ERA5), not a measurement at the survey time and place. Surveys run mostly on fair days, so the range of conditions is narrow and relations may look weak. It is a lead, not proof.|الطقس معدل الساعات 9 حتى 14 من نموذج (ERA5) وليس قياسًا وقت المسح ومكانه. يُجرى الرصد غالبًا في الأيام الملائمة فالمدى ضيق وقد تبدو العلاقات ضعيفة. إنها إشارة وليست برهانًا.
 `;
