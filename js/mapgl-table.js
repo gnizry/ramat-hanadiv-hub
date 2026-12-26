@@ -170,13 +170,15 @@ export function showTable(ctx, cfg, L0) {
     // אם הטבלה תופסת את רוב המסך, מקטינים אותה כדי שהישות תיראה
     const big = dockH > mapH * (phone ? 0.5 : 0.6);
     if (big) toggleSize(false);
-    const bottom = Math.min(big ? mapH * 0.4 : dockH + (phone ? 90 : 30), mapH * 0.6);
+    // הגובה שנשאר גלוי מעל הטבלה (כולל המרווח שלה מתחתית המפה)
+    const covered = () => { const d = panel.closest('.tbl-dock'); return d ? Math.max(0, ctx.map.getContainer().getBoundingClientRect().bottom - d.getBoundingClientRect().top) : 0; };
+    const bottom = Math.min(big ? mapH * 0.4 : covered() + (phone ? 40 : 30), mapH - 140);
     ctx.closePopup?.();
     // גם רשימת השכבות מסתירה חלק מהמפה
     const list0 = !phone && document.querySelector('.map-shell.sidebar-open #sidebar');
     const sideW = list0 ? list0.offsetWidth + 100 : 40; // הרשימה בצד ימין בכל השפות
     // בתצוגת מחשב הישות ממוקמת מעט מעל הטבלה, כדי שהחלון שלה ייפתח מעליה ולא יסתיר את הטבלה
-    const top = phone ? 60 : Math.max(90, mapH - bottom - 110);
+    const top = phone ? 60 : Math.max(20, mapH - bottom - 110);
     ctx.map.fitBounds(b, { padding: { top, bottom, left: 40, right: sideW }, maxZoom: Math.max(17, ctx.map.getZoom()), duration: 600 });
     ctx.highlight?.(g);
     // בטלפון החלון היה מסתיר את המפה: הוא נפתח בלחיצה שנייה על אותה שורה
@@ -187,8 +189,9 @@ export function showTable(ctx, cfg, L0) {
       // החלון נפתח מעל הישות, ובגובה שלא יוצא מהמפה
       let y = ctx.map.project(at).y;
       // בגלל פני השטח הישות עלולה לנחות גבוה: מזיזים את המפה כך שהיא תהיה מעט מעל הטבלה
-      const want = mapH - (panel.closest('.tbl-dock')?.offsetHeight || 0) - 60;
-      if (!phone && want - y > 40) { ctx.map.panBy([0, y - want], { duration: 0 }); y = ctx.map.project(at).y; }
+      // הישות חייבת להיות מעל הטבלה: לא נמוך מ-want (מתחתיו הטבלה מסתירה), ולא גבוה מדי
+      const want = mapH - covered() - 40;
+      if (y > want || (!phone && want - y > 40)) { ctx.map.panBy([0, y - want], { duration: 0 }); y = ctx.map.project(at).y; }
       ctx.showPopup?.(at, [{ key, props: ft.properties, geometry: g }], !phone && y > 190 ? { anchor: 'bottom', offset: 16 } : undefined);
       const box = !phone && ctx.map.getContainer().querySelector('.maplibregl-popup-content');
       if (box) { box.style.maxHeight = `${Math.max(160, y - 30)}px`; box.style.overflow = 'auto'; }

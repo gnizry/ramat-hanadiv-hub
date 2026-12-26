@@ -240,6 +240,7 @@ const rank = (k) => { const b = order.get(k); if (b < 0) return b; if (cache.get
 const cache = new Map();   // key -> { cfg, meta, data, ... } אחרי טעינה
 window.__rh.cache = cache;
 const mounted = window.__rh.mounted; // מפתחות של שכבות שמצוירות כרגע
+const loading = new Map(), mounting = new Set(); // שכבות שנטענות או מצוירות כרגע
 // בדף הזה שכבת קווי הגובה של רמת הנדיב כבויה בפתיחה (קווי הגובה הכלליים מה-DEM דולקים במקומה)
 const active = new Set(state.layers.length ? state.layers : allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey));
 
@@ -549,7 +550,7 @@ const beforeIdFor = (key) => {
   const my = rank(key);
   if (my < -50000 && map.getLayer('hill')) return 'hill'; // תצלום אוויר: מתחת לצללית השטח וקווי הגובה הכלליים
   let best = null;
-  mounted.forEach((k) => { if (k !== key && rank(k) > my && (!best || rank(k) < rank(best))) best = k; });
+  mounted.forEach((k) => { if (k !== key && cache.get(k)?.ids?.length && rank(k) > my && (!best || rank(k) < rank(best))) best = k; });
   return best ? cache.get(best).ids[0] : undefined;
 };
 
@@ -791,12 +792,20 @@ async function setLayerVisible(cfg, on) {
     if (cfg.category.id === 'imagery') allLayers.filter((l) => l.category.id === 'imagery' && layerKey(l) !== key && active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
     if (!cache.has(key)) {
       sidebar.setStatus(key, 'טוען…');
-      try { cache.set(key, await loadLayer(cfg)); }
-      catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
-      if (!allLayers.includes(cfg)) { cache.delete(key); return; } // השכבה הוסרה בזמן הטעינה
+      // שתי הדלקות במקביל (למשל מפה מוכנה) טוענות פעם אחת: אובייקט שני היה דורס את זה שכבר צויר, והשכבה לא הייתה מגיבה ללחיצה
+      let data;
+      try {
+        let p = loading.get(key);
+        if (!p) loading.set(key, (p = loadLayer(cfg).finally(() => loading.delete(key))));
+        data = await p;
+      } catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
+      if (!allLayers.includes(cfg)) return; // השכבה הוסרה בזמן הטעינה
       sidebar.setStatus(key, '');
-      if (cache.get(key).kind !== 'feature') sidebar.setNoTable(key);
-      if (cache.get(key).kind === 'feature') { addTableItems(ctx, sidebar, key, cache.get(key), cfg); addSiblings(cfg, cache.get(key)); }
+      if (!cache.has(key)) {
+        cache.set(key, data);
+        if (data.kind !== 'feature') sidebar.setNoTable(key);
+        else { addTableItems(ctx, sidebar, key, data, cfg); addSiblings(cfg, data); }
+      }
     }
     if (cfg.category.id === 'added') autoStyle(cfg, cache.get(key)); // צבע ואייקון לפי הנושא
     const fresh = cache.get(key);
@@ -804,8 +813,10 @@ async function setLayerVisible(cfg, on) {
     if (cfg.noPopup) fresh.popup = false;
     if (!active.has(key) || mounted.has(key)) return;
     await styleReady();
-    try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
-    mounted.add(key);
+    if (mounted.has(key) || mounting.has(key)) return;
+    mounting.add(key);
+    try { await mount(cfg); mounted.add(key); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; } finally { mounting.delete(key); }
+    if (!active.has(key)) { unmount(key); mounted.delete(key); return; } // כובתה בזמן הציור
     await reapplyOptions(ctx, key);
     if (cache.get(key).kind === 'feature') addFilterTool(cfg);
     refreshBig(key).catch((e) => { console.warn(e); sidebar.setStatus(key, 'שגיאה בטעינה', true); });
