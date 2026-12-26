@@ -5,6 +5,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { placeMap } from './place-map.js';
 import { PALETTE, OTHER, legend, donut, radar, stacked, columns, treemap, heat, clock, lines } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
 import { info as help, kpiHelp } from './explain.js';
@@ -164,6 +165,23 @@ try {
       : '<p class="db-empty">אין נתונים בסינון הזה</p>';
   }
 
+  // בתי הגידול של הפרפרים (שכבה ציבורית), ברקע של מפות הספירה. הצבעים כמו בשכבה עצמה
+  let habitats = [];
+  const HAB = { 'ים תיכוני': '#a3ff73', 'אירנו טורני': '#e6e600', 'אזור מדברי – סהרו ערבי': '#ffffbe', 'אזור חדירה אפרוטרופי (סודני)': '#ffd37f', 'אצבע הגליל וגוש מירון': '#38a800', 'הר הנגב': '#a87000', 'חרמון': '#e8beff' };
+  const habitatsReady = getJSON('https://services1.arcgis.com/8lB32dT1LAPsoSlg/arcgis/rest/services/ButterflyHabitats/FeatureServer/4/query?where=1%3D1&outFields=HabitatName&outSR=4326&maxAllowableOffset=0.002&geometryPrecision=4&f=geojson')
+    .then((g) => { habitats = g.features || []; }).catch(() => {});
+  // מפת הדיווחים בעמוד הפתיחה: עיגול לכל אזור של כקילומטר
+  const where = placeMap();
+  function showPlaces(list) {
+    $('[data-kpis]').after(where.el);
+    const cellsAt = new Map();
+    list.filter((r) => r.at).forEach((r) => { const k = `${r.at[0].toFixed(2)},${r.at[1].toFixed(2)}`; const c = cellsAt.get(k) || [0, 0]; c[0] += 1; c[1] += value(r); cellsAt.set(k, c); });
+    const most = Math.max(1, ...[...cellsAt.values()].map((c) => c[0]));
+    where.update({ title: t('מאיפה דיווחו'), note: t('עיגול גדול יותר: יותר דיווחים באזור. ברקע בתי הגידול של הפרפרים. המפה משתנה לפי הסינון.'), fit: 'points',
+      areas: habitats.map((f) => ({ geometry: f.geometry, color: HAB[f.properties.HabitatName], text: t(f.properties.HabitatName) })),
+      key: habitats.map((f) => ({ label: t(f.properties.HabitatName), color: HAB[f.properties.HabitatName] })),
+      points: [...cellsAt].map(([k, c]) => ({ at: k.split(',').map(Number), r: 3 + 14 * Math.sqrt(c[0] / most), text: `${t('דיווחים')}: ${num(c[0])}` })) });
+  }
   const map = miniMap($('.db-map'), { center: [35, 31.9], zoom: 6.6 });
   const feature = (r) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: r.at }, properties: { id: r.id, n: value(r) } });
   const days = [...new Set(rows.filter((r) => r.d && r.year >= 2000).map((r) => new Date(r.year, r.d.getMonth(), r.d.getDate()).getTime()))].sort((a, b) => a - b);
@@ -192,6 +210,10 @@ try {
     map.on('click', 'obs-c', async (e) => { const f = e.features[0]; map.easeTo({ center: f.geometry.coordinates, zoom: await map.getSource('obs').getClusterExpansionZoom(f.properties.cluster_id) }); });
     map.on('click', 'obs-p', (e) => popup(rows[e.features[0].properties.id], e.lngLat));
     layersOn();
+    habitatsReady.then(() => {
+      map.addSource('habitats', { type: 'geojson', data: { type: 'FeatureCollection', features: habitats.map((f) => ({ ...f, properties: { color: HAB[f.properties.HabitatName] } })) } });
+      map.addLayer({ id: 'habitats', type: 'fill', source: 'habitats', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.3 } }, 'obs-h');
+    });
   });
   map.on('moveend', () => { bounds = map.getBounds(); if (view.inView) draw(false); });
 
@@ -310,6 +332,7 @@ try {
   function draw(withMap = true) {
     showPage();
     const now = rows.filter((r) => match(r));
+    showPlaces(now);
     const seen = filter.species ? (now.length ? 1 : 0) : species.filter((s) => now.some((r) => r[s.key] > 0)).length;
     const people = new Set(now.map((r) => String(r[cfg.reporter] || '').trim()).filter(Boolean)).size;
     const yearly = rows.filter((r) => match(r, 'year'));
@@ -404,6 +427,7 @@ try {
   });
   addEventListener('hashchange', () => { Object.keys(filter).forEach((k) => delete filter[k]); readHash(); draw(); });
   draw();
+  habitatsReady.then(() => showPlaces(rows.filter((r) => match(r))));
 } catch (e) {
   console.warn(e);
   root.innerHTML = `<p class="own-loading">לא ניתן לטעון את הנתונים כרגע. נסו לרענן את הדף.</p><p class="own-loading">${backLink()}</p>`;

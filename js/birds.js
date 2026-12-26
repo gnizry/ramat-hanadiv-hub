@@ -4,6 +4,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { placeMap } from './place-map.js';
 import { lines, bars, scatter, heat, legend } from './charts.js';
 import { pcoa, bray } from './herb-research.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
@@ -159,6 +160,14 @@ try {
   const show = shell($('.db'), PAGES.map(([id, title, icon]) => ({ id, title: t(title), icon, nodes: [nodes[id]] })).toSpliced(1, 0, { href: 'monitor.html?m=birds#view=info', title: t('גלריית תרשימים'), icon: 'graph-pie' }).concat({ href: 'monitor.html?m=birds#view=data', title: t('חקר וכל הנתונים'), icon: 'table' }), { onNav: (id) => { go(id); scrollTo({ top: 0 }); } });
 
   nodes.overview.innerHTML = overview();
+  // איפה נצפו: חתכי הסקר, ועיגול לכל אזור של כ-100 מטר לפי מספר התצפיות בו
+  const where = placeMap();
+  (nodes.overview.querySelector('.db-kpis') || nodes.overview.firstElementChild).after(where.el);
+  const cellsAt = new Map();
+  obs.filter((o) => o.lon).forEach((o) => { const k = `${o.lon.toFixed(3)},${o.lat.toFixed(3)}`; cellsAt.set(k, (cellsAt.get(k) || 0) + 1); });
+  const most = Math.max(1, ...cellsAt.values());
+  where.update({ title: t('איפה נצפו העופות'), note: t('הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים ללשונית "איפה?".'), lines: D.transects.map((path) => ({ path })),
+    points: [...cellsAt].map(([k, n]) => ({ at: k.split(',').map(Number), r: 3 + 10 * Math.sqrt(n / most), text: `${num(n)} ${t('תצפיות')}` })) });
   nodes.trends.innerHTML = trends();
   nodes.community.innerHTML = community(null);
   nodes.young.innerHTML = youngPage();

@@ -581,3 +581,21 @@
 .bee-mix b { display: block; height: 100%; }
 .bee-scroll { overflow-x: auto; min-width: 0; }
 .dsh-page .db-card { min-width: 0; }
+/* מפה מוקטנת בתוך עמוד דשבורד */
+.pm .pm-map { height: 380px; }
+.pm-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.pm-key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 8px 0 0; padding: 0; font-size: .85rem; }
+.pm-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-inline-end: 5px; }
+@media (max-width: 700px) { .pm .pm-map { height: 46vh; } }
+.pm-station { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.pm-station b { margin-top: -4px; padding: 0 5px; border-radius: 6px; background: #fff; border: 1px solid #2e9150; color: #12323c; font: 700 11px/1.45 sans-serif; }
+/* "על המחקר והנתונים" בראש האפליקציה */
+.about-study { max-width: 1180px; margin: 14px auto 0; padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.about-study h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.about-study p { margin: 0 0 8px; line-height: 1.6; max-width: 90ch; }
+.about-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; align-items: start; }
+@media (max-width: 800px) { .about-more { grid-template-columns: minmax(0, 1fr); } }
+.about-study summary { cursor: pointer; font-weight: 600; }
+.about-study ul { margin: 6px 0; padding-inline-start: 20px; }
+.about-study > a { display: inline-block; margin-top: 6px; font-weight: 600; }
+@media (max-width: 1220px) { .about-study { margin-inline: 12px; } }

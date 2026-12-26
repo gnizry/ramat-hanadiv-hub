@@ -141,4 +141,9 @@ for a in raw:
     plot = a['MonitoringAreaName'] or {'F': 'חייץ', 'G': 'שיחייה', 'M': 'מרוות', 'S': 'שדה'}.get(str(a['LineTransectID'] or '')[:1], '')
     rows.append([d, a['BeeType'] or 'לא צוין', family, a['VegSpecies'] or 'לא צוין', plot or 'לא צוין', str(a['LineTransectID'] or ''), int(a['BeeQuantity']), where.get(a['parentglobalid'])])
     rows[-1].insert(-2, genus)
-save('bees', ['סוג דבורה', 'משפחה', 'צמח', 'חלקה', 'חתך', 'סוג מדעי'], rows, surveys, source=len(raw), lines=lines('BeeMonitoringCypersses2019AreasAndTransects', 1))
+# חלקות וחתכים עם שמותיהם, למפה בדשבורד. שדה ההערות לא נקרא
+A = 'BeeMonitoringCypersses2019AreasAndTransects'
+ring = lambda cs: [[round(c[0], 5), round(c[1], 5)] for c in cs]
+areas = [{'name': r['MonitoringAreaName'] or '', 'rings': [ring(x) for x in r['_g']['rings']]} for r in layer(A, 2, ['MonitoringAreaName'], True) if r['_g']]
+transects = [{'id': str(r['MonitoringLineTransectID'] or ''), 'plot': r['MonitoringAreaName'] or '', 'path': ring(r['_g']['paths'][0])} for r in layer(A, 1, ['MonitoringAreaName', 'MonitoringLineTransectID'], True) if r['_g']]
+save('bees', ['סוג דבורה', 'משפחה', 'צמח', 'חלקה', 'חתך', 'סוג מדעי'], rows, surveys, source=len(raw), lines=lines(A, 1), areas=areas, transects=transects)

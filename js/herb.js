@@ -4,6 +4,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { placeMap } from './place-map.js';
 import { PALETTE, OTHER, legend, donut, radar, lines, stacked, diverging, columns, treemap, heat } from './charts.js';
 import { overview, TREAT_COLOR } from './herb-overview.js';
 import { research } from './herb-research.js';
@@ -304,6 +305,11 @@ try {
     const o = overview({ D, visits, sp, TREAT, HABITAT, MAIN, num });
     const r = research({ D, visits, sp, TREAT, HABITAT, TREAT_COLOR, num });
     oMain.innerHTML = r.questions() + kpiHelp() + o.kpis + o.park; oTrend.innerHTML = r.persistence() + o.change; oHab.innerHTML = o.habitats + r.distribution();
+    const where = placeMap((i) => go(`p:${i}`));
+    oMain.querySelector('.db-kpis').after(where.el);
+    where.update({ title: t('איפה חלקות הניטור'), note: t('כל שטח הוא חלקה, בצבע לפי הטיפול. לחיצה פותחת את החלקה.'), fit: 'areas',
+      areas: plots.map((p, i) => ({ rings: p.rings, color: TREAT_COLOR[p.treatment], label: t(p.name), pick: String(i), text: `${t(p.name)} · ${t(TREAT[p.treatment] || p.treatment)}` })),
+      key: [...new Set(plots.map((p) => p.treatment))].map((k) => ({ label: t(TREAT[k] || k), color: TREAT_COLOR[k] })) });
     // בחירת מדד או מסלול מציירת מחדש רק את הכרטיס שלה
     const treat = (m) => { oTreat.innerHTML = r.treatment(m) + r.plotTable() + r.hetero() + o.groups; };
     treat('transect'); oComp.innerHTML = r.composition(null);

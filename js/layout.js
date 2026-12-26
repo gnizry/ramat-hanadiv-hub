@@ -1,6 +1,7 @@
 // כותרת ותחתית משותפות לכל הדפים. כדי להוסיף דף לתפריט, מוסיפים שורה ל-PAGES.
 import { APP_HELP, appKey } from './app-help.js';
 import { languageSwitcher, t } from './i18n.js';
+import { aboutPanel } from './app-about.js';
 import { signinControl } from './signin.js';
 import { accessibility } from './a11y.js';
 const PAGES = [
@@ -12,7 +13,7 @@ const PAGES = [
 ];
 
 // שורת "איפה אנחנו" בכל אפליקציה: כל האפליקציות ← שם האפליקציה (← עמוד פנימי)
-let crumbList = null, inner = '';
+let crumbList = null, inner = '', about = null;
 // כפתור "איך משתמשים?" בקצה שורת הניווט, עם חלונית הסבר לאפליקציה הנוכחית
 function howTo(nav) {
   const help = APP_HELP[appKey()];
@@ -30,6 +31,8 @@ function breadcrumbs(header) {
   nav.innerHTML = '<ol><li><a href="apps.html">כל האפליקציות</a></li><li></li></ol>';
   header.append(nav);
   howTo(nav);
+  about = aboutPanel();
+  if (about) document.querySelector('main')?.before(about);
   document.body.classList.add('has-crumbs');
   crumbList = nav.querySelector('ol');
   const main = document.querySelector('main');
@@ -39,6 +42,9 @@ function breadcrumbs(header) {
 }
 let drawn = '';
 function drawCrumbs() {
+  // ההסבר על המחקר יושב מתחת לכותרת הדף, גם כשהכותרת נטענת מאוחר
+  const head = document.querySelector('main .page-head');
+  if (head && about && head.nextElementSibling !== about) head.after(about);
   if (!crumbList) return;
   const name = document.querySelector('main h1:not(.ac-title)')?.textContent.trim() || document.title.split(/\s+[–-]\s+/)[0];
   const home = location.pathname.split('/').pop();

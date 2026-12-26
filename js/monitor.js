@@ -1,5 +1,6 @@
 // דשבורד ניטור כללי (monitor.html?m=...): מסננים משותפים לכל העמודים, לחיצה על עמודה מסננת, מפה וטבלת נתונים.
 import { beeLinks } from './bee-links.js';
+import { placeMap, stationMarkers } from './place-map.js';
 import { butterflyCredit } from './partner-credit.js';
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
@@ -183,7 +184,11 @@ try {
   });
 
   // --- מפה: מקום = נקודה אחת, גודל לפי הכמות ---
-  let map = null, popup = null;
+  let map = null, popup = null, marks = [];
+  // תחנות דיגום (פנולוגיה): מספר התחנה נלקח מהשם "נקודה N"
+  const stationAt = cfg.station ? F.indexOf(cfg.station.field) : -1;
+  const stationsOf = () => [...groupBy(filtered().filter((r) => r.at), (r) => r.v[stationAt])].map(([k, l]) => ({ at: l[0].at, icon: cfg.station.icon, number: D.dicts[stationAt][k].replace(/\D/g, ''), text: `${t(D.dicts[stationAt][k])}: ${measureName()} ${num(value(l))}` }));
+  const drawStations = () => { if (stationAt < 0) return; marks.forEach((m) => m.remove()); marks = stationMarkers(map, stationsOf()); map.setLayoutProperty('obs', 'visibility', 'none'); };
   const geo = () => ({
     type: 'FeatureCollection',
     features: [...groupBy(filtered().filter((r) => r.at), (r) => r.at.join())].map(([, l]) => {
@@ -208,6 +213,7 @@ try {
         const d = geo();
         map.addSource('obs', { type: 'geojson', data: d });
         map.addLayer({ id: 'obs', type: 'circle', source: 'obs', paint: { 'circle-color': ['get', 'color'], 'circle-radius': radius, 'circle-opacity': 0.75, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
+        drawStations();
         const pts = [...d.features.map((f) => f.geometry.coordinates), ...(D.lines || []).flat()];
         if (pts.length) map.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: 40, maxZoom: 16, duration: 0 });
         const open = (e) => { popup?.remove(); popup = new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat).setText(e.features[0].properties.text).addTo(map); };
@@ -217,9 +223,54 @@ try {
       });
     } else {
       map.getSource('obs')?.setData(data);
-      if (map.getLayer('obs')) map.setPaintProperty('obs', 'circle-radius', radius);
+      if (map.getLayer('obs')) { map.setPaintProperty('obs', 'circle-radius', radius); drawStations(); }
       map.resize();
     }
+  }
+
+  // --- מפת מקומות הסקר בתוך העמודים ---
+  const pickPlace = (pick) => { const [i, k] = pick.split(':').map(Number); setPick(i, state.pick[i] === k ? null : k); draw(); };
+  const places = { overview: placeMap(pickPlace), links: placeMap(pickPlace) };
+  let mapBy = 'group';
+  const shade = (a) => `rgb(${[[213, 233, 239], [7, 66, 86]].reduce((lo, hi) => lo.map((c, k) => Math.round(c + (hi[k] - c) * a)))})`;
+  function placeData() {
+    if (stationAt >= 0) {
+      return { title: t('תחנות הניטור והחתך'), note: t('כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. ריחוף מציג את הנתונים של התחנה.'), lines: D.lines.map((path) => ({ path, color: '#a900e6', width: 3 })), points: stationsOf(), key: [] };
+    }
+    if (!D.transects) {
+      return {
+        title: t('איפה זה נרשם'), note: t('עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום.'),
+        lines: (D.lines || []).map((path) => ({ path, width: 2.5 })),
+        points: geo().features.map((f) => ({ at: f.geometry.coordinates, color: f.properties.color, text: f.properties.text, r: 4 + 12 * Math.sqrt(f.properties.v / Math.max(1, placeMax)) })),
+        key: leaders.map((k) => ({ label: label(mainAt, k), color: colorOf(k) })),
+      };
+    }
+    // דבורים: חתכים וחלקות, צבועים לפי הקבוצה השולטת, כמות הנחיתות או מגוון הצמחים
+    const L = cfg.links, pi = F.indexOf(L.plot), ti = F.indexOf(L.transect), tg = F.indexOf(L.target), now = filtered();
+    const byT = groupBy(now, (r) => D.dicts[ti][r.v[ti]]), byP = groupBy(now, (r) => D.dicts[pi][r.v[pi]]);
+    const total = (l) => l.reduce((s, r) => s + r.n, 0), kinds = (l) => new Set(l.map((r) => r.v[tg])).size;
+    const metric = mapBy === 'kinds' ? kinds : total;
+    const maxT = Math.max(1, ...[...byT.values()].map(metric)), maxP = Math.max(1, ...[...byP.values()].map(metric));
+    const style = (l, max) => {
+      if (!l) return { color: '#9aa6ab', text: t('אין נתונים בסינון הזה') };
+      const main = [...groupBy(l, (r) => r.v[mainAt])].sort((a, b) => total(b[1]) - total(a[1]));
+      return { color: mapBy === 'group' ? colorOf(main[0][0]) : shade(Math.sqrt(metric(l) / max)), text: `${num(total(l))} ${t('נחיתות')} · ${num(kinds(l))} ${t('מיני צמחים')} · ${label(mainAt, main[0][0])}: ${num((100 * total(main[0][1])) / total(l))}%` };
+    };
+    const pickOf = (i, name) => { const k = D.dicts[i].indexOf(name); return k < 0 ? '' : `${i}:${k}`; };
+    return {
+      title: t('איפה הדבורים: חלקות וחתכי ניטור'), note: t('קו הוא חתך ניטור, ושטח הוא חלקה. לחיצה מסננת את כל הדשבורד לפי המקום, ולחיצה נוספת מבטלת.'), fit: 'areas',
+      areas: D.areas.map((a) => { const s = style(byP.get(a.name), maxP); return { rings: a.rings, color: s.color, label: t(a.name), pick: pickOf(pi, a.name), text: `${t(a.name)}: ${s.text}` }; }),
+      lines: D.transects.map((x) => { const l = byT.get(x.id), s = style(l, maxT); return { path: x.path, color: s.color, width: l ? 4 + 5 * Math.sqrt(total(l) / Math.max(1, ...[...byT.values()].map(total))) : 2, label: t(x.id), pick: pickOf(ti, x.id), text: `${t(x.id)}: ${s.text}` }; }),
+      key: mapBy === 'group' ? leaders.map((k) => ({ label: label(mainAt, k), color: colorOf(k) })) : [{ label: t('מעט'), color: shade(0.15) }, { label: t('הרבה'), color: shade(1) }],
+    };
+  }
+  let placeMax = 1;
+  function showPlaces(slot, after) {
+    const p = places[slot], node = nodes[slot];
+    if (after) after.after(p.el); else node.prepend(p.el);
+    placeMax = Math.max(1, ...geo().features.map((f) => f.properties.v));
+    if (D.transects) p.el.querySelector('.pm-tools').innerHTML = [['group', 'הדבורה השולטת'], ['sum', 'כמות נחיתות'], ['kinds', 'מגוון צמחים']].map(([k, l]) => `<button type="button" class="chip${mapBy === k ? ' is-on' : ''}" data-mapby="${k}" aria-pressed="${mapBy === k}">${t(l)}</button>`).join('');
+    p.update(placeData());
   }
 
   // אינפוגרפיקות: מהנתונים המסוננים, עם מספר ימי הסקר לכל שנה וחודש
@@ -251,6 +302,8 @@ try {
     else if (state.view === 'quality') nodes.quality.innerHTML = quality();
     else if (state.view === 'data') refreshData();
     else drawMap();
+    if (state.view === 'overview') showPlaces('overview', nodes.overview.querySelector('.db-kpis'));
+    if (state.view === 'links') showPlaces('links');
     const p = new URLSearchParams();
     p.set('view', state.view);
     if (state.measure !== cfg.measures[0]) p.set('measure', state.measure);
@@ -266,6 +319,8 @@ try {
   root.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-pick]');
     if (pick) { const [i, k] = pick.dataset.pick.split(':').map(Number); setPick(i, state.pick[i] === k ? null : k); draw(); return; }
+    const by = e.target.closest('[data-mapby]');
+    if (by) { mapBy = by.dataset.mapby; draw(); return; }
     const level = e.target.closest('[data-level]');
     if (level) { state.level = Number(level.dataset.level); draw(); return; }
     if (e.target.closest('[data-reset]')) { Object.assign(state, { from: years[0], to: years.at(-1), month: null, pick: {}, per: false }); draw(); }

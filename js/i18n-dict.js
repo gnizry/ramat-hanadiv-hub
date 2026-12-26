@@ -2044,6 +2044,27 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עדכון הנתונים|Data updated|تحديث البيانات
 עדכון הפריט|Item updated|تحديث العنصر
 מקור וקרדיט|Source and credit|المصدر والإسناد
+איפה זה נרשם|Where it was recorded|أين سُجّل
+עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום.|Bigger circle: more. Colour by the largest category there.|دائرة أكبر: أكثر. اللون حسب الفئة الأكبر هناك.
+איפה הדבורים: חלקות וחתכי ניטור|Where the bees are: plots and transects|أين النحل: قطع ومقاطع الرصد
+קו הוא חתך ניטור, ושטח הוא חלקה. לחיצה מסננת את כל הדשבורד לפי המקום, ולחיצה נוספת מבטלת.|A line is a transect and an area is a plot. Click to filter the whole dashboard by place, click again to undo.|الخط مقطع رصد والمساحة قطعة. الضغط يصفّي اللوحة حسب المكان، وضغطة ثانية تلغي.
+הדבורה השולטת|Dominant bee|النحل الغالب
+כמות נחיתות|Landings|عدد الهبوط
+מגוון צמחים|Plant variety|تنوع النباتات
+מעט|Few|قليل
+הרבה|Many|كثير
+תחנות הניטור והחתך|Monitoring stations and transect|محطات الرصد والمقطع
+כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. ריחוף מציג את הנתונים של התחנה.|Each flower is a numbered sampling station, and the line is the transect walked. Hover for the station data.|كل زهرة محطة عيّنة مرقمة، والخط هو المقطع. مرروا المؤشر لرؤية بيانات المحطة.
+איפה נצפו העופות|Where the birds were seen|أين شوهدت الطيور
+הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים ללשונית "איפה?".|Lines are survey transects. Bigger circle: more sightings nearby. For a map by species and year open the "where" tab.|الخطوط مقاطع المسح. دائرة أكبر: مشاهدات أكثر. للخريطة حسب النوع والسنة افتحوا لسان "أين؟".
+איפה החלקות והעצים|Where the plots and trees are|أين القطع والأشجار
+כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את הדשבורד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.|Each point is a tree, coloured by its state. Click a plot to filter, click a tree for its photos and history.|كل نقطة شجرة بلون حالتها. اضغطوا على قطعة للتصفية وعلى شجرة لصورها وتاريخها.
+איפה העצים בפארק|Where the trees are in the park|أين الأشجار في المتنزه
+כל נקודה היא עץ, בצבע לפי המקום שממנו הגיע. לחיצה מסננת לפי המקור, ולחיצה נוספת מבטלת.|Each point is a tree, coloured by where it came from. Click to filter by origin, click again to undo.|كل نقطة شجرة بلون مصدرها. الضغط يصفّي حسب المصدر، وضغطة ثانية تلغي.
+איפה חלקות הניטור|Where the monitoring plots are|أين قطع الرصد
+כל שטח הוא חלקה, בצבע לפי הטיפול. לחיצה פותחת את החלקה.|Each area is a plot, coloured by treatment. Click to open it.|كل مساحة قطعة بلون المعالجة. الضغط يفتحها.
+מאיפה דיווחו|Where reports came from|من أين جاءت البلاغات
+עיגול גדול יותר: יותר דיווחים באזור. ברקע בתי הגידול של הפרפרים. המפה משתנה לפי הסינון.|Bigger circle: more reports in the area. Butterfly habitats are behind. The map follows the filter.|دائرة أكبر: بلاغات أكثر. في الخلفية موائل الفراشات. الخريطة تتبع التصفية.
 דבורים, צמחים ובתי גידול|Bees, plants and habitats|النحل والنبات والموائل
 מעט נתונים|little data|بيانات قليلة
 בתי הגידול: מי נמצא בכל חלקה|Habitats: who is in each plot|الموائل: من يوجد في كل قطعة

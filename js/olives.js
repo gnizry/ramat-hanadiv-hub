@@ -4,6 +4,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { placeMap } from './place-map.js';
 import { columns, treemap, heat, stacked, scatter, legend } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
 import { dataPanel } from './data-panel.js';
@@ -236,6 +237,14 @@ try {
     name: 'olives', layers: [{ title: 'אוסף הזיתים', key: 'c950e9fca67845fab58163e952931f06' }, { title: 'עצי האם', key: '3759be57a4be4e06a957cbff6d3a7791' }],
   });
 
+  // איפה העצים בפארק, צבועים לפי המקור. לחיצה על עץ מסננת לפי מקורו
+  const where = placeMap((o) => { state.origin = state.origin === o ? '' : o; sync(); draw(); });
+  function showPlaces() {
+    nodes.overview.querySelector('.db-kpis')?.after(where.el);
+    where.update({ title: t('איפה העצים בפארק'), note: t('כל נקודה היא עץ, בצבע לפי המקום שממנו הגיע. לחיצה מסננת לפי המקור, ולחיצה נוספת מבטלת.'),
+      points: trees().filter((x) => x.xy).map((x) => ({ at: x.xy, color: color(x.o), r: 4, pick: x.o || '', text: [name(x.o), x.r].filter(Boolean).join(' · ') })),
+      key: ranked.slice(0, COLORS.length).map((o) => ({ label: name(o), color: color(o) })) });
+  }
   const sync = () => bar.querySelectorAll('select').forEach((s) => { s.value = state[s.dataset.k]; });
   const openSite = (o) => { const here = state.view === 'mothers'; state.site = o; state.view = 'mothers'; drawSiteCard(); draw(); if (!here) scrollTo({ top: 0 }); };
   function drawSiteCard() { nodes.mothers.querySelector('[data-site-card]').innerHTML = mothersPage(); photos(); }
@@ -243,7 +252,7 @@ try {
     if (!PAGES.some(([id]) => id === state.view)) state.view = 'overview';
     show(state.view);
     bar.hidden = state.view === 'quality' || state.view === 'mothers';
-    if (state.view === 'overview') nodes.overview.innerHTML = overview();
+    if (state.view === 'overview') { nodes.overview.innerHTML = overview(); showPlaces(); }
     else if (state.view === 'gallery') nodes.gallery.innerHTML = gallery();
     else if (state.view === 'mothers') { if (!nodes.mothers.querySelector('[data-site-card]').innerHTML) drawSiteCard(); drawSites('sites', nodes.mothers.querySelector('[data-sites]'), openSite); markLinks(); }
     else if (state.view === 'park') drawPark();

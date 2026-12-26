@@ -654,7 +654,7 @@ async function buildLayers(cfg) {
   // בערבית: תוויות המקרא של השבילים מגיעות מהנתונים באנגלית
   if (lang === 'ar') L.legend = L.legend.map((e) => ({ ...e, label: TRAILS_AR[e.label] || e.label }));
   const survey = surveyStyle(L.meta); // שכבות סקר 2025: עיצוב קרטוגרפי משלהן (js/survey-carto.js)
-  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(cfg.itemId === BUTTERFLY_ITEM ? { attribution: `${t('ספירת הפרפרים')}: ${t(BUTTERFLY_SOCIETY)}` } : {}), ...(dense && !survey ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
+  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(cfg.itemId === BUTTERFLY_ITEM ? { attribution: `${t('ספירת הפרפרים')}: ${t(BUTTERFLY_SOCIETY)}` } : {}), ...(dense && !survey ? { cluster: true, clusterRadius: 50, clusterMaxZoom: cfg.clusterMaxZoom || 15, ...(cfg.clusterMaxZoom ? { maxzoom: cfg.clusterMaxZoom + 2 } : {}) } : {}) });
   if (survey) { L.legend = addSurveyLayers(survey, { add, sid, gt, field: cs.field }); return; }
 
   if (cfg.style === 'contours') {
@@ -757,11 +757,13 @@ async function buildLayers(cfg) {
       // ככל שיש יותר נקודות, האייקונים מופיעים בזום קרוב יותר, כדי שלא ייווצרו גושים
       const from = own || shape ? 0 : dense || n > 150 ? 17 : n > 60 ? 16 : n > 25 ? 15 : 0;
       if (from) add({ id: `${sid}-dot`, type: 'circle', ...zr, ...single, maxzoom: Math.min(from, zr.maxzoom ?? 24), paint: { 'circle-color': dotColor, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 3.8, 17, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4] } });
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...(from ? { minzoom: Math.max(from, zr.minzoom ?? 0) } : {}), ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75, 16, 0.95, 19, 1.25] } });
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...(from ? { minzoom: Math.max(from, zr.minzoom ?? 0) } : {}), ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75 * (cfg.iconScale || 1), 16, 0.95 * (cfg.iconScale || 1), 19, 1.25 * (cfg.iconScale || 1)] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }
   }
+  // מספר תחנה מתחת לסמל (labelField בשכבת נקודות)
+  if (cfg.labelField && gt === 'esriGeometryPoint') add({ id: `${sid}-num`, type: 'symbol', ...zr, layout: { 'text-field': ['to-string', ['get', cfg.labelField]], 'text-font': FONT_B, 'text-size': 12, 'text-offset': [0, 1.15], 'text-anchor': 'top', 'text-allow-overlap': true }, paint: { 'text-color': '#14262e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
   // תוויות: רק כשהוגדר ב-config (labels) ויש שדה שם
   const nf = nameField(L.meta);
   if (cfg.labels && nf) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, layout: { 'text-field': ['get', nf.name], 'text-font': FONT, 'text-size': 12, 'text-offset': gt === 'esriGeometryPoint' ? [0, 1.2] : [0, 0], 'text-anchor': gt === 'esriGeometryPoint' ? 'top' : 'center' }, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });

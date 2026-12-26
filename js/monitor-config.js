@@ -96,6 +96,7 @@ export const MONITORS = {
     main: 'קבוצה', species: 'מין', measures: ['kinds', 'rows', 'weight'], rows: 'תצפיות פריחה', kinds: 'מינים בפריחה', weight: 'שפע משוקלל',
     weights: { field: 'שפע הפריחה', map: { '1-5 פרטים פורחים': 1, '5-10 פרטים פורחים': 2, '10-50 פרטים פורחים': 3, 'מעל 50 פרטים פורחים': 4 } },
     yearStart: 9, season: true, halfMonths: true,
+    station: { field: 'נקודת דיגום', icon: 'flower' },
     layers: [{ title: 'ניטור פנולוגי', key: '8afeab90e29c44c08b854022a7177e24:0' }, { title: 'חתך ניטור פנולוגי', key: '899565ccd46f41a08cccbdb6e71ee3e3:16' }],
     note: 'עונה נמשכת מספטמבר עד אוגוסט. העונה הנוכחית עדיין לא הסתיימה.',
   },

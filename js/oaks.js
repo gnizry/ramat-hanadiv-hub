@@ -4,6 +4,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { placeMap } from './place-map.js';
 import { lines, heat, stacked, donut, columns, scatter, diverging, legend, PALETTE } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
 import { dataPanel } from './data-panel.js';
@@ -214,13 +215,22 @@ try {
     name: 'oaks', layers: [{ title: 'ניטור אלונים', key: 'cc2251eb963d424fbbd39fb13229cfee' }],
   });
 
+  // איפה החלקות והעצים. צבע העץ לפי מצבו, ולחיצה על חלקה מסננת
+  const where = placeMap((pick) => { if (pick.startsWith('tree:')) return openTree(pick.slice(5)); state.plot = String(state.plot) === pick ? '' : pick; bar.querySelector('[data-k="plot"]').value = state.plot; draw(); });
+  function showPlaces() {
+    nodes.overview.querySelector('.db-kpis')?.after(where.el);
+    where.update({ title: t('איפה החלקות והעצים'), note: t('כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את הדשבורד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.'), fit: 'areas',
+      areas: D.plots.map((p) => ({ rings: p.rings, color: '#c9a400', label: plotName(p.id), pick: String(p.id), text: plotName(p.id) })),
+      points: trees().filter((tr) => tr.xy).map((tr) => ({ at: tr.xy, color: STATUS[tr.status] || STATUS[''], r: 4, pick: `tree:${tr.p}-${tr.t}`, text: `${plotName(tr.p)} · ${t('עץ')} ${tr.t}` })),
+      key: Object.entries(STATUS).filter(([k]) => k).map(([k, color]) => ({ label: t(k), color })) });
+  }
   function openTree(id) { state.tree = id; state.view = 'tree'; draw(); scrollTo({ top: 0 }); }
   function draw() {
     if (!PAGES.some(([id]) => id === state.view)) state.view = 'overview';
     stop();
     show(state.view);
     bar.hidden = state.view === 'quality';
-    if (state.view === 'overview') nodes.overview.innerHTML = overview();
+    if (state.view === 'overview') { nodes.overview.innerHTML = overview(); showPlaces(); }
     else if (state.view === 'gallery') nodes.gallery.innerHTML = gallery();
     else if (state.view === 'tree') { nodes.tree.innerHTML = treePage(); photos(); }
     else if (state.view === 'quality') nodes.quality.innerHTML = quality();
