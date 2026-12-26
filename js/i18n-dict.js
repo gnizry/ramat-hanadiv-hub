@@ -2868,4 +2868,9 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ארגוני|Organization|للمؤسسة
 משותף לקבוצות|Shared with groups|مشترك مع مجموعات
 פרטי|Private|خاص
+פרטים על המפה|Map details|تفاصيل الخريطة
+טבלאות|tables|جداول
+בעלים|Owner|المالك
+נוצר|Created|تاريخ الإنشاء
+תגיות|Tags|الوسوم
 `;

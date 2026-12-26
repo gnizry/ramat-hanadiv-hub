@@ -39,6 +39,18 @@ export function readWebMap(data) {
   return { layers, skipped, groups, bounds };
 }
 
+// כל השכבות (כולל קבוצות, לפי הסדר שבמפה) והטבלאות, לספירה ולרשימה
+export function contents(data) {
+  const layers = [];
+  const walk = (list, depth) => [...(list || [])].reverse().forEach((l) => {
+    const group = l.layerType === 'GroupLayer';
+    layers.push({ title: l.title || l.id, group, depth });
+    if (group) walk(l.layers, depth + 1);
+  });
+  walk(data.operationalLayers, 0);
+  return { layers, tables: (data.tables || []).map((x) => ({ title: x.title || x.id, depth: 0 })) };
+}
+
 // רמת השיתוף של מפה, להצגה ברשימה
 const ACCESS = { public: 'ציבורי', org: 'ארגוני', shared: 'משותף לקבוצות', private: 'פרטי' };
 
@@ -67,20 +79,49 @@ export function renderWebMaps(ctx, host, { session, groups, onDone }) {
       if (r.error) throw new Error(r.error.message);
       r.results.forEach((it) => {
         const li = document.createElement('li');
-        li.innerHTML = `<div data-i18n-skip><strong>${esc(it.title)}</strong><small>${esc(it.owner)} · ${new Date(it.modified).toLocaleDateString('he-IL')} · ${t(ACCESS[it.access] || 'לא ציבורי')}</small></div><button type="button">פתיחה</button>`;
-        li.querySelector('button').addEventListener('click', (e) => open(it, e.target));
+        li.className = 'wm-item';
+        li.innerHTML = `<div data-i18n-skip><strong>${esc(it.title)}</strong><small>${esc(it.owner)} · ${new Date(it.modified).toLocaleDateString('he-IL')} · ${t(ACCESS[it.access] || 'לא ציבורי')}</small><small class="wm-count"></small></div><button type="button" class="wm-info" aria-label="פרטים על המפה" title="פרטים על המפה" aria-expanded="false">i</button><button type="button" data-open>פתיחה</button>`;
+        li.querySelector('[data-open]').addEventListener('click', (e) => open(it, e.target));
+        li.querySelector('.wm-info').addEventListener('click', (e) => details(it, li, e.currentTarget));
         list.append(li);
+        count(it, li.querySelector('.wm-count'));
       });
       next = r.nextStart;
       q('[data-wm-more]').hidden = !(next > 0);
       msg.textContent = r.total ? `${t('מפות')}: ${r.total}` : t('לא נמצאו מפות');
     } catch (e) { msg.textContent = e.message; }
   }
+  // נתוני המפה נקראים פעם אחת לכל מפה, לספירה ולחלון הפרטים
+  const cache = new Map();
+  const dataOf = (id) => cache.get(id) || cache.set(id, ctx.j(`${PORTAL}/${id}/data?f=json`).then((d) => { if (d.error) throw new Error(d.error.message); return d; })).get(id);
+  async function count(item, el) {
+    try {
+      const { layers, tables } = contents(await dataOf(item.id));
+      el.textContent = `${layers.filter((l) => !l.group).length} ${t('שכבות')}${tables.length ? ` · ${tables.length} ${t('טבלאות')}` : ''}`;
+    } catch { el.textContent = ''; }
+  }
+  async function details(item, li, button) {
+    const old = li.querySelector('.wm-details');
+    button.setAttribute('aria-expanded', String(!old));
+    if (old) return old.remove();
+    const box = document.createElement('div');
+    box.className = 'wm-details';
+    box.innerHTML = '<p>טוען…</p>';
+    li.append(box);
+    let c = { layers: [], tables: [] };
+    try { c = contents(await dataOf(item.id)); } catch { /* מציגים את פרטי הפריט גם בלי רשימה */ }
+    const plain = (html) => new DOMParser().parseFromString(String(html || '').replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, '$&\n'), 'text/html').body.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    const day = (v) => (v ? new Date(v).toLocaleDateString('he-IL') : '');
+    const rows = [['תקציר', plain(item.snippet)], ['תיאור', plain(item.description)], ['בעלים', item.owner], ['נוצר', day(item.created)], ['עדכון הפריט', day(item.modified)],
+      ['תגיות', (item.tags || []).join(', ')], ['מקור וקרדיט', plain(item.accessInformation)], ['תנאי שימוש', plain(item.licenseInfo)], ['צפיות', item.numViews?.toLocaleString('en-US')]].filter(([, v]) => v);
+    const names = (title, list) => (list.length ? `<h4>${title} (${list.filter((x) => !x.group).length})</h4><ul data-i18n-skip>${list.map((x) => `<li style="margin-inline-start:${x.depth * 14}px"${x.group ? ' class="wm-group"' : ''}>${esc(x.title)}</li>`).join('')}</ul>` : '');
+    box.innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd>`).join('')}</dl>${names('שכבות', c.layers)}${names('טבלאות', c.tables)}
+      <p><a href="https://www.arcgis.com/home/item.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener">לדף המקור ↗</a></p>`;
+  }
   async function open(item, button) {
     button.disabled = true; msg.textContent = 'טוען את המפה…';
     try {
-      const data = await ctx.j(`${PORTAL}/${item.id}/data?f=json`);
-      if (data.error) throw new Error(data.error.message);
+      const data = await dataOf(item.id);
       const map = readWebMap(data);
       if (!map.layers.length) throw new Error(t('אין במפה שכבות שאפשר להציג כאן'));
       await ctx.openWebMap(item, map);
