@@ -3331,4 +3331,10 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 טמפרטורה מרבית ביום הסקר (°C)|maximum temperature on the survey day (°C)|الحرارة العظمى يوم المسح (°C)
 גשם ב-30 הימים שלפני (מ"מ)|rain in the 30 days before (mm)|المطر في 30 يومًا قبله (ملم)
 נתוני מזג האוויר היומיים לא נטענו כרגע. נסו שוב מאוחר יותר.|Daily weather data could not be loaded now. Try again later.|تعذر تحميل بيانات الطقس اليومية الآن. حاولوا لاحقًا.
+הניטור לאורך השנים|Monitoring over the years|الرصد عبر السنين
+סקר לפי שנים, בהנפשה, עם הגשם|A survey year by year, animated, with rain|المسح سنة بسنة بحركة ومع المطر
+סקר|Survey|المسح
+גשם בחורף שלפני|Rain in the previous winter|مطر الشتاء السابق
+אומדן|estimate|تقدير
+גודל העיגול: כמה נרשם באותו מקום. שינוי בין שנים יכול לנבוע גם ממספר ימי הסקר.|Circle size: how many were recorded at that place. A change between years may also come from the number of survey days.|حجم الدائرة: عدد المسجل في المكان. قد ينتج التغير بين السنين أيضًا عن عدد أيام المسح.
 `;

@@ -2,6 +2,7 @@
 const GROUPS = [
   ['מה נמצא איפה', [
     ['[data-ex="now"]', 'tree', 'מה פורח בתקופה הזו, ואיפה'],
+    ['[data-ex="years"]', 'clock', 'סקר לפי שנים, בהנפשה, עם הגשם'],
     ['[data-ex="here"]', 'information', 'מה יש סביב נקודה שתבחרו'],
     ['[data-ex="near"]', 'pin-tear', 'האתרים הקרובים אליכם ומרחקם'],
     ['[data-an="toolbox"]', 'filter', '24 כלים להפעלה על שכבות'],

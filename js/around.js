@@ -19,7 +19,7 @@ const TREES = [
   { id: 'olives', title: 'אוסף הזיתים', unit: 'עצי זית', href: 'olives.html' },
 ];
 const cache = new Map();
-const load = (id) => {
+export const load = (id) => {
   if (!cache.has(id)) {
     const cfg = MONITORS[id];
     cache.set(id, (cfg?.load ? cfg.load(getJSON, lang) : getJSON(`data/${id}.json`)).catch((e) => { cache.delete(id); throw e; }));

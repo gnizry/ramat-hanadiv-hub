@@ -2,6 +2,7 @@
 import { t } from './i18n.js';
 import { elev } from './mapgl-profile.js';
 import { around } from './around.js';
+import { initTimeline } from './survey-timeline.js';
 import { nowData, dateText } from './now.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +17,7 @@ const loadTurf = () => (window.turf ? Promise.resolve(window.turf) : (turfPromis
 export function initExplore(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.insertAdjacentHTML('afterbegin', '<button data-ex="now">מה קורה עכשיו בטבע</button><button data-ex="here">מה יש כאן?</button><button data-ex="near">הקרוב ביותר</button><button data-ex="heat">מפת צפיפות</button>');
+  menu.insertAdjacentHTML('afterbegin', '<button data-ex="now">מה קורה עכשיו בטבע</button><button data-ex="years">הניטור לאורך השנים</button><button data-ex="here">מה יש כאן?</button><button data-ex="near">הקרוב ביותר</button><button data-ex="heat">מפת צפיפות</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
   let mode = null, point = null, run = 0;
@@ -40,7 +41,7 @@ export function initExplore(ctx) {
     ['an-near-l', 'an-near-p', 'an-heat'].forEach((l) => map.getLayer(l) && map.removeLayer(l));
     ['an-near', 'an-heat'].forEach((s) => map.getSource(s) && map.removeSource(s));
   }
-  function close() { clear(); mode = null; panel.hidden = true; window.__drawing = false; map.getCanvas().style.cursor = ''; }
+  function close() { timeline.stop(); clear(); mode = null; panel.hidden = true; window.__drawing = false; map.getCanvas().style.cursor = ''; }
 
   const layerOptions = (list) => {
     const on = list.filter((l) => ctx.mounted.has(ctx.layerKey(l)));
@@ -51,10 +52,12 @@ export function initExplore(ctx) {
   function open(kind) {
     menu.hidden = true;
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
+    timeline.stop(); clear(); // כלי קודם: מפסיקים הנפשה ומוחקים את הסימונים שלו
     mode = kind;
-    const title = { now: 'מה קורה עכשיו בטבע', here: 'מה יש כאן?', near: 'הקרוב ביותר', heat: 'מפת צפיפות' }[kind];
+    const title = { years: 'הניטור לאורך השנים', now: 'מה קורה עכשיו בטבע', here: 'מה יש כאן?', near: 'הקרוב ביותר', heat: 'מפת צפיפות' }[kind];
     const body = {
       now: `<div class="acct-msg">מינים שנצפו פורחים בתחנות הניטור בתקופה הזו של השנה. לחיצה על מין מציגה את התחנות שלו.</div>`,
+      years: '',
       here: `<div class="acct-msg">לחצו על נקודה במפה. יוצג מה נסקר סביבה לאורך השנים, ומה יש שם בשכבות הדולקות.</div>
         <label class="an-l">רדיוס<select data-radius><option value="50">50 מטר</option><option value="100" selected>100 מטר</option><option value="250">250 מטר</option><option value="500">500 מטר</option><option value="1000">קילומטר</option></select></label>`,
       near: `<label class="an-l">מה לחפש?<select data-layer>${layerOptions(usable())}</select></label><div class="acct-msg">לחצו על נקודת המוצא במפה.</div>`,
@@ -66,6 +69,7 @@ export function initExplore(ctx) {
     const picks = kind === 'here' || kind === 'near'; // כלים שמחכים ללחיצה על המפה
     window.__drawing = picks; map.getCanvas().style.cursor = picks ? 'crosshair' : '';
     if (kind === 'now') nature();
+    if (kind === 'years') timeline(q('[data-out]'));
     q('.tbl-x').addEventListener('click', close);
     q('[data-radius]')?.addEventListener('change', () => point && here());
     if (kind === 'near') q('[data-layer]').addEventListener('change', () => point && nearest());
@@ -74,7 +78,8 @@ export function initExplore(ctx) {
       q('[data-r]').addEventListener('input', (e) => map.getLayer('an-heat') && map.setPaintProperty('an-heat', 'heatmap-radius', +e.target.value));
     }
   }
-  ['now', 'here', 'near', 'heat'].forEach((k) => menu.querySelector(`[data-ex="${k}"]`).addEventListener('click', () => open(k)));
+  const timeline = initTimeline(ctx);
+  ['now', 'years', 'here', 'near', 'heat'].forEach((k) => menu.querySelector(`[data-ex="${k}"]`).addEventListener('click', () => open(k)));
   // קישור מדף הבית: map.html#tool=now
   ctx.openNature = () => open('now');
 
