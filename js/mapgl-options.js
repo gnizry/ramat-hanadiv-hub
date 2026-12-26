@@ -4,7 +4,7 @@ import { isPrivate } from './private-fields.js';
 import { PALETTES, tint, shade, mix } from './style.js';
 import { GLYPH_NAMES, MARKERS, pinSymbol, glyphWords } from './icons.js';
 import { altQuery } from './keyboard.js';
-import { SHAPES_HE, PLANT_SHAPES, symbolOf } from './mapgl-trees.js';
+import { shapeThumbs, SHAPES_HE, PLANT_SHAPES, symbolOf } from './mapgl-trees.js';
 
 const NEUTRAL = '#9aa7ab';
 const FONT = ['Noto Sans Regular'];
@@ -189,13 +189,6 @@ export async function reapplyOptions(ctx, key) {
 const SWATCHES = ['#0e6b87', '#2f8f4e', '#8aa83a', '#e8a33d', '#e8590c', '#c0392b', '#8e44ad', '#5b6fb5', '#8d5a35', '#33474f'];
 const pct = (v) => `${Math.round(v * 100)}%`;
 
-// רשימת הדגמים התלת-ממדיים בקבוצות
-function shapeOptions() {
-  const opt = (v) => `<option value="${v}">${SHAPES_HE[v]}</option>`;
-  const marks = Object.keys(SHAPES_HE).filter((k) => !['off', 'auto', ...PLANT_SHAPES].includes(k));
-  return `${opt('off')}<optgroup label="סימנים וצורות">${marks.map(opt).join('')}</optgroup><optgroup label="עצים וצמחים">${['auto', ...PLANT_SHAPES].map(opt).join('')}</optgroup>`;
-}
-
 // הבחירה הנוכחית בכל קבוצת הגדרות, לתצוגה בכותרת כשהיא מקופלת. נקרא מהפקדים עצמם
 function summaryOf(card) {
   const parts = [];
@@ -213,6 +206,7 @@ function summaryOf(card) {
     return parts;
   }
   pressed.forEach((b) => {
+    if (b.closest('.so-3d') && (b.dataset.v === 'off' || !b.querySelector('img')?.getAttribute('src'))) return;
     const img = b.querySelector('img'), colour = b.style.background;
     if (img) parts.push(img.cloneNode());
     else if (colour) parts.push(Object.assign(document.createElement('i'), { style: `background:${colour}` }));
@@ -495,10 +489,29 @@ export function buildOptions(ctx, cfg, root) {
         none.hidden = found > 0;
       });
       c.append(h('<div class="so-sub">צורה</div>'), shapes, h('<div class="so-sub">אייקון</div>'), search, icons, none);
-      const d3 = h(`<label class="so-row"><span>בתלת-ממד</span><select>${shapeOptions()}</select></label>`);
-      const sel = d3.querySelector('select'); sel.value = symbolOf(cfg, L);
-      sel.addEventListener('change', () => { need().opts.symbol3d = sel.value; ctx.syncTrees(); if (sel.value !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click(); });
-      c.append(d3);
+      // דגמי התלת-ממד: בוחרים מתוך תמונות, כמו הסמלים הדו-ממדיים
+      const marks = Object.keys(SHAPES_HE).filter((k) => !['off', 'auto', 'icon', ...PLANT_SHAPES].includes(k));
+      const groups = [['off', 'auto', 'icon'], PLANT_SHAPES, marks];
+      const now3 = symbolOf(cfg, L), flat = pinSymbol(colour, o.icon || cfg.icon || 'dot', 30, o.marker || '').url;
+      const all = seg('so-icons so-3d', groups.flat().map((v) => [v, v === 'off' ? `<img alt="" src="${flat}">` : v === 'auto' ? '<span>לפי מין</span>' : '<img alt="">']), now3, (v) => {
+        need().opts.symbol3d = v; ctx.syncTrees();
+        if (v !== 'off' && ctx.getMode() !== '3d') document.querySelector('#mode-3d').click();
+      });
+      all.querySelectorAll('button').forEach((b) => { b.title = b.ariaLabel = SHAPES_HE[b.dataset.v]; if (b.dataset.v === 'auto') b.className = 'so-def'; });
+      const find3 = h('<input type="search" class="so-search" placeholder="חיפוש דגם: עץ, צבי..." aria-label="חיפוש דגם">');
+      find3.addEventListener('input', () => { const q = find3.value.trim(); all.querySelectorAll('button').forEach((b) => { b.hidden = !!q && !b.title.includes(q); }); });
+      c.append(h('<div class="so-sub">דגם בתלת-ממד</div>'), find3, all);
+      // מציירים את התמונות רק כשהקבוצה נפתחת
+      let drawn = false;
+      const fill = async () => {
+        if (drawn || !c.open) return;
+        drawn = true;
+        const pics = await shapeThumbs(groups.flat().filter((v) => v !== 'off' && v !== 'auto'), colour, o.icon || cfg.icon || 'dot');
+        all.querySelectorAll('button').forEach((b) => { const url = pics.get(b.dataset.v); if (url) b.querySelector('img').src = url; });
+        if (need().opts.symbol3d || now3 !== 'off') ctx.syncTrees();
+      };
+      c.addEventListener('toggle', () => fill().catch((e) => console.warn('thumbs', e)));
+      fill().catch((e) => console.warn('thumbs', e));
       if (ctx.getMode() === '3d' && symbolOf(cfg, L) !== 'off') c.append(h('<p class="opts-note">בחירת אייקון מציגה אותו על עמוד בתלת-ממד.</p>'));
     }
 

@@ -6,15 +6,18 @@ import { pinSymbol } from './icons.js';
 export const SHAPES_HE = { off: 'סמל דו-ממדי', auto: 'דגם לפי מין', broad: 'עץ רחב', oak: 'אלון', pine: 'אורן', cypress: 'ברוש', palm: 'דקל קנרי', datepalm: 'תמר', fanpalm: 'דקל מניפה', dwarfpalm: 'דקל ננסי', olive: 'זית', shrub: 'שיח', ball: 'כדור על עמוד', column: 'עמודה',
   bench: 'ספסל', picnic: 'שולחן פיקניק', trash: 'פח אשפה', hydrant: 'הידרנט', tap: 'ברז מים', watertank: 'מגדל מים', tower: 'מגדל תצפית', gate: 'שער', ruins: 'עמודים עתיקים', cairn: 'גלעד אבנים', beehive: 'כוורת', trailcam: 'מצלמת שביל',
   flower: 'פרח', mushroom: 'פטריה', cactus: 'צבר', grass: 'עשב',
+  deer: 'צבי', cow: 'פרה', bird: 'ציפור', butterfly: 'פרפר', bee: 'דבורה', person: 'אדם', car: 'רכב', bus: 'אוטובוס', bike: 'אופניים', tractor: 'טרקטור', lamp: 'פנס', fence: 'גדר', bridge: 'גשר', well: 'באר', fountain: 'מזרקה', windmill: 'טחנת רוח', antenna: 'אנטנה', campfire: 'מדורה', pergola: 'פרגולה', kiosk: 'קיוסק', statue: 'פסל', obelisk: 'אובליסק', barrel: 'חבית', logs: 'בולי עץ', stump: 'גדם', ladder: 'סולם', umbrella: 'שמשייה', solar: 'לוח סולרי', weather: 'תחנה מטאורולוגית', board: 'לוח הסבר', cone3: 'קונוס תנועה', lookout: 'מצפה', hay: 'חבילת קש', snag: 'עץ מת',
   icon: 'סמל השכבה על עמוד', pin: 'סיכת מפה', flag: 'דגל', sign: 'שלט', cone: 'קונוס', pyramid: 'פירמידה', cube: 'קובייה', diamond: 'יהלום', drop: 'טיפה', rock: 'סלע', house: 'בית', tent: 'אוהל' };
 export const PLANT_SHAPES = ['broad', 'oak', 'pine', 'cypress', 'palm', 'datepalm', 'fanpalm', 'dwarfpalm', 'olive', 'shrub', 'cactus', 'grass'];
 const PALMS = ['palm', 'datepalm', 'fanpalm', 'dwarfpalm'];
 // דגמים שאינם צמחים: צבועים בצבע השכבה, בגודל אחיד. FACING – פונים תמיד אל הצופה
 // חפצים ודגמים נוספים, בנויים מגופים פשוטים (OBJECTS – כולל צמחים שאינם מכרטיסי עלים)
-const OBJECTS = ['bench', 'picnic', 'trash', 'hydrant', 'tap', 'watertank', 'tower', 'gate', 'ruins', 'cairn', 'beehive', 'trailcam', 'flower', 'mushroom', 'cactus', 'grass'];
+const OBJECTS = ['bench', 'picnic', 'trash', 'hydrant', 'tap', 'watertank', 'tower', 'gate', 'ruins', 'cairn', 'beehive', 'trailcam', 'flower', 'mushroom', 'cactus', 'grass',
+  'deer', 'cow', 'bird', 'butterfly', 'bee', 'person', 'car', 'bus', 'bike', 'tractor', 'lamp', 'fence', 'bridge', 'well', 'fountain', 'windmill', 'antenna', 'campfire', 'pergola', 'kiosk', 'statue', 'obelisk', 'barrel', 'logs', 'stump', 'ladder', 'umbrella', 'solar', 'weather', 'board', 'cone3', 'lookout', 'hay', 'snag'];
 // צבע החלק הקבוע בדגם (רגליים, גזע, עמוד)
-const BASE_COLOR = { bench: '#4a5a60', picnic: '#5b4632', flower: '#4f7d3a', mushroom: '#e9dfc8', cactus: '#b7486a', grass: '#8a7a4a', cairn: '#8d877c', ruins: '#b8ab8e', beehive: '#5b4632', tower: '#7a5a3c' };
-const MARKS = ['bench', 'picnic', 'trash', 'hydrant', 'tap', 'watertank', 'tower', 'gate', 'ruins', 'cairn', 'beehive', 'trailcam', 'flower', 'mushroom', 'ball', 'column', 'icon', 'pin', 'flag', 'sign', 'cone', 'pyramid', 'cube', 'diamond', 'drop', 'rock', 'house', 'tent'];
+const BASE_COLOR = { bench: '#4a5a60', picnic: '#5b4632', flower: '#4f7d3a', mushroom: '#e9dfc8', cactus: '#b7486a', grass: '#8a7a4a', cairn: '#8d877c', ruins: '#b8ab8e', beehive: '#5b4632', tower: '#7a5a3c',
+  deer: '#7a5a3c', cow: '#4a3b30', bird: '#6b4f36', butterfly: '#3a3a3a', bee: '#33302a', person: '#3f4a52', car: '#33363a', bus: '#33363a', bike: '#33363a', tractor: '#2b2b2b', lamp: '#4a5a60', fence: '#6b4f36', bridge: '#8d877c', well: '#6b4f36', fountain: '#b3ab9d', windmill: '#8d877c', antenna: '#9aa6ad', campfire: '#6b4f36', pergola: '#6b4f36', kiosk: '#d8cba9', statue: '#d8cba9', obelisk: '#8d877c', barrel: '#3f3a36', logs: '#6b4f36', stump: '#6b4f36', ladder: '#6b4f36', umbrella: '#8d877c', solar: '#9aa6ad', weather: '#8d877c', board: '#6b4f36', cone3: '#33363a', lookout: '#8d877c', hay: '#a9713d', snag: '#6b5a48' };
+const MARKS = ['deer', 'cow', 'bird', 'butterfly', 'bee', 'person', 'car', 'bus', 'bike', 'tractor', 'lamp', 'fence', 'bridge', 'well', 'fountain', 'windmill', 'antenna', 'campfire', 'pergola', 'kiosk', 'statue', 'obelisk', 'barrel', 'logs', 'stump', 'ladder', 'umbrella', 'solar', 'weather', 'board', 'cone3', 'lookout', 'hay', 'snag', 'bench', 'picnic', 'trash', 'hydrant', 'tap', 'watertank', 'tower', 'gate', 'ruins', 'cairn', 'beehive', 'trailcam', 'flower', 'mushroom', 'ball', 'column', 'icon', 'pin', 'flag', 'sign', 'cone', 'pyramid', 'cube', 'diamond', 'drop', 'rock', 'house', 'tent'];
 const FACING = ['icon', 'flag', 'sign'];
 
 // גובה וקוטר צמרת במטרים, צבע צמרת
@@ -26,6 +29,7 @@ const SHAPE = {
   bench: { h: 1.6, d: 3, c: '#a9713d' }, picnic: { h: 1.5, d: 3.2, c: '#a9713d' }, trash: { h: 2, d: 1.3, c: '#3f7d4a' }, hydrant: { h: 2.2, d: 1.5, c: '#d2392f' }, tap: { h: 2.2, d: 1.6, c: '#2f7fc1' },
   watertank: { h: 9, d: 5, c: '#9fb4c0' }, tower: { h: 12, d: 5, c: '#a9713d' }, gate: { h: 3.5, d: 5, c: '#6b4f36' }, ruins: { h: 6, d: 5, c: '#d8cba9' }, cairn: { h: 2.4, d: 2.2, c: '#b3ab9d' }, beehive: { h: 2.2, d: 2, c: '#e0b23c' }, trailcam: { h: 3, d: 1.4, c: '#56663f' },
   flower: { h: 2.6, d: 2, c: '#d0508f' }, mushroom: { h: 2.2, d: 2.4, c: '#c4452f' }, cactus: { h: 3, d: 2.6, c: '#5f8f4e' }, grass: { h: 1.4, d: 1.8, c: '#93a94f' },
+  deer: { h: 4, d: 3.2, c: '#b98a57' }, cow: { h: 3.6, d: 3.6, c: '#8d6a4f' }, bird: { h: 3.2, d: 2.8, c: '#3f7fc1' }, butterfly: { h: 3.6, d: 3.4, c: '#e8702a' }, bee: { h: 3.2, d: 2.8, c: '#f2b51d' }, person: { h: 4, d: 1.8, c: '#2f7fc1' }, car: { h: 2.4, d: 4.6, c: '#c0392b' }, bus: { h: 3.4, d: 6, c: '#e8a33d' }, bike: { h: 2.4, d: 3.4, c: '#2f8f4e' }, tractor: { h: 3.4, d: 4.4, c: '#2f8f4e' }, lamp: { h: 7, d: 1.8, c: '#ffd867' }, fence: { h: 2, d: 4, c: '#a9713d' }, bridge: { h: 2.6, d: 6, c: '#a9713d' }, well: { h: 3.6, d: 3, c: '#b3ab9d' }, fountain: { h: 3, d: 4, c: '#5fb0e0' }, windmill: { h: 12, d: 6, c: '#e9e4d8' }, antenna: { h: 14, d: 3, c: '#d2392f' }, campfire: { h: 2.2, d: 2.6, c: '#f08c00' }, pergola: { h: 4, d: 5, c: '#a9713d' }, kiosk: { h: 4.2, d: 4, c: '#2f9a9a' }, statue: { h: 6, d: 2.6, c: '#9aa6ad' }, obelisk: { h: 9, d: 2.2, c: '#d8cba9' }, barrel: { h: 2.2, d: 2, c: '#8d5a35' }, logs: { h: 1.6, d: 3.4, c: '#9a6b3f' }, stump: { h: 1.4, d: 2, c: '#b08456' }, ladder: { h: 4.5, d: 1.6, c: '#a9713d' }, umbrella: { h: 3.6, d: 4, c: '#d0508f' }, solar: { h: 2.6, d: 4, c: '#2b4d8f' }, weather: { h: 8, d: 2.6, c: '#e9e4d8' }, board: { h: 3, d: 3, c: '#2f6f8f' }, cone3: { h: 2.4, d: 1.8, c: '#e8590c' }, lookout: { h: 4, d: 5, c: '#b3ab9d' }, hay: { h: 2, d: 2.6, c: '#d9b44a' }, snag: { h: 6, d: 4, c: '#8d7a66' },
   icon: { h: 9, d: 4.5 }, pin: { h: 7, d: 3.6 }, flag: { h: 8, d: 4.5 }, sign: { h: 5, d: 4 }, cone: { h: 5, d: 3.5 }, pyramid: { h: 5, d: 4.5 },
   cube: { h: 3.5, d: 3.5 }, diamond: { h: 7, d: 3 }, drop: { h: 6, d: 3.4 }, rock: { h: 2.2, d: 4 }, house: { h: 5.5, d: 5 }, tent: { h: 3.5, d: 5 },
 };
@@ -88,6 +92,46 @@ function treeOf(props, mode, cfg, measured) {
   if (MARKS.includes(shape)) return { shape, h: s.h, d: s.d, color: s.c };
   return { shape, h, d, color };
 }
+
+// דגמים נוספים: [חלק בצבע קבוע, חלק בצבע השכבה], בקופסה של קוטר 1 וגובה 1
+const legs = (box, xs, ys, h) => xs.flatMap((x) => ys.map((y) => box(0.06, 0.06, h, x, y, h / 2)));
+const wheel = (cyl, r, x, y, z) => cyl(r, r, 0.06, 0, 0, -0.03, 14).rotateX(Math.PI / 2).translate(x, y, z);
+const MODELS = {
+  deer: ({ box, ball, cyl }) => [[...legs(box, [-0.22, 0.2], [-0.08, 0.08], 0.42), box(0.03, 0.03, 0.2, 0.36, -0.07, 0.9), box(0.03, 0.03, 0.2, 0.36, 0.07, 0.9)], [ball(0.3, 0, 0, 0.53, 0.55).scale(1.1, 0.6, 1), box(0.12, 0.12, 0.3, 0.3, 0, 0.66), ball(0.11, 0.38, 0, 0.8, 0.9)]],
+  cow: ({ box, ball }) => [[...legs(box, [-0.26, 0.24], [-0.12, 0.12], 0.36), box(0.04, 0.04, 0.12, 0.42, -0.1, 0.86), box(0.04, 0.04, 0.12, 0.42, 0.1, 0.86)], [box(0.72, 0.34, 0.36, -0.02, 0, 0.54), box(0.22, 0.22, 0.24, 0.42, 0, 0.7)]],
+  bird: ({ box, ball, cyl }) => [[cyl(0.03, 0.03, 0.45, 0, 0, 0, 6), box(0.16, 0.06, 0.05, 0.46, 0, 0.72)], [ball(0.24, 0, 0, 0.64, 0.8).scale(1.2, 0.7, 1), ball(0.14, 0.26, 0, 0.78, 1), box(0.34, 0.08, 0.05, -0.36, 0, 0.6), box(0.3, 0.5, 0.04, -0.04, 0, 0.72)]],
+  butterfly: ({ box, ball, cyl }) => [[cyl(0.03, 0.03, 0.4, 0, 0, 0, 6), box(0.09, 0.09, 0.5, 0, 0, 0.65)], [[-0.27, 0.78, 0.24], [0.27, 0.78, 0.24], [-0.2, 0.52, 0.17], [0.2, 0.52, 0.17]].map(([x, z, r]) => ball(r, x, 0, z, 1).scale(1, 0.18, 1))],
+  bee: ({ box, ball, cyl }) => [[cyl(0.03, 0.03, 0.4, 0, 0, 0, 6), box(0.07, 0.35, 0.28, -0.06, 0, 0.62), box(0.07, 0.35, 0.28, 0.12, 0, 0.62)], [ball(0.26, 0, 0, 0.62, 0.7).scale(1.3, 0.7, 1), ball(0.14, 0.38, 0, 0.66, 1), ball(0.18, -0.08, -0.16, 0.9, 0.4), ball(0.18, -0.08, 0.16, 0.9, 0.4)]],
+  person: ({ box, ball }) => [[box(0.2, 0.2, 0.4, -0.13, 0, 0.2), box(0.2, 0.2, 0.4, 0.13, 0, 0.2)], [box(0.5, 0.26, 0.36, 0, 0, 0.58), box(0.12, 0.14, 0.34, -0.34, 0, 0.58), box(0.12, 0.14, 0.34, 0.34, 0, 0.58), ball(0.22, 0, 0, 0.89, 0.55)]],
+  car: ({ box, cyl }) => [[...[-0.3, 0.3].flatMap((x) => [-0.22, 0.22].map((y) => wheel(cyl, 0.11, x, y, 0.2)))], [box(0.96, 0.44, 0.34, 0, 0, 0.42), box(0.52, 0.42, 0.34, -0.05, 0, 0.76)]],
+  bus: ({ box, cyl }) => [[...[-0.32, 0.32].flatMap((x) => [-0.17, 0.17].map((y) => wheel(cyl, 0.09, x, y, 0.15))), box(0.86, 0.35, 0.24, 0, 0, 0.68)], [box(1, 0.33, 0.36, 0, 0, 0.36), box(1, 0.33, 0.14, 0, 0, 0.9)]],
+  bike: ({ box, cyl }) => [[wheel(cyl, 0.24, -0.28, 0, 0.3), wheel(cyl, 0.24, 0.28, 0, 0.3)], [box(0.56, 0.05, 0.08, 0, 0, 0.42), box(0.06, 0.05, 0.42, -0.14, 0, 0.6), box(0.06, 0.05, 0.5, 0.24, 0, 0.62), box(0.16, 0.08, 0.07, -0.14, 0, 0.84), box(0.06, 0.34, 0.06, 0.24, 0, 0.9)]],
+  tractor: ({ box, cyl }) => [[...[-0.24, 0.24].map((y) => wheel(cyl, 0.22, -0.24, y, 0.26)), ...[-0.2, 0.2].map((y) => wheel(cyl, 0.12, 0.3, y, 0.16)), box(0.05, 0.05, 0.26, 0.28, 0, 0.82)], [box(0.66, 0.3, 0.26, 0.12, 0, 0.45), box(0.34, 0.34, 0.34, -0.2, 0, 0.74), box(0.42, 0.42, 0.06, -0.2, 0, 0.95)]],
+  lamp: ({ cyl, ball, box }) => [[cyl(0.2, 0.12, 0.05, 0, 0, 0), cyl(0.06, 0.04, 0.82, 0, 0, 0.04, 8), cyl(0.3, 0.05, 0.05, 0, 0, 0.95)], [ball(0.24, 0, 0, 0.89, 0.3)]],
+  fence: ({ box }) => [[box(1, 0.04, 0.09, 0, 0, 0.4), box(1, 0.04, 0.09, 0, 0, 0.72)], [-0.46, -0.23, 0, 0.23, 0.46].map((x) => box(0.07, 0.07, 1, x, 0, 0.5))],
+  bridge: ({ box }) => [[box(0.12, 0.34, 0.5, -0.38, 0, 0.25), box(0.12, 0.34, 0.5, 0.38, 0, 0.25)], [box(1, 0.36, 0.14, 0, 0, 0.57), ...[-0.16, 0.16].flatMap((y) => [box(1, 0.02, 0.06, 0, y, 0.95), ...[-0.45, -0.15, 0.15, 0.45].map((x) => box(0.03, 0.02, 0.3, x, y, 0.78))])]],
+  well: ({ cyl, box, up }) => [[box(0.06, 0.06, 0.5, -0.36, 0, 0.6), box(0.06, 0.06, 0.5, 0.36, 0, 0.6), cyl(0.56, 0.02, 0.2, 0, 0, 0.8, 4)], [cyl(0.42, 0.42, 0.38, 0, 0, 0, 14)]],
+  fountain: ({ cyl, ball }) => [[cyl(0.5, 0.46, 0.2, 0, 0, 0, 18), cyl(0.08, 0.08, 0.5, 0, 0, 0.2, 8), cyl(0.14, 0.26, 0.08, 0, 0, 0.62, 14)], [cyl(0.44, 0.44, 0.03, 0, 0, 0.2, 18), ball(0.1, 0, 0, 0.86, 1.4), ...[0, 1, 2, 3, 4, 5].map((i) => ball(0.05, Math.cos(i * 1.047) * 0.28, Math.sin(i * 1.047) * 0.28, 0.5, 2.4))]],
+  windmill: ({ cyl, box }) => [[cyl(0.22, 0.12, 0.66, 0, 0, 0, 10), box(0.1, 0.12, 0.08, 0, -0.14, 0.68)], [0, 1, 2, 3].map((i) => box(0.09, 0.03, 0.34, 0, 0, 0.17).rotateY(i * Math.PI / 2 + 0.5).translate(0, -0.2, 0.68))],
+  antenna: ({ box, cyl, ball }) => [[...[-1, 1].flatMap((i) => [-1, 1].map((j) => cyl(0.03, 0.02, 0.8, i * 0.18, j * 0.18, 0, 5))), ...[0.2, 0.45, 0.7].flatMap((z) => [box(0.4, 0.02, 0.015, 0, -0.18, z), box(0.4, 0.02, 0.015, 0, 0.18, z), box(0.02, 0.4, 0.015, -0.18, 0, z), box(0.02, 0.4, 0.015, 0.18, 0, z)])], [cyl(0.05, 0.02, 0.2, 0, 0, 0.8, 8), ball(0.1, 0, 0, 0.99, 0.3), box(0.34, 0.34, 0.03, 0, 0, 0.8)]],
+  campfire: ({ box, cyl }) => [[0, 1, 2].map((i) => box(0.9, 0.11, 0.12, 0, 0, 0.07 + i * 0.03).rotateZ(i * 1.047)), [cyl(0.28, 0.01, 0.8, 0, 0, 0.14, 8), cyl(0.15, 0.01, 0.6, 0.18, 0.08, 0.12, 6), cyl(0.14, 0.01, 0.5, -0.16, -0.1, 0.12, 6)]],
+  pergola: ({ box }) => [[...[-0.42, 0.42].flatMap((x) => [-0.3, 0.3].map((y) => box(0.07, 0.07, 0.86, x, y, 0.43))), box(1, 0.06, 0.07, 0, -0.3, 0.9), box(1, 0.06, 0.07, 0, 0.3, 0.9)], [-0.42, -0.21, 0, 0.21, 0.42].map((x) => box(0.08, 0.78, 0.07, x, 0, 0.965))],
+  kiosk: ({ box, cyl }) => [[box(0.7, 0.6, 0.66, 0, 0, 0.33), box(0.5, 0.06, 0.04, 0, -0.33, 0.4)], [cyl(0.62, 0.05, 0.3, 0, 0, 0.7, 4).rotateZ(Math.PI / 4)]],
+  statue: ({ box, ball }) => [[box(0.72, 0.72, 0.08, 0, 0, 0.04), box(0.46, 0.46, 0.34, 0, 0, 0.25)], [box(0.28, 0.2, 0.32, 0, 0, 0.6), ball(0.16, 0, 0, 0.87, 0.6), box(0.08, 0.08, 0.3, 0.2, 0, 0.74)]],
+  obelisk: ({ box, cyl }) => [[box(0.9, 0.9, 0.06, 0, 0, 0.03), box(0.6, 0.6, 0.08, 0, 0, 0.1)], [cyl(0.3, 0.17, 0.74, 0, 0, 0.14, 4).rotateZ(Math.PI / 4), cyl(0.17, 0.001, 0.12, 0, 0, 0.88, 4).rotateZ(Math.PI / 4)]],
+  barrel: ({ cyl }) => [[cyl(0.46, 0.46, 0.06, 0, 0, 0.16, 16), cyl(0.46, 0.46, 0.06, 0, 0, 0.78, 16)], [cyl(0.36, 0.46, 0.5, 0, 0, 0, 16), cyl(0.46, 0.36, 0.5, 0, 0, 0.5, 16)]],
+  logs: ({ cyl }) => { const log = (y, z) => cyl(0.16, 0.16, 0.96, 0, 0, -0.48, 10).rotateY(Math.PI / 2).scale(1, 1, 2).translate(0, y, z); return [[log(0, 0.72)], [log(-0.18, 0.3), log(0.18, 0.3)]]; },
+  stump: ({ cyl }) => [[cyl(0.48, 0.34, 0.3, 0, 0, 0, 9), cyl(0.33, 0.3, 0.6, 0, 0, 0.26, 9)], [cyl(0.29, 0.29, 0.08, 0, 0, 0.86, 12)]],
+  ladder: ({ box }) => [[box(0.07, 0.07, 1, -0.26, 0, 0.5), box(0.07, 0.07, 1, 0.26, 0, 0.5)], [1, 2, 3, 4, 5, 6].map((i) => box(0.52, 0.09, 0.035, 0, 0, i * 0.145))],
+  umbrella: ({ cyl, box }) => [[cyl(0.22, 0.2, 0.05, 0, 0, 0), cyl(0.03, 0.03, 0.82, 0, 0, 0.04, 6)], [cyl(0.5, 0.02, 0.24, 0, 0, 0.74, 14)]],
+  solar: ({ box, cyl }) => [[cyl(0.04, 0.04, 0.55, -0.25, 0, 0, 6), cyl(0.04, 0.04, 0.55, 0.25, 0, 0, 6)], [box(0.92, 0.62, 0.05, 0, 0, 0).rotateX(0.55).translate(0, 0, 0.66)]],
+  weather: ({ cyl, box, ball }) => [[cyl(0.05, 0.04, 0.95, 0, 0, 0, 8), box(0.8, 0.04, 0.012, 0, 0, 0.92), box(0.3, 0.2, 0.14, 0.14, 0, 0.45)], [...[-0.38, 0.38].map((x) => ball(0.11, x, 0, 0.94, 0.4)), box(0.26, 0.05, 0.08, 0, 0.14, 0.99), cyl(0.2, 0.2, 0.1, 0, 0, 0.66, 12)]],
+  board: ({ box }) => [[box(0.07, 0.07, 0.6, -0.36, 0, 0.3), box(0.07, 0.07, 0.6, 0.36, 0, 0.3), box(0.96, 0.1, 0.05, 0, 0, 0.99)], [box(0.9, 0.06, 0.46, 0, 0, 0.73)]],
+  cone3: ({ cyl, box }) => [[box(0.92, 0.92, 0.08, 0, 0, 0.04), cyl(0.21, 0.16, 0.16, 0, 0, 0.42, 14)], [cyl(0.34, 0.21, 0.34, 0, 0, 0.08, 14), cyl(0.16, 0.04, 0.42, 0, 0, 0.58, 14)]],
+  lookout: ({ cyl, box }) => [[cyl(0.34, 0.3, 0.55, 0, 0, 0, 10)], [cyl(0.5, 0.5, 0.1, 0, 0, 0.55, 14), ...Array.from({ length: 10 }, (_, i) => box(0.035, 0.035, 0.3, Math.cos(i * 0.628) * 0.46, Math.sin(i * 0.628) * 0.46, 0.8)), cyl(0.03, 0.03, 0.34, 0, 0, 0.65, 6), box(0.3, 0.1, 0.08, 0.08, 0, 0.99)]],
+  hay: ({ cyl, box }) => [[box(0.05, 0.64, 0.98, -0.22, 0, 0.5), box(0.05, 0.64, 0.98, 0.22, 0, 0.5)], [box(0.96, 0.6, 0.92, 0, 0, 0.48)]],
+  snag: ({ cyl, box }) => [[cyl(0.11, 0.06, 0.6, 0, 0, 0, 8)], [cyl(0.06, 0.02, 0.45, 0, 0, 0.55, 6), cyl(0.04, 0.012, 0.42, 0, 0, 0, 5).rotateY(0.9).translate(0, 0, 0.42), cyl(0.04, 0.012, 0.36, 0, 0, 0, 5).rotateY(-0.8).translate(0, 0, 0.55), cyl(0.03, 0.01, 0.28, 0, 0, 0, 5).rotateX(0.8).translate(0, 0, 0.36)]],
+};
 
 // --- ציור ------------------------------------------------------------------------------------
 let THREE, ctx, layer, sets = [], gen = 0, last = null, origin = null;
@@ -221,6 +265,8 @@ function buildShape(shape) {
       const pad = (x, z, r, tilt) => new THREE.IcosahedronGeometry(r, 1).scale(1, 0.3, 1.15).rotateY(tilt).translate(x, 0, z);
       base = [[-0.36, 0.83], [0.02, 0.99], [0.36, 0.72]].map(([x, z]) => ball(0.07, x, 0, z, 1.2));
       body = [pad(0, 0.24, 0.24, 0), pad(-0.22, 0.54, 0.2, -0.5), pad(0.2, 0.55, 0.17, 0.55), pad(0.02, 0.77, 0.18, 0.1), pad(-0.36, 0.7, 0.11, -0.3)];
+    } else if (MODELS[shape]) {
+      [base, body] = MODELS[shape]({ box, cyl, ball, rock, up });
     } else { // grass
       base = [cyl(0.2, 0.16, 0.1, 0, 0, 0, 8)];
       body = Array.from({ length: 26 }, (_, i) => { const a = i * 2.39996, lean = 0.1 + rnd() * 0.45, h = 0.55 + rnd() * 0.45; return up(new THREE.ConeGeometry(0.045, h, 4)).translate(0, 0, h / 2).rotateY(lean).rotateZ(a).translate(Math.cos(a) * 0.08, Math.sin(a) * 0.08, 0); });
@@ -516,6 +562,44 @@ export const treeList = () => sets.flatMap((s) => s.trees.map((t) => ({ lngLat: 
 
 let timer;
 export function syncTrees() { clearTimeout(timer); timer = setTimeout(() => rebuild().catch((e) => console.warn('trees', e)), 60); }
+
+// תמונה קטנה של כל דגם, לבחירה בהגדרות השכבה. מחזירה מפה: צורה ← כתובת תמונה
+const thumbs = new Map();
+export async function shapeThumbs(shapes, color, glyph = 'dot') {
+  THREE ||= await import('../vendor/three.module.min.js');
+  const out = new Map(), need = shapes.filter((s) => !thumbs.has(`${s}|${color}|${glyph}`));
+  if (need.length) {
+    const size = 88, renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(size, size, false);
+    const face = need.includes('icon') ? await iconTexture(glyph) : null;
+    for (const shape of need) {
+      const spec = SHAPE[shape], g = geometries(shape), solid = MARKS.includes(shape) || OBJECTS.includes(shape);
+      const scene = new THREE.Scene(), group = new THREE.Group();
+      scene.add(new THREE.HemisphereLight('#ffffff', '#8a7d62', 2.8));
+      const sun = new THREE.DirectionalLight('#fff4dc', 1.6); sun.position.set(-0.5, -0.7, 1); scene.add(sun);
+      const lambert = (extra) => new THREE.MeshLambertMaterial(extra);
+      group.add(new THREE.Mesh(g.trunk, lambert({ color: BASE_COLOR[shape] || (solid ? '#4a5a60' : shape === 'olive' ? '#8a7a68' : '#7a5a3c'), flatShading: true })));
+      group.add(new THREE.Mesh(g.core, lambert({ color: solid && !spec.c ? color : spec.c || color, vertexColors: true, flatShading: !solid })));
+      if (shape === 'icon') group.add(new THREE.Mesh(g.leaves, new THREE.MeshBasicMaterial({ map: face, transparent: true, side: THREE.DoubleSide })));
+      else if (g.leaves) {
+        const needle = shape === 'pine' || shape === 'olive' || shape === 'cypress';
+        group.add(new THREE.Mesh(g.leaves, lambert({ color: spec.c, vertexColors: true, map: PALMS.includes(shape) ? null : needle ? tex().needle : tex().leaf, alphaTest: PALMS.includes(shape) ? 0 : 0.4, side: THREE.DoubleSide })));
+      }
+      group.scale.set(spec.d, spec.d, spec.h);
+      group.rotation.z = OBJECTS.includes(shape) ? 0.55 : 0;
+      scene.add(group);
+      const r = Math.max(spec.h, spec.d * 1.15) * 0.62, cam = new THREE.OrthographicCamera(-r, r, r, -r, 0.1, 500);
+      cam.up.set(0, 0, 1); cam.position.set(0, -100, spec.h / 2 + 34); cam.lookAt(0, 0, spec.h / 2);
+      renderer.render(scene, cam);
+      thumbs.set(`${shape}|${color}|${glyph}`, renderer.domElement.toDataURL());
+      group.children.forEach((m) => { m.geometry.dispose(); m.material.dispose(); });
+    }
+    renderer.dispose(); renderer.forceContextLoss();
+    textures = null; // תמונות העלים נטענו להקשר הזה, ושכבת המפה תיצור אותן מחדש
+  }
+  shapes.forEach((s) => out.set(s, thumbs.get(`${s}|${color}|${glyph}`)));
+  return out;
+}
 
 // איתור עץ בלחיצה: מטילים את הגזע-צמרת של כל עץ למסך
 export function pickTree(point) {

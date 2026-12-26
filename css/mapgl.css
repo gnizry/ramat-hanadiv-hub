@@ -1186,3 +1186,5 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .so-now img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .so[open] > summary .so-now { visibility: hidden; }
 .so:not([open]) { display: block; }
+.so-3d button[data-v] img { width: 40px; height: 40px; object-fit: contain; }
+.so-3d button[data-v="off"] img { width: 28px; height: 28px; }

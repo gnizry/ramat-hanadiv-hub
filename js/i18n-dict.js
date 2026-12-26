@@ -3428,4 +3428,37 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 הגדלת התמונה|Enlarge the picture|تكبير الصورة
 כבוי|Off|متوقف
 מוצג|Shown|معروض
+דגם בתלת-ממד|3D model|نموذج ثلاثي الأبعاد
+חיפוש דגם: עץ, צבי...|Search a model: tree, gazelle...|ابحثوا عن نموذج: شجرة، غزال...
+חיפוש דגם|Search a model|البحث عن نموذج
+לפי מין|By species|حسب النوع
+פרה|Cow|بقرة
+אדם|Person|شخص
+רכב|Car|سيارة
+אוטובוס|Bus|حافلة
+אופניים|Bicycle|دراجة
+טרקטור|Tractor|جرار
+פנס|Lamp|مصباح
+גדר|Fence|سياج
+גשר|Bridge|جسر
+באר|Well|بئر
+מזרקה|Fountain|نافورة
+טחנת רוח|Windmill|طاحونة هواء
+אנטנה|Antenna|هوائي
+מדורה|Campfire|موقد نار
+פרגולה|Pergola|عريشة
+קיוסק|Kiosk|كشك
+פסל|Statue|تمثال
+אובליסק|Obelisk|مسلة
+חבית|Barrel|برميل
+בולי עץ|Logs|جذوع
+גדם|Stump|جذع
+סולם|Ladder|سلم
+שמשייה|Parasol|مظلة
+לוח סולרי|Solar panel|لوح شمسي
+תחנה מטאורולוגית|Weather station|محطة أرصاد
+לוח הסבר|Information board|لوحة شرح
+קונוס תנועה|Traffic cone|قمع مروري
+מצפה|Lookout|مرصد
+חבילת קש|Hay bale|بالة قش
 `;
