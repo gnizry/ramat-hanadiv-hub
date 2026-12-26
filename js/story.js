@@ -97,11 +97,12 @@ try {
 
   const title = plain(cover.data.title);
   document.title = `${title} – ${t('רמת הנדיב')}`;
-  // מרחק בקו אווירי בין תחנות, במטרים
-  const meters = (p, q) => Math.hypot((q[0] - p[0]) * 111320 * Math.cos((p[1] * Math.PI) / 180), (q[1] - p[1]) * 110900);
   const speech = 'speechSynthesis' in window ? speechSynthesis : null;
   const tag = { he: 'he', en: 'en', ar: 'ar' }[lang];
   const thumb = (s2) => s2.main || s2.photos[0];
+  const bigVideo = (s2) => !s2.main && !!s2.video;
+  // מסמך PDF מאתר רמת הנדיב שהטקסט מפנה אליו מוצג בצד (אתרים אחרים לא תמיד מרשים הטמעה)
+  const bigDoc = (s2) => (!thumb(s2) && !s2.video ? s2.links.find((l) => /^https:\/\/www\.ramat-hanadiv\.org\.il\/.+\.pdf$/i.test(l.url))?.url : null);
   root.innerHTML = `
     <section class="st-cover"${coverImage ? ` style="background-image:url('${coverImage.src}')"` : ''}>
       <div>${backLink()}<h1 data-i18n-skip>${esc(title)}</h1>${cover.data.summary ? `<p data-i18n-skip>${esc(plain(cover.data.summary))}</p>` : ''}<p class="st-meta"><span>${stops.length} ${t('תחנות')}</span></p>
@@ -116,13 +117,12 @@ try {
     </div>
     <div class="st-body${hasMap || hasPhotos ? '' : ' is-single'}">
       <div class="st-steps">${intro ? `<div class="st-intro" data-i18n-skip>${intro}</div>` : ''}${stops.map((s2, i) => {
-        const prev = stops[i - 1];
         return `
         <article class="st-step" id="stop-${i + 1}" data-i="${i}">
-          <span class="st-num">${i + 1} / ${stops.length}${prev?.at && s2.at ? ` · <span>${Math.round(meters(prev.at, s2.at) / 10) * 10} ${t('מ׳ מהתחנה הקודמת (בקו אווירי)')}</span>` : ''}</span>
+          <span class="st-num">${i + 1} / ${stops.length}</span>
           <h2 data-i18n-skip>${esc(s2.title)}</h2>
           ${s2.main ? `<figure class="st-inline"><button type="button" data-src="${s2.main.src}" data-cap="${esc(s2.main.caption)}"><img src="${s2.main.src}?w=900" alt="${esc(s2.main.caption)}" loading="lazy"></button></figure>` : ''}
-          ${s2.video ? `<video class="st-video" src="${s2.video}" controls preload="metadata" playsinline></video>` : ''}
+          ${s2.video ? `<video class="st-video${bigVideo(s2) ? ' st-video--big' : ''}" src="${s2.video}" controls preload="metadata" playsinline></video>` : ''}
           <div class="st-text" data-i18n-skip>${s2.body}</div>
           ${s2.links.map((l) => `<a class="st-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-i18n-skip>${esc(l.title)} ↗</a>`).join('')}
           ${s2.photos.length ? `<div class="st-thumbs">${s2.photos.map((p) => `<button type="button" data-src="${p.src}" data-cap="${esc(p.caption)}"><img src="${p.src}?w=400" alt="${esc(p.caption)}" loading="lazy"></button>`).join('')}</div>` : ''}
@@ -136,7 +136,7 @@ try {
       }).join('')}
       </div>
       <aside class="st-side${hasMap ? '' : ' no-map'}"${hasMap || hasPhotos ? '' : ' hidden'}>
-        <figure class="st-photo"><img alt=""><figcaption data-i18n-skip></figcaption></figure>
+        <figure class="st-photo"><img alt=""><video controls preload="metadata" playsinline hidden></video><iframe title="PDF" hidden></iframe><figcaption data-i18n-skip></figcaption></figure>
         <div class="st-mapbox"><div class="st-map"></div><button type="button" class="st-grow" aria-pressed="false">הגדלת המפה</button></div>
       </aside>
     </div>
@@ -155,13 +155,6 @@ try {
     el.addEventListener('click', () => go(i));
     return new maplibregl.Marker({ element: el }).setLngLat(s2.at).addTo(map);
   });
-  // קו המסלול מתאים לסיור לפי הסדר
-  const located = stops.filter((s2) => s2.at).map((s2) => s2.at);
-  map.on('load', () => {
-    map.addSource('route', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: located } } });
-    map.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#0e6b87', 'line-width': 2.5, 'line-dasharray': [2, 1.5], 'line-opacity': 0.7 } });
-  });
-
   // שקופית עם מפה: מציירים את השכבות של המפה מהארגון ומתאימים את התצוגה אליהן
   const webmaps = new Map();
   let shownMap = null, wanted = null;
@@ -191,13 +184,24 @@ try {
     if (pts.length) map.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: 40, maxZoom: 17 });
   }
 
-  const photo = root.querySelector('.st-photo img'), caption = root.querySelector('.st-photo figcaption');
+  const photo = root.querySelector('.st-photo img'), player = root.querySelector('.st-photo video'), caption = root.querySelector('.st-photo figcaption');
   let active = -1;
   function show(i) {
     if (i === active) return;
     active = i;
-    const s2 = stops[i], p = thumb(s2);
-    if (p) { photo.src = `${p.src}?w=1400`; photo.alt = p.caption; caption.textContent = p.caption; }
+    const s2 = stops[i], video = bigVideo(s2), p = video ? null : thumb(s2), doc = bigDoc(s2);
+    // בכל מעבר מתחלפת גם התמונה או הסרטון; תחנה בלי מדיה לא משאירה את של הקודמת
+    root.querySelectorAll('video').forEach((v) => v.pause());
+    photo.hidden = !p; player.hidden = !video;
+    if (p) { photo.src = `${p.src}?w=1400`; photo.alt = p.caption; } else photo.removeAttribute('src');
+    if (video) player.src = s2.video; else if (player.getAttribute('src')) { player.removeAttribute('src'); player.load(); }
+    const frame = root.querySelector('.st-photo iframe');
+    frame.hidden = !doc;
+    if (doc && frame.getAttribute('src') !== doc) frame.src = doc;
+    caption.textContent = p?.caption || '';
+    const side = root.querySelector('.st-side'), noMap = !(s2.at || s2.webmap);
+    side.classList.toggle('no-photo', !p && !video && !doc);
+    if (side.classList.toggle('no-map-now', noMap) === false) map.resize();
     steps.forEach((e, k) => e.classList.toggle('is-on', k === i));
     markers.forEach((m, k) => m?.getElement().classList.toggle('is-on', k === i));
     root.querySelectorAll('.st-list [data-go]').forEach((e, k) => e.classList.toggle('is-on', k === i));

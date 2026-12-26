@@ -436,3 +436,13 @@
 .st-side[hidden] { display: none; }
 .st-body.is-single { grid-template-columns: minmax(0, 760px); justify-content: center; }
 @media (max-width: 860px) { .st-side.no-map { display: none; } }
+
+/* המדיה הגדולה: תמונה או סרטון של התחנה הנוכחית */
+.st-photo video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.st-photo iframe { width: 100%; height: 100%; border: 0; }
+.st-photo img[hidden], .st-photo video[hidden], .st-photo iframe[hidden] { display: none; }
+.st-side.no-photo, .st-side.no-map-now { grid-template-rows: 1fr; }
+.st-side.no-photo .st-photo, .st-side.no-map-now .st-mapbox { display: none; }
+@media (min-width: 861px) { .st-video--big { display: none; } }
+/* בטלפון: לא משנים את גובה האזור תוך כדי גלילה, רק מסתירים מפה שאינה שייכת לתחנה */
+@media (max-width: 860px) { .st-side.no-map-now { visibility: hidden; } .st-side.no-map-now .st-mapbox { display: block; } }
