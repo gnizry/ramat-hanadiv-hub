@@ -1,0 +1,155 @@
+// "שמיים ומזג אוויר": הדמיה להמחשה של עננים, גשם ושלג, ושל אור היום לפי שעה ותאריך.
+// כיוון הצללים בשטח מחושב ממיקום השמש. אין הטלת צל של עצים ומבנים על הקרקע.
+import { t } from './i18n.js';
+import { getJSON } from './own-common.js';
+
+const LAT = 32.553, LON = 34.946;
+const RAD = Math.PI / 180;
+
+// גובה השמש ואזימוט (מעלות, מצפון עם כיוון השעון) בקירוב אסטרונומי פשוט. date: זמן אמיתי (UTC)
+export function sunAt(date) {
+  const d = date.getTime() / 864e5 - 10957.5; // ימים מ-1.1.2000 בצהריים
+  const g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 4e-7 * d) * RAD;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+  const h = (gmst * 15 + LON) * RAD - ra;
+  const alt = Math.asin(Math.sin(LAT * RAD) * Math.sin(dec) + Math.cos(LAT * RAD) * Math.cos(dec) * Math.cos(h));
+  const az = Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(LAT * RAD) - Math.tan(dec) * Math.cos(LAT * RAD));
+  return { alt: alt / RAD, az: (az / RAD + 180 + 360) % 360 };
+}
+// שעה בשעון ישראל לתאריך נתון, כזמן אמיתי
+function israelTime(day, minutes) {
+  const guess = new Date(`${day}T00:00:00Z`);
+  guess.setUTCMinutes(minutes);
+  const offset = (d) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', timeZoneName: 'shortOffset' }).formatToParts(d).find((p) => p.type === 'timeZoneName').value.replace('GMT', '') || 0);
+  return new Date(guess.getTime() - offset(guess) * 36e5);
+}
+
+export function initSky(ctx) {
+  const { map } = ctx;
+  const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
+  menu.insertAdjacentHTML('beforeend', '<button data-sky="open">שמיים, אור ומזג אוויר</button>');
+  const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel sky-panel'; panel.hidden = true; area.appendChild(panel);
+  const q = (s) => panel.querySelector(s);
+  let tint = null, canvas = null, frame = 0, timer = null, drops = [], clouds = [];
+  const state = { clouds: 20, rain: 0, snow: 0, minutes: 720, day: '' };
+
+  function light() {
+    if (!tint) return;
+    const sun = sunAt(israelTime(state.day, state.minutes));
+    const day = Math.max(0, Math.min(1, (sun.alt + 6) / 18)); // 0 לילה, 1 יום
+    const low = sun.alt > -6 && sun.alt < 12 ? 1 - Math.abs(sun.alt - 3) / 9 : 0; // זריחה ושקיעה
+    const grey = state.clouds / 100;
+    tint.style.background = `linear-gradient(to bottom, rgba(${Math.round(8 + 247 * low)}, ${Math.round(18 + 110 * low)}, ${Math.round(58 - 10 * low)}, ${(0.68 * (1 - day) + 0.28 * Math.max(0, low)).toFixed(2)}), rgba(8, 18, 58, ${(0.6 * (1 - day)).toFixed(2)})), rgba(90, 100, 112, ${(0.3 * grey * day).toFixed(2)})`;
+    if (map.getLayer('hill')) {
+      map.setLayoutProperty('hill', 'visibility', 'visible');
+      map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'map');
+      map.setPaintProperty('hill', 'hillshade-illumination-direction', Math.round(sun.az));
+      // שמש נמוכה: צל חזק יותר. עננות מטשטשת את הצל
+      map.setPaintProperty('hill', 'hillshade-exaggeration', sun.alt <= 0 ? 0.2 : Math.max(0.15, Math.min(0.9, 1 - sun.alt / 90) * (1 - 0.7 * grey)));
+    }
+    map.setLight({ anchor: 'map', position: [1.3, sun.az, Math.max(5, Math.min(85, 90 - sun.alt))], color: low > 0.3 ? '#ffd2a1' : '#ffffff', intensity: 0.15 + 0.35 * day * (1 - 0.6 * grey) });
+    const clock = `${String(Math.floor(state.minutes / 60)).padStart(2, '0')}:${String(state.minutes % 60).padStart(2, '0')}`;
+    q('[data-clock]').textContent = clock;
+    q('[data-sun]').textContent = sun.alt > 0 ? `${t('גובה השמש')}: ${Math.round(sun.alt)}°` : t('השמש מתחת לאופק');
+  }
+
+  function paint() {
+    const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+    g.clearRect(0, 0, W, H);
+    const nClouds = Math.round(state.clouds / 4);
+    clouds.slice(0, nClouds).forEach((c) => {
+      c.x = (c.x + c.v) % 1.4;
+      const x = (c.x - 0.2) * W, y = c.y * H, r = c.r * W;
+      const fill = g.createRadialGradient(x, y, 0, x, y, r);
+      const shade = state.rain || state.snow ? '150,160,172' : '255,255,255';
+      fill.addColorStop(0, `rgba(${shade},0.55)`); fill.addColorStop(1, `rgba(${shade},0)`);
+      g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); g.fill();
+    });
+    const snow = state.snow > 0, n = Math.round((snow ? state.snow : state.rain) * 6);
+    g.strokeStyle = 'rgba(120,160,215,.7)'; g.fillStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.2;
+    g.beginPath();
+    drops.slice(0, n).forEach((p) => {
+      p.y = (p.y + (snow ? 0.002 : 0.022) * p.s) % 1; if (snow) p.x = (p.x + Math.sin(p.y * 20 + p.s * 9) * 0.0006 + 1) % 1;
+      const x = p.x * W, y = p.y * H;
+      if (snow) { g.moveTo(x + 2.4 * p.s, y); g.arc(x, y, 2.4 * p.s, 0, Math.PI * 2); } else { g.moveTo(x, y); g.lineTo(x - 2, y + 14 * p.s); }
+    });
+    if (snow) g.fill(); else g.stroke();
+  }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop() {
+    frame = 0;
+    if (!canvas) return;
+    if (canvas.width !== area.clientWidth || canvas.height !== area.clientHeight) { canvas.width = area.clientWidth; canvas.height = area.clientHeight; }
+    paint();
+    if (!still && (state.clouds || state.rain || state.snow)) frame = requestAnimationFrame(loop);
+  }
+  const redraw = () => { if (!frame) loop(); };
+
+  function close() {
+    clearInterval(timer); timer = null; cancelAnimationFrame(frame); frame = 0;
+    tint?.remove(); canvas?.remove(); tint = canvas = null; panel.hidden = true;
+    if (map.getLayer('hill')) {
+      map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'viewport');
+      map.setPaintProperty('hill', 'hillshade-illumination-direction', 335);
+      map.setPaintProperty('hill', 'hillshade-exaggeration', 0.35);
+      map.setLayoutProperty('hill', 'visibility', ctx.mode?.() === '2d' ? 'none' : 'visible');
+    }
+    map.setLight({ anchor: 'viewport', position: [1.15, 210, 30], color: '#ffffff', intensity: 0.5 });
+  }
+
+  async function now(button) {
+    button.disabled = true;
+    try {
+      const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=cloud_cover,rain,showers,snowfall&timezone=Asia%2FJerusalem`);
+      const c = j.current, rain = (c.rain || 0) + (c.showers || 0);
+      state.clouds = c.cloud_cover; state.rain = rain ? Math.min(100, 25 + rain * 20) : 0; state.snow = c.snowfall ? 50 : 0;
+      state.day = c.time.slice(0, 10); state.minutes = Number(c.time.slice(11, 13)) * 60 + Number(c.time.slice(14, 16));
+      sync(); light(); redraw();
+      q('[data-msg]').textContent = `${t('לפי Open-Meteo, עכשיו')}: ${t('עננות')} ${c.cloud_cover}%, ${t('גשם')} ${rain} ${t('מ"מ')}`;
+    } catch (e) { console.warn(e); q('[data-msg]').textContent = t('נתוני מזג האוויר לא נטענו כרגע. נסו שוב מאוחר יותר.'); }
+    button.disabled = false;
+  }
+  const sync = () => ['clouds', 'rain', 'snow', 'minutes', 'day'].forEach((k) => { q(`[data-v="${k}"]`).value = state[k]; });
+
+  function open() {
+    menu.hidden = true;
+    document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
+    close();
+    const today = new Date();
+    state.day ||= new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(today);
+    const range = (k, label, max, step = 5) => `<label class="an-l">${t(label)}<input type="range" data-v="${k}" min="0" max="${max}" step="${step}" dir="ltr"></label>`;
+    panel.innerHTML = `<div class="acct-head"><b>${t('שמיים, אור ומזג אוויר')}</b><button type="button" class="tbl-x" aria-label="${t('סגירה')}">×</button></div>
+      <div class="tl-year"><b data-clock></b><button type="button" class="acct-more" data-play>${t('הנפשת יממה')}</button></div>
+      ${range('minutes', 'שעה', 1435)}<div class="acct-msg" data-sun></div>
+      <label class="an-l">${t('תאריך')}<input type="date" data-v="day"></label>
+      ${range('clouds', 'עננות', 100)}${range('rain', 'גשם', 100)}${range('snow', 'שלג', 100)}
+      <div class="cad-tools"><button type="button" data-now>${t('מזג האוויר עכשיו')}</button></div><div class="acct-msg" data-msg></div>
+      <p class="ar-note">${t('זו הדמיה להמחשה. כיוון הצללים בשטח נקבע לפי מיקום השמש, ואין הטלת צל של עצים ומבנים.')}</p>`;
+    panel.hidden = false;
+    tint = document.createElement('div'); tint.className = 'sky-tint';
+    canvas = document.createElement('canvas'); canvas.className = 'sky-canvas';
+    area.append(tint, canvas);
+    const rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+    drops = Array.from({ length: 600 }, (_, i) => ({ x: rnd(i), y: rnd(i + 1000), s: 0.6 + rnd(i + 2000) * 0.7 }));
+    clouds = Array.from({ length: 25 }, (_, i) => ({ x: rnd(i + 5) * 1.4, y: rnd(i + 50) * 0.55, r: 0.08 + rnd(i + 90) * 0.12, v: 0.00012 + rnd(i + 130) * 0.00025 }));
+    sync(); light(); redraw();
+    q('.tbl-x').addEventListener('click', close);
+    panel.oninput = (e) => {
+      const k = e.target.dataset.v; if (!k) return;
+      state[k] = k === 'day' ? e.target.value || state.day : Number(e.target.value);
+      if (k === 'rain' && state.rain) { state.snow = 0; state.clouds = Math.max(state.clouds, 60); sync(); }
+      if (k === 'snow' && state.snow) { state.rain = 0; state.clouds = Math.max(state.clouds, 60); sync(); }
+      light(); redraw();
+    };
+    const play = q('[data-play]');
+    play.addEventListener('click', () => {
+      if (timer) { clearInterval(timer); timer = null; play.textContent = t('הנפשת יממה'); return; }
+      play.textContent = t('עצירה');
+      timer = setInterval(() => { state.minutes = (state.minutes + 10) % 1440; sync(); light(); }, 100);
+    });
+    q('[data-now]').addEventListener('click', (e) => now(e.target));
+  }
+  menu.querySelector('[data-sky="open"]').addEventListener('click', open);
+}

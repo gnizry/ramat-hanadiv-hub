@@ -3348,4 +3348,13 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מה פורח עכשיו?|What is flowering now?|ما الذي يزهر الآن؟
 אני בשטח|I am in the field|أنا في الميدان
 המיקום שלי, מה קרוב, ומה נסקר סביבי.|My location, what is near, and what was surveyed around me.|موقعي وما هو قريب وما مُسح حولي.
+שמיים, אור ומזג אוויר|Sky, light and weather|السماء والضوء والطقس
+עננים, גשם, שלג ואור לפי שעה|Clouds, rain, snow and light by hour|الغيوم والمطر والثلج والضوء حسب الساعة
+הנפשת יממה|Animate a day|تحريك يوم كامل
+מזג האוויר עכשיו|Weather right now|الطقس الآن
+גובה השמש|Sun height|ارتفاع الشمس
+השמש מתחת לאופק|The sun is below the horizon|الشمس تحت الأفق
+לפי Open-Meteo, עכשיו|From Open-Meteo, now|حسب Open-Meteo الآن
+נתוני מזג האוויר לא נטענו כרגע. נסו שוב מאוחר יותר.|Weather data could not be loaded now. Try again later.|تعذر تحميل بيانات الطقس. حاولوا لاحقًا.
+זו הדמיה להמחשה. כיוון הצללים בשטח נקבע לפי מיקום השמש, ואין הטלת צל של עצים ומבנים.|This is an illustration. Terrain shading follows the sun position; trees and buildings do not cast shadows.|هذه محاكاة توضيحية. تظليل التضاريس حسب موقع الشمس، ولا تُلقي الأشجار والمباني ظلالًا.
 `;

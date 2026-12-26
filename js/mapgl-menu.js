@@ -20,6 +20,7 @@ const GROUPS = [
   ]],
   ['לוויין ומזג אוויר', [
     ['[data-rs="open"]', 'satellite-3', 'צמחייה, לחות ושריפות לאורך זמן'],
+    ['[data-sky="open"]', 'brightness', 'עננים, גשם, שלג ואור לפי שעה'],
     ['[data-wm="open"]', 'play', 'מפה מונפשת: תחזית, היסטוריה ולוויין'],
     ['[data-wx="open"]', 'partly-cloudy', 'תחזית והיסטוריית משקעים'],
     ['[data-wx="fire"]', 'exclamation-mark-triangle', 'הערכה יומית ושבועית לפי מזג האוויר'],
