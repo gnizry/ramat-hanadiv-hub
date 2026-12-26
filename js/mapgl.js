@@ -782,7 +782,8 @@ function unmount(key) {
 }
 
 function nameField(meta) {
-  const fields = meta.fields || [];
+  // שם של אדם (מדווח, סוקר, עורך) אינו שם של ישות: לא משמש ככותרת, כתווית או ברשימת "קרוב אליי"
+  const fields = (meta.fields || []).filter((f) => !/inspector|reporter|surveyor|observer|creator|editor|מדווח|סוקר|בודק/i.test(`${f.name} ${f.alias || ''}`));
   return fields.find((f) => f.name === meta.displayField) || fields.find((f) => f.type === 'esriFieldTypeString' && /name|title|label|שם|heb/i.test(f.name + f.alias)) || fields.find((f) => f.type === 'esriFieldTypeString');
 }
 
@@ -1547,6 +1548,7 @@ initReport(ctx);
 initTrip(ctx);
 initLidar(ctx);
 initField(ctx, site);
+if (startTool === 'field') ctx.openField();
 initHydro(ctx);
 initMeasure(ctx);
 arrangeToolsMenu();

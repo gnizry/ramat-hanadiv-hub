@@ -3,6 +3,7 @@
 import { toGrid } from './geo-grid.js';
 import { getSession } from './auth.js';
 import { t, lang } from './i18n.js';
+import { around } from './around.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, d = 0) => v.toLocaleString(lang === 'en' ? 'en-US' : 'he-IL', { maximumFractionDigits: d });
@@ -106,7 +107,9 @@ export function initField(ctx, site) {
       await navigator.serviceWorker.ready;
       const cache = await caches.open('rh-offline-v1');
       // קבצי האתר שנטענו בדף הזה
-      const own = new Set([location.pathname, 'map.html', 'config/layers.json', 'config/site.json', 'config/fields.json', ...performance.getEntriesByType('resource').map((r) => r.name)]);
+      const own = new Set([location.pathname, 'map.html', 'config/layers.json', 'config/site.json', 'config/fields.json',
+        // קובצי הניטור, כדי ש"מה נסקר סביבי" יעבוד גם ללא קליטה
+        ...['birds', 'bees', 'phenology', 'herb', 'gazelles', 'roadkill', 'oaks', 'olives', 'weather'].map((n) => `data/${n}.json`), ...performance.getEntriesByType('resource').map((r) => r.name)]);
       // אריחי הרקע והגבהים של האזור
       const style = map.getStyle();
       const templates = [];
@@ -148,6 +151,7 @@ export function initField(ctx, site) {
     shell('מצב שטח', `<div class="acct-msg" data-msg>מאתר את המיקום…</div><div data-pos></div>
       <div class="cad-tools"><button type="button" data-follow>מרכוז עליי</button><button type="button" data-rec>${track ? 'עצירת ההקלטה' : 'הקלטת מסלול'}</button><button type="button" data-gpx>הורדת GPX</button><button type="button" data-rep>דיווח כאן</button></div>
       <div class="rs-title">קרוב אליי</div><div data-near></div>
+      <div class="cad-tools"><button type="button" data-around>מה נסקר סביבי?</button><button type="button" data-nature>מה פורח עכשיו?</button></div><div data-surveys></div>
       <div class="rs-title">קליטה חלשה</div>
       <div class="acct-msg">שומר במכשיר את המפה והשכבות הדולקות של אזור רמת הנדיב. כדאי לעשות זאת לפני היציאה לשטח.</div>
       <div class="cad-tools"><button type="button" data-save>שמירת האזור</button><button type="button" data-drop>מחיקה</button></div><div class="acct-msg" data-off></div>`);
@@ -155,6 +159,12 @@ export function initField(ctx, site) {
     startGps(() => { say(''); onFix(); });
     loadNear().then(() => me && onFix());
     navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
+    q('[data-around]').addEventListener('click', () => {
+      if (!me) return say(t('מאתר את המיקום…'));
+      const box = q('[data-surveys]');
+      around(me.at, 250, (html) => { box.innerHTML = html; });
+    });
+    q('[data-nature]').addEventListener('click', () => ctx.openNature?.());
     q('[data-follow]').addEventListener('click', () => { follow = true; if (me) onFix(); });
     q('[data-rec]').addEventListener('click', (e) => {
       if (track) { e.target.textContent = t('הקלטת מסלול'); say(t('ההקלטה נעצרה. אפשר להוריד את המסלול.')); track.done = true; lastTrack = track; track = null; }
@@ -253,6 +263,7 @@ export function initField(ctx, site) {
     listReports().catch((e) => console.warn(e));
   }
 
+  ctx.openField = openField; // קישור מדף הבית: map.html#tool=field
   menu.querySelector('[data-fd="field"]').addEventListener('click', openField);
   menu.querySelector('[data-fd="report"]').addEventListener('click', openReport);
 }

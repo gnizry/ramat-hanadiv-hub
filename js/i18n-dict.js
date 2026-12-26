@@ -3344,4 +3344,8 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לפי יום סקר|By survey day|حسب يوم المسح
 גוללים לצדדים לראות את כל הימים.|Scroll sideways to see all days.|مرروا جانبًا لرؤية كل الأيام.
 טבלה מלאה עם מספרים|Full table with numbers|جدول كامل بالأرقام
+מה נסקר סביבי?|What was surveyed around me?|ماذا مُسح حولي؟
+מה פורח עכשיו?|What is flowering now?|ما الذي يزهر الآن؟
+אני בשטח|I am in the field|أنا في الميدان
+המיקום שלי, מה קרוב, ומה נסקר סביבי.|My location, what is near, and what was surveyed around me.|موقعي وما هو قريب وما مُسح حولي.
 `;

@@ -661,3 +661,4 @@ main:focus { outline: none; }
 .now-links { display: flex; gap: 16px; margin-top: auto; }
 .now-links a { color: var(--green-700); font-weight: 700; }
 #surveys h2 { margin-top: 40px; }
+@media (min-width: 761px) { .starts a.starts__phone { display: none; } } /* מצב שטח: בטלפון בלבד */
