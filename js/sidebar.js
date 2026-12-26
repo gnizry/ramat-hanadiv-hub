@@ -4,7 +4,7 @@ import { altQuery } from './keyboard.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
-export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, onRemove, onReorder, onPreset, onAction, initialOn = new Set() }) {
+export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, onInfo, onRemove, onReorder, onPreset, onAction, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="quick" role="group" aria-label="מפות מוכנות"><span class="quick__title">מפות מוכנות</span></div>
     <div class="sb-search">
@@ -37,7 +37,39 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
   // --- קבוצות שכבות (כמו במפה מהאונליין): לכל קבוצה תיבת סימון משלה, ואפשר לקפל ---
   let groupDefs = new Map();
   // האם כל הקבוצות שמעל השכבה דולקות
-  const groupsOnLi = (li) => { for (let g = li.parentElement.closest('li.lg'); g; g = g.parentElement.closest('li.lg')) if (!g.querySelector('.lg-head input').checked) return false; return true; };
+  const groupsOnLi = (li) => { for (let g = li.parentElement.closest('li.lg'); g; g = g.parentElement.closest('li.lg')) if (!g.dataset.bundle && !g.querySelector('.lg-head input').checked) return false; return true; };
+
+  // --- שכבות שהולכות יחד (cat.groups ב-config): מתג לקבוצה כולה, ומתג לכל שכבה בתוכה ---
+  const foldGroup = (li, open) => { const ul = li.querySelector('ul'), tg = li.querySelector('.lg-tg'); ul.hidden = !open; tg.setAttribute('aria-expanded', String(open)); tg.textContent = open ? '▾' : '▸'; };
+  // מתג הקבוצה משקף את השכבות שבתוכה: כולן, חלקן או אף אחת
+  function syncBundle(li) {
+    const bundle = li.parentElement?.closest('li.lg[data-bundle]'); if (!bundle) return;
+    const all = [...bundle.querySelectorAll('.lg__layers input[role="switch"]')], n = all.filter((x) => x.checked).length;
+    const head = bundle.querySelector('.lg-in');
+    head.checked = n > 0 && n === all.length; head.indeterminate = n > 0 && n < all.length;
+    bundle.querySelector('.lg-n').textContent = n ? `${n}/${all.length}` : String(all.length);
+  }
+  function addBundle(d, cat, group) {
+    const members = group.layers.map((title) => [...inputs.values()].find((e) => e.cat === d && e.layer.title === title)).filter(Boolean);
+    if (members.length < 2) return;
+    const li = document.createElement('li');
+    li.className = 'lg'; li.dataset.bundle = '1'; li.dataset.title = group.title;
+    li.innerHTML = `<div class="lg-head"><button type="button" class="lg-tg" aria-label="קיפול הקבוצה"></button>
+      <label class="switch"><input type="checkbox" role="switch" class="lg-in"><span class="switch__track" aria-hidden="true"></span><span class="switch__label"></span></label><span class="lg-n" data-i18n-skip></span></div><ul class="cat__layers lg__layers"></ul>`;
+    li.querySelector('.switch__label').textContent = group.title;
+    members[0].li.before(li);
+    members.forEach((e) => li.querySelector('ul').appendChild(e.li));
+    const head = li.querySelector('.lg-in');
+    head.addEventListener('change', () => {
+      members.forEach((e) => { e.input.checked = head.checked; });
+      if (head.checked) foldGroup(li, true);
+      syncBundle(members[0].li); updateCount(d);
+      onGroup?.(members.map((e) => e.layer), head.checked, cat);
+    });
+    li.querySelector('.lg-tg').addEventListener('click', () => foldGroup(li, li.querySelector('ul').hidden));
+    foldGroup(li, members.some((e) => e.input.checked));
+    syncBundle(members[0].li);
+  }
   function groupList(d, cat, id) {
     const found = d.querySelector(`ul[data-lg="${id}"]`), def = groupDefs.get(id);
     if (found || !def) return found;
@@ -177,7 +209,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
       input.checked = initialOn.has(key);
       input.addEventListener('change', () => {
         if (input.checked) alone(li);
-        updateCount(d);
+        updateCount(d); syncBundle(li);
         onToggle(layer, input.checked && groupsOnLi(li), cat);
       });
       inputs.set(key, { input, li, cat: d, layer });
@@ -185,6 +217,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
     };
     d._addLi = addLi;
     cat.layers.forEach(addLi);
+    (cat.groups || []).forEach((g) => addBundle(d, cat, g));
     list.appendChild(d);
     updateCount(d);
   }
@@ -213,7 +246,11 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
         li.hidden = !match;
         if (match) shown++;
       });
-      d.querySelectorAll('li.lg').forEach((li) => { li.hidden = !!q && !li.querySelector('li:not(.lg):not([hidden])'); });
+      d.querySelectorAll('li.lg').forEach((li) => {
+        li.hidden = !!q && !li.querySelector('li:not(.lg):not([hidden])');
+        // בזמן חיפוש פותחים קבוצות כדי שהתוצאות ייראו, ואחריו מחזירים
+        if (li.dataset.bundle) foldGroup(li, q ? !li.hidden : !!li.querySelector('.lg__layers input:checked'));
+      });
       d.hidden = shown === 0;
       if (q) d.open = shown > 0;
       any = any || shown > 0;
@@ -293,7 +330,8 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
       const e = inputs.get(key);
       if (!e) return;
       e.input.checked = on;
-      updateCount(e.cat);
+      updateCount(e.cat); syncBundle(e.li);
+      if (on) { const b = e.li.parentElement.closest('li.lg[data-bundle]'); if (b) foldGroup(b, true); }
     },
     setStatus(key, text, isError = false) {
       const e = inputs.get(key);

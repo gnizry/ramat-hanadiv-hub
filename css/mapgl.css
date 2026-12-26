@@ -1104,7 +1104,10 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .lg-tg { border: 0; background: none; width: 24px; height: 28px; cursor: pointer; color: #5b6b73; font-size: 12px; }
 .lg__layers { list-style: none; margin: 0; padding-inline-start: 20px; border-inline-start: 2px solid #dde6e9; margin-inline-start: 11px; }
 .lg__layers[hidden] { display: none; }
-.lg:has(> .lg-head input:not(:checked)) > .lg__layers { opacity: .55; }
+.lg:not([data-bundle]):has(> .lg-head input:not(:checked)) > .lg__layers { opacity: .55; }
+.lg-n { font-size: 11px; font-weight: 700; color: #5b6b73; background: #eef3f5; border-radius: 999px; padding: 1px 8px; flex: none; }
+.lg-in:indeterminate + .switch__track { background: var(--green-700); border-color: var(--green-700); }
+.lg-in:indeterminate + .switch__track::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 0; border: solid #fff; border-width: 0 0 2.5px; transform: translate(-50%, -50%); }
 
 /* ידית בראש הטבלה: גוררים כדי להגדיל או להקטין אותה */
 .tbl-grip { flex: none; height: 14px; cursor: ns-resize; touch-action: none; display: grid; place-items: center; background: #f2f7f8; }

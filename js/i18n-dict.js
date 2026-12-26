@@ -3260,4 +3260,14 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עצי זית|Olive trees|أشجار زيتون
 לא נמצאו רשומות ניטור ברדיוס הזה. נסו רדיוס גדול יותר.|No monitoring records within this radius. Try a larger one.|لا سجلات رصد ضمن هذا النطاق. جربوا نطاقًا أكبر.
 העמודות הן מספר הרשומות בכל שנה. הוא תלוי גם במספר ימי הסקר, ולכן אינו מגמה בטוחה.|The bars show records per year. That also depends on survey effort, so it is not a reliable trend.|تُظهر الأعمدة عدد السجلات في كل سنة، وهو يتأثر أيضًا بعدد أيام المسح فليس اتجاهًا مؤكدًا.
+ניטור פנולוגי: תחנות וחתך|Phenology: stations and transect|الفينولوجيا: المحطات والمقطع
+קינון ציפורים: תצפיות וחתכים|Bird nesting: sightings and transects|تعشيش الطيور: المشاهدات والمقاطع
+ניטור עשבוניים|Herbaceous plant monitoring|رصد النباتات العشبية
+סקר לילה|Night survey|المسح الليلي
+מחקר LTER|LTER research|أبحاث LTER
+נמלת האש הקטנה|Little fire ant|نملة النار الصغيرة
+בשבילנפש|Bishvil Nefesh trail|مسار بشفيل نيفش
+מים בגנים|Water in the gardens|المياه في الحدائق
+נגר בפארק הטבע|Runoff in the Nature Park|الجريان في المنتزه الطبيعي
+נגר באזור הגנים|Runoff in the gardens|الجريان في منطقة الحدائق
 `;

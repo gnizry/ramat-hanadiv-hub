@@ -1242,7 +1242,7 @@ document.addEventListener('rh-filter', ({ detail: { key } }) => {
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => toggleLayer(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onAction: (cfg, name) => layerAction(allLayers.find((l) => layerKey(l) === layerKey(cfg)), name), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => toggleLayer(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onGroup: (cfgs, on) => toggleGroup(cfgs.map((c) => allLayers.find((l) => layerKey(l) === layerKey(c))), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onAction: (cfg, name) => layerAction(allLayers.find((l) => layerKey(l) === layerKey(cfg)), name), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
@@ -1441,6 +1441,17 @@ async function toggleLayer(cfg, on) {
   // רקע, קווי גובה, שמות מקומות וגבול הפארק לא מזיזים את המפה
   if (cfg.category.id !== 'imagery' && !['contours', 'places'].includes(cfg.style) && cfg.itemId !== BORDER_ID && !cfg.alwaysOn) zoomToLayer(key, cfg);
   if (cache.get(key)?.legend?.length > 1) ctx.autoLegend?.();
+}
+// מתג קבוצה: כל השכבות יחד, והתקרבות אחת לכולן
+async function toggleGroup(list, on) {
+  await Promise.all(list.map((cfg) => setLayerVisible(cfg, on)));
+  if (!on) return;
+  const shown = list.filter((cfg) => active.has(layerKey(cfg)));
+  const b = new maplibregl.LngLatBounds();
+  const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
+  shown.forEach((cfg) => { const L = cache.get(layerKey(cfg)); if (L?.kind === 'feature' && !L.big) L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates)); });
+  if (!b.isEmpty()) map.fitBounds(b, { padding: 60, maxZoom: 17 }); else if (shown[0]) zoomToLayer(layerKey(shown[0]), shown[0]);
+  if (shown.some((cfg) => cache.get(layerKey(cfg))?.legend?.length > 1)) ctx.autoLegend?.();
 }
 // שירות עם כמה שכבות: מוסיפים לרשימה (כבויות) גם את שאר שכבות השירות, לפי הסדר בפריט (שכבה 0 ראשונה ומצוירת למעלה)
 function addSiblings(cfg, L) {
