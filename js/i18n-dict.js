@@ -3494,4 +3494,5 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 המינים הנפוצים (מספר ביקורים)|Most frequent species (number of visits)|الأنواع الأكثر تكرارًا (عدد الزيارات)
 ביקור אחרון עם תצפיות|Last visit with sightings|آخر زيارة مع مشاهدات
 הסיכום חלקי בגלל כמות הנתונים.|The summary is partial because of the amount of data.|الملخص جزئي بسبب كمية البيانات.
+הנפוץ|Most frequent|الأكثر تكرارًا
 `;

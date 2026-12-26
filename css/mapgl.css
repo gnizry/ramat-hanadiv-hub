@@ -1235,3 +1235,6 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .rh-ov > summary::-webkit-details-marker { display: none; }
 .rh-ov > summary::after { content: ''; width: 6px; height: 6px; border: solid #5b7682; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .rh-ov[open] > summary::after { transform: rotate(225deg); }
+.ov-head { display: flex; flex-direction: column; min-width: 0; }
+.ov-hi { font-weight: 400; color: #52666e; font-size: .8rem; }
+.rh-ov[open] .ov-hi { display: none; }

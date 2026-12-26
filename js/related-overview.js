@@ -71,15 +71,19 @@ const bars = (title, items) => {
 };
 const MONTHS = [...'123456789', '10', '11', '12'];
 
+// מחזיר את גוף הסיכום, ואת עיקרי הדברים לכותרת כשהוא מקופל
 function render(tables, relName) {
   const day = (v) => new Date(v).toLocaleDateString('he-IL');
   const dated = tables.find((x) => x.rows.some((r) => r.date != null));
   const kpis = tables.filter((x) => x.rows.length).map((x) => kpi(num(x.rows.length), `<span data-i18n-skip>${esc(relName(x))}</span>`));
-  let html = '', span = '';
+  let html = '', span = '', top = null;
+  const hi = tables.filter((x) => x.rows.length).slice(0, 1).map((x) => `${num(x.rows.length)} <span data-i18n-skip>${esc(relName(x))}</span>`);
   if (dated) {
     const dates = dated.rows.map((r) => r.date).filter((d) => d != null);
     const years = count(dates, (d) => new Date(d).getFullYear());
     const [from, to] = [day(Math.min(...dates)), day(Math.max(...dates))];
+    const [y1, y2] = [Math.min(...years.keys()), Math.max(...years.keys())];
+    hi.push(`<bdi>${y1 === y2 ? y1 : `${y1}–${y2}`}</bdi>`);
     span = `<p class="ov-span"><bdi>${from}</bdi>${from === to ? '' : ` – <bdi>${to}</bdi>`} · ${t('שנות ניטור')}: ${num(years.size)}</p>`;
   }
   // טבלאות עם שדה מין (מכל ענף). אם אין, מציגים את מספר הביקורים לפי שנה
@@ -95,6 +99,8 @@ function render(tables, relName) {
     const all = count(x.rows, name);
     if (!all.size) continue;
     kpis.push(kpi(num(all.size), t('מינים שונים')));
+    const first = !top;
+    if (first) hi.splice(1, 0, `${num(all.size)} ${t('מינים שונים')}`);
     const distinct = (rows) => new Set(rows.map(name).filter(Boolean)).size;
     const ys = yearsOf(x.rows);
     if (ys.length > 1) html += columns(t('מינים שונים בכל שנה'), ys.map((y) => { const rows = x.rows.filter((r) => r.date != null && new Date(r.date).getFullYear() === y); const v = distinct(rows); return { k: String(y).slice(2), v, tip: `${y}: ${v} ${t('מינים')}, ${new Set(rows.map((r) => r.visit)).size} ${t('ביקורים')}` }; }));
@@ -103,7 +109,9 @@ function render(tables, relName) {
     // לכל מין: בכמה ביקורים נצפה
     const visits = new Map();
     x.rows.forEach((r) => { const k = name(r); if (k) (visits.get(k) || visits.set(k, new Set()).get(k)).add(r.visit ?? r.oid); });
-    html += bars(t('המינים הנפוצים (מספר ביקורים)'), [...visits].map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1]).slice(0, 5));
+    const common = [...visits].map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (first) top = common[0]?.[0];
+    html += bars(t('המינים הנפוצים (מספר ביקורים)'), common);
     const last = Math.max(...x.rows.map((r) => r.date ?? -Infinity));
     // ביקור אחרון מעניין רק כשיש יותר ממועד אחד
     if (Number.isFinite(last) && x.rows.some((r) => r.date != null && day(r.date) !== day(last))) {
@@ -131,21 +139,24 @@ function render(tables, relName) {
         : `<h6>${title}</h6>`;
     }
   }
-  return `<div class="ov-kpis">${kpis.join('')}</div>${span}${html}`;
+  if (top) hi.push(`${t('הנפוץ')}: <span data-i18n-skip>${esc(top)}</span>`);
+  return { body: `<div class="ov-kpis">${kpis.join('')}</div>${span}${html}`, highlights: hi.join(' · ') };
 }
 
 // host: המקום בפופאפ. rels: הקשרים של הישות
 export async function addOverview(ctx, host, L, rels, oid, { getRelations, relName }, after) {
   const el = document.createElement('details');
   el.className = 'rh-ov'; el.open = true;
-  el.innerHTML = `<summary>${t('מבט על')}</summary><div class="ov-body"><p class="ov-wait">${t('מסכם את כל הרמות…')}</p></div>`;
+  el.innerHTML = `<summary><span class="ov-head"><b>${t('מבט על')}</b><small class="ov-hi"></small></span></summary><div class="ov-body"><p class="ov-wait">${t('מסכם את כל הרמות…')}</p></div>`;
   host.prepend(el);
   try {
     const out = [], seen = { n: 0 };
     for (const r of rels) await walk(ctx, L, getRelations, r, [{ oid, date: null, visit: null }], 1, out, seen);
     // מעט רשומות ברמה אחת: הרשימה עצמה מספיקה
     if (seen.n < 3) { el.remove(); return; }
-    el.querySelector('.ov-body').innerHTML = render(out, (x) => relName(x.parentL || L, x.rel)) + (seen.n >= LIMIT ? `<p class="ov-wait">${t('הסיכום חלקי בגלל כמות הנתונים.')}</p>` : '');
+    const { body, highlights } = render(out, (x) => relName(x.parentL || L, x.rel));
+    el.querySelector('.ov-hi').innerHTML = highlights;
+    el.querySelector('.ov-body').innerHTML = body + (seen.n >= LIMIT ? `<p class="ov-wait">${t('הסיכום חלקי בגלל כמות הנתונים.')}</p>` : '');
     after?.();
   } catch (e) { console.warn('overview', e); el.remove(); }
 }
