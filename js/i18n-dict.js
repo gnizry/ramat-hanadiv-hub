@@ -2706,4 +2706,23 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כל עיגול הוא יום שבו נרשמו תצפיות.|Each circle is a day with records.|كل دائرة يوم سُجلت فيه مشاهدات.
 קיפול הקבוצה|Collapse group|طي المجموعة
 גרירה לשינוי גובה הטבלה|Drag to resize the table|اسحبوا لتغيير ارتفاع الجدول
+מפת עץ|Treemap|خريطة شجرية
+מלבן גדול יותר: יותר. לחיצה מסננת.|Bigger rectangle: more. Click to filter.|مستطيل أكبر: أكثر. انقروا للتصفية.
+כל אחד לאורך השנים|Each one over the years|كل واحد عبر السنوات
+לכל גרף סולם משלו, כדי לראות את הצורה גם אצל הנדירים.|Each chart has its own scale, so the shape of rare ones shows too.|لكل رسم مقياسه الخاص، ليظهر شكل النادرين أيضًا.
+מי נמצא באיזו שנה|Who was found in which year|من وُجد وفي أي سنة
+עיגול ריק: לא נרשם באותה שנה. גודל העיגול ביחס לשיא של אותה שורה.|Empty spot: not recorded that year. Circle size is relative to that row's peak.|مكان فارغ: لم يُسجَّل تلك السنة. حجم الدائرة نسبةً إلى ذروة السطر نفسه.
+מתי בשנה רואים כל אחד|When in the year each is seen|متى في السنة يُشاهَد كل واحد
+גודל העיגול ביחס לחודש השיא של אותה שורה.|Circle size is relative to that row's peak month.|حجم الدائرة نسبةً إلى شهر الذروة في السطر نفسه.
+רוחב וגובה: כל שנה והרכבה|Width and height: each year and its mix|العرض والارتفاع: كل سنة وتركيبتها
+עמודה רחבה: שנה עם יותר. הצבעים מחלקים את אותה שנה.|Wide column: a year with more. Colours split that year.|عمود عريض: سنة فيها أكثر. الألوان تقسّم تلك السنة.
+מעגל הנפוצים|Circle of the most common|دائرة الأكثر شيوعًا
+עמודה ארוכה יותר: יותר.|Longer bar: more.|عمود أطول: أكثر.
+כמה סוגים שונים בכל שנה|How many different kinds each year|كم نوعًا مختلفًا في كل سنة
+מספר הסוגים השונים שנרשמו.|Number of different kinds recorded.|عدد الأنواع المختلفة المسجَّلة.
+עלייה וירידה משנה לשנה|Year-over-year rise and fall|الصعود والهبوط من سنة إلى سنة
+השינוי באחוזים לעומת השנה הקודמת. ירוק עלה, אדום ירד.|Percent change from the previous year. Green rose, red fell.|التغيّر بالنسبة المئوية عن السنة السابقة. الأخضر ارتفع والأحمر انخفض.
+השינוי באחוזים בממוצע ליום סקר לעומת השנה הקודמת. ירוק עלה, אדום ירד.|Percent change in the per-survey-day average from the previous year. Green rose, red fell.|التغيّر بالنسبة المئوية في معدل يوم المسح عن السنة السابقة. الأخضر ارتفع والأحمر انخفض.
+ימים רגילים וימים חריגים|Typical days and unusual days|أيام عادية وأيام استثنائية
+כל נקודה היא יום. ימינה: יותר באותו יום. הקו האדום הוא יום אופייני (חציון).|Each dot is a day. Further right: more that day. The red line is a typical day (median).|كل نقطة يوم. إلى اليمين: أكثر في ذلك اليوم. الخط الأحمر يوم نموذجي (الوسيط).
 `;
