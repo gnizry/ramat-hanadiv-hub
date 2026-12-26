@@ -2640,4 +2640,32 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 גוזל בקן|Nestling|فرخ في العش
 פרחון|Fledgling|فرخ حديث الطيران
 מעורב|Mixed|مختلط
+סינון השכבה|Filter layer|تصفية الطبقة
+מסונן|Filtered|مُصفّى
+מוצגים|Showing|المعروض
+מתוך|of|من
+(ריק)|(empty)|(فارغ)
+עוד ערכים: כתבו בחיפוש|More values: type to search|قيم إضافية: اكتبوا للبحث
+לא נמצאו ערכים|No values found|لم يُعثر على قيم
+חיפוש ערך…|Search value…|البحث عن قيمة…
+חיפוש ערך|Search value|البحث عن قيمة
+עוד שדות לסינון|More filter fields|حقول تصفية إضافية
+פחות שדות|Fewer fields|حقول أقل
+אין בשכבה הזו שדות שמתאימים לסינון מהיר.|This layer has no fields suited for quick filtering.|لا توجد في هذه الطبقة حقول مناسبة للتصفية السريعة.
+רק מה שבתצוגה|Only what is in view|فقط ما يظهر على الخريطة
+הצגת עוד שורות|Show more rows|عرض المزيد من الصفوف
+הגדלת הטבלה|Enlarge table|تكبير الجدول
+הורדה כקובץ CSV|Download as CSV|تنزيل بصيغة CSV
+תמונות|Photos|صور
+הצגת התמונות|Show photos|عرض الصور
+הצגת הרשומות הקשורות|Show related records|عرض السجلات المرتبطة
+שם המין|Species|اسم النوع
+שם לטיני|Latin name|الاسم اللاتيني
+דקה|Minute|دقيقة
+פעילות|Activity|النشاط
+התנהגות חברתית|Social behaviour|السلوك الاجتماعي
+מין וגיל|Sex and age|الجنس والعمر
+מיקום|Location|الموقع
+סוג תצפית|Observation type|نوع المشاهدة
+דיוק התצפית|Observation accuracy|دقة المشاهدة
 `;

@@ -1,6 +1,7 @@
 // רשומות קשורות (related records / טבלאות מקושרות) של שכבות ArcGIS: כמו ב-Map Viewer
 // - בחלונית הישות: לכל קשר שם הטבלה ומספר הרשומות (קישור שפותח אותן)
 // - בטבלת השכבה: עמודה לכל קשר עם מספר הרשומות הקשורות (קישור)
+import { exportButtons } from './table-export.js';
 import { openTab } from './mapgl-table.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
@@ -90,7 +91,7 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
   const gv = getView(L, rel).grid;
   const fields = visFields(rel).filter((f) => gv.includes(f.name));
   const dock = document.createElement('div'); dock.className = 'tbl-panel';
-  dock.innerHTML = `<div class="tbl-head"><span class="tbl-count">${esc(label || '')} · טוען…</span></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
+  dock.innerHTML = `<div class="tbl-head"><span class="tbl-count">${esc(label || '')} · טוען…</span><span class="tbl-exp"></span></div><div class="tbl-scroll"><table><thead></thead><tbody></tbody></table></div>`;
   openTab(`rel:${nameKey(L, rel)}:${oid ?? 'all'}`, `${relName(L, rel)}${oid != null && label ? ` · ${label}` : ''}`, dock);
   const cnt = dock.querySelector('.tbl-count');
   try {
@@ -112,6 +113,11 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
     };
     cnt.textContent = `${label || ''} · ${recs.length} רשומות`;
     paint();
+    exportButtons(dock.querySelector('.tbl-exp'), () => ({
+      name: `${relName(L, rel)}${label ? ` ${label}` : ''}`,
+      header: fields.map((f) => f.alias || f.name),
+      rows: recs.map((x) => fields.map((f) => (typeof x[f.name] === 'number' && f.type !== 'esriFieldTypeDate' && !f.domain ? x[f.name] : String(fmt(f, x[f.name]) ?? '')))),
+    }));
     rels.forEach(async (r, k) => { counts[k] = await countRelated(ctx, T, r, oids).catch(() => null); if (!counts[k]) { counts[k] = new Map(oids.map((o) => [o, '?'])); } oids.forEach((o) => { if (!counts[k].has(o)) counts[k].set(o, 0); }); if (dock.isConnected) paint(); });
   } catch (e) { cnt.textContent = 'שגיאה בטעינת רשומות קשורות'; }
 }

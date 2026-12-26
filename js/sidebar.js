@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { layerKey } from './config.js';
 import { altQuery } from './keyboard.js';
 
@@ -172,6 +173,30 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
     addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) addCat({ ...cat, layers: [] }); },
     addLayer(catId, layer) { list.querySelector(`details[data-cat="${catId}"]`)?._addLi(layer); },
     removeLayer(key) { const e = inputs.get(key); if (!e) return; this.removeTableItems(key); e.li.remove(); updateCount(e.cat); inputs.delete(key); },
+    // כפתור סינון מהיר לשכבה טעונה: פותח חלונית מתחת לשם השכבה
+    addFilter(key, build, clear) {
+      const e = inputs.get(key); if (!e || e.li.querySelector('.flt-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'flt-btn'; btn.title = 'סינון השכבה'; btn.setAttribute('aria-label', 'סינון השכבה'); btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML = '<calcite-icon icon="filter" scale="s"></calcite-icon>';
+      e.li.querySelector('.info-btn').before(btn);
+      const state = document.createElement('div'); state.className = 'flt-state'; state.hidden = true;
+      state.innerHTML = '<span data-i18n-skip></span><button type="button">ניקוי</button>';
+      state.lastChild.addEventListener('click', clear);
+      const panel = document.createElement('div'); panel.hidden = true;
+      e.li.append(state, panel);
+      btn.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden && !panel.dataset.built) { panel.dataset.built = '1'; build(panel); }
+      });
+    },
+    setFiltered(key, counts) {
+      const li = inputs.get(key)?.li, state = li?.querySelector('.flt-state'); if (!state) return;
+      li.classList.toggle('is-filtered', !!counts);
+      state.hidden = !counts;
+      if (counts) state.firstChild.textContent = `${t('מסונן')}: ${counts[0].toLocaleString()} ${t('מתוך')} ${counts[1].toLocaleString()}`;
+    },
     // פריט "טבלה מקושרת" ברשימה: פותח את הטבלה, ואפשר לשנות את שמו (עריכה במקום); מוצג מתחת לשכבת האב
     addTableItem(afterKey, { key, title, onOpen, onRename }) {
       const parent = inputs.get(afterKey); if (!parent || list.querySelector(`li[data-key="${key}"]`)) return;

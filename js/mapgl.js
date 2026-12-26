@@ -42,6 +42,7 @@ import { initTools } from './mapgl-tools.js';
 import { initCompare } from './mapgl-compare.js';
 import { initStreetView } from './mapgl-street.js';
 import { withToken } from './auth.js';
+import { filterPanel, filterGeojson, isFiltered, totalCount, clearFilter } from './layer-filter.js';
 
 // קטגוריות של שכבות המשתמש (מוגדרות כאן כי טעינת שכבה כבר בודקת אותן)
 const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] } };
@@ -325,6 +326,8 @@ async function refreshBig(key) {
   }
   if (!USER_CATS[cfg.category?.id]) stripPrivate(L.meta, features);
   L.geojson = { type: 'FeatureCollection', features };
+  delete L.full;
+  if (isFiltered(L)) filterGeojson(ctx, cfg, L);
   map.getSource(`src-${key}`)?.setData(L.geojson);
   sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
 }
@@ -438,10 +441,16 @@ async function addHeights(features, h) {
 
 // --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------
 function colorSpec(L, cfg, base, n) {
+  // בסינון לכמה ערכים (למשל שני מינים) כל ערך בצבע משלו
+  if (L.colorBy) {
+    const { field, values, labels, colors } = L.colorBy, args = [];
+    values.forEach((v, i) => args.push(v, colors[i]));
+    return { color: ['match', ['to-string', ['get', field]], ...args, NEUTRAL], field, uv: values, uvLabels: labels, uvColors: colors };
+  }
   if (cfg.style === 'garden') return gardenSpec(); // אזורי הגנים: צבע ומרקם לפי סוג השטח
   if (cfg.unitField) {
     // שכבת יחידות (קרקע/גאולוגיה/נוף): צבע לכל ערך של השדה, לפי cfg.colors (ערך→צבע), ואחרת מהפלטה
-    const vals = [...new Set(L.geojson.features.map((f) => f.properties?.[cfg.unitField]).filter((v) => v != null && v !== ''))].map(String);
+    const vals = [...new Set((L.full || L.geojson.features).map((f) => f.properties?.[cfg.unitField]).filter((v) => v != null && v !== ''))].map(String);
     const cols = vals.map((v, i) => cfg.colors?.[v] || PALETTE[i % PALETTE.length]);
     const args = []; vals.forEach((v, i) => args.push(v, cols[i]));
     return { color: ['match', ['to-string', ['get', cfg.unitField]], ...args, NEUTRAL], field: cfg.unitField, uv: vals, uvLabels: vals.map((v) => v.replace(/\s+/g, ' ')), uvColors: cols };
@@ -697,7 +706,7 @@ async function buildLayers(cfg) {
     } else if (own || shape || cfg.icon || cfg.icons) {
       // סיכה עגולה עם אייקון: תמונה לכל צבע/אייקון
       let imageExpr, dotColor;
-      if (cfg.iconField) {
+      if (cfg.iconField && !L.colorBy) {
         // אייקון וצבע לפי ערך בשדה (למשל: מחצבה מול אתר מים)
         const args = [];
         for (const [v, icon] of Object.entries(cfg.icons || {})) args.push(v, await makePin(cfg.iconColors?.[icon] || base, glyph(icon)));
@@ -756,6 +765,7 @@ async function setLayerVisible(cfg, on) {
     try { await mount(cfg); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; }
     mounted.add(key);
     await reapplyOptions(ctx, key);
+    if (cache.get(key).kind === 'feature') addFilterTool(cfg);
     refreshBig(key).catch((e) => { console.warn(e); sidebar.setStatus(key, 'שגיאה בטעינה', true); });
     syncTrees();
     if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
@@ -815,9 +825,9 @@ function highlight(geometry) {
 }
 // פופאפ אחד לכל הישויות שנמצאות בנקודת הלחיצה, עם דפדוף ביניהן (כמו ב-Map Viewer)
 let infoPopup = null;
-function showPopup(lngLat, items) {
+function showPopup(lngLat, items, options) {
   infoPopup?.remove();
-  const popup = (infoPopup = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(lngLat));
+  const popup = (infoPopup = new maplibregl.Popup({ maxWidth: '320px', ...options }).setLngLat(lngLat));
   let at = 0;
   const show = () => {
     const { key, props, geometry } = items[at], cfg = allLayers.find((l) => layerKey(l) === key), L = cache.get(key);
@@ -867,8 +877,13 @@ map.on('click', (e) => {
   // דגם תלת-ממדי שנלחץ קודם לקווים ולשטחים שמתחתיו
   if (tree) add(tree.key, tree.feature.properties, tree.feature.geometry);
   hits.filter((h) => !h.properties?.cluster).sort((a, b) => rank(a) - rank(b)).forEach((h) => { const k = layerOf(h.layer.id); if (k) add(k, h.properties, h.geometry); });
-  if (items.length) showPopup(e.lngLat, items);
+  if (items.length) {
+    showPopup(e.lngLat, items);
+    const { key, props } = items[0];
+    document.dispatchEvent(new CustomEvent('rh-pick', { detail: { key, props } }));
+  }
 });
+
 // ידיות בארבע הפינות לשינוי גודל הפופאפ. הגודל חל על תיבת התוכן עצמה (כך שסרגל הגלילה בתוכה); הפופאפ מעוגן במרכז-תחתית ולכן
 // הרוחב גדל לשני הצדדים והגובה כלפי מעלה. הגודל אינו נשמר
 function addPopupResize(popup) {
@@ -1137,6 +1152,8 @@ ctx.remount = async (key) => {
   syncTrees();
 };
 ctx.syncTrees = syncTrees;
+// לטבלה ולסינון: פופאפ והדגשה של ישות שנבחרה
+Object.assign(ctx, { showPopup, highlight, closePopup: () => infoPopup?.remove() });
 ctx.getMode = () => mode;
 ctx.setMode = (m) => { if (m !== mode) setMode(m); };
 ctx.restack = restack;
@@ -1150,6 +1167,16 @@ ctx.colorFor = (key, props) => colorFor(cache.get(key), props);
 initTrees(ctx);
 window.__rh.debugTree = debugTree;
 window.__rh.ctx = ctx;
+
+// כפתור הסינון ליד השכבה ברשימה, ושורת "מוצגים X מתוך Y" כשהסינון פעיל
+function addFilterTool(cfg) {
+  const key = layerKey(cfg);
+  sidebar.addFilter(key, (panel) => filterPanel(ctx, cfg, panel), () => clearFilter(ctx, cfg));
+}
+document.addEventListener('rh-filter', ({ detail: { key } }) => {
+  const L = cache.get(key);
+  if (L) sidebar.setFiltered(key, isFiltered(L) ? [L.geojson.features.length, totalCount(L)] : null);
+});
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
