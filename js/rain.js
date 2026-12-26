@@ -12,10 +12,13 @@ export function rainBySeason(W) {
     if (s != null && m != null) { station += s; estimate += m; }
   }
   const ratio = estimate ? station / estimate : 1;
-  return (year) => {
+  // ערך חודשי (מפתח YYYY-MM): התחנה אם יש, אחרת אומדן מהמודל
+  const month = (k) => (W.station[k] != null ? { mm: W.station[k], estimated: false } : model(k) != null ? { mm: model(k) * ratio, estimated: true } : null);
+  const season = (year) => {
     const s = full(year, (k) => W.station[k]);
     if (s != null) return { mm: Math.round(s), estimated: false };
     const m = full(year, model);
     return m == null ? null : { mm: Math.round(m * ratio), estimated: true };
   };
+  return Object.assign(season, { month });
 }

@@ -644,3 +644,24 @@
 .mn-days small { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; color: #52666e; white-space: nowrap; }
 .mn-full summary { cursor: pointer; font-weight: 700; }
 .mn-full .ch-scroll { max-height: 70vh; overflow: auto; margin-top: 6px; } .mn-full tbody th { white-space: nowrap; } .mn-full thead th { position: sticky; top: 0; background: #fff; }
+
+/* "גשם ומועדים" (js/rain-effect.js) */
+.re-time { width: 100%; min-width: 620px; height: auto; display: block; }
+.re-scatter { width: 100%; height: auto; display: block; }
+.re-matrix { max-height: 70vh; overflow: auto; }
+.re-matrix table { border-collapse: separate; border-spacing: 2px; font-size: 12px; margin: 0 auto; }
+.re-matrix thead th { position: sticky; top: 0; background: #fff; vertical-align: bottom; min-width: 30px; }
+.re-matrix thead small, .re-matrix thead em { display: block; font-style: normal; font-size: 10px; color: #52666e; }
+.re-bar { display: flex; align-items: flex-end; height: 40px; justify-content: center; }
+.re-bar b { display: block; width: 14px; background: #2a86c4; border-radius: 2px 2px 0 0; }
+.re-matrix tbody th { text-align: start; white-space: nowrap; font-weight: 600; }
+.re-matrix tbody th button { border: 0; background: none; font: inherit; cursor: pointer; padding: 0; color: #0a3a4c; }
+.re-matrix td { width: 30px; height: 20px; text-align: center; border-radius: 3px; }
+.re-matrix td.is-absent { background: #ffe3e3; color: #c92a2a; font-weight: 700; }
+.re-matrix td.is-na { background: repeating-linear-gradient(45deg, #f1f3f5 0 3px, #fff 3px 6px); }
+.re-counts { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; }
+.re-counts > div { flex: 1; min-width: 30px; display: grid; justify-items: center; gap: 2px; }
+.re-counts span { display: flex; gap: 1px; align-items: flex-end; height: 130px; }
+.re-counts b { display: block; width: 8px; }
+.re-counts small { font-size: 11px; color: #52666e; }
+.re-counts em { font-style: normal; font-size: 10px; color: #2a86c4; }

@@ -1,6 +1,7 @@
 // דשבורד ניטור כללי (monitor.html?m=...): מסננים משותפים לכל העמודים, לחיצה על עמודה מסננת, מפה וטבלת נתונים.
 import { beeLinks } from './bee-links.js';
 import { surveyWeather } from './survey-weather.js';
+import { rainEffect } from './rain-effect.js';
 import { placeMap, stationMarkers } from './place-map.js';
 import { butterflyCredit } from './partner-credit.js';
 import { loadConfig } from './config.js';
@@ -239,11 +240,20 @@ try {
     }),
   });
   // לשונית מזג האוויר: ממוצע ליום סקר בכל שנה (כדי להשוות בין שנים), וכל יום סקר בנפרד
+  let effect = null, effectBox, weatherBox;
   function weather() {
+    // שתי קופסאות: כלי "גשם ומועדים" שומר את הבחירות שלו, ומתחתיו תרשימי מזג האוויר
+    if (!effect) {
+      effectBox = document.createElement('div'); weatherBox = document.createElement('div');
+      nodes.weather.replaceChildren(effectBox, weatherBox);
+      effect = rainEffect(effectBox);
+    }
+    // כל הסינון חוץ מחודש: מועד ההופעה הראשונה נבדק על כל העונה
+    effect({ rows: filtered('month'), surveys: D.surveys, F, D, cfg, yearOf, yearName, label, from: state.from, to: state.to });
     const now = filtered(), byYear = groupBy(now, (r) => r.y), byDay = groupBy(now, (r) => r.d), kinds = state.measure === 'kinds';
     const days = D.surveys.filter((d) => { const y = yearOf(d); return y >= state.from && y <= state.to && (state.month === null || Number(d.slice(5, 7)) === state.month); })
       .map((date) => ({ date, value: value(byDay.get(date) || []) }));
-    surveyWeather(nodes.weather, {
+    surveyWeather(weatherBox, {
       years: shownYears().map((y) => { const n = surveysIn((d, yy) => yy === y), list = byYear.get(y) || []; return { year: y, label: yearName(y), value: !n ? null : kinds ? value(list) : value(list) / n }; }),
       days, num, dayName, digits: kinds ? 0 : 1,
       rainYear: (y) => (cfg.season ? y + 1 : y),

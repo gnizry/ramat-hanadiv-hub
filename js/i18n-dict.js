@@ -3367,4 +3367,41 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ניתוח צבאים וחוגלות|Gazelles and chukars: data analysis|الغزلان والحجل: تحليل البيانات
 ניתוח חיות נדרסות|Roadkill: data analysis|دهس الحيوانات: تحليل البيانات
 ניתוח ניטור פנולוגי|Phenology monitoring: data analysis|الرصد الفينولوجي: تحليل البيانات
+גשם מוקדם (ספטמבר עד נובמבר)|Early rain (September to November)|المطر المبكر (أيلول حتى تشرين الثاني)
+גשם חורף (דצמבר עד פברואר)|Winter rain (December to February)|مطر الشتاء (كانون الأول حتى شباط)
+גשם אביב (מרץ עד מאי)|Spring rain (March to May)|مطر الربيع (آذار حتى أيار)
+גשם בכל העונה|Rain over the whole season|مطر الموسم كله
+מתי הצטברו 100 מ"מ (ימים מ-1 בספטמבר)|When 100 mm had fallen (days from 1 September)|متى تراكم 100 ملم (أيام من 1 أيلول)
+ימים|days|أيام
+לא נצפה|Not seen|لم يُشاهد
+אין מספיק סקרים|Not enough surveys|المسوحات لا تكفي
+אין מספיק עונות לתרשים|Not enough seasons for a chart|المواسم لا تكفي للرسم
+אין מספיק עונות להשוואה בסינון הזה. הרחיבו את טווח השנים.|Not enough seasons to compare under this filter. Widen the year range.|المواسم لا تكفي للمقارنة. وسعوا نطاق السنين.
+אין מספיק עונות להעריך קשר.|Not enough seasons to assess a relation.|المواسم لا تكفي لتقدير علاقة.
+לא נראה קשר ברור.|No clear relation is seen.|لا تظهر علاقة واضحة.
+בעונות עם ערך גבוה יותר של מדד הגשם, המועד נוטה להיות מוקדם יותר.|In seasons with a higher rain value, the date tends to be earlier.|في المواسم ذات القيمة الأعلى يميل الموعد ليكون أبكر.
+בעונות עם ערך גבוה יותר של מדד הגשם, המועד נוטה להיות מאוחר יותר.|In seasons with a higher rain value, the date tends to be later.|في المواسم ذات القيمة الأعلى يميل الموعد ليكون أكثر تأخرًا.
+הקדימו|Earlier|بكّرت
+איחרו|Later|تأخرت
+לא נצפו|Not seen|لم تُشاهد
+גשם ומועדים: מוקדם, מאוחר או לא הופיע|Rain and timing: early, late or absent|المطر والمواعيد: مبكر أو متأخر أو غائب
+לבחון לפי|Examine by|الفحص حسب
+מה לבחון|What to examine|ماذا نفحص
+מדד הגשם|Rain measure|مقياس المطر
+סדר העונות|Season order|ترتيب المواسم
+לפי מדד הגשם, מהנמוך לגבוה|By rain measure, low to high|حسب مقياس المطر تصاعديًا
+שורה לכל עונה. רקע כחול: גשם בחודש (כהה יותר, יותר גשם). עיגול כתום: המועד שנבחר. עיגול ירוק: תצפיות. קו אפור קטן: יום סקר. קו כתום מקווקו: המועד הרגיל (חציון).|One row per season. Blue background: rain in the month (darker is more). Orange dot: the chosen date. Green dots: records. Small grey tick: survey day. Dashed orange line: usual date (median).|صف لكل موسم. الخلفية الزرقاء مطر الشهر. الدائرة البرتقالية الموعد المختار والخضراء مشاهدات. الخط الرمادي يوم مسح. الخط المتقطع الموعد المعتاد (الوسيط).
+כוכבית: חלק מנתוני הגשם בעונה הם אומדן ממודל ולא מדידה בתחנה.|Asterisk: part of that season's rain is a model estimate, not a station measurement.|النجمة: جزء من مطر الموسم تقدير نموذجي وليس قياس محطة.
+מועד ההופעה הראשונה מול הגשם|First appearance date against rain|موعد الظهور الأول مقابل المطر
+עונות בלי תצפית|Seasons with no record|مواسم بلا مشاهدة
+בכל עונה: כמה הקדימו, איחרו או לא נצפו|Per season: how many were early, late or absent|في كل موسم: كم بكّر أو تأخر أو غاب
+העונות ממוינות לפי מדד הגשם, מהנמוך לגבוה. המספר מתחת לשנה הוא ערך המדד.|Seasons are sorted by the rain measure, low to high. The number under the year is its value.|المواسم مرتبة حسب مقياس المطر تصاعديًا. الرقم تحت السنة هو قيمته.
+מפת מוקדם ומאוחר|Early and late map|خريطة المبكر والمتأخر
+כחול: הקדים ביותר משבוע לעומת המועד הרגיל שלו. כתום: איחר. אפור: בזמן. ✕: לא נצפה. ריק: אין מספיק סקרים. ‹: נרשם בקצה הסקר, והמועד האמיתי יכול להיות מחוץ לו. העמודות ממוינות לפי מדד הגשם, והשורות לפי עוצמת הקשר (r). לחיצה על שם מציגה אותו למעלה.|Blue: more than a week earlier than usual. Orange: later. Grey: on time. ✕: not seen. Blank: not enough surveys. ‹: recorded at the edge of the survey, the true date may lie outside it. Columns are sorted by the rain measure, rows by strength of relation (r). Click a name to show it above.|أزرق: أبكر من المعتاد بأكثر من أسبوع. برتقالي: متأخر. رمادي: في موعده. ✕: لم يُشاهد. فارغ: المسوحات لا تكفي. ‹: سُجل عند طرف المسح وقد يكون الموعد خارجه. الأعمدة حسب مقياس المطر والصفوف حسب قوة العلاقة (r). النقر على اسم يعرضه أعلاه.
+זה כלי לחיפוש רמזים ולא הוכחה. יש מעט עונות, ובודקים הרבה מינים, ולכן חלק מהקשרים יופיעו במקרה. הסקר נעשה בערך פעם בשבועיים, ולכן הפרשים קטנים משבועיים אינם ודאיים.|This is a tool for finding leads, not proof. There are few seasons and many species, so some relations will appear by chance. Surveys are about fortnightly, so differences under two weeks are uncertain.|هذه أداة للبحث عن إشارات وليست برهانًا. المواسم قليلة والأنواع كثيرة فتظهر بعض العلاقات صدفة. المسح كل أسبوعين تقريبًا فالفروق الأصغر غير مؤكدة.
+איזה מועד|Which date|أي موعد
+הופעה ראשונה|First appearance|الظهور الأول
+מרכז התצפיות (חציון)|Middle of the records (median)|منتصف المشاهدات (الوسيط)
+הופעה אחרונה|Last appearance|الظهور الأخير
+המועד מול הגשם|date against rain|الموعد مقابل المطر
 `;
