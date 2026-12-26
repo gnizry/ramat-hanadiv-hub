@@ -156,7 +156,7 @@ try {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (PAGES.some(([id]) => id === hash.get('view'))) state.view = hash.get('view');
   if (sp[hash.get('sp')]) state.sp = Number(hash.get('sp'));
-  const show = shell($('.db'), PAGES.map(([id, title, icon]) => ({ id, title: t(title), icon, nodes: [nodes[id]] })).toSpliced(1, 0, { href: 'monitor.html?m=birds#view=info', title: t('גלריית גרפים'), icon: 'graph-pie' }).concat({ href: 'monitor.html?m=birds#view=data', title: t('חקר וכל הנתונים'), icon: 'table' }), { onNav: (id) => { go(id); scrollTo({ top: 0 }); } });
+  const show = shell($('.db'), PAGES.map(([id, title, icon]) => ({ id, title: t(title), icon, nodes: [nodes[id]] })).toSpliced(1, 0, { href: 'monitor.html?m=birds#view=info', title: t('גלריית תרשימים'), icon: 'graph-pie' }).concat({ href: 'monitor.html?m=birds#view=data', title: t('חקר וכל הנתונים'), icon: 'table' }), { onNav: (id) => { go(id); scrollTo({ top: 0 }); } });
 
   nodes.overview.innerHTML = overview();
   nodes.trends.innerHTML = trends();

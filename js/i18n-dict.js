@@ -2108,7 +2108,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לא, זו ההתנסות הראשונה שלי|No, this is my first time|لا، هذه تجربتي الأولى
 כן, יש לי ניסיון בסיסי בזיהוי פרפרים|Yes, I have basic experience|نعم، لدي خبرة أساسية
 כן, אני מומחה לזיהוי פרפרים|Yes, I am an expert|نعم، أنا خبير
-גלריית גרפים|Chart gallery|معرض الرسوم البيانية
+גלריית תרשימים|Chart gallery|معرض الرسوم البيانية
 חיתוכים ופירוט|Breakdowns and details|تقسيمات وتفاصيل
 משפחות הפרפרים|Butterfly families|عائلات الفراشات
 חלקה של כל משפחה מכלל הפרטים.|Each family's share of all individuals.|حصة كل عائلة من مجموع الأفراد.

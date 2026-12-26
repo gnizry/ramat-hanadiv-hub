@@ -91,7 +91,7 @@ try {
       <section class="db-card" data-c="week"><header><h2>יום בשבוע מול שעה${help('week')}</h2></header><p class="db-note">משבצת כהה יותר: יותר דיווחים.</p><div data-chart="week"></div></section>
       <section class="db-card" data-c="vs"><header><h2>שנה מול שנה${help('versus')}</h2></header><div data-chart="vs"></div></section>
       <section class="db-card" data-c="quality"><header><h2>איכות הנתונים</h2></header><p class="db-note">העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.</p><div data-chart="quality"></div></section>
-      <h2 class="db-section">גלריית גרפים</h2>
+      <h2 class="db-section">גלריית תרשימים</h2>
       <div class="db-grid">
         <section class="db-card"><header><h2>משפחות הפרפרים</h2></header><p class="db-note">חלקה של כל משפחה מכלל הפרטים.</p><div data-chart="families"></div></section>
         <section class="db-card"><header><h2>תרשים עכביש: שנה מול שנה${help('radar')}</h2></header><div class="hb-compare"><select data-cmp="a" aria-label="השוואה א">${years.map((y) => `<option>${y}</option>`).join('')}</select><span>מול</span><select data-cmp="b" aria-label="השוואה ב">${years.map((y) => `<option>${y}</option>`).join('')}</select></div><p class="db-note">אחוז הדיווחים שבהם נצפה כל אחד מהמינים הנפוצים.</p><div data-chart="radar"></div></section>
@@ -131,7 +131,7 @@ try {
     const kpiNote = $('[data-kpi-help]'), kpis = $('[data-kpis]'), sp = $('[data-species-card]'), metric = $('.db-metric');
     const pages = [
       { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [kpiNote, kpis, sp, $('[data-c="timeline"]'), grid(pick('families'), pick('year'))] },
-      { href: 'monitor.html?m=butterflies#view=info', title: 'גלריית גרפים', icon: 'graph-pie' },
+      { href: 'monitor.html?m=butterflies#view=info', title: 'גלריית תרשימים', icon: 'graph-pie' },
       { id: 'time', title: 'מתי סופרים?', icon: 'clock', nodes: [$('[data-c="week"]'), grid(pick('clock'), pick('hour')), pick('calendar')] },
       { id: 'compare', title: 'מה השתנה?', icon: 'compare', nodes: [$('[data-c="vs"]'), grid(pick('radar'), pick('stack')), by('[data-matrix]')] },
       { id: 'species', title: 'אילו מינים?', icon: 'organization', nodes: [pick('tree'), grid(pick('species'), pick('richness'))] },
