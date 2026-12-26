@@ -1113,3 +1113,7 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .wm-details .wm-group { font-weight: 700; list-style: square; }
 .acct-list .wm-details li { display: list-item; border: 0; padding: 1px 0; }
 @media (max-width: 520px) { .li-kpis { grid-template-columns: repeat(2, 1fr); } }
+.li-fields li { display: flex; align-items: baseline; gap: 6px; }
+.li-fields small { color: #5b7682; font-size: .7rem; border-inline-start: 1px solid #dbe7ea; padding-inline-start: 6px; }
+.li-source { display: flex; flex-wrap: wrap; gap: 8px; }
+.li-source a.is-main { background: #0c566e; border-color: #0c566e; color: #fff; }

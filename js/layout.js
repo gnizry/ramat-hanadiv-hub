@@ -9,6 +9,39 @@ const PAGES = [
   { id: 'about', label: 'אודות', href: 'about.html' },
 ];
 
+// שורת "איפה אנחנו" בכל אפליקציה: כל האפליקציות ← שם האפליקציה (← עמוד פנימי)
+let crumbList = null, inner = '';
+function breadcrumbs(header) {
+  const nav = document.createElement('nav');
+  nav.className = 'crumbs'; nav.setAttribute('aria-label', 'איפה אנחנו באתר');
+  nav.innerHTML = '<ol><li><a href="apps.html">כל האפליקציות</a></li><li></li></ol>';
+  header.append(nav);
+  document.body.classList.add('has-crumbs');
+  crumbList = nav.querySelector('ol');
+  const main = document.querySelector('main');
+  // הכותרת הראשית של הדף נטענת לעיתים אחרי הנתונים
+  new MutationObserver(drawCrumbs).observe(main || document.body, { childList: true, subtree: true });
+  drawCrumbs();
+}
+let drawn = '';
+function drawCrumbs() {
+  if (!crumbList) return;
+  const name = document.querySelector('main h1:not(.ac-title)')?.textContent.trim() || document.title.split(/\s+[–-]\s+/)[0];
+  const home = location.pathname.split('/').pop();
+  const key = `${name}|${inner}`;
+  if (key === drawn) return;
+  drawn = key;
+  while (crumbList.children.length > 1) crumbList.lastElementChild.remove();
+  const add = (text, href) => {
+    const li = document.createElement('li'), el = document.createElement(href ? 'a' : 'span');
+    el.textContent = text;
+    if (href) el.href = href; else el.setAttribute('aria-current', 'page');
+    li.append(el); crumbList.append(li);
+  };
+  if (inner) { add(document.title.split(/\s+[–-]\s+/)[0], `${home}#`); add(inner); } else add(name);
+}
+export function setCrumb(text = '') { inner = text; drawCrumbs(); }
+
 export function renderLayout(current, site, { footer = true } = {}) {
   const header = document.getElementById('site-header');
   if (header) {
@@ -29,6 +62,7 @@ export function renderLayout(current, site, { footer = true } = {}) {
     const end = document.createElement('div'); end.className = 'header-end';
     end.append(signinControl(site.auth?.clientId), help, languageSwitcher());
     header.appendChild(end);
+    if (current === 'apps' && !/\/apps\.html$/.test(location.pathname)) breadcrumbs(header);
   }
   const foot = document.getElementById('site-footer');
   if (foot && footer) {

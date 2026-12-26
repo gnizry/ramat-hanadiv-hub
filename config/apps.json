@@ -8,6 +8,17 @@
   },
   "apps": [
     {
+      "id": "own-activities",
+      "title": "פעילויות להדרכה",
+      "description": "מסלולי משימות בשטח עם קוד QR, ודפי חקר על הנתונים, לכל הגילים.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "activities.html",
+      "cover": "assets/apps/tour.jpg",
+      "new": true
+    },
+    {
       "id": "own-olives",
       "title": "עצי הזית",
       "description": "אוסף הזיתים ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ ומה ידוע על ההורים שלו.",

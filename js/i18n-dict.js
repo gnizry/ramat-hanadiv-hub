@@ -3000,7 +3000,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 צאצאים בפארק|Descendants in the park|سلالات في المنتزه
 אוסף הזיתים ברמת הנדיב|The olive collection at Ramat Hanadiv|مجموعة الزيتون في رمات هنديف
 מאיפה הגיעו|Where they came from|من أين جاءت
-עיגול גדול יותר: יותר צאצאים באוסף. לחיצה על אתר מציגה את עצי האם שלו.|Bigger circle: more descendants in the collection. Click a site to see its mother trees.|دائرة أكبر: سلالات أكثر. النقر على موقع يعرض أشجار الأم فيه.
+עיגול גדול יותר: יותר צאצאים באוסף. הקווים מחברים כל אתר לעצים שלו ברמת הנדיב. לחיצה על אתר מציגה את עצי האם שלו.|Bigger circle: more descendants in the collection. Lines link each site to its trees at Ramat Hanadiv. Click a site to see its mother trees.|دائرة أكبر: سلالات أكثر. تربط الخطوط كل موقع بأشجاره في رمات هنديف. النقر على موقع يعرض أشجار الأم فيه.
 עצי האוסף בפארק|Collection trees in the park|أشجار المجموعة في المنتزه
 צבע לפי מקור. מעבר על עץ מציג את פרטיו.|Colored by origin. Hover or tap a tree for details.|اللون حسب المصدر. المرور فوق شجرة أو لمسها يعرض التفاصيل.
 בלי מקור רשום|No recorded origin|بلا مصدر مسجل
@@ -3015,4 +3015,63 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עץ מת|Dead tree|شجرة ميتة
 הוחלף|Replaced|استُبدلت
 שלב ראשון|First phase|المرحلة الأولى
+איפה אנחנו באתר|Where you are|أين أنتم في الموقع
+פעילויות להדרכה|Guided activities|أنشطة إرشادية
+מסלולי משימות בשטח ודפי חקר על הנתונים, מבתי ספר ועד מבוגרים. אפשר להשתמש במוכנים או לבנות מסלול משלכם.|Task routes in the field and inquiry sheets on the data, from schools to adults. Use the ready ones or build your own.|مسارات مهام في الميدان وأوراق استقصاء على البيانات، من المدارس حتى الكبار. استخدموا الجاهزة أو ابنوا مسارًا خاصًا.
+מסלולי משימות לדוגמה|Sample task routes|مسارات مهام نموذجية
+התחלה|Start|ابدأ
+קוד QR והדפסה|QR code and print|رمز QR وطباعة
+התאמה ועריכה|Adapt and edit|ملاءمة وتعديل
+מסלול משלכם|Your own route|مساركم الخاص
+מסמנים תחנות על המפה, כותבים משימות ושאלות ומשתפים בקוד QR.|Mark stations on the map, write tasks and questions, and share with a QR code.|حدّدوا المحطات على الخريطة واكتبوا المهام والأسئلة وشاركوا برمز QR.
+המשך בניית המסלול|Continue your route|متابعة بناء المسار
+בניית מסלול|Build a route|بناء مسار
+דפי חקר על נתונים אמיתיים|Inquiry sheets on real data|أوراق استقصاء على بيانات حقيقية
+לדשבורד|Open the dashboard|إلى لوحة المعلومات
+הדפסת הדף|Print the sheet|طباعة الورقة
+הקבוצה סורקת את הקוד ומתחילה. אפשר גם להדפיס דף משימות.|The group scans the code and starts. You can also print a task sheet.|تمسح المجموعة الرمز وتبدأ. يمكن أيضًا طباعة ورقة مهام.
+קישור למסלול|Route link|رابط المسار
+העתקת הקישור|Copy link|نسخ الرابط
+חזרה לפעילויות|Back to activities|العودة إلى الأنشطة
+קוד QR לקישור|QR code for the link|رمز QR للرابط
+המסלול ארוך מדי לקוד QR. קצרו טקסטים או שלחו את הקישור.|The route is too long for a QR code. Shorten the texts or send the link.|المسار أطول من رمز QR. اختصروا النصوص أو أرسلوا الرابط.
+לחיצה על המפה מוסיפה תחנה. אפשר לגרור תחנה למקום אחר. הטיוטה נשמרת במכשיר הזה.|Click the map to add a station. Drag a station to move it. The draft is saved on this device.|انقروا على الخريطة لإضافة محطة. اسحبوا المحطة لنقلها. تُحفظ المسودة على هذا الجهاز.
+הוספת תחנה במרכז המפה|Add a station at map centre|إضافة محطة في وسط الخريطة
+שיתוף וקוד QR|Share and QR code|مشاركة ورمز QR
+ניסיון המסלול|Try the route|تجربة المسار
+מסלול חדש|New route|مسار جديد
+לחצו שוב למחיקת הטיוטה|Press again to delete the draft|اضغطوا مرة أخرى لحذف المسودة
+קודם מוסיפים תחנה אחת לפחות|Add at least one station first|أضيفوا محطة واحدة على الأقل أولًا
+תחנה|Station|محطة
+שם התחנה|Station name|اسم المحطة
+משימה|Task|المهمة
+שאלה (לא חובה)|Question (optional)|سؤال (اختياري)
+זו התשובה הנכונה|This is the right answer|هذه هي الإجابة الصحيحة
+תשובה|Answer|إجابة
+הזזה למעלה|Move up|نقل للأعلى
+מחיקת התחנה|Delete station|حذف المحطة
+אפשר עד 20 תחנות|Up to 20 stations|حتى 20 محطة
+מסלול משימות|Task route|مسار مهام
+כל הכבוד, סיימתם את המסלול!|Well done, you finished the route!|أحسنتم، أنهيتم المسار!
+תשובות נכונות|Correct answers|الإجابات الصحيحة
+להתחיל מחדש|Start over|البدء من جديد
+לכו אל הנקודה המסומנת על המפה.|Walk to the marked point on the map.|توجهوا إلى النقطة المحددة على الخريطة.
+הגענו|We're here|وصلنا
+הפעלת מיקום|Turn on location|تفعيل الموقع
+אין גישה למיקום. כשמגיעים לוחצים "הגענו".|No location access. Press "We're here" when you arrive.|لا يمكن الوصول إلى الموقع. اضغطوا "وصلنا" عند الوصول.
+השמעה|Read aloud|استماع
+לתחנה הבאה|Next station|المحطة التالية
+צפון־מזרח|North-east|شمال شرق
+דרום־מזרח|South-east|جنوب شرق
+דרום־מערב|South-west|جنوب غرب
+צפון־מערב|North-west|شمال غرب
+צפיות בפריט באונליין|Item views online|مشاهدات العنصر على الإنترنت
+פריט ב-ArcGIS Online של רמת הנדיב|Item in Ramat Hanadiv's ArcGIS Online|عنصر في ArcGIS Online التابع لرمات هنديف
+פריט ב-ArcGIS Online|Item in ArcGIS Online|عنصر في ArcGIS Online
+להורדת הנתונים|Download the data|تنزيل البيانات
+מספר שלם|Integer|عدد صحيح
+מספר עשרוני|Decimal number|عدد عشري
+תאריך ושעה|Date and time|التاريخ والوقت
+מזהה ייחודי|Unique ID|معرّف فريد
+מסלולי משימות בשטח עם קוד QR, ודפי חקר על הנתונים, לכל הגילים.|Field task routes with QR codes and data inquiry sheets, for all ages.|مسارات مهام ميدانية برمز QR وأوراق استقصاء على البيانات، لكل الأعمار.
 `;

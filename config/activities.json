@@ -1,0 +1,567 @@
+{
+ "routes": [
+  {
+   "id": "senses",
+   "icon": "🌿",
+   "age": {
+    "he": "יסודי",
+    "en": "Primary school",
+    "ar": "المرحلة الابتدائية"
+   },
+   "time": {
+    "he": "45 דקות",
+    "en": "45 minutes",
+    "ar": "45 دقيقة"
+   },
+   "n": {
+    "he": "ציד חושים בגני הזיכרון",
+    "en": "Senses hunt in the Memorial Gardens",
+    "ar": "صيد الحواس في حدائق الذكرى"
+   },
+   "d": {
+    "he": "מריחים, מקשיבים ומסתכלים מקרוב.",
+    "en": "Smell, listen and look closely.",
+    "ar": "نشمّ ونصغي وننظر عن قرب."
+   },
+   "s": [
+    {
+     "p": [
+      34.94726,
+      32.5531
+     ],
+     "t": {
+      "he": "גן הריחות",
+      "en": "The fragrance garden",
+      "ar": "حديقة الروائح"
+     },
+     "x": {
+      "he": "מצאו שני צמחים עם ריח שונה. שפשפו בעדינות עלה בין האצבעות, בלי לקטוף. למה הריח מזכיר לכם?",
+      "en": "Find two plants with different smells. Gently rub a leaf between your fingers without picking it. What does the smell remind you of?",
+      "ar": "جدوا نبتتين برائحتين مختلفتين. افركوا ورقة بلطف بين أصابعكم دون قطفها. بماذا تذكّركم الرائحة؟"
+     }
+    },
+    {
+     "p": [
+      34.94721,
+      32.55486
+     ],
+     "t": {
+      "he": "גן הורדים",
+      "en": "The rose garden",
+      "ar": "حديقة الورود"
+     },
+     "x": {
+      "he": "כמה צבעים של ורדים אתם רואים? חפשו שלט עם שם של ורד.",
+      "en": "How many rose colours can you see? Look for a sign with a rose name.",
+      "ar": "كم لونًا من الورود ترون؟ ابحثوا عن لافتة باسم ورد."
+     }
+    },
+    {
+     "p": [
+      34.946,
+      32.55373
+     ],
+     "t": {
+      "he": "הדקל העקום",
+      "en": "The crooked palm",
+      "ar": "النخلة المائلة"
+     },
+     "x": {
+      "he": "מצאו את הדקל. ציירו באוויר את צורת הגזע שלו והציעו הסבר איך הוא קיבל אותה.",
+      "en": "Find the palm. Draw the shape of its trunk in the air and suggest how it got that way.",
+      "ar": "جدوا النخلة. ارسموا في الهواء شكل جذعها واقترحوا كيف أصبح كذلك."
+     }
+    },
+    {
+     "p": [
+      34.94531,
+      32.55459
+     ],
+     "t": {
+      "he": "גן המפלים",
+      "en": "The cascade garden",
+      "ar": "حديقة الشلالات"
+     },
+     "x": {
+      "he": "עצמו עיניים לחצי דקה. אילו קולות שמעתם? ספרו אותם.",
+      "en": "Close your eyes for half a minute. Which sounds did you hear? Count them.",
+      "ar": "أغمضوا عيونكم نصف دقيقة. ما الأصوات التي سمعتموها؟ عدّوها."
+     }
+    },
+    {
+     "p": [
+      34.94727,
+      32.55379
+     ],
+     "t": {
+      "he": "גן הדקלים",
+      "en": "The palm garden",
+      "ar": "حديقة النخيل"
+     },
+     "x": {
+      "he": "השוו בין שני דקלים: מה שונה בעלים ובגזע?",
+      "en": "Compare two palms: how do their leaves and trunks differ?",
+      "ar": "قارنوا بين نخلتين: ما الفرق في الأوراق والجذع؟"
+     },
+     "q": {
+      "he": "איפה נמצאות התמרות בדקל תמר?",
+      "en": "Where do the dates grow on a date palm?",
+      "ar": "أين ينمو التمر على النخلة؟"
+     },
+     "c": [
+      {
+       "he": "בראש העץ",
+       "en": "At the top",
+       "ar": "في أعلى الشجرة"
+      },
+      {
+       "he": "בשורשים",
+       "en": "On the roots",
+       "ar": "في الجذور"
+      },
+      {
+       "he": "לאורך הגזע",
+       "en": "Along the trunk",
+       "ar": "على طول الجذع"
+      }
+     ],
+     "a": 0
+    }
+   ]
+  },
+  {
+   "id": "ancient",
+   "icon": "🏺",
+   "age": {
+    "he": "חטיבה, תיכון ומבוגרים",
+    "en": "Teens and adults",
+    "ar": "الإعدادية والثانوية والكبار"
+   },
+   "time": {
+    "he": "שעה וחצי",
+    "en": "90 minutes",
+    "ar": "ساعة ونصف"
+   },
+   "n": {
+    "he": "בעקבות החיים בחורבת עקב",
+    "en": "Daily life at Horvat Aqav",
+    "ar": "الحياة اليومية في خربة عقاب"
+   },
+   "d": {
+    "he": "אוכל, מים ואמונה ביישוב קדום.",
+    "en": "Food, water and faith in an ancient settlement.",
+    "ar": "الغذاء والماء والعقيدة في بلدة قديمة."
+   },
+   "s": [
+    {
+     "p": [
+      34.93557,
+      32.54379
+     ],
+     "t": {
+      "he": "בית הבד",
+      "en": "The olive press",
+      "ar": "معصرة الزيتون"
+     },
+     "x": {
+      "he": "מצאו את חלקי המתקן. איך לדעתכם הפעילו אותו?",
+      "en": "Find the parts of the installation. How do you think it was operated?",
+      "ar": "جدوا أجزاء المنشأة. كيف كانت تعمل برأيكم؟"
+     },
+     "q": {
+      "he": "מה הפיקו בבית בד?",
+      "en": "What was produced in an olive press?",
+      "ar": "ماذا كانوا ينتجون في المعصرة؟"
+     },
+     "c": [
+      {
+       "he": "שמן זית",
+       "en": "Olive oil",
+       "ar": "زيت الزيتون"
+      },
+      {
+       "he": "יין",
+       "en": "Wine",
+       "ar": "نبيذ"
+      },
+      {
+       "he": "קמח",
+       "en": "Flour",
+       "ar": "طحين"
+      }
+     ],
+     "a": 0
+    },
+    {
+     "p": [
+      34.93536,
+      32.54332
+     ],
+     "t": {
+      "he": "הגת",
+      "en": "The wine press",
+      "ar": "معصرة العنب"
+     },
+     "x": {
+      "he": "אתרו את משטח הדריכה ואת הבור. לאן זרם הנוזל ולמה?",
+      "en": "Locate the treading floor and the vat. Where did the liquid flow, and why?",
+      "ar": "حدّدوا سطح الدوس والحوض. إلى أين سال السائل ولماذا؟"
+     },
+     "q": {
+      "he": "מה הפיקו בגת?",
+      "en": "What was produced in a wine press like this?",
+      "ar": "ماذا كانوا ينتجون هنا؟"
+     },
+     "c": [
+      {
+       "he": "שמן",
+       "en": "Oil",
+       "ar": "زيت"
+      },
+      {
+       "he": "יין",
+       "en": "Wine",
+       "ar": "نبيذ"
+      },
+      {
+       "he": "מלח",
+       "en": "Salt",
+       "ar": "ملح"
+      }
+     ],
+     "a": 1
+    },
+    {
+     "p": [
+      34.93549,
+      32.54389
+     ],
+     "t": {
+      "he": "הגורן",
+      "en": "The threshing floor",
+      "ar": "البيدر"
+     },
+     "x": {
+      "he": "למה בחרו דווקא במקום הזה? בדקו מאיפה נושבת הרוח.",
+      "en": "Why was this spot chosen? Check where the wind comes from.",
+      "ar": "لماذا اختاروا هذا المكان؟ افحصوا من أين تهب الريح."
+     },
+     "q": {
+      "he": "מה עושים בגורן?",
+      "en": "What happens on a threshing floor?",
+      "ar": "ماذا يحدث في البيدر؟"
+     },
+     "c": [
+      {
+       "he": "אופים לחם",
+       "en": "Baking bread",
+       "ar": "خبز الخبز"
+      },
+      {
+       "he": "מפרידים גרגרים מהקש",
+       "en": "Separating grain from straw",
+       "ar": "فصل الحبوب عن القش"
+      },
+      {
+       "he": "אוגרים מים",
+       "en": "Storing water",
+       "ar": "تخزين الماء"
+      }
+     ],
+     "a": 1
+    },
+    {
+     "p": [
+      34.9357,
+      32.54373
+     ],
+     "t": {
+      "he": "מקווה הטהרה",
+      "en": "The ritual bath",
+      "ar": "المطهرة"
+     },
+     "x": {
+      "he": "איך מילאו אותו במים? חפשו תעלות או סימנים.",
+      "en": "How was it filled with water? Look for channels or other signs.",
+      "ar": "كيف كانت تُملأ بالماء؟ ابحثوا عن قنوات أو علامات."
+     },
+     "q": {
+      "he": "למה שימש מקווה?",
+      "en": "What was a mikveh used for?",
+      "ar": "لأي غرض استُخدمت المطهرة؟"
+     },
+     "c": [
+      {
+       "he": "לטבילה לשם טהרה",
+       "en": "Immersion for ritual purity",
+       "ar": "الاغتسال للطهارة"
+      },
+      {
+       "he": "לאחסון שמן",
+       "en": "Storing oil",
+       "ar": "تخزين الزيت"
+      },
+      {
+       "he": "להשקיית צאן",
+       "en": "Watering sheep",
+       "ar": "سقي الأغنام"
+      }
+     ],
+     "a": 0
+    },
+    {
+     "p": [
+      34.93553,
+      32.54674
+     ],
+     "t": {
+      "he": "התצפית",
+      "en": "The lookout",
+      "ar": "نقطة المراقبة"
+     },
+     "x": {
+      "he": "מה רואים מכאן? הציעו שתי סיבות להקים יישוב דווקא באזור.",
+      "en": "What can you see from here? Suggest two reasons to settle in this area.",
+      "ar": "ماذا ترون من هنا؟ اقترحوا سببين للاستقرار في هذه المنطقة."
+     }
+    }
+   ]
+  },
+  {
+   "id": "water",
+   "icon": "💧",
+   "age": {
+    "he": "לכל הגילים",
+    "en": "All ages",
+    "ar": "لكل الأعمار"
+   },
+   "time": {
+    "he": "שעה",
+    "en": "1 hour",
+    "ar": "ساعة"
+   },
+   "n": {
+    "he": "מים בנוף: עין צור",
+    "en": "Water in the landscape: Ein Tzur",
+    "ar": "الماء في المشهد: عين صور"
+   },
+   "d": {
+    "he": "מהמעיין לבריכות, ומה השתנה עם הזמן.",
+    "en": "From the spring to the pools, and how it changed over time.",
+    "ar": "من النبع إلى البرك، وكيف تغيّر ذلك مع الزمن."
+   },
+   "s": [
+    {
+     "p": [
+      34.95198,
+      32.54987
+     ],
+     "t": {
+      "he": "עין צור",
+      "en": "Ein Tzur spring",
+      "ar": "نبع عين صور"
+     },
+     "x": {
+      "he": "מצאו את המים. אילו צמחים ובעלי חיים אתם רואים לידם?",
+      "en": "Find the water. Which plants and animals do you see near it?",
+      "ar": "جدوا الماء. ما النباتات والحيوانات التي ترونها بقربه؟"
+     }
+    },
+    {
+     "p": [
+      34.95208,
+      32.54987
+     ],
+     "t": {
+      "he": "הבריכה ההרודיאנית",
+      "en": "The Herodian pool",
+      "ar": "البركة الهيرودية"
+     },
+     "x": {
+      "he": "העריכו את אורך הבריכה בצעדים.",
+      "en": "Estimate the length of the pool in steps.",
+      "ar": "قدّروا طول البركة بالخطوات."
+     },
+     "q": {
+      "he": "איזו תקופה קדומה יותר?",
+      "en": "Which period came first?",
+      "ar": "أي فترة هي الأقدم؟"
+     },
+     "c": [
+      {
+       "he": "התקופה ההרודיאנית",
+       "en": "The Herodian period",
+       "ar": "الفترة الهيرودية"
+      },
+      {
+       "he": "התקופה העות׳מאנית",
+       "en": "The Ottoman period",
+       "ar": "الفترة العثمانية"
+      },
+      {
+       "he": "תקופת המנדט הבריטי",
+       "en": "The British Mandate",
+       "ar": "فترة الانتداب البريطاني"
+      }
+     ],
+     "a": 0
+    },
+    {
+     "p": [
+      34.95186,
+      32.5501
+     ],
+     "t": {
+      "he": "מערכת המים הקדומה",
+      "en": "The ancient water system",
+      "ar": "نظام المياه القديم"
+     },
+     "x": {
+      "he": "עקבו אחרי התעלות. מה גורם למים לזרום בלי משאבה?",
+      "en": "Follow the channels. What makes the water flow without a pump?",
+      "ar": "تتبّعوا القنوات. ما الذي يجعل الماء يجري دون مضخة؟"
+     },
+     "q": {
+      "he": "מה מזיז את המים בתעלה?",
+      "en": "What moves water along a channel?",
+      "ar": "ما الذي يحرّك الماء في القناة؟"
+     },
+     "c": [
+      {
+       "he": "הרוח",
+       "en": "The wind",
+       "ar": "الريح"
+      },
+      {
+       "he": "כוח הכבידה ושיפוע",
+       "en": "Gravity and slope",
+       "ar": "الجاذبية والانحدار"
+      },
+      {
+       "he": "חום השמש",
+       "en": "Heat of the sun",
+       "ar": "حرارة الشمس"
+      }
+     ],
+     "a": 1
+    },
+    {
+     "p": [
+      34.95125,
+      32.55111
+     ],
+     "t": {
+      "he": "חורבת עלק",
+      "en": "Horvat Eleq",
+      "ar": "خربة عليق"
+     },
+     "x": {
+      "he": "דמיינו שאתם גרים כאן. איך הייתם מביאים מים הביתה?",
+      "en": "Imagine you live here. How would you bring water home?",
+      "ar": "تخيّلوا أنكم تسكنون هنا. كيف كنتم ستجلبون الماء إلى البيت؟"
+     }
+    }
+   ]
+  }
+ ],
+ "sheets": [
+  {
+   "id": "oaks",
+   "url": "oaks.html",
+   "age": {
+    "he": "חטיבה ותיכון",
+    "en": "Teens",
+    "ar": "الإعدادية والثانوية"
+   },
+   "n": {
+    "he": "מה קורה לאלונים?",
+    "en": "What is happening to the oaks?",
+    "ar": "ماذا يحدث لأشجار البلوط؟"
+   },
+   "q": [
+    {
+     "he": "באיזו שנה הייתה צפיפות העלווה הנמוכה ביותר? הציעו סיבה אפשרית.",
+     "en": "In which year was foliage density lowest? Suggest a possible reason.",
+     "ar": "في أي سنة كانت كثافة الأوراق الأدنى؟ اقترحوا سببًا ممكنًا."
+    },
+    {
+     "he": "בחרו עץ אחד ב\"עץ־עץ\". תארו את השינוי שעבר.",
+     "en": "Pick one tree under \"Tree by tree\" and describe how it changed.",
+     "ar": "اختاروا شجرة من \"شجرة شجرة\" وصفوا كيف تغيّرت."
+    },
+    {
+     "he": "האם כל השנים טובות לבלוטים? איך זה יכול להשפיע על בעלי חיים?",
+     "en": "Are all years good for acorns? How might that affect animals?",
+     "ar": "هل كل السنوات جيدة للبلوط؟ كيف قد يؤثر ذلك على الحيوانات؟"
+    },
+    {
+     "he": "קראו את \"כמה לסמוך?\". מה מגביל את המסקנה שלכם?",
+     "en": "Read \"How reliable?\". What limits your conclusion?",
+     "ar": "اقرأوا \"ما مدى الموثوقية؟\". ما الذي يحدّ من استنتاجكم؟"
+    }
+   ]
+  },
+  {
+   "id": "butterflies",
+   "url": "dashboard.html?d=butterflies",
+   "age": {
+    "he": "יסודי גבוה ומעלה",
+    "en": "Upper primary and up",
+    "ar": "الابتدائية العليا فما فوق"
+   },
+   "n": {
+    "he": "מדע אזרחי: ספירת פרפרים",
+    "en": "Citizen science: the butterfly count",
+    "ar": "علم المواطن: عدّ الفراشات"
+   },
+   "q": [
+    {
+     "he": "איזה מין נצפה הכי הרבה? בדקו אם הוא המוביל בכל שנה.",
+     "en": "Which species was seen most? Check whether it leads every year.",
+     "ar": "ما النوع الأكثر مشاهدة؟ افحصوا إن كان الأول كل سنة."
+    },
+    {
+     "he": "באיזו שעה ביום מדווחים הכי הרבה? האם זה בגלל הפרפרים או בגלל האנשים?",
+     "en": "At what hour are most reports made? Is that about butterflies or about people?",
+     "ar": "في أي ساعة تكثر التقارير؟ هل السبب الفراشات أم الناس؟"
+    },
+    {
+     "he": "צאו לחצר לעשר דקות, ספרו פרפרים והשוו לתוצאות.",
+     "en": "Go outside for ten minutes, count butterflies and compare.",
+     "ar": "اخرجوا إلى الساحة عشر دقائق وعدّوا الفراشات وقارنوا."
+    }
+   ]
+  },
+  {
+   "id": "roadkill",
+   "url": "monitor.html?m=roadkill",
+   "age": {
+    "he": "תיכון ומבוגרים",
+    "en": "High school and adults",
+    "ar": "الثانوية والكبار"
+   },
+   "n": {
+    "he": "דילמה: כביש מול טבע",
+    "en": "Dilemma: roads and wildlife",
+    "ar": "معضلة: الطريق مقابل الطبيعة"
+   },
+   "q": [
+    {
+     "he": "אילו בעלי חיים נדרסים יותר? הציעו למה.",
+     "en": "Which animals are hit most? Suggest why.",
+     "ar": "ما الحيوانات الأكثر دهسًا؟ اقترحوا السبب."
+    },
+    {
+     "he": "האם יש עונה מסוכנת יותר?",
+     "en": "Is there a more dangerous season?",
+     "ar": "هل هناك موسم أخطر؟"
+    },
+    {
+     "he": "חלקו לתפקידים: תושב, אקולוג, מהנדס כבישים. הציעו פתרון מוסכם.",
+     "en": "Take roles: resident, ecologist, road engineer. Agree on a solution.",
+     "ar": "تقاسموا الأدوار: ساكن، عالم بيئة، مهندس طرق. اتفقوا على حل."
+    }
+   ]
+  }
+ ]
+}

@@ -108,6 +108,15 @@ try {
   const parkData = () => fc(trees().map((x) => point(x.xy, { color: color(x.o), text: [name(x.o), x.r, x.y, x.v].filter(Boolean).join(' · '), o: x.o })));
   const siteData = () => fc(sites.map((s) => point(s.xy, { o: s.o, color: color(s.o), r: 7 + Math.sqrt(s.kids), label: name(s.o), text: `${name(s.o)} · ${t('עצי אם')}: ${s.list.length} · ${t('צאצאים בפארק')}: ${s.kids}` })));
   const maps = {};
+  // קו עדין וקשתי מכל אתר עצי אם אל מרכז הצאצאים שלו באוסף
+  const links = () => fc(sites.filter((s) => s.kids).map((s) => {
+    const kids = D.trees.filter((x) => x.o === s.o), a = s.xy, b = [avg(kids.map((x) => x.xy[0])), avg(kids.map((x) => x.xy[1]))];
+    const mid = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.18, (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.18];
+    const curve = Array.from({ length: 33 }, (_, i) => { const u = i / 32; return [0, 1].map((k) => (1 - u) ** 2 * a[k] + 2 * u * (1 - u) * mid[k] + u ** 2 * b[k]); });
+    return { type: 'Feature', geometry: { type: 'LineString', coordinates: curve }, properties: { o: s.o, color: color(s.o), w: 1 + Math.sqrt(s.kids) / 3 } };
+  }));
+  // האתר הנבחר מודגש, השאר נחלשים
+  const markLinks = () => maps.sites?.getLayer('links') && maps.sites.setPaintProperty('links', 'line-opacity', ['case', ['==', ['get', 'o'], state.site], 1, 0.3]);
   function hover(map, layer) {
     const popup = new maplibregl.Popup({ closeButton: false });
     map.on('mousemove', layer, (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(e.lngLat).setText(e.features[0].properties.text).addTo(map); });
@@ -134,6 +143,9 @@ try {
     if (maps[key]) { maps[key].resize(); return; }
     const map = (maps[key] = miniMap(host, { center: [35.1, 32.2], zoom: 7 }));
     map.on('load', () => {
+      map.addSource('links', { type: 'geojson', data: links() });
+      map.addLayer({ id: 'links', type: 'line', source: 'links', layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'w'], 'line-opacity': 0.3 } });
+      markLinks();
       map.addSource('sites', { type: 'geojson', data: siteData() });
       map.addLayer({ id: 'sites', type: 'circle', source: 'sites', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['get', 'r'], 'circle-opacity': 0.85, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
       map.addSource('home', { type: 'geojson', data: fc([point([34.944, 32.553], { text: t('אוסף הזיתים ברמת הנדיב') })]) });
@@ -163,7 +175,7 @@ try {
   const $ = (s) => root.querySelector(s);
   const PAGES = [['overview', 'הסיפור', 'dashboard'], ['gallery', 'גלריית תרשימים', 'graph-pie'], ['mothers', 'עצי האם', 'tree'], ['park', 'איפה בפארק?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([id]) => { const e = document.createElement('div'); e.className = 'hb-over'; return [id, e]; }));
-  nodes.mothers.innerHTML = `<section class="db-card"><header><h2>${t('מאיפה הגיעו')}</h2></header><p class="db-note">${t('עיגול גדול יותר: יותר צאצאים באוסף. לחיצה על אתר מציגה את עצי האם שלו.')}</p><div class="db-map" data-sites></div></section><div data-site-card></div>`;
+  nodes.mothers.innerHTML = `<section class="db-card"><header><h2>${t('מאיפה הגיעו')}</h2></header><p class="db-note">${t('עיגול גדול יותר: יותר צאצאים באוסף. הקווים מחברים כל אתר לעצים שלו ברמת הנדיב. לחיצה על אתר מציגה את עצי האם שלו.')}</p><div class="db-map" data-sites></div></section><div data-site-card></div>`;
   nodes.park.innerHTML = `<section class="db-card"><header><h2>${t('עצי האוסף בפארק')}</h2></header><p class="db-note">${t('צבע לפי מקור. מעבר על עץ מציג את פרטיו.')}</p>${legend([...ranked.slice(0, COLORS.length).map((o) => ({ label: name(o), color: color(o) })), { label: t('מקור אחר'), color: OTHER }, { label: t('מקור לא ידוע'), color: UNKNOWN }])}<div class="db-map"></div></section>`;
   const bar = document.createElement('div');
   bar.className = 'mn-bar';
@@ -178,7 +190,7 @@ try {
   });
 
   const sync = () => bar.querySelectorAll('select').forEach((s) => { s.value = state[s.dataset.k]; });
-  const openSite = (o) => { state.site = o; state.view = 'mothers'; drawSiteCard(); draw(); nodes.mothers.querySelector('[data-site-card]').scrollIntoView({ behavior: 'smooth' }); };
+  const openSite = (o) => { state.site = o; state.view = 'mothers'; drawSiteCard(); draw(); markLinks(); nodes.mothers.querySelector('[data-site-card]').scrollIntoView({ behavior: 'smooth' }); };
   function drawSiteCard() { nodes.mothers.querySelector('[data-site-card]').innerHTML = mothersPage(); photos(); }
   function draw() {
     if (!PAGES.some(([id]) => id === state.view)) state.view = 'overview';
@@ -203,7 +215,7 @@ try {
   });
   root.addEventListener('change', (e) => {
     if (e.target.dataset.k) { state[e.target.dataset.k] = e.target.value; draw(); }
-    else if (e.target.matches('[data-site]')) { state.site = e.target.value; drawSiteCard(); }
+    else if (e.target.matches('[data-site]')) { state.site = e.target.value; drawSiteCard(); markLinks(); }
   });
   const tip = $('.db-tip');
   root.addEventListener('pointermove', (e) => {
