@@ -110,6 +110,7 @@ try {
     { id: 'explore', title: 'חלקה, חתך וריבוע', icon: 'map', nodes: [kpiNote, exploreKpis, main] },
     { id: 'charts', title: 'לעומק', icon: 'graph-bar', nodes: [grid, more] },
     { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [oQual, source] },
+    { href: 'monitor.html?m=herb#view=info', title: 'אינפוגרפיקות', icon: 'graph-pie' },
     { href: 'monitor.html?m=herb#view=data', title: 'חקר וכל הנתונים', icon: 'table' },
   ], { bar: scope, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
   $('[data-over]').remove(); $('[data-explore]').remove();

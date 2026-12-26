@@ -138,6 +138,7 @@ try {
       { id: 'people', title: 'מי ובאיזה נוף?', icon: 'users', nodes: [metric, grid(...cfg.groups.map(([f]) => pick(f)), pick('experience'), cfg.residence ? pick('residence') : null, cfg.reporter ? pick('reporter') : null)] },
       { id: 'reports', title: 'כל הדיווחים', icon: 'table', nodes: [by('[data-table]')] },
       { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [$('[data-c="quality"]')] },
+      { href: 'monitor.html?m=butterflies#view=info', title: 'אינפוגרפיקות', icon: 'graph-pie' },
       { href: 'monitor.html?m=butterflies#view=data', title: 'חקר וכל הנתונים', icon: 'table' },
     ];
     const fn = shell(db, pages, { bar, onNav: (id) => { view.page = id; draw(false); scrollTo({ top: 0 }); } });

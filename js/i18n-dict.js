@@ -2681,4 +2681,27 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 אין במפה שכבות שאפשר להציג כאן|The map has no layers that can be shown here|لا توجد في الخريطة طبقات يمكن عرضها هنا
 שכבות שלא נטענו כאן|Layers not loaded here|طبقات لم تُحمَّل هنا
 המפה נפתחה|The map is open|فُتحت الخريطة
+במקום הראשון|In first place|في المرتبة الأولى
+מספיקים כדי להגיע לחצי מהסך|are enough to make up half of the total|تكفي للوصول إلى نصف المجموع
+השנה הגבוהה ביותר|The highest year|السنة الأعلى
+מרוץ לאורך השנים|A race through the years|سباق عبر السنوات
+לחצו "הפעלה" וראו מי עוקף את מי. הסכום מצטבר משנה לשנה.|Press "Play" and watch who overtakes whom. The total adds up from year to year.|اضغطوا "تشغيل" وشاهدوا من يتجاوز من. المجموع يتراكم من سنة إلى أخرى.
+מתוך כל מאה|Out of every hundred|من كل مئة
+כל משבצת היא אחוז אחד.|Each square is one percent.|كل مربع هو واحد بالمئة.
+בועות|Bubbles|فقاعات
+עיגול גדול יותר: יותר. לחיצה מסננת.|A bigger circle means more. Click to filter.|الدائرة الأكبر تعني أكثر. انقروا للتصفية.
+הנפוצים במרכז. צבע חזק יותר: יותר.|The most common are in the middle. A stronger colour means more.|الأكثر شيوعًا في الوسط. اللون الأقوى يعني أكثر.
+זרימה|Flow|تدفق
+פס עבה יותר: יותר. ריחוף מציג את המספר.|A thicker band means more. Hover to see the number.|الشريط الأسمك يعني أكثر. مرروا المؤشر لرؤية العدد.
+נהר השנים|River of years|نهر السنوات
+עובי כל שכבה הוא הכמות באותה שנה.|The thickness of each layer is the amount in that year.|سمك كل طبقة هو الكمية في تلك السنة.
+דירוג לאורך השנים|Ranking through the years|الترتيب عبر السنوات
+מקום 1 למעלה. קו שעולה: עלה בדירוג.|First place is at the top. A rising line means a higher rank.|المرتبة الأولى في الأعلى. الخط الصاعد يعني تقدمًا في الترتيب.
+אז מול עכשיו|Then and now|آنذاك والآن
+החלק של כל מין מכלל ההופעות: השנים הראשונות מול האחרונות. ירוק עלה, אדום ירד.|Each species' share of all records: first years against last years. Green rose, red fell.|حصة كل نوع من كل السجلات: السنوات الأولى مقابل الأخيرة. الأخضر ارتفع والأحمر انخفض.
+ממוצע ליום סקר: השנים הראשונות מול האחרונות. ירוק עלה, אדום ירד.|Average per survey day: first years against last years. Green rose, red fell.|المعدل لكل يوم مسح: السنوات الأولى مقابل الأخيرة. الأخضر ارتفع والأحمر انخفض.
+שושנת החודשים|Rose of months|وردة الأشهر
+כל שושנה היא שנה וכל פלח הוא חודש. פלח ארוך: יותר ליום סקר. חודש ריק: לא נדגם או לא נמצא.|Each rose is a year and each slice a month. A longer slice means more per survey day. An empty month was not surveyed or had nothing.|كل وردة سنة وكل قطاع شهر. القطاع الأطول يعني أكثر لكل يوم مسح. الشهر الفارغ لم يُمسح أو لم يوجد فيه شيء.
+ימי הסקר על לוח השנה|Survey days on the calendar|أيام المسح على التقويم
+כל עיגול הוא יום שבו נרשמו תצפיות.|Each circle is a day with records.|كل دائرة يوم سُجلت فيه مشاهدات.
 `;

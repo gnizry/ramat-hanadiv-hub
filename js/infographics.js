@@ -1,0 +1,224 @@
+// אינפוגרפיקות לדשבורדי הניטור (בהשראת התרשימים של Flourish): מרוץ, בועות, כוורת, זרימה, נהר, שושנה, וופל, דירוג, שיפוע ולוח ימים.
+// כולן מחושבות מהנתונים המסוננים, ולחיצה על צורה מסננת את הדשבורד (data-pick="עמודה:ערך").
+import { esc } from './own-common.js';
+import { PALETTE, OTHER } from './charts.js';
+
+const sum = (a) => a.reduce((s, v) => s + v, 0);
+const group = (list, key) => list.reduce((m, r) => { const k = key(r); (m.get(k) || m.set(k, []).get(k)).push(r); return m; }, new Map());
+const short = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const tip = (s) => ` data-tip="${esc(s)}"`;
+const svg = (w, h, body, cls = '') => `<svg viewBox="0 0 ${w} ${h}" direction="ltr" class="ig-svg ${cls}" role="img">${body}</svg>`;
+// עקומה חלקה דרך נקודות (להמשך מסלול: בלי M בהתחלה)
+const smooth = (p) => p.slice(1).reduce((d, [x, y], i) => { const [px, py] = p[i], mx = (px + x) / 2; return `${d}C${mx} ${py} ${mx} ${y} ${x} ${y}`; }, '');
+const textOn = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? '#14262e' : '#fff'; };
+
+export function infographics(ctx) {
+  const { t, num, value, label, F, mainAt, spAt, years, yearName, colorOf, months, monthName, yearOnly } = ctx;
+  let timer = null;
+  const stop = () => { clearInterval(timer); timer = null; };
+
+  function render(host, now, { card, empty, surveysOf }) {
+    stop();
+    if (!now.length) { host.innerHTML = card(t('אינפוגרפיקות'), empty); return; }
+    const byItem = [...group(now, (r) => r.v[spAt])].map(([k, l]) => ({ k, l, v: value(l) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+    // צבע לכל פריט: לפי הקטגוריה הראשית שלו, ואם הפריט הוא הקטגוריה עצמה אז לפי הדירוג
+    const domain = (l) => [...group(l, (r) => r.v[mainAt])].sort((a, b) => value(b[1]) - value(a[1]))[0][0];
+    byItem.forEach((x, i) => { x.name = label(spAt, x.k); x.color = spAt === mainAt ? PALETTE[i] || OTHER : colorOf(domain(x.l)); });
+    const colorK = new Map(byItem.map((x) => [x.k, x.color]));
+    const ys = years.filter((y) => now.some((r) => r.y === y));
+    const byYear = group(now, (r) => r.y);
+    const what = t(F[spAt]), measure = ctx.measureName();
+    const pick = (i, k) => ` data-pick="${i}:${k}"`;
+    const legendMain = () => (spAt === mainAt ? '' : `<ul class="ch-legend">${[...group(now, (r) => r.v[mainAt])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, 8).map(([k]) => `<li><i style="background:${colorOf(k)}"></i><span data-i18n-skip>${esc(label(mainAt, k))}</span></li>`).join('')}</ul>`);
+
+    // --- מספרים בולטים ---
+    const total = value(now), first = byItem[0];
+    const bestYear = [...byYear].sort((a, b) => value(b[1]) - value(a[1]))[0];
+    const half = (() => { let acc = 0, n = 0; const whole = sum(byItem.map((x) => x.v)); for (const x of byItem) { acc += x.v; n++; if (acc >= whole / 2) break; } return n; })();
+    const facts = [
+      [num(total), measure],
+      [first.name, `${t('במקום הראשון')} · ${num((100 * first.v) / sum(byItem.map((x) => x.v)))}%`],
+      [num(half), `${what}: ${t('מספיקים כדי להגיע לחצי מהסך')}`],
+      [yearName(bestYear[0]), `${t('השנה הגבוהה ביותר')} · ${num(value(bestYear[1]))}`],
+    ];
+    const hero = `<div class="ig-facts">${facts.map(([big, small], i) => `<div style="--c:${PALETTE[i]}"><b data-i18n-skip>${esc(big)}</b><span>${esc(small)}</span></div>`).join('')}</div>`;
+
+    // --- וופל: 100 משבצות ---
+    const parts = (() => {
+      const list = [...group(now, (r) => r.v[mainAt])].map(([k, l]) => ({ k, v: value(l), name: label(mainAt, k), color: colorOf(k) })).sort((a, b) => b.v - a.v);
+      const top = list.slice(0, 7), rest = sum(list.slice(7).map((x) => x.v));
+      if (rest) top.push({ k: null, v: rest, name: t('אחר'), color: OTHER });
+      const all = sum(top.map((x) => x.v));
+      top.forEach((x) => { x.share = (100 * x.v) / all; x.cells = Math.floor(x.share); });
+      // השארית מתחלקת לפי השבר הגדול ביותר, כך שהסך הוא בדיוק 100
+      [...top].sort((a, b) => (b.share % 1) - (a.share % 1)).slice(0, 100 - sum(top.map((x) => x.cells))).forEach((x) => x.cells++);
+      return top;
+    })();
+    let at = 0;
+    const waffle = `<div class="ig-waffle">${svg(200, 200, parts.map((p) => Array.from({ length: p.cells }, () => { const i = at++; return `<rect x="${(i % 10) * 20 + 1.5}" y="${180 - Math.floor(i / 10) * 20 + 1.5}" width="17" height="17" rx="4" fill="${p.color}"${tip(`${p.name}: ${num(p.share)}%`)}${p.k === null ? '' : pick(mainAt, p.k)}/>`; }).join('')).join(''))}
+      <ul>${parts.map((p) => `<li${p.k === null ? '' : pick(mainAt, p.k)}><i style="background:${p.color}"></i><span data-i18n-skip>${esc(p.name)}</span><b>${num(p.share)}%</b></li>`).join('')}</ul></div>`;
+
+    // --- בועות: כל עיגול בגודל הכמות, נארזים בספירלה מהמרכז ---
+    const bubbles = (() => {
+      const items = byItem.slice(0, 45), max = items[0].v, placed = [];
+      items.forEach((x) => {
+        const r = Math.max(10, 70 * Math.sqrt(x.v / max));
+        for (let a = 0; ; a += 0.25) {
+          const d = a * 2.2, px = d * Math.cos(a) * 1.6, py = d * Math.sin(a);
+          if (placed.every((c) => Math.hypot(c.x - px, c.y - py) >= c.r + r + 2)) { placed.push({ ...x, x: px, y: py, r }); break; }
+        }
+      });
+      const x0 = Math.min(...placed.map((c) => c.x - c.r)), x1 = Math.max(...placed.map((c) => c.x + c.r)), y0 = Math.min(...placed.map((c) => c.y - c.r)), y1 = Math.max(...placed.map((c) => c.y + c.r));
+      return `<svg viewBox="${x0 - 4} ${y0 - 4} ${x1 - x0 + 8} ${y1 - y0 + 8}" class="ig-svg ig-bubbles" direction="ltr" role="img">${placed.map((c, i) => `<g${tip(`${c.name}: ${num(c.v)}`)}${pick(spAt, c.k)} style="--d:${i * 25}ms"><circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${c.color}"/>${c.r > 24 ? `<text x="${c.x}" y="${c.y}" text-anchor="middle" fill="${textOn(c.color)}" font-size="${Math.max(9, c.r / 5)}" data-i18n-skip>${esc(short(c.name, Math.round(c.r / 3.6)))}<tspan x="${c.x}" dy="1.25em" font-weight="800">${num(c.v)}</tspan></text>` : ''}</g>`).join('')}</svg>`;
+    })();
+
+    // --- כוורת: משושים, מהמרכז החוצה לפי הדירוג ---
+    const hive = (() => {
+      const R = 34, items = byItem.slice(0, 61), cells = [];
+      for (let q = -5; q <= 5; q++) for (let r = -5; r <= 5; r++) { const x = R * Math.sqrt(3) * (q + r / 2), y = R * 1.5 * r; if (Math.abs(q + r) <= 5) cells.push({ x, y, d: Math.hypot(x / 1.5, y) + (x > 0 ? 0.1 : 0) }); }
+      cells.sort((a, b) => a.d - b.d);
+      const max = items[0].v;
+      const hex = (x, y) => Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 3) * i + Math.PI / 6; return `${x + (R - 1.5) * Math.cos(a)},${y + (R - 1.5) * Math.sin(a)}`; }).join(' ');
+      const used = items.map((x, i) => ({ ...x, ...cells[i] }));
+      const bx = Math.max(...used.map((c) => Math.abs(c.x))) + R, by = Math.max(...used.map((c) => Math.abs(c.y))) + R;
+      return `<svg viewBox="${-bx} ${-by} ${2 * bx} ${2 * by}" class="ig-svg ig-hive" direction="ltr" role="img">${used.map((c) => { const op = 0.28 + 0.72 * Math.sqrt(c.v / max); return `<g${tip(`${c.name}: ${num(c.v)}`)}${pick(spAt, c.k)}><polygon points="${hex(c.x, c.y)}" fill="${c.color}" fill-opacity="${op.toFixed(2)}"/><text x="${c.x}" y="${c.y - 2}" text-anchor="middle" fill="${op > 0.65 ? textOn(c.color) : '#14262e'}" data-i18n-skip>${esc(short(c.name, 11))}</text><text x="${c.x}" y="${c.y + 11}" text-anchor="middle" font-weight="800" fill="${op > 0.65 ? textOn(c.color) : '#14262e'}">${num(c.v)}</text></g>`; }).join('')}</svg>`;
+    })();
+
+    // --- זרימה (Sankey): מהקטגוריה הראשית אל הפריטים ---
+    const toAt = spAt !== mainAt ? spAt : F.findIndex((_, i) => i !== mainAt && new Set(now.map((r) => r.v[i])).size > 1);
+    const flow = toAt < 0 ? '' : (() => {
+      const top = (i, n) => [...group(now, (r) => r.v[i])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, n).map(([k]) => k);
+      const left = top(mainAt, spAt === mainAt ? 10 : 6), right = top(toAt, 12);
+      const links = [];
+      left.forEach((a) => right.forEach((b) => { const l = now.filter((r) => r.v[mainAt] === a && r.v[toAt] === b); if (l.length) links.push({ a, b, v: value(l) }); }));
+      if (!links.length) return '';
+      const H = 420, W = 800, gap = 6, size = (side, k) => sum(links.filter((l) => l[side] === k).map((l) => l.v));
+      const all = sum(links.map((l) => l.v)), scale = (H - gap * Math.max(left.length, right.length)) / all;
+      const stack = (keys, side) => { let y = 0; return new Map(keys.map((k) => { const node = { y, h: size(side, k) * scale, used: 0 }; y += node.h + gap; return [k, node]; })); };
+      const L = stack(left, 'a'), R = stack(right, 'b');
+      const paths = links.sort((x, y) => left.indexOf(x.a) - left.indexOf(y.a) || right.indexOf(x.b) - right.indexOf(y.b)).map((l) => {
+        const a = L.get(l.a), b = R.get(l.b), h = l.v * scale, y1 = a.y + a.used, y2 = b.y + b.used;
+        a.used += h; b.used += h;
+        return `<path d="M170 ${y1}${smooth([[170, y1], [630, y2]])}L630 ${y2 + h}${smooth([[630, y2 + h], [170, y1 + h]])}Z" fill="${colorOf(l.a)}" fill-opacity=".38"${tip(`${label(mainAt, l.a)} ← ${label(toAt, l.b)}: ${num(l.v)}`)}/>`;
+      }).join('');
+      const nodes = (map, i, x, tx, anchor, color) => [...map].map(([k, n]) => `<g${pick(i, k)}${tip(`${label(i, k)}: ${num(n.h / scale)}`)}><rect x="${x}" y="${n.y}" width="12" height="${Math.max(1, n.h)}" rx="3" fill="${color(k)}"/><text x="${tx}" y="${n.y + n.h / 2 + 4}" text-anchor="${anchor}" data-i18n-skip>${esc(short(label(i, k), 24))}</text></g>`).join('');
+      return svg(W, H, paths + nodes(L, mainAt, 158, 150, 'end', colorOf) + nodes(R, toAt, 630, 650, 'start', (k) => (toAt === spAt ? colorK.get(k) : '#33474f')), 'ig-flow');
+    })();
+
+    // --- נהר: כמה היה מכל פריט בכל שנה ---
+    const river = ys.length < 3 ? '' : (() => {
+      const items = byItem.slice(0, 8);
+      const data = items.map((x) => { const g = group(x.l, (r) => r.y); return ys.map((y) => { const v = g.has(y) ? value(g.get(y)) : 0; return ctx.perDay() ? v / (surveysOf(y) || 1) : v; }); });
+      const totals = ys.map((_, i) => sum(data.map((d) => d[i]))), max = Math.max(...totals, 1e-9);
+      const W = 800, H = 320, x = (i) => 30 + (i * (W - 60)) / (ys.length - 1);
+      let base = totals.map((v) => H / 2 - (v / max) * (H / 2 - 24) - 8);
+      const layers = items.map((item, k) => {
+        const upper = base.map((y, i) => [x(i), y]);
+        base = base.map((y, i) => y + (data[k][i] / max) * (H - 48));
+        const lower = base.map((y, i) => [x(i), y]).reverse();
+        return `<path d="M${upper[0][0]} ${upper[0][1]}${smooth(upper)}L${lower[0][0]} ${lower[0][1]}${smooth(lower)}Z" fill="${PALETTE[k]}" stroke="#fff" stroke-width="1"${tip(`${item.name}: ${num(sum(data[k]), ctx.perDay() ? 1 : 0)}`)}${pick(spAt, item.k)}/>`;
+      }).join('');
+      return svg(W, H, layers + ys.map((y, i) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="ch-axis">${yearName(y)}</text>`).join(''))
+        + `<ul class="ch-legend">${items.map((i, k) => `<li><i style="background:${PALETTE[k]}"></i><span data-i18n-skip>${esc(i.name)}</span></li>`).join('')}</ul>`;
+    })();
+
+    // --- דירוג לאורך השנים (bump) ---
+    const bump = ys.length < 3 ? '' : (() => {
+      const items = byItem.slice(0, 8);
+      const ranks = ys.map((y) => [...group(byYear.get(y), (r) => r.v[spAt])].map(([k, l]) => [k, value(l)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]));
+      const W = 800, H = 330, rows = 10, x = (i) => 30 + (i * (W - 220)) / (ys.length - 1), y = (n) => 20 + (n * (H - 50)) / (rows - 1);
+      const lines = items.map((item, k) => {
+        const pts = ys.map((_, i) => { const n = ranks[i].findIndex((r) => r[0] === item.k); return n < 0 ? null : [x(i), y(Math.min(n, rows - 1)), n + 1, ranks[i][n][1]]; });
+        const known = pts.filter(Boolean), last = pts.at(-1);
+        return `<g class="ig-line"${pick(spAt, item.k)}>${known.length > 1 ? `<path d="M${known[0][0]} ${known[0][1]}${smooth(known)}" fill="none" stroke="${PALETTE[k]}" stroke-width="5" stroke-linecap="round"/>` : ''}${pts.map((p, i) => (p ? `<g${tip(`${item.name} · ${yearName(ys[i])}: ${t('מקום')} ${p[2]} · ${num(p[3])}`)}><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="${PALETTE[k]}" stroke-width="3"/><text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-weight="800">${p[2]}</text></g>` : '')).join('')}${last && last[2] <= rows ? `<text x="${last[0] + 18}" y="${last[1] + 4}" data-i18n-skip>${esc(short(item.name, 22))}</text>` : ''}</g>`;
+      }).join('');
+      return svg(W, H, lines + ys.map((yy, i) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="ch-axis">${yearName(yy)}</text>`).join(''), 'ig-bump')
+        + `<ul class="ch-legend">${items.map((i, k) => `<li><i style="background:${PALETTE[k]}"></i><span data-i18n-skip>${esc(i.name)}</span></li>`).join('')}</ul>`;
+    })();
+
+    // --- שיפוע: שלוש השנים הראשונות מול שלוש האחרונות ---
+    const slope = ys.length < 4 ? '' : (() => {
+      const k = Math.min(3, Math.floor(ys.length / 2)), a = ys.slice(0, k), b = ys.slice(-k);
+      // בסקר שנתי (עשבוניים) מספר החלקות משתנה בין השנים, ולכן משווים אחוז מכלל ההופעות
+      const inP = (l, period) => value(l.filter((r) => period.includes(r.y)));
+      const avg = (l, period) => (yearOnly ? (100 * inP(l, period)) / (inP(now, period) || 1) : inP(l, period) / (sum(period.map((y) => surveysOf(y))) || 1));
+      const items = byItem.slice(0, 12).map((x) => ({ ...x, a: avg(x.l, a), b: avg(x.l, b) }));
+      const max = Math.max(...items.flatMap((x) => [x.a, x.b]), 1e-9), H = 420, y = (v) => 40 + (1 - Math.sqrt(v / max)) * (H - 60);
+      // מרווח בין תוויות כדי שלא יעלו זו על זו
+      const spread = (side) => { let prev = -99; return new Map([...items].sort((p, q) => q[side] - p[side]).map((x) => { prev = Math.max(y(x[side]), prev + 16); return [x.k, prev]; })); };
+      const la = spread('a'), lb = spread('b');
+      const span = (p) => (p.length > 1 ? `${yearName(p[0])}–${yearName(p.at(-1))}` : yearName(p[0]));
+      return svg(800, Math.max(H, ...la.values(), ...lb.values()) + 12, `<text x="250" y="18" text-anchor="middle" font-weight="800">${span(a)}</text><text x="550" y="18" text-anchor="middle" font-weight="800">${span(b)}</text>${items.map((x) => {
+        const up = x.b >= x.a, c = up ? '#008a5a' : '#c0392b', f = (v) => `${num(v, 1)}${yearOnly ? '%' : ''}`;
+        return `<g class="ig-line"${pick(spAt, x.k)}${tip(`${x.name}: ${f(x.a)} → ${f(x.b)}`)}><line x1="250" y1="${y(x.a)}" x2="550" y2="${y(x.b)}" stroke="${c}" stroke-width="2.5"/><circle cx="250" cy="${y(x.a)}" r="5" fill="${c}"/><circle cx="550" cy="${y(x.b)}" r="5" fill="${c}"/><text x="240" y="${la.get(x.k) + 4}" text-anchor="end" data-i18n-skip>${esc(short(x.name, 24))} ${f(x.a)}</text><text x="560" y="${lb.get(x.k) + 4}" data-i18n-skip>${f(x.b)} ${esc(short(x.name, 24))}</text></g>`;
+      }).join('')}`, 'ig-slope');
+    })();
+
+    // --- שושנה (Nightingale): שנה קטנה לכל שנה, פלח לכל חודש ---
+    const rose = yearOnly ? '' : (() => {
+      const cells = ys.map((y) => months.map((m) => { const l = byYear.get(y).filter((r) => r.m === m); const days = surveysOf(y, m); return days ? { v: value(l) / days, l, days } : null; }));
+      const max = Math.max(...cells.flat().map((c) => c?.v || 0), 1e-9);
+      const wedge = (i, r) => { const a0 = (i / 12) * 2 * Math.PI, a1 = ((i + 1) / 12) * 2 * Math.PI; return `M80 80L${80 + r * Math.sin(a0)} ${80 - r * Math.cos(a0)}A${r} ${r} 0 0 1 ${80 + r * Math.sin(a1)} ${80 - r * Math.cos(a1)}Z`; };
+      return `<div class="ig-multiples">${ys.map((y, j) => `<figure>${svg(160, 160, `<circle cx="80" cy="80" r="62" class="ch-grid" fill="none"/>${cells[j].map((c, i) => `${c && c.v ? `<path d="${wedge(i, 62 * Math.sqrt(c.v / max))}" fill="${PALETTE[Math.floor((months[i] % 12) / 3)]}" stroke="#fff"${tip(`${monthName(months[i])} ${yearName(y)}: ${num(c.v, 1)} ${t('ליום סקר')}`)}/>` : ''}<text x="${80 + 72 * Math.sin(((i + 0.5) / 12) * 2 * Math.PI)}" y="${83 - 72 * Math.cos(((i + 0.5) / 12) * 2 * Math.PI)}" text-anchor="middle" class="ig-tiny">${months[i]}</text>`).join('')}`)}<figcaption>${yearName(y)}</figcaption></figure>`).join('')}</div>`;
+    })();
+
+    // --- לוח ימי הסקר: נקודה לכל יום, לאורך השנה ---
+    const calendar = yearOnly ? '' : (() => {
+      const days = [...group(now, (r) => r.d)].map(([d, l]) => ({ d, y: l[0].y, v: value(l) }));
+      const max = Math.max(...days.map((x) => x.v), 1), W = 800, H = 26 * ys.length + 24;
+      const pos = (d) => { const m = months.indexOf(Number(d.slice(5, 7))); return 60 + ((m + (Number(d.slice(8)) - 1) / 31) * (W - 70)) / 12; };
+      return svg(W, H, ys.map((y, i) => `<line x1="60" x2="${W - 10}" y1="${14 + 26 * i}" y2="${14 + 26 * i}" class="ch-grid"/><text x="50" y="${18 + 26 * i}" text-anchor="end" class="ch-axis">${yearName(y)}</text>`).join('')
+        + days.map((x) => `<circle cx="${pos(x.d)}" cy="${14 + 26 * ys.indexOf(x.y)}" r="${(3 + 9 * Math.sqrt(x.v / max)).toFixed(1)}" fill="#0e6b87" fill-opacity=".55"${tip(`${x.d.split('-').reverse().join('.')}: ${num(x.v)}`)}/>`).join('')
+        + months.map((m, i) => `<text x="${60 + ((i + 0.5) * (W - 70)) / 12}" y="${H - 4}" text-anchor="middle" class="ch-axis">${esc(monthName(m))}</text>`).join(''), 'ig-cal');
+    })();
+
+    const race = ys.length < 3 ? '' : `<div class="ig-race"><div class="ig-race-head"><button type="button" class="db-btn" data-race>${t('הפעלה')}</button><input type="range" min="0" max="${ys.length - 1}" value="${ys.length - 1}" aria-label="${t('שנה')}"><output></output></div><ol></ol></div>`;
+
+    const c = (title, body, note, cls = '') => (body ? card(title, body, { note, cls: `ig-card ${cls}` }) : '');
+    host.innerHTML = hero
+      + c(t('מרוץ לאורך השנים'), race, t('לחצו "הפעלה" וראו מי עוקף את מי. הסכום מצטבר משנה לשנה.'))
+      + `<div class="db-grid">${c(`${t('מתוך כל מאה')} · ${t(F[mainAt])}`, waffle, t('כל משבצת היא אחוז אחד.'))}${c(`${t('בועות')}: ${what}`, bubbles, t('עיגול גדול יותר: יותר. לחיצה מסננת.'))}</div>`
+      + c(`${t('כוורת')}: ${what}`, hive, t('הנפוצים במרכז. צבע חזק יותר: יותר.') + '') + legendMain()
+      + c(`${t('זרימה')}: ${t(F[mainAt])} ← ${toAt < 0 ? '' : t(F[toAt])}`, flow, t('פס עבה יותר: יותר. ריחוף מציג את המספר.'))
+      + c(t('נהר השנים'), river, t('עובי כל שכבה הוא הכמות באותה שנה.'))
+      + c(t('דירוג לאורך השנים'), bump, t('מקום 1 למעלה. קו שעולה: עלה בדירוג.'))
+      + c(t('אז מול עכשיו'), slope, yearOnly ? t('החלק של כל מין מכלל ההופעות: השנים הראשונות מול האחרונות. ירוק עלה, אדום ירד.') : t('ממוצע ליום סקר: השנים הראשונות מול האחרונות. ירוק עלה, אדום ירד.'))
+      + c(t('שושנת החודשים'), rose, t('כל שושנה היא שנה וכל פלח הוא חודש. פלח ארוך: יותר ליום סקר. חודש ריק: לא נדגם או לא נמצא.'))
+      + c(t('ימי הסקר על לוח השנה'), calendar, t('כל עיגול הוא יום שבו נרשמו תצפיות.'));
+
+    // --- הפעלת המרוץ ---
+    const box = host.querySelector('.ig-race');
+    if (!box) return;
+    const list = box.querySelector('ol'), range = box.querySelector('input'), out = box.querySelector('output'), button = box.querySelector('[data-race]');
+    const items = byItem.slice(0, 30).map((x) => { const g = group(x.l, (r) => r.y); let acc = 0; return { ...x, at: ys.map((y) => (acc += g.has(y) ? value(g.get(y)) : 0)) }; });
+    const rows = items.map((x) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span data-i18n-skip>${esc(x.name)}</span><i><em style="background:${x.color}"></em></i><b></b>`;
+      li.dataset.pick = `${spAt}:${x.k}`;
+      list.append(li);
+      return li;
+    });
+    list.style.height = `${Math.min(12, items.length) * 28}px`;
+    const frame = (i) => {
+      range.value = i; out.textContent = yearName(ys[i]);
+      const order = items.map((x, n) => n).sort((a, b) => items[b].at[i] - items[a].at[i]);
+      const max = Math.max(items[order[0]].at[i], 1);
+      order.forEach((n, place) => {
+        const li = rows[n];
+        li.style.transform = `translateY(${Math.min(place, 12) * 28}px)`;
+        li.style.opacity = place < 12 && items[n].at[i] ? 1 : 0;
+        li.querySelector('em').style.width = `${(100 * items[n].at[i]) / max}%`;
+        li.querySelector('b').textContent = num(items[n].at[i]);
+      });
+    };
+    frame(ys.length - 1);
+    range.addEventListener('input', () => { stop(); button.textContent = t('הפעלה'); frame(Number(range.value)); });
+    button.addEventListener('click', () => {
+      if (timer) { stop(); button.textContent = t('הפעלה'); return; }
+      let i = Number(range.value) >= ys.length - 1 ? 0 : Number(range.value);
+      frame(i); button.textContent = t('עצירה');
+      timer = setInterval(() => { if (++i >= ys.length || !box.isConnected) { stop(); button.textContent = t('הפעלה'); return; } frame(i); }, 1100);
+    });
+  }
+  return { render, stop };
+}

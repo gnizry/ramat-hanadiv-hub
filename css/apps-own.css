@@ -454,3 +454,44 @@
 @media (max-width: 700px) { .dsh-bar:not([hidden]) { max-height: 60vh; padding: 6px 0; } }
 /* במסך נמוך (טלפון לרוחב) לא מקפיאים, כדי שהתרשימים לא יוסתרו */
 @media (max-height: 520px) { .dsh-bar:not([hidden]) { position: static; max-height: none; } }
+
+/* אינפוגרפיקות (js/infographics.js) */
+.ig-svg { width: 100%; height: auto; display: block; font-size: 12px; fill: #14262e; margin-inline: auto; }
+.ig-svg [data-pick] { cursor: pointer; }
+.ig-svg [data-tip]:hover { filter: brightness(1.12); }
+.ig-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.ig-facts div { background: #fff; border-top: 5px solid var(--c); border-radius: 6px 6px 18px 18px; padding: 12px 14px; display: grid; gap: 2px; }
+.ig-facts b { font-size: 1.7rem; line-height: 1.15; overflow-wrap: anywhere; }
+.ig-facts span { font-size: .82rem; color: #52666e; }
+.ig-bubbles { max-height: 440px; }
+.ig-bubbles g { animation: ig-pop .5s ease-out var(--d) both; transform-box: fill-box; transform-origin: center; }
+@keyframes ig-pop { from { opacity: 0; transform: scale(.2); } }
+.ig-hive { max-height: 560px; font-size: 10.5px; }
+.ig-flow { max-height: 520px; }
+.ig-flow path:hover { fill-opacity: .7; }
+.ig-bump { max-height: 480px; }
+.ig-slope { max-width: 900px; }
+.ig-line:hover line, .ig-line:hover path { stroke-width: 8; }
+.ig-tiny { font-size: 8.5px; fill: #60757d; }
+.ig-multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ig-multiples figure { margin: 0; text-align: center; font-weight: 800; }
+.ig-waffle { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: 16px; align-items: center; }
+.ig-waffle ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
+.ig-waffle li { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.ig-waffle li i { width: 13px; height: 13px; border-radius: 4px; flex: none; }
+.ig-waffle li b { margin-inline-start: auto; }
+.ig-race-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.ig-race-head input { flex: 1; min-width: 0; accent-color: #0e6b87; }
+.ig-race-head output { font-size: 1.6rem; font-weight: 800; color: #0e566c; min-width: 4.5em; text-align: center; }
+.ig-race ol { list-style: none; margin: 0; padding: 0; position: relative; overflow: hidden; }
+.ig-race li { position: absolute; inset-inline: 0; top: 0; height: 26px; display: grid; grid-template-columns: minmax(90px, 26%) 1fr 5em; gap: 8px; align-items: center; transition: transform .8s ease, opacity .4s; font-size: .85rem; cursor: pointer; }
+.ig-race li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ig-race li i { display: block; height: 18px; }
+.ig-race li em { display: block; height: 100%; width: 0; border-start-end-radius: 6px; border-end-end-radius: 6px; transition: width .8s ease; }
+.ig-race li b { text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .ig-waffle { grid-template-columns: minmax(0, 1fr); }
+  .ig-card { overflow-x: auto; }
+  .ig-flow, .ig-slope, .ig-bump, .ig-cal, .ig-card > .ig-svg { min-width: 620px; }
+  .ig-bubbles, .ig-hive { min-width: 0 !important; }
+}

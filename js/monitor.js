@@ -8,6 +8,7 @@ import { shell, kpiCard, checks } from './dash-shell.js';
 import { info, kpiHelp } from './explain.js';
 import { dataPanel } from './data-panel.js';
 import { MONITORS } from './monitor-config.js';
+import { infographics } from './infographics.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -147,7 +148,7 @@ try {
   root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.yearOnly ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['info', 'אינפוגרפיקות', 'graph-pie'], ...(cfg.yearOnly ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
   nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
 
@@ -219,10 +220,16 @@ try {
     }
   }
 
+  // אינפוגרפיקות: מהנתונים המסוננים, עם מספר ימי הסקר לכל שנה וחודש
+  // בספירת מינים כל פריט שווה 1, ולכן באינפוגרפיקות סופרים אז תצפיות
+  const info2 = infographics({ t, num, value: (l) => (state.measure === 'kinds' ? l.length : value(l)), label, F, mainAt, spAt, years, yearName, colorOf, months, monthName: (m) => MONTHS[m - 1], yearOnly: !!cfg.yearOnly, perDay, measureName: () => (state.measure === 'kinds' ? t(cfg.rows) : measureName()) });
+  const surveysOf = (y, m) => D.surveys.filter((d) => yearOf(d) === y && (m === undefined || Number(d.slice(5, 7)) === m)).length;
+
   function draw() {
     if (!PAGES.some(([k]) => k === state.view)) state.view = 'overview';
     if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
     show(state.view);
+    info2.stop();
     bar.querySelectorAll('select[data-k]').forEach((s) => {
       const k = s.dataset.k;
       s.value = k[0] === 'f' && k !== 'from' ? state.pick[k.slice(1)] ?? '' : state[k] ?? '';
@@ -234,6 +241,7 @@ try {
     toggle.textContent = active ? `${t('סינון')} (${active})` : t('סינון');
     wrap.hidden = state.view === 'quality';
     if (state.view === 'overview') nodes.overview.innerHTML = overview() + `<p class="db-note">${t(cfg.note)}</p>`;
+    else if (state.view === 'info') info2.render(nodes.info, filtered(), { card, empty, surveysOf });
     else if (state.view === 'season') nodes.season.innerHTML = season();
     else if (state.view === 'breakdown') nodes.breakdown.innerHTML = breakdown();
     else if (state.view === 'quality') nodes.quality.innerHTML = quality();
