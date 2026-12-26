@@ -34,12 +34,12 @@ function show(img, url) {
 }
 export const loadThumbs = (root) => root.querySelectorAll('img[data-att]').forEach((im) => show(im, im.dataset.att));
 
-export function openGallery(list, title) {
+export function openGallery(list, title, start = 0) {
   const d = document.createElement('dialog'); d.className = 'gal';
   d.innerHTML = `<div class="gal-head"><b data-i18n-skip></b><span data-i18n-skip></span><button type="button" data-d="0" aria-label="סגירה">×</button></div>
     <img alt=""><div class="gal-nav"><button type="button" data-d="-1">הקודם</button><button type="button" data-d="1">הבא</button></div>`;
   d.querySelector('b').textContent = title;
-  let at = 0;
+  let at = start;
   const draw = () => { show(d.querySelector('img'), list[at].url); d.querySelector('span').textContent = list.length > 1 ? `${at + 1} / ${list.length}` : ''; };
   d.querySelector('.gal-nav').hidden = list.length < 2;
   d.addEventListener('click', (e) => {

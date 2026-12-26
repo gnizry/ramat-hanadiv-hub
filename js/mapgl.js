@@ -18,6 +18,7 @@ import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
 import { pinSymbol } from './icons.js';
 import { showTable } from './mapgl-table.js';
 import { buildOptions, reapplyOptions, colorFor } from './mapgl-options.js';
+import { openGallery, IMAGE_URL } from './table-images.js';
 import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
 import { initMeasure, featureTools } from './mapgl-measure.js';
@@ -835,12 +836,21 @@ async function setLayerVisible(cfg, on) {
 }
 
 // --- חלונית מידע ----------------------------------------------------------------------
+// לחיצה על תמונה בחלונית המידע: הגדלה בתוך הדף, עם מעבר בין התמונות של אותה ישות
+document.addEventListener('click', (e) => {
+  const hit = e.target.closest?.('.rh-pop .rh-zoom');
+  if (!hit) return;
+  const pop = hit.closest('.rh-pop'), all = [...pop.querySelectorAll('.rh-zoom')];
+  // תמונה שכבר נטענה (blob) מוצגת כמו שהיא, כדי שגם שכבה פרטית תעבוד
+  openGallery(all.map((b) => { const im = b.querySelector('img'); return { url: im.src.startsWith('blob:') ? im.src : im.dataset.src }; }), pop.querySelector('h3')?.textContent || '', all.indexOf(hit));
+});
+
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor|x|y)/i;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // כרטיס תצפית טבע: תמונה (כשצולמה ברישיון פתוח), שם המין, תאריך וקישור
 function inatCard(cfg, p) {
   const link = /^https:\/\//.test(p.link) ? esc(p.link) : '';
-  const img = /^https:\/\//.test(p.photo) ? `<a class="in-photo" href="${link}" target="_blank" rel="noopener"><img src="${esc(p.photo)}" alt="${esc(p.name)}"></a>` : `<div class="in-nophoto">${p.hasPhoto ? 'התמונה זמינה באתר iNaturalist' : 'ללא תמונה'}</div>`;
+  const img = /^https:\/\//.test(p.photo) ? `<button type="button" class="in-photo rh-zoom" title="${t('הגדלת התמונה')}"><img src="${esc(p.photo)}" data-src="${esc(p.photo.replace('/medium.', '/large.'))}" alt="${esc(p.name)}"></button>` : `<div class="in-nophoto">${p.hasPhoto ? 'התמונה זמינה באתר iNaturalist' : 'ללא תמונה'}</div>`;
   return `<div class="rh-pop rh-inat">${img}<div class="in-body"><h3>${esc(p.name)}</h3>${p.scientific && p.scientific !== p.name ? `<i dir="ltr">${esc(p.scientific)}</i>` : ''}
     <div class="in-tags"><span style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span>${p.date ? `<span>${esc(p.date.split('-').reverse().join('.'))}</span>` : ''}</div>
     ${p.accuracy ? `<p>⚠ ${esc(p.accuracy)}</p>` : ''}${link ? `<a class="in-link" href="${link}" target="_blank" rel="noopener">לתצפית ב-iNaturalist</a>` : ''}${p.credit ? `<small dir="ltr">${esc(p.credit)}</small>` : ''}</div></div>`;
@@ -869,6 +879,8 @@ function popupHtml(cfg, L, props) {
     else if (f.type === 'esriFieldTypeDate') v = new Date(v).toLocaleDateString('he-IL');
     else if (typeof v === 'number') v = Number.isInteger(v) ? String(v) : v.toLocaleString('he-IL', { maximumFractionDigits: 2 });
     const s = esc(v);
+    // כתובת של תמונה מוצגת כתמונה קטנה, ולחיצה מגדילה אותה בדף
+    if (/^https:\/\//.test(String(v)) && IMAGE_URL.test(v)) { rows.push(`<dt>${esc(label)}</dt><dd><button type="button" class="rh-zoom" title="${t('הגדלת התמונה')}"><img class="rh-att" src="${s}" data-src="${s}" alt="${esc(label)}" loading="lazy"></button></dd>`); return; }
     rows.push(`<dt>${esc(label)}</dt><dd>${/^https?:\/\//.test(String(v)) ? `<a href="${s}" target="_blank" rel="noopener">קישור</a>` : s}</dd>`);
   });
   return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}${cfg.itemId === BUTTERFLY_ITEM ? `<small class="pop-credit">${t('נתונים')}: ${t(BUTTERFLY_SOCIETY)}</small>` : ''}</div>`;
@@ -998,7 +1010,7 @@ async function addAttachments(popup, L, props) {
     const html = list.map((a) => {
       const href = `${L.url}/${L.lid}/${oid}/attachments/${a.id}`;
       return /^image\//.test(a.contentType || '')
-        ? `<a href="${href}" target="_blank" rel="noopener"><img class="rh-att" src="${href}" data-src="${href}" alt="${esc(a.name || '')}" loading="lazy"></a>`
+        ? `<button type="button" class="rh-zoom" title="${t('הגדלת התמונה')}"><img class="rh-att" src="${href}" data-src="${href}" alt="${esc(a.name || '')}" loading="lazy"></button>`
         : `<a class="rh-attf" href="${href}" target="_blank" rel="noopener">${esc(a.name || 'קובץ מצורף')}</a>`;
     }).join('');
     const box = document.createElement('div'); box.className = 'rh-atts'; box.innerHTML = html;

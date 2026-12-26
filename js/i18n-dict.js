@@ -3425,4 +3425,5 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 שקיעה|Sunset|الغروب
 צל של עץ בגובה 5 מטר|Shadow of a 5 metre tree|ظل شجرة ارتفاعها 5 أمتار
 הצגת צל על הקרקע|Show shadows on the ground|عرض الظل على الأرض
+הגדלת התמונה|Enlarge the picture|تكبير الصورة
 `;
