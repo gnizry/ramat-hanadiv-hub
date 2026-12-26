@@ -32,7 +32,7 @@ export function initSky(ctx) {
   menu.insertAdjacentHTML('beforeend', '<button data-sky="open">שמיים, אור ומזג אוויר</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel sky-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
-  let tint = null, canvas = null, frame = 0, timer = null, drops = [], clouds = [];
+  let tint = null, canvas = null, frame = 0, timer = null, drops = [], clouds = [], daylight = 1;
   const state = { clouds: 20, rain: 0, snow: 0, minutes: 720, day: '' };
 
   function light() {
@@ -41,6 +41,7 @@ export function initSky(ctx) {
     const day = Math.max(0, Math.min(1, (sun.alt + 6) / 18)); // 0 לילה, 1 יום
     const low = sun.alt > -6 && sun.alt < 12 ? 1 - Math.abs(sun.alt - 3) / 9 : 0; // זריחה ושקיעה
     const grey = state.clouds / 100;
+    daylight = day;
     tint.style.background = `linear-gradient(to bottom, rgba(${Math.round(8 + 247 * low)}, ${Math.round(18 + 110 * low)}, ${Math.round(58 - 10 * low)}, ${(0.68 * (1 - day) + 0.28 * Math.max(0, low)).toFixed(2)}), rgba(8, 18, 58, ${(0.6 * (1 - day)).toFixed(2)})), rgba(90, 100, 112, ${(0.3 * grey * day).toFixed(2)})`;
     if (map.getLayer('hill')) {
       map.setLayoutProperty('hill', 'visibility', 'visible');
@@ -59,13 +60,20 @@ export function initSky(ctx) {
     const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
     g.clearRect(0, 0, W, H);
     const nClouds = Math.round(state.clouds / 4);
+    // צבע העננים לפי האור: לבן ביום, אפור־כחלחל ושקוף יותר בלילה
+    const base = state.rain || state.snow ? [150, 160, 172] : [255, 255, 255], night = [62, 72, 100];
+    const shade = base.map((v, i) => Math.round(night[i] + (v - night[i]) * daylight)).join(',');
+    const alpha = 0.2 + 0.14 * daylight;
     clouds.slice(0, nClouds).forEach((c) => {
-      c.x = (c.x + c.v) % 1.4;
-      const x = (c.x - 0.2) * W, y = c.y * H, r = c.r * W;
-      const fill = g.createRadialGradient(x, y, 0, x, y, r);
-      const shade = state.rain || state.snow ? '150,160,172' : '255,255,255';
-      fill.addColorStop(0, `rgba(${shade},0.55)`); fill.addColorStop(1, `rgba(${shade},0)`);
-      g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); g.fill();
+      c.x = (c.x + c.v) % 1;
+      const r = c.r * W, x = c.x * (W + 4 * r) - 2 * r, y = c.y * H;
+      // כל ענן בנוי מכמה כתמים רכים. הדעיכה נמתחת יחד עם הצורה, ולכן אין קצה חד
+      c.puffs.forEach(([dx, dy, k]) => {
+        g.save(); g.translate(x + dx * r, y + dy * r); g.scale(k * r, k * r * 0.55);
+        const fill = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        fill.addColorStop(0, `rgba(${shade},${alpha.toFixed(2)})`); fill.addColorStop(0.5, `rgba(${shade},${(alpha * 0.55).toFixed(2)})`); fill.addColorStop(1, `rgba(${shade},0)`);
+        g.fillStyle = fill; g.fillRect(-1, -1, 2, 2); g.restore();
+      });
     });
     const snow = state.snow > 0, n = Math.round((snow ? state.snow : state.rain) * 6);
     g.strokeStyle = 'rgba(120,160,215,.7)'; g.fillStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.2;
@@ -133,7 +141,8 @@ export function initSky(ctx) {
     area.append(tint, canvas);
     const rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
     drops = Array.from({ length: 600 }, (_, i) => ({ x: rnd(i), y: rnd(i + 1000), s: 0.6 + rnd(i + 2000) * 0.7 }));
-    clouds = Array.from({ length: 25 }, (_, i) => ({ x: rnd(i + 5) * 1.4, y: rnd(i + 50) * 0.55, r: 0.08 + rnd(i + 90) * 0.12, v: 0.00012 + rnd(i + 130) * 0.00025 }));
+    clouds = Array.from({ length: 25 }, (_, i) => ({ x: rnd(i + 5), y: rnd(i + 50) * 0.55, r: 0.08 + rnd(i + 90) * 0.12, v: 0.0001 + rnd(i + 130) * 0.0002,
+      puffs: Array.from({ length: 5 }, (_, k) => [(rnd(i * 7 + k) - 0.5) * 1.8, (rnd(i * 11 + k + 3) - 0.5) * 0.6, 0.55 + rnd(i * 13 + k + 9) * 0.6]) }));
     sync(); light(); redraw();
     q('.tbl-x').addEventListener('click', close);
     panel.oninput = (e) => {
@@ -147,7 +156,7 @@ export function initSky(ctx) {
     play.addEventListener('click', () => {
       if (timer) { clearInterval(timer); timer = null; play.textContent = t('הנפשת יממה'); return; }
       play.textContent = t('עצירה');
-      timer = setInterval(() => { state.minutes = (state.minutes + 10) % 1440; sync(); light(); }, 100);
+      timer = setInterval(() => { state.minutes = (state.minutes + 10) % 1440; sync(); light(); redraw(); }, 100);
     });
     q('[data-now]').addEventListener('click', (e) => now(e.target));
   }
