@@ -3247,4 +3247,17 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כל השדות|All fields|كل الحقول
 העלאה|Move up|تحريك للأعلى
 הורדה למטה|Move down|تحريك للأسفل
+מה נסקר כאן?|What was surveyed here?|ماذا مُسح هنا؟
+מה נסקר כאן לאורך השנים|Surveyed here over the years|ما مُسح هنا عبر السنين
+בשכבות הדולקות|In the visible layers|في الطبقات الظاهرة
+טוען נתוני ניטור…|Loading monitoring data…|تحميل بيانات الرصد…
+לחצו על נקודה במפה. יוצג מה נסקר סביבה לאורך השנים, ומה יש שם בשכבות הדולקות.|Click a point on the map to see what was surveyed around it over the years, and what the visible layers hold there.|انقروا نقطة على الخريطة لرؤية ما مُسح حولها عبر السنين وما في الطبقات الظاهرة هناك.
+קילומטר|1 kilometre|كيلومتر
+נחיתות דבורים|Bee landings|هبوط النحل
+סוגי דבורים|Bee types|أنواع النحل
+הופעות בריבועי דגימה|Occurrences in sampling squares|ظهور في مربعات العيّنة
+אלונים במעקב|Monitored oaks|أشجار سنديان مرصودة
+עצי זית|Olive trees|أشجار زيتون
+לא נמצאו רשומות ניטור ברדיוס הזה. נסו רדיוס גדול יותר.|No monitoring records within this radius. Try a larger one.|لا سجلات رصد ضمن هذا النطاق. جربوا نطاقًا أكبر.
+העמודות הן מספר הרשומות בכל שנה. הוא תלוי גם במספר ימי הסקר, ולכן אינו מגמה בטוחה.|The bars show records per year. That also depends on survey effort, so it is not a reliable trend.|تُظهر الأعمدة عدد السجلات في كل سنة، وهو يتأثر أيضًا بعدد أيام المسح فليس اتجاهًا مؤكدًا.
 `;

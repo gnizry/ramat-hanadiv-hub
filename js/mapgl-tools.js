@@ -136,7 +136,8 @@ export function initTools(ctx) {
     const itm = toGrid('itm', lng, lat), utm = toGrid('utm', lng, lat);
     const rows = [['גיאוגרפי', `${lat.toFixed(6)}, ${lng.toFixed(6)}`], ['ITM', `${Math.round(itm[0])}, ${Math.round(itm[1])}`], ['UTM 36N', `${Math.round(utm[0])}, ${Math.round(utm[1])}`]];
     ctxPopup?.remove();
-    ctxPopup = new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(lngLat).setHTML(`<div class="rh-pop"><h3>מידע בנקודה</h3><dl class="rh-rows">${rows.map(([k, v]) => `<dt>${k}</dt><dd dir="ltr" data-copy="${esc(v)}" style="cursor:copy" title="לחיצה מעתיקה">${v}</dd>`).join('')}<dt>גובה</dt><dd data-elev>…</dd><dt>שיפוע</dt><dd data-slope>…</dd><dt>מפנה</dt><dd data-aspect>…</dd></dl><p class="acct-msg" style="margin:6px 0 0">מבוסס על מודל גובה גס (כ-30 מ')</p></div>`).addTo(map);
+    ctxPopup = new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(lngLat).setHTML(`<div class="rh-pop"><h3>מידע בנקודה</h3><dl class="rh-rows">${rows.map(([k, v]) => `<dt>${k}</dt><dd dir="ltr" data-copy="${esc(v)}" style="cursor:copy" title="לחיצה מעתיקה">${v}</dd>`).join('')}<dt>גובה</dt><dd data-elev>…</dd><dt>שיפוע</dt><dd data-slope>…</dd><dt>מפנה</dt><dd data-aspect>…</dd></dl><p class="acct-msg" style="margin:6px 0 0">מבוסס על מודל גובה גס (כ-30 מ')</p><button type="button" class="acct-more" data-here>מה נסקר כאן?</button></div>`).addTo(map);
+    ctxPopup.getElement().querySelector('[data-here]').addEventListener('click', () => { ctxPopup.remove(); ctx.whatsHere?.(lngLat); });
     ctxPopup.getElement().addEventListener('click', async (e) => { const v = e.target.closest('[data-copy]')?.dataset.copy; if (v && await copy(v)) e.target.closest('[data-copy]').style.color = '#2e9e47'; });
     try {
       const T = await terrainAt(lng, lat); const root = ctxPopup.getElement(); if (!root) return;

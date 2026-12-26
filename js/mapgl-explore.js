@@ -1,6 +1,7 @@
 // כלים מהירים: "מה יש כאן?" (סיכום סביב נקודה), "הקרוב ביותר" ומפת צפיפות.
 import { t } from './i18n.js';
 import { elev } from './mapgl-profile.js';
+import { around } from './around.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DIRS = ['צפון', 'צפון-מזרח', 'מזרח', 'דרום-מזרח', 'דרום', 'דרום-מערב', 'מערב', 'צפון-מערב'];
@@ -52,8 +53,8 @@ export function initExplore(ctx) {
     mode = kind;
     const title = { here: 'מה יש כאן?', near: 'הקרוב ביותר', heat: 'מפת צפיפות' }[kind];
     const body = {
-      here: `<div class="acct-msg">לחצו על נקודה במפה. יוצג מה יש סביבה בשכבות הדולקות.</div>
-        <label class="an-l">רדיוס<select data-radius><option value="50">50 מטר</option><option value="100" selected>100 מטר</option><option value="250">250 מטר</option><option value="500">500 מטר</option></select></label>`,
+      here: `<div class="acct-msg">לחצו על נקודה במפה. יוצג מה נסקר סביבה לאורך השנים, ומה יש שם בשכבות הדולקות.</div>
+        <label class="an-l">רדיוס<select data-radius><option value="50">50 מטר</option><option value="100" selected>100 מטר</option><option value="250">250 מטר</option><option value="500">500 מטר</option><option value="1000">קילומטר</option></select></label>`,
       near: `<label class="an-l">מה לחפש?<select data-layer>${layerOptions(usable())}</select></label><div class="acct-msg">לחצו על נקודת המוצא במפה.</div>`,
       heat: `<label class="an-l">שכבת נקודות<select data-layer>${layerOptions(usable())}</select></label>
         <label class="an-l">רוחב האזור<input data-r type="range" min="8" max="60" value="24"></label><div class="acct-msg">אזורים חמים = ריכוז גבוה של נקודות.</div>`,
@@ -78,6 +79,15 @@ export function initExplore(ctx) {
     (mode === 'here' ? here : nearest)();
   });
 
+  // פתיחה מחלון "מידע בנקודה" (קליק ימני או לחיצה ארוכה)
+  ctx.whatsHere = (lngLat) => {
+    open('here');
+    q('[data-radius]').value = '250';
+    point = [lngLat.lng, lngLat.lat];
+    draw([feature({ type: 'Point', coordinates: point })]);
+    here();
+  };
+
   async function here() {
     const id = ++run, out = q('[data-out]'), radius = +q('[data-radius]').value, at = point;
     out.innerHTML = `<div class="acct-msg">${t('מחשב…')}</div>`;
@@ -91,7 +101,8 @@ export function initExplore(ctx) {
       const hits = L.geojson.features.filter((ft) => ft.geometry && turf.booleanIntersects(ft, circle));
       return { cfg, hits, names: [...new Set(hits.map((ft) => nameOf(L, cfg, ft)).filter(Boolean))] };
     }).filter((r) => r.hits.length).sort((a, b) => b.hits.length - a.hits.length);
-    out.innerHTML = `${height == null ? '' : `<div class="rs-mini"><span>${t('גובה')}: <b>${Math.round(height)}</b> ${t('מ׳')}</span></div>`}${rows.length ? rows.map((r) => `<div class="an-hit"><b>${esc(r.cfg.title)}</b> <span>${r.hits.length}</span>${r.names.length ? `<small data-i18n-skip>${esc(r.names.slice(0, 8).join(' · '))}${r.names.length > 8 ? ' …' : ''}</small>` : ''}</div>`).join('') : `<div class="acct-msg">${t('אין ישויות בסביבה הזו בשכבות הדולקות.')}</div>`}`;
+    out.innerHTML = `${height == null ? '' : `<div class="rs-mini"><span>${t('גובה')}: <b>${Math.round(height)}</b> ${t('מ׳')}</span></div>`}<div data-around><div class="acct-msg">${t('טוען נתוני ניטור…')}</div></div><h4 class="ar-head">${t('בשכבות הדולקות')}</h4>${rows.length ? rows.map((r) => `<div class="an-hit"><b>${esc(r.cfg.title)}</b> <span>${r.hits.length}</span>${r.names.length ? `<small data-i18n-skip>${esc(r.names.slice(0, 8).join(' · '))}${r.names.length > 8 ? ' …' : ''}</small>` : ''}</div>`).join('') : `<div class="acct-msg">${t('אין ישויות בסביבה הזו בשכבות הדולקות.')}</div>`}`;
+    await around(at, radius, (html) => { if (id === run) q('[data-around]').innerHTML = html; });
   }
 
   async function nearest() {
