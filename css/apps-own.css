@@ -446,3 +446,11 @@
 @media (min-width: 861px) { .st-video--big { display: none; } }
 /* בטלפון: לא משנים את גובה האזור תוך כדי גלילה, רק מסתירים מפה שאינה שייכת לתחנה */
 @media (max-width: 860px) { .st-side.no-map-now { visibility: hidden; } .st-side.no-map-now .st-mapbox { display: block; } }
+
+/* שורת הסינון של הדשבורדים קפואה בגלילה */
+.dsh-bar:not([hidden]) { position: sticky; top: calc(var(--header-h, 56px) + var(--dsh-nav-h, 50px)); z-index: 7; background: #f6f9fa; padding: 8px 0; max-height: 45vh; overflow-y: auto; overscroll-behavior: contain; }
+.dsh-bar.is-stuck { box-shadow: 0 8px 12px -10px rgba(0,0,0,.45); }
+.dsh-bar .db-toggle { position: static; }
+@media (max-width: 700px) { .dsh-bar:not([hidden]) { max-height: 60vh; padding: 6px 0; } }
+/* במסך נמוך (טלפון לרוחב) לא מקפיאים, כדי שהתרשימים לא יוסתרו */
+@media (max-height: 520px) { .dsh-bar:not([hidden]) { position: static; max-height: none; } }

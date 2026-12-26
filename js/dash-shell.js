@@ -15,6 +15,13 @@ export function shell(host, pages, { bar = null, onNav }) {
     main.append(s);
   });
   host.append(wrap);
+  // שורת הסינון נשארת קפואה מתחת ללשוניות בזמן גלילה, כדי לראות מה מסונן ולהמשיך לסנן
+  if (bar) {
+    const nav = wrap.querySelector('.dsh-nav');
+    const place = () => wrap.style.setProperty('--dsh-nav-h', `${nav.offsetHeight}px`);
+    new ResizeObserver(place).observe(nav);
+    addEventListener('scroll', () => bar.classList.toggle('is-stuck', scrollY > 0 && bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1), { passive: true });
+  }
   wrap.querySelector('.dsh-nav').addEventListener('click', (e) => { const b = e.target.closest('[data-page]'); if (b) onNav(b.dataset.page); });
   return (id) => {
     main.querySelectorAll('.dsh-page').forEach((s) => { s.hidden = s.dataset.pageBody !== id; });
