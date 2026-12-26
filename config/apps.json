@@ -8,6 +8,17 @@
   },
   "apps": [
     {
+      "id": "own-olives",
+      "title": "עצי הזית",
+      "description": "אוסף הזיתים ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ ומה ידוע על ההורים שלו.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "olives.html",
+      "cover": "assets/apps/olives.jpg",
+      "new": true
+    },
+    {
       "id": "own-oaks",
       "title": "ניטור אלונים",
       "description": "אלון אחר אלון משנת 2009: צפיפות עלווה, בלוטים, מטפסים, מפה לאורך השנים ותמונות.",

@@ -2947,4 +2947,72 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 איך מזהים אותו?|How to identify it (Hebrew)|كيف نتعرف عليه (بالعبرية)
 ניווט לכאן|Directions|اتجاهات
 שדות|Fields|الحقول
+עצי הזית|Olive trees|أشجار الزيتون
+אפליקציית עצי הזית|Olive trees app|تطبيق أشجار الزيتون
+אוסף הזיתים ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ ומה ידוע על ההורים שלו.|The olive collection and ancient mother trees from all over the country: where each tree came from and what is known about its parents.|مجموعة الزيتون وأشجار الأم العتيقة من كل البلاد: من أين جاءت كل شجرة وماذا نعرف عن أصلها.
+אוסף הזיתים של רמת הנדיב ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ, איפה הוא גדל ומה ידוע על ההורים שלו.|The Ramat Hanadiv olive collection and ancient mother trees from all over the country: where each tree came from, where it grows and what is known about its parents.|مجموعة زيتون رمات هنديف وأشجار الأم العتيقة من كل البلاد: من أين جاءت كل شجرة وأين تنمو وماذا نعرف عن أصلها.
+מקור לא ידוע|Unknown origin|مصدر غير معروف
+מקור אחר|Other origin|مصدر آخر
+הסיפור|The story|القصة
+עצי האם|Mother trees|أشجار الأم
+איפה בפארק?|Where in the park?|أين في المنتزه؟
+עצים באוסף|Trees in the collection|أشجار المجموعة
+עצים שמקורם ידוע|Trees of known origin|أشجار معروفة المصدر
+מקורות שונים|Different origins|مصادر مختلفة
+עצי אם שנסקרו|Mother trees surveyed|أشجار الأم الممسوحة
+אתרים|sites|مواقع
+ההיקף הגדול ביותר|Largest girth|أكبر محيط
+שנות נטיעה|Planting years|سنوات الزرع
+באוסף הזיתים נשתלים צאצאים של עצי זית עתיקים מכל הארץ, כדי לשמור על המגוון הגנטי שלהם ולבדוק איך הם מתנהגים באותם תנאים.|The collection grows descendants of ancient olive trees from all over the country, to keep their genetic diversity and see how they behave under the same conditions.|تُزرع في المجموعة سلالات أشجار زيتون عتيقة من كل البلاد، للحفاظ على تنوعها الوراثي ودراسة سلوكها في ظروف واحدة.
+עץ אם עתיק|Ancient mother tree|شجرة أم عتيقة
+עץ ותיק שנבחר באתר בארץ, נמדד ונבדקו בו מזיקים ומחלות.|An old tree chosen at a site, measured and checked for pests and diseases.|شجرة معمرة اختيرت في موقع، قيست وفُحصت من الآفات والأمراض.
+ייחור|Cutting|عقلة
+ענף מעץ האם שמשריש ונשאר זהה לו מבחינה גנטית.|A branch of the mother tree that takes root and stays genetically identical.|غصن من الشجرة الأم يتجذر ويبقى مطابقًا لها وراثيًا.
+אוסף ברמת הנדיב|Collection at Ramat Hanadiv|المجموعة في رمات هنديف
+הצאצאים ניטעים זה לצד זה ואפשר להשוות ביניהם.|The descendants grow side by side and can be compared.|تُزرع السلالات جنبًا إلى جنب ويمكن المقارنة بينها.
+מקורות העצים באוסף|Origins of the collection|مصادر أشجار المجموعة
+לחיצה על מקור מסננת את כל האפליקציה.|Click an origin to filter the whole app.|النقر على مصدر يصفي التطبيق كله.
+החלקות בפארק|Plots in the park|القطع في المنتزه
+ממוצע ארצי|National average|المتوسط القطري
+בחירת אתר|Choose a site|اختيار موقع
+הצאצאים בפארק|Descendants in the park|السلالات في المنتزه
+היקף גזע ממוצע|Average trunk girth|متوسط محيط الجذع
+זבוב הזית (נגיעות בפרי)|Olive fly (fruit infested)|ذبابة الزيتون (ثمار مصابة)
+עין הטווס (עלים נגועים)|Peacock spot (leaves infected)|عين الطاووس (أوراق مصابة)
+גובה מעל פני הים|Elevation|الارتفاع عن سطح البحر
+זבוב|Fly|الذبابة
+עין הטווס|Peacock spot|عين الطاووس
+שטח לפי מקור|Area by origin|المساحة حسب المصدر
+איזה מקור גדל באיזו חלקה|Which origin grows in which plot|أي مصدر ينمو في أي قطعة
+אחר או לא ידוע|Other or unknown|آخر أو غير معروف
+נטיעות לפי שנה ומקור|Planting by year and origin|الزرع حسب السنة والمصدر
+זנים שנרשמו|Recorded varieties|الأصناف المسجلة
+לרוב העצים לא נרשם זן.|Most trees have no recorded variety.|لم يُسجل صنف لمعظم الأشجار.
+היקף גזע ממוצע לפי אתר (ס"מ)|Average girth by site (cm)|متوسط المحيط حسب الموقع (سم)
+היקף גדול מרמז על עץ ותיק יותר. לחיצה פותחת את עצי האתר.|A larger girth suggests an older tree. Click to open the site's trees.|المحيط الأكبر يشير إلى شجرة أقدم. النقر يفتح أشجار الموقع.
+זבוב הזית לפי אתר|Olive fly by site|ذبابة الزيتون حسب الموقع
+עין הטווס לפי אתר|Peacock spot by site|عين الطاووس حسب الموقع
+זבוב הזית מול גובה|Olive fly and elevation|ذبابة الزيتون والارتفاع
+עין הטווס מול גובה|Peacock spot and elevation|عين الطاووس والارتفاع
+ימינה: אתר גבוה יותר. למעלה: יותר פירות נגועים. כל נקודה היא עץ אם.|Right: higher site. Up: more infested fruit. Each dot is a mother tree.|يمينًا: موقع أعلى. أعلى: ثمار مصابة أكثر. كل نقطة شجرة أم.
+ימינה: אתר גבוה יותר. למעלה: יותר עלים נגועים.|Right: higher site. Up: more infected leaves.|يمينًا: موقع أعلى. أعلى: أوراق مصابة أكثر.
+עצי אם|Mother trees|أشجار الأم
+צאצאים בפארק|Descendants in the park|سلالات في المنتزه
+אוסף הזיתים ברמת הנדיב|The olive collection at Ramat Hanadiv|مجموعة الزيتون في رمات هنديف
+מאיפה הגיעו|Where they came from|من أين جاءت
+עיגול גדול יותר: יותר צאצאים באוסף. לחיצה על אתר מציגה את עצי האם שלו.|Bigger circle: more descendants in the collection. Click a site to see its mother trees.|دائرة أكبر: سلالات أكثر. النقر على موقع يعرض أشجار الأم فيه.
+עצי האוסף בפארק|Collection trees in the park|أشجار المجموعة في المنتزه
+צבע לפי מקור. מעבר על עץ מציג את פרטיו.|Colored by origin. Hover or tap a tree for details.|اللون حسب المصدر. المرور فوق شجرة أو لمسها يعرض التفاصيل.
+בלי מקור רשום|No recorded origin|بلا مصدر مسجل
+בלי שנת נטיעה|No planting year|بلا سنة زرع
+בלי חלקה|No plot|بلا قطعة
+בלי זן רשום|No recorded variety|بلا صنف مسجل
+מקורות בלי עצי אם במפה|Origins without mother trees on the map|مصادر بلا أشجار أم على الخريطة
+נגיעות הזבוב ועין הטווס נמדדו בסקר אחד, ואינן מתארות שינוי לאורך השנים.|Fly and peacock spot levels come from one survey and do not show change over time.|قيست إصابة الذبابة وعين الطاووس في مسح واحد، ولا تبيّن تغيرًا عبر السنين.
+שנת נטיעה|Planting year|سنة الزرع
+זן|Variety|الصنف
+אין עץ|No tree|لا توجد شجرة
+עץ מת|Dead tree|شجرة ميتة
+הוחלף|Replaced|استُبدلت
+שלב ראשון|First phase|المرحلة الأولى
 `;

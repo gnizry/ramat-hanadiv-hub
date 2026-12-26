@@ -7,6 +7,7 @@ const APPS = {
   birds: { url: 'monitor.html?m=birds', title: 'דשבורד עופות שיר מקננים', kind: 'דשבורד', icon: '🐦', items: ['02f6248c', 'd8f5631f'], local: 'birds' },
   herb: { url: 'herb.html', title: 'דשבורד סקר עשבוניים', kind: 'דשבורד', icon: '🌾', items: ['fbb36c23'], local: 'herb' },
   oaks: { url: 'oaks.html', title: 'דשבורד ניטור אלונים', kind: 'דשבורד', icon: '🌳', cover: 'assets/apps/oaks.jpg', items: ['cc2251eb', '01a1da1c', '458b9b65', 'f986265c'] },
+  olives: { url: 'olives.html', title: 'אפליקציית עצי הזית', kind: 'אפליקציה', icon: '🫒', cover: 'assets/apps/olives.jpg', items: ['c950e9fc', '3759be57'] },
   butterflies: { url: 'monitor.html?m=butterflies', title: 'דשבורד ספירת פרפרים', kind: 'דשבורד', icon: '🦋', items: ['1874dbdd'] },
   bees: { url: 'monitor.html?m=bees', title: 'דשבורד ניטור דבורים', kind: 'דשבורד', icon: '🐝', items: ['7ebf7e7b', 'cbf7c956'], local: 'bees' },
   gazelles: { url: 'monitor.html?m=gazelles', title: 'דשבורד צבאים וחוגלות', kind: 'דשבורד', icon: '🦌', items: ['0df7306b'], local: 'gazelles' },
