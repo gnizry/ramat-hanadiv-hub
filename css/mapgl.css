@@ -1195,3 +1195,18 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .mymap-actions button { border: 1px solid #cfdde2; background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
 .mymap-actions [data-save] { background: #0c566e; border-color: #0c566e; color: #fff; font-weight: 700; }
 .mymap-note { font-size: .88rem; color: #52666e; margin: 8px 0 0; }
+/* שכבות וטבלאות בפריט, בכרטיס פרטי השכבה */
+.li-tree ul { list-style: none; margin: 0; padding: 0; }
+.li-tree ul ul, .li-tree > ul { border-inline-start: 2px solid #cfdde2; margin-inline-start: 6px; padding-inline-start: 10px; }
+.li-root { margin: 0 0 4px; font-weight: 700; }
+.li-tree summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 4px 0; }
+.li-tree summary small { color: #5b7682; }
+.li-tree summary em { font-style: normal; font-size: .72rem; border: 1px solid #0c566e; color: #0c566e; border-radius: 999px; padding: 0 8px; }
+.li-tree summary em.li-here { background: #0c566e; color: #fff; }
+.li-node { padding: 0 0 6px 8px; font-size: .86rem; }
+.li-node p { margin: 4px 0; white-space: normal; }
+.li-node p[data-i18n-skip] { white-space: pre-line; }
+.li-tree summary::-webkit-details-marker { display: none; }
+.li-tree summary::after { content: ''; width: 6px; height: 6px; border: solid #5b7682; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline-start: auto; align-self: center; }
+.li-tree details[open] > summary::after { transform: rotate(225deg); }
+.li-tree { white-space: normal; }

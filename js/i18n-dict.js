@@ -3478,4 +3478,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 אין עדיין מפה שמורה בחשבון.|There is no saved map in the account yet.|لا توجد خريطة محفوظة في الحساب بعد.
 לא הצלחנו לקרוא מהחשבון.|Could not read from the account.|تعذرت القراءة من الحساب.
 נמצאה מפה שמורה בחשבון שלכם.|A saved map was found in your account.|وُجدت خريطة محفوظة في حسابكم.
+שכבות וטבלאות בפריט|Layers and tables in the item|الطبقات والجداول في العنصر
+קבוצת שכבות|Group layer|مجموعة طبقات
+השכבה הזו|This layer|هذه الطبقة
+מקושרת|Related|مرتبطة
+מקושרת אל|Related to|مرتبطة بـ
+לדף הפריט באונליין|Item page on ArcGIS Online|صفحة العنصر في ArcGIS Online
+לדף השירות|Service page|صفحة الخدمة
 `;
