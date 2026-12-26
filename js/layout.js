@@ -1,5 +1,6 @@
 // כותרת ותחתית משותפות לכל הדפים. כדי להוסיף דף לתפריט, מוסיפים שורה ל-PAGES.
-import { languageSwitcher } from './i18n.js';
+import { APP_HELP, appKey } from './app-help.js';
+import { languageSwitcher, t } from './i18n.js';
 import { signinControl } from './signin.js';
 import { accessibility } from './a11y.js';
 const PAGES = [
@@ -12,11 +13,23 @@ const PAGES = [
 
 // שורת "איפה אנחנו" בכל אפליקציה: כל האפליקציות ← שם האפליקציה (← עמוד פנימי)
 let crumbList = null, inner = '';
+// כפתור "איך משתמשים?" בקצה שורת הניווט, עם חלונית הסבר לאפליקציה הנוכחית
+function howTo(nav) {
+  const help = APP_HELP[appKey()];
+  if (!help) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'how-btn'; b.textContent = t('איך משתמשים');
+  const d = document.createElement('dialog'); d.className = 'how-dialog';
+  d.innerHTML = `<header><h2>${t('איך משתמשים')}</h2><button type="button" data-close aria-label="${t('סגירה')}">×</button></header><p>${t(help.what)}</p><ul>${help.how.map((x) => `<li>${t(x)}</li>`).join('')}</ul>`;
+  b.addEventListener('click', () => d.showModal());
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  nav.append(b); document.body.append(d);
+}
 function breadcrumbs(header) {
   const nav = document.createElement('nav');
   nav.className = 'crumbs'; nav.setAttribute('aria-label', 'איפה אנחנו באתר');
   nav.innerHTML = '<ol><li><a href="apps.html">כל האפליקציות</a></li><li></li></ol>';
   header.append(nav);
+  howTo(nav);
   document.body.classList.add('has-crumbs');
   crumbList = nav.querySelector('ol');
   const main = document.querySelector('main');

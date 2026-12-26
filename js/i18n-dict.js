@@ -2044,6 +2044,67 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עדכון הנתונים|Data updated|تحديث البيانات
 עדכון הפריט|Item updated|تحديث العنصر
 מקור וקרדיט|Source and credit|المصدر والإسناد
+כאן רואים את דיווחי המשתתפים בספירת הפרפרים: כמה נספרו, אילו מינים, מתי ואיפה.|Here you see the reports from the butterfly count: how many, which species, when and where.|هنا ترون تقارير المشاركين في تعداد الفراشات: العدد والأنواع والزمان والمكان.
+בוחרים לשונית לפי השאלה שמעניינת אתכם.|Pick a tab by the question you care about.|اختاروا لسانًا حسب السؤال الذي يهمكم.
+לוחצים על עמודה, שורה או משבצת כדי לסנן. לחיצה נוספת מבטלת.|Click a bar, row or cell to filter. Click again to undo.|انقروا على عمود أو صف أو خلية للتصفية. نقرة ثانية تلغيها.
+שורת הסינון שמעל התרשימים משפיעה על כל הלשוניות.|The filter bar above the charts affects all the tabs.|شريط التصفية فوق الرسوم يؤثر على كل الألسنة.
+כפתור i ליד כותרת מסביר איך לקרוא את התרשים.|The i button beside a title explains how to read the chart.|زر i بجانب العنوان يشرح كيف يُقرأ الرسم.
+כאן חוקרים את נתוני הניטור: כמה נרשם בכל שנה, מה נרשם, מתי ואיפה.|Here you explore the monitoring data: how much was recorded each year, what, when and where.|هنا تستكشفون بيانات الرصد: كم سُجل كل سنة وماذا ومتى وأين.
+בסרגל הסינון בוחרים מה סופרים, טווח שנים וקטגוריות.|In the filter bar choose what to count, the years and the categories.|في شريط التصفية اختاروا ماذا تعدّون ونطاق السنوات والفئات.
+בלשונית הנתונים אפשר לראות את הרשומות בטבלה ולהוריד אותן.|The data tab shows the records in a table and lets you download them.|يعرض لسان البيانات السجلات في جدول ويتيح تنزيلها.
+כאן רואים את סקר העופות המקננים: אילו מינים, איך הם משתנים לאורך השנים ואיפה נצפו.|Here you see the nesting bird survey: which species, how they change over the years and where they were seen.|هنا ترون مسح الطيور المعششة: الأنواع وكيف تتغير عبر السنين وأين شوهدت.
+מתחילים בלשונית "מה המצב?" וממשיכים לפי השאלה.|Start with the current state tab and continue by question.|ابدأوا بلسان الوضع الحالي ثم تابعوا حسب السؤال.
+כאן רואים את סקר הצמחים העשבוניים ואיך טיפולים כמו רעייה משפיעים עליהם.|Here you see the herbaceous plant survey and how treatments such as grazing affect them.|هنا ترون مسح النباتات العشبية وكيف تؤثر عليها معالجات مثل الرعي.
+כל לשונית עונה על שאלה אחת.|Each tab answers one question.|كل لسان يجيب عن سؤال واحد.
+בלשונית "חלקה, חתך וריבוע" בוחרים מקום במפה ויורדים לפרטים.|In the plot tab pick a place on the map and drill down.|في لسان القطعة اختاروا مكانًا على الخريطة وادخلوا في التفاصيل.
+כאן רואים את ניטור האלונים: מצב העלווה של כל עץ לאורך השנים.|Here you see the oak monitoring: the canopy condition of each tree over the years.|هنا ترون رصد البلوط: حالة أوراق كل شجرة عبر السنين.
+בוחרים שנה במפה כדי לראות איפה העלווה דלילה.|Pick a year on the map to see where the canopy is thin.|اختاروا سنة على الخريطة لتروا أين الأوراق خفيفة.
+בלשונית "עץ־עץ" בוחרים עץ ורואים את ההיסטוריה והתמונות שלו.|In the tree tab choose a tree to see its history and photos.|في لسان الشجرة اختاروا شجرة لتروا تاريخها وصورها.
+כאן רואים את אוסף הזיתים ואת עצי האם העתיקים שמהם הוא הגיע.|Here you see the olive collection and the ancient mother trees it came from.|هنا ترون مجموعة الزيتون وأشجار الأم العتيقة التي جاءت منها.
+בלשונית "עצי האם" לוחצים על מקום במפת הארץ ורואים את צאצאיו בפארק, ולהיפך.|In the mother trees tab click a place on the country map to see its offspring in the park, and the other way round.|في لسان أشجار الأم انقروا على مكان في خريطة البلاد لتروا نسله في المنتزه، وبالعكس.
+מסננים לפי מקור וחלקה.|Filter by origin and plot.|صفّوا حسب المصدر والقطعة.
+זהו סיפור מפה: תחנות עם טקסט ותמונות, ולצידן מפה שזזה איתכם.|This is a story map: stops with text and photos, beside a map that moves with you.|هذه قصة خرائطية: محطات بنص وصور وبجانبها خريطة تتحرك معكم.
+גוללים למטה, או לוחצים על החצים או על מספר במפה.|Scroll down, or use the arrows or a number on the map.|مرروا للأسفل أو استخدموا الأسهم أو رقمًا على الخريطة.
+לחיצה על תמונה מגדילה אותה.|Click a photo to enlarge it.|انقروا على صورة لتكبيرها.
+כפתור ההשמעה מקריא את התחנה.|The play button reads the stop aloud.|زر التشغيل يقرأ المحطة بصوت.
+אטלס של אתגרים סביבתיים ברמת הנדיב: מה קורה, איפה, ומה עושים.|An atlas of environmental challenges at Ramat Hanadiv: what is happening, where, and what is done.|أطلس التحديات البيئية في رمات هنديف: ماذا يحدث وأين وما الذي يُعمل.
+בוחרים תחום, ואז נושא.|Choose a theme, then a topic.|اختاروا مجالًا ثم موضوعًا.
+בדף הנושא יש מפה, מספרים וקישורים לדשבורדים ולקריאה נוספת.|Each topic page has a map, figures and links to dashboards and further reading.|في صفحة الموضوع خريطة وأرقام وروابط للوحات المعلومات ولقراءة إضافية.
+כאן מכירים את צמחי גני הזיכרון: חיפוש, תמונות, ומיקום כל צמח בגן.|Get to know the Memorial Gardens plants: search, photos and where each plant grows.|تعرفوا على نباتات حدائق الذكرى: بحث وصور ومكان كل نبتة.
+מקלידים שם צמח או משפחה בתיבת החיפוש, או מסננים.|Type a plant or family name in the search box, or filter.|اكتبوا اسم نبتة أو عائلة في مربع البحث أو صفّوا.
+בכרטיס הצמח לוחצים "הצגה במפה" או "ניווט לקרוב ביותר".|On a plant card choose show on map or navigate to the nearest.|في بطاقة النبتة اختاروا العرض على الخريطة أو الانتقال إلى الأقرب.
+אפשר לשמור צמחים לרשימה אישית ולשתף אותה.|Save plants to your own list and share it.|احفظوا النباتات في قائمة خاصة وشاركوها.
+פעילויות לקבוצות: מסלולי משימות בשטח ודפי חקר לכיתה.|Activities for groups: task routes outdoors and inquiry sheets for class.|فعاليات للمجموعات: مسارات مهام في الميدان وأوراق بحث للصف.
+בוחרים מסלול מוכן ולוחצים להתחיל, או מדפיסים אותו.|Pick a ready route and start it, or print it.|اختاروا مسارًا جاهزًا وابدأوه أو اطبعوه.
+אפשר לבנות מסלול משלכם: מוסיפים תחנות על המפה וכותבים שאלה לכל אחת.|Build your own route: add stations on the map and write a question for each.|ابنوا مسارًا خاصًا: أضيفوا محطات على الخريطة واكتبوا سؤالًا لكل منها.
+משתפים בקישור או בקוד QR.|Share with a link or a QR code.|شاركوه برابط أو برمز QR.
+התמונה הכוללת: המדדים העיקריים ואיך הם השתנו.|The big picture: the main figures and how they changed.|الصورة العامة: المؤشرات الرئيسية وكيف تغيرت.
+אוסף תרשימים לחקירה חופשית. אפשר לגרור תרשים, להגדיל ולהקטין אותו.|Charts to explore freely. You can drag a chart and resize it.|رسوم للاستكشاف الحر. يمكن سحب الرسم وتكبيره وتصغيره.
+המקומות על המפה. לוחצים על נקודה לפרטים.|The places on the map. Click a point for details.|الأماكن على الخريطة. انقروا على نقطة للتفاصيل.
+כל הרשומות בטבלה: אפשר לחפש, למיין, להוריד ולעבור למפה.|All records in a table: search, sort, download and jump to the map.|كل السجلات في جدول: بحث وترتيب وتنزيل وانتقال إلى الخريطة.
+עד כמה אפשר לסמוך על המספרים: מה חסר או חריג בנתונים.|How far to trust the numbers: what is missing or unusual in the data.|إلى أي حد يمكن الوثوق بالأرقام: ما الناقص أو غير المعتاد.
+באילו שבועות, ימים ושעות סופרים.|In which weeks, days and hours people count.|في أي أسابيع وأيام وساعات يتم العد.
+בוחרים שתי שנים ורואים מה עלה ומה ירד.|Choose two years and see what went up or down.|اختاروا سنتين لتروا ما ارتفع وما انخفض.
+אילו מינים נצפו וכמה. לחיצה על מין מסננת את הדשבורד.|Which species were seen and how many. Click a species to filter.|أي الأنواع شوهدت وكم. انقروا على نوع للتصفية.
+מי מדווח, מאיפה ובאיזה בית גידול.|Who reports, from where and in what habitat.|من يبلّغ ومن أين وفي أي موئل.
+רשימת הדיווחים אחד אחד, עם אפשרות להורדה.|The reports one by one, with download.|التقارير واحدًا واحدًا مع إمكانية التنزيل.
+מתי בתוך השנה נרשמו הדברים, ובהשוואה בין שנים.|When in the year things were recorded, compared between years.|متى خلال السنة سُجلت الأمور مقارنة بين السنوات.
+בוחרים מה בשורות ומה בעמודות, ורואים את הצירוף.|Choose rows and columns and see how they combine.|اختاروا الصفوف والأعمدة وشاهدوا تقاطعها.
+אילו מינים עולים ואילו יורדים לאורך השנים.|Which species rise and which fall over the years.|أي الأنواع ترتفع وأيها تنخفض عبر السنين.
+האם הרכב מיני העופות משתנה משנה לשנה.|Whether the mix of bird species changes from year to year.|هل يتغير تركيب أنواع الطيور من سنة إلى أخرى.
+באילו מינים נצפו צעירים, סימן לרבייה בפארק.|Species seen with young, a sign of breeding in the park.|أنواع شوهدت مع صغارها، علامة على التكاثر.
+טבלה של כל המינים שנרשמו.|A table of all recorded species.|جدول بكل الأنواع المسجلة.
+מה משפיע יותר על הרכב הצמחים: המקום או הטיפול.|What shapes the plant mix more: the site or the treatment.|ما الذي يؤثر أكثر على تركيب النباتات: المكان أم المعالجة.
+השוואה בין חלקות מטופלות לחלקות ביקורת.|Treated plots compared with control plots.|مقارنة القطع المعالجة بقطع المقارنة.
+איך מספר המינים משתנה לאורך השנים.|How the number of species changes over time.|كيف يتغير عدد الأنواع مع الزمن.
+אילו מינים אופייניים לכל בית גידול.|Which species are typical of each habitat.|أي الأنواع مميزة لكل موئل.
+בוחרים חלקה, אחר כך חתך וריבוע, ורואים מה גדל בו.|Pick a plot, then a transect and quadrat, and see what grows there.|اختاروا قطعة ثم مقطعًا ومربعًا وشاهدوا ما ينمو.
+תרשימים נוספים למי שרוצה להעמיק.|More charts for a deeper look.|رسوم إضافية لمن يريد التعمق.
+בוחרים עץ ורואים את ההיסטוריה והתמונות שלו.|Choose a tree to see its history and photos.|اختاروا شجرة لتروا تاريخها وصورها.
+בוחרים שנה. צבע הנקודה מראה את מצב העלווה. לחיצה פותחת את העץ.|Choose a year. The colour shows canopy condition. Click to open the tree.|اختاروا سنة. اللون يبين حالة الأوراق. النقر يفتح الشجرة.
+הסיפור בקצרה: מה יש באוסף ומאיפה הגיע.|The story in short: what is in the collection and where it came from.|القصة باختصار: ماذا في المجموعة ومن أين جاءت.
+לוחצים על מקום במפת הארץ או על עץ בפארק ורואים את הקשר ביניהם.|Click a place on the country map or a tree in the park to see the link.|انقروا على مكان في خريطة البلاد أو شجرة في المنتزه لتروا الصلة.
+עצי האוסף בפארק, צבועים לפי המקור.|The collection trees in the park, coloured by origin.|أشجار المجموعة في المنتزه ملونة حسب المصدر.
 מאיפה הגיעו ואיפה הם גדלים|Where they came from and where they grow|من أين جاءت وأين تنمو
 בוחרים אתר ברשימה או לוחצים עליו במפת הארץ. לצד המפה רואים מקרוב את הצאצאים שלו ברמת הנדיב. ולהיפך: לחיצה על עץ בפארק מסמנת במפת הארץ את המקום שממנו הגיע. עיגול גדול יותר: יותר צאצאים באוסף.|Choose a site in the list or click it on the country map. Beside it you see its offspring up close at Ramat Hanadiv. And the other way round: click a tree in the park to mark where it came from on the country map. A bigger circle means more offspring in the collection.|اختاروا موقعًا من القائمة أو انقروا عليه في خريطة البلاد. بجانبها ترون نسله عن قرب في رمات هنديف. وبالعكس: النقر على شجرة في المنتزه يحدد على خريطة البلاد المكان الذي جاءت منه. دائرة أكبر تعني نسلًا أكثر في المجموعة.
 אין עצי אם במפה למקור הזה|No mother trees on the map for this origin|لا توجد أشجار أم لهذا المصدر على الخريطة

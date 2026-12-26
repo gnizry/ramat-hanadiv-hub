@@ -632,3 +632,13 @@ main:focus { outline: none; }
 .rh-pop .pop-credit { display: block; margin-top: 6px; border-top: 1px solid #e4eaec; padding-top: 5px; color: #52666e; }
 .data-owner { display: block; font-weight: 700; color: #8a4b00; }
 .page-head + .partner { margin: 14px 16px; }
+
+/* הדרכה: כפתור "איך משתמשים?" ושורת הסבר בראש לשונית */
+.how-btn { margin-inline-start: auto; flex: none; border: 1px solid #0c566e; background: #0c566e; color: #fff; border-radius: 999px; font: inherit; font-size: .82rem; font-weight: 700; padding: 3px 12px; cursor: pointer; }
+.how-dialog { width: min(480px, 92vw); border: 0; border-radius: 16px; padding: 0 20px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.3); line-height: 1.6; }
+.how-dialog::backdrop { background: rgba(10,40,52,.45); }
+.how-dialog header { display: flex; justify-content: space-between; align-items: center; }
+.how-dialog header button { border: 0; background: none; font-size: 1.6rem; cursor: pointer; }
+.how-dialog li { margin-bottom: 6px; }
+.dsh-hint { margin: 0 0 10px; padding: 9px 14px; background: #eef6f8; border-inline-start: 4px solid #0c566e; border-radius: 10px; font-size: .92rem; color: #1d3a45; }
+.how-btn::before { content: "?"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-inline-end: 6px; border-radius: 50%; background: #fff; color: #0c566e; font-size: .75rem; }
