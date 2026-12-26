@@ -3320,4 +3320,15 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 קשר שנראה בתרשים אינו מוכיח סיבה. לא נערך כאן מבחן מובהקות, ומספר הריבועים שנדגמו משתנה בין שנים.|A relation seen in a chart does not prove a cause. No significance test is run here, and the number of sampled squares varies between years.|العلاقة الظاهرة في الرسم لا تثبت سببًا. لا يُجرى هنا اختبار دلالة، وعدد المربعات المأخوذة يختلف بين السنين.
 גשם בחורף שלפני הסקר (מ"מ)|Rain in the winter before the survey (mm)|أمطار الشتاء قبل المسح (ملم)
 עמודה מלאה: התחנה ברמת הנדיב. עמודה מפוספסת: אומדן ממודל, כשאין נתוני תחנה.|Solid bar: the Ramat Hanadiv station. Striped bar: a model estimate, where station data is missing.|العمود الكامل: محطة رمات هنديف. العمود المخطط: تقدير نموذجي عند غياب بيانات المحطة.
+מזג אוויר|Weather|الطقس
+השנים מול הגשם|Years and rain|السنين والأمطار
+גשם בחורף (מ"מ)|Winter rain (mm)|أمطار الشتاء (ملم)
+ביום הסקר ולפניו|On the survey day and before it|يوم المسح وقبله
+כל נקודה היא יום סקר, לפי הסינון שנבחר. הטמפרטורה והגשם היומיים הם ממודל (ERA5) ולא ממדידה בשטח.|Each point is a survey day, following the current filter. Daily temperature and rain come from a model (ERA5), not from field measurement.|كل نقطة يوم مسح حسب التصفية المختارة. الحرارة والمطر اليوميان من نموذج (ERA5) وليسا من قياس ميداني.
+טוען נתוני מזג אוויר…|Loading weather data…|تحميل بيانات الطقس…
+קשר שנראה בתרשים אינו מוכיח סיבה. עונת השנה משפיעה גם על מזג האוויר וגם על מה שנצפה.|A relation in a chart does not prove a cause. The season affects both the weather and what is observed.|العلاقة في الرسم لا تثبت سببًا. الفصل يؤثر في الطقس وفي ما يُشاهد.
+אין מספיק ימי סקר לתרשים|Not enough survey days for a chart|أيام المسح لا تكفي للرسم
+טמפרטורה מרבית ביום הסקר (°C)|maximum temperature on the survey day (°C)|الحرارة العظمى يوم المسح (°C)
+גשם ב-30 הימים שלפני (מ"מ)|rain in the 30 days before (mm)|المطر في 30 يومًا قبله (ملم)
+נתוני מזג האוויר היומיים לא נטענו כרגע. נסו שוב מאוחר יותר.|Daily weather data could not be loaded now. Try again later.|تعذر تحميل بيانات الطقس اليومية الآن. حاولوا لاحقًا.
 `;

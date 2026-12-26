@@ -622,3 +622,11 @@
 .hx-rain small { font-size: 11px; color: #52666e; }
 .hx h3 { font-size: .95rem; margin: 14px 0 4px; }
 .hx-chart { max-height: 360px; }
+
+/* מזג אוויר בדשבורדים של הניטור (js/survey-weather.js) */
+.wx-bars span { height: 110px; }
+.wx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.wx-fig { margin: 0; }
+.wx-fig figcaption { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.wx-fig svg { width: 100%; height: auto; display: block; }
+.wx h3 { font-size: .95rem; margin: 14px 0 4px; }

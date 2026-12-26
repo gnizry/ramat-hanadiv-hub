@@ -1,5 +1,6 @@
 // דשבורד ניטור כללי (monitor.html?m=...): מסננים משותפים לכל העמודים, לחיצה על עמודה מסננת, מפה וטבלת נתונים.
 import { beeLinks } from './bee-links.js';
+import { surveyWeather } from './survey-weather.js';
 import { placeMap, stationMarkers } from './place-map.js';
 import { butterflyCredit } from './partner-credit.js';
 import { loadConfig } from './config.js';
@@ -151,7 +152,7 @@ try {
   root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ...(cfg.weather ? [['weather', 'מזג אוויר', 'partly-cloudy']] : []), ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
   nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
 
@@ -197,6 +198,19 @@ try {
       return { type: 'Feature', geometry: { type: 'Point', coordinates: l[0].at }, properties: { v, color: colorOf(main[0][0]), text: `${main.slice(0, 4).map(([k, x]) => `${label(mainAt, k)}: ${num(value(x))}`).join(' · ')}${l.length === 1 ? ` · ${dayName(l[0].d)}` : ''}` } };
     }),
   });
+  // לשונית מזג האוויר: ממוצע ליום סקר בכל שנה (כדי להשוות בין שנים), וכל יום סקר בנפרד
+  function weather() {
+    const now = filtered(), byYear = groupBy(now, (r) => r.y), byDay = groupBy(now, (r) => r.d), kinds = state.measure === 'kinds';
+    const days = D.surveys.filter((d) => { const y = yearOf(d); return y >= state.from && y <= state.to && (state.month === null || Number(d.slice(5, 7)) === state.month); })
+      .map((date) => ({ date, value: value(byDay.get(date) || []) }));
+    surveyWeather(nodes.weather, {
+      years: shownYears().map((y) => { const n = surveysIn((d, yy) => yy === y), list = byYear.get(y) || []; return { year: y, label: yearName(y), value: !n ? null : kinds ? value(list) : value(list) / n }; }),
+      days, num, dayName, digits: kinds ? 0 : 1,
+      rainYear: (y) => (cfg.season ? y + 1 : y),
+      measure: `${t(cfg[state.measure])}${kinds ? '' : ` ${t('ליום סקר')}`}`,
+    });
+  }
+
   function drawMap() {
     const data = geo();
     nodes.map.querySelector('[data-map-title]').textContent = `${measureName()} · ${num(value(filtered()))}`;
@@ -301,6 +315,7 @@ try {
     else if (state.view === 'breakdown') nodes.breakdown.innerHTML = breakdown();
     else if (state.view === 'quality') nodes.quality.innerHTML = quality();
     else if (state.view === 'data') refreshData();
+    else if (state.view === 'weather') weather();
     else drawMap();
     if (state.view === 'overview') showPlaces('overview', nodes.overview.querySelector('.db-kpis'));
     if (state.view === 'links') showPlaces('links');
