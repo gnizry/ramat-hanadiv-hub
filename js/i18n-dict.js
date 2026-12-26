@@ -3462,7 +3462,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מצפה|Lookout|مرصد
 חבילת קש|Hay bale|بالة قش
 המפה שלי|My map|خريطتي
-נשמרים: המבט, השכבות הדולקות, מפת הרקע, והצבעים, הסמלים והתוויות שבחרתם.|Saved: the view, visible layers, base map, and the colours, symbols and labels you chose.|يُحفظ: العرض والطبقات الظاهرة وخريطة الخلفية والألوان والرموز والتسميات التي اخترتموها.
+נשמרים: המבט, השכבות הדולקות, שכבות שהוספתם, מפת הרקע, והצבעים, הסמלים והתוויות שבחרתם.|Saved: the view, visible layers, layers you added, base map, and the colours, symbols and labels you chose.|يُحفظ: العرض والطبقات الظاهرة والطبقات التي أضفتموها وخريطة الخلفية والألوان والرموز والتسميات التي اخترتموها.
 לפתוח את המפה שלי בפעם הבאה|Open my map next time|افتح خريطتي في المرة القادمة
 שמירת המפה הנוכחית|Save the current map|حفظ الخريطة الحالية
 פתיחת המפה השמורה|Open the saved map|فتح الخريطة المحفوظة
@@ -3495,4 +3495,5 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ביקור אחרון עם תצפיות|Last visit with sightings|آخر زيارة مع مشاهدات
 הסיכום חלקי בגלל כמות הנתונים.|The summary is partial because of the amount of data.|الملخص جزئي بسبب كمية البيانات.
 הנפוץ|Most frequent|الأكثر تكرارًا
+שכבות גדולות מדי שלא נשמרו|Layers too large to save|طبقات كبيرة جدًا لم تُحفظ
 `;

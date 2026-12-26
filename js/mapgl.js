@@ -1421,6 +1421,7 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
   // בקטגוריה קבועה (סקר 2025) שם הקטגוריה כבר אומר את זה, ולכן מורידים את הסיומת מהכותרת
   const title = USER_CATS[catId] ? item.title : item.title.replace(/ – סקר פוטוגרמטרי 2025$/, '');
   const cfg = { title, itemId: item.id, download: false, category: cat, idxInCat: cat.layers.length, user: true, ...(item.ext ? { ext: item.ext, clip: item.clip } : {}), ...item.extra };
+  cfg.spec = { cat: catId, item }; // ל"המפה שלי": איך להוסיף את השכבה מחדש
   cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), cfg.rank ?? 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
   if (!turnOn && active.has(layerKey(cfg))) await setLayerVisible(cfg, true); // נשמר בכתובת מקודם: טוענים גם בפועל
@@ -1502,6 +1503,7 @@ ctx.openWebMap = async (item, { layers, groups = [], bounds }) => {
   allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   USER_CATS.webmap.title = `${t('מפה')}: ${item.title}`;
   sidebar.setGroups(groups);
+  ctx.webmapInfo = { title: USER_CATS.webmap.title, groups };
   // ברשימה השכבה העליונה במפה מופיעה ראשונה, כמו באונליין
   const list = layers.map((l, i) => ({ ...l, i })).reverse();
   for (const l of list) {
@@ -1518,6 +1520,24 @@ ctx.openWebMap = async (item, { layers, groups = [], bounds }) => {
     if (!list[n].visible) return;
     sidebar.setChecked(layerKey(cfg), true);
     if (sidebar.groupsOn(layerKey(cfg))) await setLayerVisible(cfg, true); // שכבה בקבוצה כבויה נשארת מוסתרת
+  }));
+};
+// שכבות שהמשתמש הוסיף (ידנית או ממפה מהאונליין), לשמירה ב"המפה שלי" ולהחזרה שלהן
+ctx.userLayers = () => allLayers.filter((l) => l.spec && ['added', 'webmap'].includes(l.spec.cat)).map((l) => ({
+  ...l.spec, item: { ...l.spec.item, extra: { ...l.spec.item.extra, rank: order.get(layerKey(l)) } },
+  on: active.has(layerKey(l)),
+  // שירות עם כמה שכבות: אם אחת האחרות דולקת, צריך לטעון את הראשית כדי שיופיעו
+  siblingOn: allLayers.some((s) => s !== l && s.itemId === l.itemId && s.category === l.category && active.has(layerKey(s))),
+}));
+ctx.restoreUserLayers = async (list, webmap) => {
+  if (webmap && list.some((x) => x.cat === 'webmap')) { ctx.webmapInfo = webmap; USER_CATS.webmap.title = webmap.title; sidebar.setGroups(webmap.groups); }
+  await Promise.all(list.map(async ({ cat, item, on, siblingOn }) => {
+    await ctx.addUserLayer(cat, item, false);
+    const cfg = allLayers.find((l) => l.itemId === item.id && l.category.id === cat);
+    if (!cfg) return;
+    const key = layerKey(cfg);
+    if (on) { sidebar.setChecked(key, true); await setLayerVisible(cfg, true); }
+    else if (siblingOn) { await setLayerVisible(cfg, true); setLayerVisible(cfg, false); }
   }));
 };
 ctx.removeUserLayer = (cfg) => {

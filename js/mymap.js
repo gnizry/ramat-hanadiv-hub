@@ -3,6 +3,7 @@
 import { getSession } from './auth.js';
 import { t } from './i18n.js';
 
+const MAX_INLINE = 1500000; // תוכן שכבה גדול מזה לא נכנס לאחסון הדפדפן
 const KEY = 'rh.mymap', PENDING = 'rh.mymap.apply', TAG = 'rh-atlas-mymap';
 const REST = 'https://www.arcgis.com/sharing/rest';
 const read = (store, key) => { try { return JSON.parse(store.getItem(key) || 'null'); } catch { return null; } };
@@ -71,14 +72,35 @@ export function initMyMap(ctx, boot) {
     }, 500);
   }
 
-  const current = (auto) => {
+  // שכבות שנוצרו בדפדפן (שרטוט, תוצאת ניתוח) קיימות רק בזיכרון: שומרים את התוכן שלהן
+  async function userLayers() {
+    const out = [];
+    let skipped = 0;
+    for (const x of ctx.userLayers()) {
+      let url = x.item.ext?.url;
+      if (url?.startsWith('blob:')) {
+        try { const text = await (await fetch(url)).text(); url = text.length < MAX_INLINE ? `data:application/json,${encodeURIComponent(text)}` : null; } catch { url = null; }
+        if (!url) { skipped++; continue; }
+      }
+      // אסימון כניסה לא נשמר לעולם
+      out.push(url ? { ...x, item: { ...x.item, ext: { ...x.item.ext, url: url.startsWith('data:') ? url : url.replace(/([?&])token=[^&]*&?/, '$1').replace(/[?&]$/, '') } } } : x);
+    }
+    return { list: out, skipped };
+  }
+  const restore = () => { if (boot?.layers?.length) ctx.restoreUserLayers(boot.layers, boot.webmap).catch((e) => console.warn('mymap', e)); };
+  restore();
+  // כניסה או יציאה מסירות את שכבות המפה מהאונליין: מחזירים אותן
+  window.addEventListener('rh-auth', () => setTimeout(restore, 0));
+
+  const current = async (auto) => {
     ctx.saveHash();
     const styles = {};
     ctx.mounted.forEach((key) => {
       const L = ctx.cache.get(key);
       if (L && (Object.keys(L.opts || {}).length || L.popup === false)) styles[key] = { opts: L.opts, popup: L.popup !== false };
     });
-    return { v: 1, saved: new Date().toISOString(), auto, hash: location.hash, styles };
+    const { list, skipped } = await userLayers();
+    return [{ v: 1, saved: new Date().toISOString(), auto, hash: location.hash, styles, layers: list, webmap: ctx.webmapInfo }, skipped];
   };
   const open = (map) => {
     write(sessionStorage, PENDING, map);
@@ -97,7 +119,7 @@ export function initMyMap(ctx, boot) {
   async function draw(message = '') {
     const local = read(localStorage, KEY), signed = !!getSession();
     dialog.innerHTML = `<header><h2>${t('המפה שלי')}</h2><button type="button" data-close aria-label="${t('סגירה')}">×</button></header>
-      <p>${t('נשמרים: המבט, השכבות הדולקות, מפת הרקע, והצבעים, הסמלים והתוויות שבחרתם.')}</p>
+      <p>${t('נשמרים: המבט, השכבות הדולקות, שכבות שהוספתם, מפת הרקע, והצבעים, הסמלים והתוויות שבחרתם.')}</p>
       <label class="mymap-auto"><input type="checkbox" data-auto ${local?.auto === false ? '' : 'checked'}> ${t('לפתוח את המפה שלי בפעם הבאה')}</label>
       <div class="mymap-actions"><button type="button" data-save>${t('שמירת המפה הנוכחית')}</button>
         ${local ? `<button type="button" data-open>${t('פתיחת המפה השמורה')}</button><button type="button" data-drop>${t('מחיקה')}</button>` : ''}
@@ -109,13 +131,13 @@ export function initMyMap(ctx, boot) {
     q('[data-auto]').addEventListener('change', (e) => { const m = read(localStorage, KEY); if (m) write(localStorage, KEY, { ...m, auto: e.target.checked }); });
     q('[data-save]').addEventListener('click', async (e) => {
       e.target.disabled = true;
-      const map = current(q('[data-auto]').checked);
+      const [map, skipped] = await current(q('[data-auto]').checked);
       let note = write(localStorage, KEY, map) ? t('המפה נשמרה.') : t('הדפדפן חוסם שמירה.');
       if (getSession()) {
         try { await saveOnline(map); note = t('המפה נשמרה בדפדפן ובחשבון שלכם.'); }
         catch (err) { console.warn('mymap', err); note = t('המפה נשמרה בדפדפן. השמירה בחשבון לא הצליחה (ייתכן שאין הרשאה ליצור תוכן).'); }
       }
-      draw(note);
+      draw(skipped ? `${note} ${t('שכבות גדולות מדי שלא נשמרו')}: ${skipped}` : note);
     });
     q('[data-open]')?.addEventListener('click', () => open(read(localStorage, KEY)));
     q('[data-drop]')?.addEventListener('click', async () => {
