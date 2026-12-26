@@ -196,6 +196,39 @@ function shapeOptions() {
   return `${opt('off')}<optgroup label="סימנים וצורות">${marks.map(opt).join('')}</optgroup><optgroup label="עצים וצמחים">${['auto', ...PLANT_SHAPES].map(opt).join('')}</optgroup>`;
 }
 
+// הבחירה הנוכחית בכל קבוצת הגדרות, לתצוגה בכותרת כשהיא מקופלת. נקרא מהפקדים עצמם
+function summaryOf(card) {
+  const parts = [];
+  const text = (t) => { if (t) parts.push(Object.assign(document.createElement('span'), { textContent: t })); };
+  const pressed = card.querySelectorAll(':scope button[aria-pressed="true"]');
+  if (card.dataset.kind === 'popup') {
+    const show = card.querySelector('.so-check input');
+    if (!show?.checked) text('כבוי');
+    else { text('מוצג'); const all = card.querySelectorAll('.so-fields input'); if (all.length) text(`${[...all].filter((i) => i.checked).length}/${all.length}`); }
+    return parts;
+  }
+  if (card.dataset.kind === 'labels') {
+    const sel = card.querySelector('select');
+    text(sel?.selectedOptions[0]?.textContent);
+    return parts;
+  }
+  pressed.forEach((b) => {
+    const img = b.querySelector('img'), colour = b.style.background;
+    if (img) parts.push(img.cloneNode());
+    else if (colour) parts.push(Object.assign(document.createElement('i'), { style: `background:${colour}` }));
+    else text(b.querySelector('span')?.textContent || b.textContent.trim());
+  });
+  const custom = card.querySelector(':scope input[type="color"]');
+  if (custom && !card.querySelector(':scope .so-sw button[aria-pressed="true"]')) parts.push(Object.assign(document.createElement('i'), { style: `background:${custom.value}` }));
+  if (!pressed.length || card.querySelector(':scope > .so-row')) card.querySelectorAll(':scope > .so-row select').forEach((sel) => { if (sel.value !== 'off') text(sel.selectedOptions[0]?.textContent); });
+  card.querySelectorAll(':scope > .so-range').forEach((r) => {
+    const one = document.createElement('span');
+    one.append(Object.assign(document.createElement('span'), { textContent: r.firstElementChild.textContent }), ' ', Object.assign(document.createElement('bdi'), { textContent: r.querySelector('output').textContent }));
+    parts.push(one);
+  });
+  return parts;
+}
+
 export function buildOptions(ctx, cfg, root) {
   const key = ctx.layerKey(cfg);
   const get = () => ctx.cache.get(key);
@@ -353,8 +386,13 @@ export function buildOptions(ctx, cfg, root) {
     const o = L.opts || {};
     // כל קבוצת הגדרות מקופלת, ונפתחת בלחיצה על שמה
     const card = (title) => {
-      const c = h(`<details class="so" ${opened.has(title) ? 'open' : ''}><summary>${title}</summary></details>`);
-      c.addEventListener('toggle', () => opened[c.open ? 'add' : 'delete'](title));
+      const c = h(`<details class="so" ${opened.has(title) ? 'open' : ''}><summary><b>${title}</b><em class="so-now"></em></summary></details>`);
+      if (title === 'פופאפ') c.dataset.kind = 'popup';
+      if (title === 'תוויות') c.dataset.kind = 'labels';
+      const tell = () => c.querySelector('.so-now').replaceChildren(...summaryOf(c));
+      c.addEventListener('toggle', () => { opened[c.open ? 'add' : 'delete'](title); tell(); });
+      ['change', 'input', 'click'].forEach((type) => c.addEventListener(type, () => setTimeout(tell)));
+      setTimeout(tell); // אחרי שהפקדים נוספו לכרטיס
       box.append(c); return c;
     };
     const opacity = () => {
