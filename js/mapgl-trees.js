@@ -511,6 +511,9 @@ async function rebuild() {
   place();
 }
 
+// העצים שמוצגים כרגע כדגמים: מיקום, גובה וקוטר במטרים (לחישוב צל)
+export const treeList = () => sets.flatMap((s) => s.trees.map((t) => ({ lngLat: t.lngLat, h: t.h * s.size, d: t.d * s.size })));
+
 let timer;
 export function syncTrees() { clearTimeout(timer); timer = setTimeout(() => rebuild().catch((e) => console.warn('trees', e)), 60); }
 

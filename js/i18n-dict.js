@@ -3356,7 +3356,6 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 השמש מתחת לאופק|The sun is below the horizon|الشمس تحت الأفق
 לפי Open-Meteo, עכשיו|From Open-Meteo, now|حسب Open-Meteo الآن
 נתוני מזג האוויר לא נטענו כרגע. נסו שוב מאוחר יותר.|Weather data could not be loaded now. Try again later.|تعذر تحميل بيانات الطقس. حاولوا لاحقًا.
-זו הדמיה להמחשה. כיוון הצללים בשטח נקבע לפי מיקום השמש, ואין הטלת צל של עצים ומבנים.|This is an illustration. Terrain shading follows the sun position; trees and buildings do not cast shadows.|هذه محاكاة توضيحية. تظليل التضاريس حسب موقع الشمس، ولا تُلقي الأشجار والمباني ظلالًا.
 ניתוח נתונים|Data analysis|تحليل البيانات
 לניתוח הנתונים|To the data analysis|إلى تحليل البيانات
 ניתוח עופות שיר מקננים|Nesting songbirds: data analysis|الطيور المغردة المعششة: تحليل البيانات
@@ -3420,4 +3419,10 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כתום: נצפה יותר כשהערך גבוה. כחול: נצפה פחות. צבע חזק: קשר חזק יותר. לחיצה על משבצת מציגה אותה בתרשימים למעלה.|Orange: more recorded when the value is high. Blue: less. Stronger colour means a stronger relation. Click a cell to show it in the charts above.|برتقالي: سُجل أكثر عند القيمة المرتفعة. أزرق: أقل. اللون الأقوى علاقة أقوى. النقر على خانة يعرضها أعلاه.
 מזג האוויר הוא ממוצע השעות 9:00 עד 14:00 ממודל (ERA5), ולא מדידה בשעת הסקר ובמקומו. יוצאים לניטור בעיקר בימים נוחים, ולכן טווח התנאים צר והקשרים עשויים להיראות חלשים. זה רמז ולא הוכחה.|Weather is the 9:00 to 14:00 average from a model (ERA5), not a measurement at the survey time and place. Surveys run mostly on fair days, so the range of conditions is narrow and relations may look weak. It is a lead, not proof.|الطقس معدل الساعات 9 حتى 14 من نموذج (ERA5) وليس قياسًا وقت المسح ومكانه. يُجرى الرصد غالبًا في الأيام الملائمة فالمدى ضيق وقد تبدو العلاقات ضعيفة. إنها إشارة وليست برهانًا.
 השמיים|The sky|السماء
+זו הדמיה להמחשה. צל ההרים מחושב ממודל הגבהים. צל של מבנים ועצים מוצג מקרוב, והעצים רק כשהשכבה שלהם מוצגת בתלת-ממד.|This is an illustrative simulation. Hill shadows are computed from the elevation model. Building and tree shadows show when zoomed in, trees only when their layer is shown in 3D.|هذه محاكاة توضيحية. ظل التلال محسوب من نموذج الارتفاعات. ظل المباني والأشجار يظهر عند التقريب، والأشجار فقط عند عرض طبقتها بثلاثة أبعاد.
+כיוון השמש|Sun direction|اتجاه الشمس
+זריחה|Sunrise|الشروق
+שקיעה|Sunset|الغروب
+צל של עץ בגובה 5 מטר|Shadow of a 5 metre tree|ظل شجرة ارتفاعها 5 أمتار
+הצגת צל על הקרקע|Show shadows on the ground|عرض الظل على الأرض
 `;

@@ -2,7 +2,9 @@
 // כיוון הצללים בשטח מחושב ממיקום השמש. אין הטלת צל של עצים ומבנים על הקרקע.
 import { t } from './i18n.js';
 import { getJSON } from './own-common.js';
+import { initShadows } from './sky-shadows.js';
 
+const DEM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 const LAT = 32.553, LON = 34.946;
 const RAD = Math.PI / 180;
 
@@ -26,14 +28,46 @@ function israelTime(day, minutes) {
   return new Date(guess.getTime() - offset(guess) * 36e5);
 }
 
+// זריחה ושקיעה (שעון ישראל), בדיוק של כמה דקות
+function riseSet(day) {
+  let rise = null, set = null, up = false;
+  for (let m = 0; m < 1440; m += 5) {
+    const now = sunAt(israelTime(day, m)).alt > -0.83;
+    if (now && !up) rise = m; if (!now && up) set = m;
+    up = now;
+  }
+  return { rise, set };
+}
+const hhmm = (m) => (m == null ? '–' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+const SIDES = ['צפון', 'צפון־מזרח', 'מזרח', 'דרום־מזרח', 'דרום', 'דרום־מערב', 'מערב', 'צפון־מערב'];
+// מצפן: איפה השמש (כתום) ולאן נופל הצל (קו כהה). שמש גבוהה קרובה למרכז
+function dial(sun) {
+  const at = (az, r) => [60 + r * Math.sin(az * RAD), 60 - r * Math.cos(az * RAD)];
+  const up = sun.alt > 0, [x, y] = at(sun.az, up ? 48 * (1 - sun.alt / 100) : 48), [sx, sy] = at(sun.az + 180, up ? Math.min(46, 9 / Math.tan(Math.max(8, sun.alt) * RAD)) : 0);
+  return `<svg viewBox="0 0 120 120" width="112" height="112" direction="ltr" role="img"><circle cx="60" cy="60" r="50" fill="#f4f8fa" stroke="#9db0b8"/>
+    ${[['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([n, a]) => { const [tx, ty] = at(a, 56); return `<text x="${tx}" y="${ty + 3}" text-anchor="middle" font-size="9" fill="#52666e">${n}</text>`; }).join('')}
+    <line x1="60" y1="60" x2="${sx}" y2="${sy}" stroke="#1d2b4f" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+    <line x1="60" y1="60" x2="${x}" y2="${y}" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="${x}" cy="${y}" r="7" fill="${up ? '#ffc400' : '#adb5bd'}" stroke="#e8590c"/><circle cx="60" cy="60" r="3" fill="#0a3a4c"/></svg>`;
+}
+
 export function initSky(ctx) {
   const { map } = ctx;
+  const shadows = initShadows(map, DEM_URL);
+  let shadowTimer = 0;
+  // חישוב הצל כבד יחסית, ולכן לכל היותר כל רבע שנייה
+  const cast = () => { if (shadowTimer) return; shadowTimer = setTimeout(() => {
+    shadowTimer = 0;
+    if (!tint) return;
+    const on = state.shade && state.clouds < 95 ? sun : null; // בשמיים מעוננים לגמרי אין צל
+    shadows.terrain(on).catch((e) => console.warn('shadows', e)); shadows.objects(on);
+  }, 250); };
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
   menu.insertAdjacentHTML('beforeend', '<button data-sky="open">שמיים, אור ומזג אוויר</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel sky-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
   let tint = null, canvas = null, frame = 0, timer = null, drops = [], clouds = [], daylight = 1, glow = 0, sun = null, pitchWas = null;
-  const state = { clouds: 20, rain: 0, snow: 0, minutes: 720, day: '' };
+  const state = { clouds: 20, rain: 0, snow: 0, minutes: 720, day: '', shade: true };
 
   function light() {
     if (!tint) return;
@@ -54,7 +88,12 @@ export function initSky(ctx) {
     map.setLight({ anchor: 'map', position: [1.3, sun.az, Math.max(5, Math.min(85, 90 - sun.alt))], color: low > 0.3 ? '#ffd2a1' : '#ffffff', intensity: 0.15 + 0.35 * day * (1 - 0.6 * grey) });
     const clock = `${String(Math.floor(state.minutes / 60)).padStart(2, '0')}:${String(state.minutes % 60).padStart(2, '0')}`;
     q('[data-clock]').textContent = clock;
-    q('[data-sun]').textContent = sun.alt > 0 ? `${t('גובה השמש')}: ${Math.round(sun.alt)}°` : t('השמש מתחת לאופק');
+    const { rise, set } = riseSet(state.day);
+    q('[data-dial]').innerHTML = dial(sun);
+    q('[data-sun]').innerHTML = `${sun.alt > 0 ? `<b>${t('גובה השמש')}: ${Math.round(sun.alt)}°</b><span>${t('כיוון השמש')}: ${t(SIDES[Math.round(sun.az / 45) % 8])} (${Math.round(sun.az)}°)</span>` : `<b>${t('השמש מתחת לאופק')}</b>`}
+      <span>${t('זריחה')} ${hhmm(rise)} · ${t('שקיעה')} ${hhmm(set)}</span>
+      ${sun.alt > 3 ? `<span>${t('צל של עץ בגובה 5 מטר')}: ${Math.round(5 / Math.tan(sun.alt * RAD))} ${t('מטר')}</span>` : ''}`;
+    cast();
   }
 
   // שמיים: צבע לפי האור, שמש או ירח (בתצוגה הקטנה) ועננים לפי אחוז העננות. h: גובה הרצועה בפיקסלים
@@ -129,6 +168,8 @@ export function initSky(ctx) {
     clearInterval(timer); timer = null; cancelAnimationFrame(frame); frame = 0;
     tint?.remove(); canvas?.remove(); tint = canvas = null; panel.hidden = true;
     map.off('move', redraw);
+    map.off('moveend', cast);
+    clearTimeout(shadowTimer); shadowTimer = 0; shadows.clear();
     if (pitchWas !== null) {
       map.once('moveend', () => map.setMaxPitch(75));
       map.easeTo({ pitch: pitchWas, duration: 700 }, { rhHistory: true });
@@ -167,11 +208,13 @@ export function initSky(ctx) {
     panel.innerHTML = `<div class="acct-head"><b>${t('שמיים, אור ומזג אוויר')}</b><button type="button" class="tbl-x" aria-label="${t('סגירה')}">×</button></div>
       <canvas class="sky-view" width="560" height="130" role="img" aria-label="${t('השמיים')}"></canvas>
       <div class="tl-year"><b data-clock></b><button type="button" class="acct-more" data-play>${t('הנפשת יממה')}</button></div>
-      ${range('minutes', 'שעה', 1435)}<div class="acct-msg" data-sun></div>
+      ${range('minutes', 'שעה', 1435)}
+      <div class="sky-sun"><span data-dial></span><div class="acct-msg" data-sun></div></div>
+      <label class="sky-check"><input type="checkbox" data-shade${state.shade ? ' checked' : ''}> ${t('הצגת צל על הקרקע')}</label>
       <label class="an-l">${t('תאריך')}<input type="date" data-v="day"></label>
       ${range('clouds', 'עננות', 100)}${range('rain', 'גשם', 100)}${range('snow', 'שלג', 100)}
       <div class="cad-tools"><button type="button" data-now>${t('מזג האוויר עכשיו')}</button></div><div class="acct-msg" data-msg></div>
-      <p class="ar-note">${t('זו הדמיה להמחשה. כיוון הצללים בשטח נקבע לפי מיקום השמש, ואין הטלת צל של עצים ומבנים.')}</p>`;
+      <p class="ar-note">${t('זו הדמיה להמחשה. צל ההרים מחושב ממודל הגבהים. צל של מבנים ועצים מוצג מקרוב, והעצים רק כשהשכבה שלהם מוצגת בתלת-ממד.')}</p>`;
     panel.hidden = false;
     tint = document.createElement('div'); tint.className = 'sky-tint';
     canvas = document.createElement('canvas'); canvas.className = 'sky-canvas';
@@ -182,6 +225,8 @@ export function initSky(ctx) {
       puffs: Array.from({ length: 5 }, (_, k) => [(rnd(i * 7 + k) - 0.5) * 1.8, (rnd(i * 11 + k + 3) - 0.5) * 0.6, 0.55 + rnd(i * 13 + k + 9) * 0.6]) }));
     sync(); light(); redraw();
     map.on('move', redraw);
+    map.on('moveend', cast);
+    q('[data-shade]').addEventListener('change', (e) => { state.shade = e.target.checked; cast(); });
     // בתלת-ממד מטים את המבט כדי לראות את השמיים מעל האופק
     if (ctx.mode?.() !== '2d') {
       pitchWas = map.getPitch();
