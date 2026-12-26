@@ -1,4 +1,4 @@
-// "מה נסקר כאן": כל הניטור לאורך השנים בסביבת נקודה. נטען מאותם קבצים של הדשבורדים (רק שדות אקולוגיים).
+// "מה נסקר כאן": כל הניטור לאורך השנים בסביבת נקודה. נטען מאותם קבצים של ניתוחי הנתונים (רק שדות אקולוגיים).
 import { t, lang } from './i18n.js';
 import { MONITORS } from './monitor-config.js';
 
@@ -52,7 +52,7 @@ function card(set, D, inside) {
     return { n: list.length, html: list.slice(0, 5).map(([v]) => esc((lang !== 'he' && D.latin?.[v]) || v)).join(' · ') + (list.length > 5 ? ' …' : ''), name, k };
   });
   const total = Math.round(hits.reduce((s, r) => s + weight(r), 0));
-  return { total, html: `<article class="ar-card"><header><b>${t(MONITORS[set.id].title)}</b><a class="ext" href="${set.href}" target="_blank" rel="noopener">${t('לדשבורד')}</a></header>
+  return { total, html: `<article class="ar-card"><header><b>${t(MONITORS[set.id].title)}</b><a class="ext" href="${set.href}" target="_blank" rel="noopener">${t('לניתוח הנתונים')}</a></header>
     <p><b>${total.toLocaleString()}</b> ${t(set.unit)} · <b>${top[0].n}</b> ${t(set.kinds)} · <bdi dir="ltr">${years[0]}${years.length > 1 ? `–${years.at(-1)}` : ''}</bdi></p>
     ${spark(byYear)}${top.map((x) => `<small data-i18n-skip>${x.k ? `${t('צמחים')}: ` : ''}${x.html}</small>`).join('')}</article>` };
 }
@@ -64,7 +64,7 @@ export async function around(at, radius, show) {
     ...SETS.map((s) => ({ title: MONITORS[s.id].title, run: () => load(s.id).then((D) => card(s, D, inside)) })),
     ...TREES.map((s) => ({ title: s.title, run: () => load(s.id).then((D) => {
       const n = D.trees.filter((x) => inside(x.xy)).length;
-      return n ? { html: `<article class="ar-card"><header><b>${t(s.title)}</b><a class="ext" href="${s.href}" target="_blank" rel="noopener">${t('לדשבורד')}</a></header><p><b>${n.toLocaleString()}</b> ${t(s.unit)}</p></article>` } : null;
+      return n ? { html: `<article class="ar-card"><header><b>${t(s.title)}</b><a class="ext" href="${s.href}" target="_blank" rel="noopener">${t('לניתוח הנתונים')}</a></header><p><b>${n.toLocaleString()}</b> ${t(s.unit)}</p></article>` } : null;
     }) })),
   ];
   const cards = new Array(jobs.length);

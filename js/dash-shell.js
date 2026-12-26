@@ -1,4 +1,4 @@
-// מעטפת משותפת לדשבורדים: לשונית לכל שאלה, שורת סינון קבועה, ופס מדדים עם גרף זעיר לכל מדד.
+// מעטפת משותפת לניתוחי נתונים: לשונית לכל שאלה, שורת סינון קבועה, ופס מדדים עם גרף זעיר לכל מדד.
 import { t } from './i18n.js';
 import { arrange } from './arrange.js';
 import { tabHint } from './app-help.js';
@@ -7,7 +7,7 @@ import { tabHint } from './app-help.js';
 export function shell(host, pages, { bar = null, onNav }) {
   const wrap = document.createElement('div');
   wrap.className = 'dsh';
-  wrap.innerHTML = `<nav class="dsh-nav" aria-label="עמודי הדשבורד">${pages.map((p) => { const inner = `<calcite-icon icon="${p.icon}" scale="s" aria-hidden="true"></calcite-icon><span>${p.title}</span>`; return p.href ? `<a href="${p.href}">${inner}</a>` : `<button type="button" data-page="${p.id}">${inner}</button>`; }).join('')}</nav><div class="dsh-main"></div>`;
+  wrap.innerHTML = `<nav class="dsh-nav" aria-label="עמודי הניתוח">${pages.map((p) => { const inner = `<calcite-icon icon="${p.icon}" scale="s" aria-hidden="true"></calcite-icon><span>${p.title}</span>`; return p.href ? `<a href="${p.href}">${inner}</a>` : `<button type="button" data-page="${p.id}">${inner}</button>`; }).join('')}</nav><div class="dsh-main"></div>`;
   const main = wrap.querySelector('.dsh-main');
   if (bar) { bar.classList.add('dsh-bar'); main.append(bar); }
   pages.filter((p) => !p.href).forEach((p) => {

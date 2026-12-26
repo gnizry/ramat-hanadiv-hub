@@ -1,4 +1,4 @@
-// פעילויות להדרכה (activities.html): מסלולי משימות (נגינה בשטח ובנייה), ודפי חקר על הדשבורדים.
+// פעילויות להדרכה (activities.html): מסלולי משימות (נגינה בשטח ובנייה), ודפי חקר על ניתוחי הנתונים.
 // בלי שרת ובלי רישום: מסלול שהמדריכה בונה נשמר בתוך הקישור עצמו, וההתקדמות נשמרת רק בטלפון.
 import qrcode from '../vendor/qrcode.mjs';
 import { loadConfig } from './config.js';
@@ -76,7 +76,7 @@ function hub() {
         <li class="ac-new"><i aria-hidden="true">＋</i><h3>${t('מסלול משלכם')}</h3><p>${t('מסמנים תחנות על המפה, כותבים משימות ושאלות ומשתפים בקוד QR.')}</p><div><a class="ac-btn is-main" href="#build">${mine.s.length ? t('המשך בניית המסלול') : t('בניית מסלול')}</a></div></li></ul>
       <h2>${t('דפי חקר על נתונים אמיתיים')}</h2>
       <ul class="ac-cards">${data.sheets.map((s) => `<li><h3 data-i18n-skip>${esc(pick(s.n))}</h3><p class="ac-meta" data-i18n-skip>${esc(pick(s.age))}</p><ol data-i18n-skip>${s.q.map((q) => `<li>${esc(pick(q))}</li>`).join('')}</ol>
-        <div><a class="ac-btn is-main" href="${s.url}">${t('לדשבורד')}</a><button type="button" class="ac-btn" data-print="${s.id}">${t('הדפסת הדף')}</button></div></li>`).join('')}</ul>
+        <div><a class="ac-btn is-main" href="${s.url}">${t('לניתוח הנתונים')}</a><button type="button" class="ac-btn" data-print="${s.id}">${t('הדפסת הדף')}</button></div></li>`).join('')}</ul>
     </div>`;
   root.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => {
     const li = b.closest('li');

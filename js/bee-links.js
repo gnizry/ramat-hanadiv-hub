@@ -59,7 +59,7 @@ export function beeLinks(now, { t, num, label, colorOf, levels, target, plot, tr
   const visitors = `<div class="bee-visit">${top.map((p) => `<button type="button" data-pick="${target}:${p.k}"><span data-i18n-skip>${esc(label(target, p.k))}</span><i>${groups(p.rows, at).map((g) => `<b style="width:${(100 * g.n) / p.n}%;background:${colorAt(g)};opacity:${bees.findIndex((x) => x.k === g.k) % 2 ? 0.65 : 1}" data-tip="${esc(`${label(at, g.k)}: ${num(g.n)}`)}"></b>`).join('')}</i><em>${num(p.n)}</em></button>`).join('')}</div>`;
   const key = `<ul class="ch-legend">${groups(now, levels[0]).map((g) => `<li><i style="background:${colorOf(g.k)}"></i><span data-i18n-skip>${esc(label(levels[0], g.k))}</span></li>`).join('')}</ul>`;
 
-  const who = card(t('מי הדבורים'), `<div class="bee-tree">${tree(now, 0)}</div>`, { note: t('שלוש רמות: סוג דבורה, משפחה וסוג מדעי. לחיצה על שורה מסננת את כל הדשבורד.') });
+  const who = card(t('מי הדבורים'), `<div class="bee-tree">${tree(now, 0)}</div>`, { note: t('שלוש רמות: סוג דבורה, משפחה וסוג מדעי. לחיצה על שורה מסננת את כל העמוד.') });
   if (only === 'who') return who;
 
   // בתי הגידול: לכל חלקה, אילו דבורים ואילו צמחים

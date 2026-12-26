@@ -74,7 +74,7 @@ try {
   const shownYears = () => years.filter((y) => y >= state.from && y <= state.to);
 
   // --- תרשימים ---
-  // עמודות אופקיות. לחיצה על שורה מסננת את כל הדשבורד לפיה
+  // עמודות אופקיות. לחיצה על שורה מסננת את כל העמוד לפיה
   function ranked(i, limit = 12) {
     const list = [...groupBy(filtered(i), (r) => r.v[i])].map(([k, l]) => [k, value(l)]).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, ...list.map((x) => x[1]));
@@ -104,7 +104,7 @@ try {
       </div>
       ${card(cfg.season ? t('לפי עונה') : t('לפי שנה'), now.length ? bars(ys.map(yearName), series, { digits: digits(), wide: true }) : empty, { note: esc(measureName()), help: 'mnPer' })}
       ${parts.length > 1 ? card(`${t('מגמה לפי')} ${t(cfg.main)}`, lines(ys.map(yearName), parts.map((p) => ({ ...p, values: p.values.map((v) => (v === null ? null : Number(v.toFixed(2)))) }))), { help: 'mnLines' }) : ''}
-      ${card(`${t('לפי')} ${t(cfg.main)}`, now.length ? ranked(mainAt) : empty, { note: t('לחיצה על שורה מסננת את כל הדשבורד.') })}`;
+      ${card(`${t('לפי')} ${t(cfg.main)}`, now.length ? ranked(mainAt) : empty, { note: t('לחיצה על שורה מסננת את כל העמוד.') })}`;
   }
 
   // --- השוואת קווים לאורך השנה: שנים, מינים, תחנות או כל עמודה אחרת, ובוחרים אילו קווים להציג ---
@@ -179,17 +179,17 @@ try {
 
   function quality() {
     return card(t('איכות הנתונים'), checks([
-      [t('שורות בדשבורד'), num(rows.length)],
+      [t('שורות בניתוח'), num(rows.length)],
       ...(cfg.yearOnly ? [] : [[t('ימי סקר'), num(D.surveys.length)]]),
       [t('טווח התאריכים'), `<bdi dir="ltr">${dayName(D.surveys[0])} → ${dayName(D.surveys.at(-1))}</bdi>`],
       [t('שורות בלי מיקום תקין'), num(rows.filter((r) => !r.at).length), t('לא מופיעות במפה, ונכללות בתרשימים.')],
-      ...(D.dropped ? [[t('רשומות בלי תאריך'), num(D.dropped), t('לא נכללות בדשבורד, כי אי אפשר לשייך אותן לשנה.')]] : []),
+      ...(D.dropped ? [[t('רשומות בלי תאריך'), num(D.dropped), t('לא נכללות בניתוח, כי אי אפשר לשייך אותן לשנה.')]] : []),
     ]), { note: t('העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.') })
       + `<p class="db-note hb-source"><span>${t('הנתונים עודכנו בתאריך')}</span> <b data-i18n-skip>${new Date(D.updated).toLocaleDateString(LOCALE)}</b></p>`;
   }
 
   // --- מבנה הדף ---
-  root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
+  root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לניתוח')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
   const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ...(cfg.weather ? [['weather', 'מזג אוויר', 'partly-cloudy']] : []), ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
@@ -312,7 +312,7 @@ try {
     };
     const pickOf = (i, name) => { const k = D.dicts[i].indexOf(name); return k < 0 ? '' : `${i}:${k}`; };
     return {
-      title: t('איפה הדבורים: חלקות וחתכי ניטור'), note: t('קו הוא חתך ניטור, ושטח הוא חלקה. לחיצה מסננת את כל הדשבורד לפי המקום, ולחיצה נוספת מבטלת.'), fit: 'areas',
+      title: t('איפה הדבורים: חלקות וחתכי ניטור'), note: t('קו הוא חתך ניטור, ושטח הוא חלקה. לחיצה מסננת את כל העמוד לפי המקום, ולחיצה נוספת מבטלת.'), fit: 'areas',
       areas: D.areas.map((a) => { const s = style(byP.get(a.name), maxP); return { rings: a.rings, color: s.color, label: t(a.name), pick: pickOf(pi, a.name), text: `${t(a.name)}: ${s.text}` }; }),
       lines: D.transects.map((x) => { const l = byT.get(x.id), s = style(l, maxT); return { path: x.path, color: s.color, width: l ? 4 + 5 * Math.sqrt(total(l) / Math.max(1, ...[...byT.values()].map(total))) : 2, label: t(x.id), pick: pickOf(ti, x.id), text: `${t(x.id)}: ${s.text}` }; }),
       key: mapBy === 'group' ? leaders.map((k) => ({ label: label(mainAt, k), color: colorOf(k) })) : [{ label: t('מעט'), color: shade(0.15) }, { label: t('הרבה'), color: shade(1) }],

@@ -1,6 +1,6 @@
 // הגדרות ארבעת דשבורדי הניטור של js/monitor.js. הנתונים: data/<id>.json (tools/build-monitors.py).
 // main: העמודה שצובעת את המפה והגרפים. measure: מה סופרים. bins: ציר העונה (חודש או חצי חודש).
-// --- התאמה של נתוני הדשבורדים הקיימים למבנה של דשבורד הניטור ---
+// --- התאמה של נתוני ניתוחי הנתונים הקיימים למבנה של דשבורד הניטור ---
 // records: [תאריך, ערכי העמודות, כמות, נקודה]
 function pack(fields, records, extra) {
   const dicts = fields.map(() => []), index = fields.map(() => new Map());
@@ -68,7 +68,7 @@ export const MONITORS = {
     title: 'סקר עשבוניים', intro: 'כל הרשומות של הסקר: איזה מין נמצא בכל ריבוע ובכל שנה. לסינון ולחקר עצמי.', back: 'herb.html', load: herb, yearOnly: true,
     main: 'בית גידול', species: 'מין', measures: ['rows', 'kinds'], rows: 'הופעות בריבועים', kinds: 'מינים',
     layers: [{ title: 'עשבוניים – חלקות ניטור', key: 'fbb36c239b864a7ea39d44c76eb25bc8:3' }, { title: 'עשבוניים – חתכי ניטור', key: 'fbb36c239b864a7ea39d44c76eb25bc8:2' }, { title: 'עשבוניים – ריבועי דגימה', key: 'fbb36c239b864a7ea39d44c76eb25bc8:1' }],
-    note: 'לא כל החלקות נדגמו בכל שנה. להשוואה מסודרת בין טיפולים כדאי להשתמש בדשבורד הסקר.',
+    note: 'לא כל החלקות נדגמו בכל שנה. להשוואה מסודרת בין טיפולים כדאי להשתמש בניתוח הנתונים של הסקר.',
   },
   butterflies: {
     title: 'ספירת הפרפרים הגדולה', intro: 'כל המינים שדווחו בכל ספירה, לסינון ולחקר עצמי.', back: 'dashboard.html?d=butterflies', load: butterflies,

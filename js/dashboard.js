@@ -75,7 +75,7 @@ try {
 
   const card = (title, name, cls = '', tools = '') => `<section class="db-card ${cls}"><header><h2>${esc(title)}</h2>${tools}</header><div data-chart="${name}"></div></section>`;
   root.innerHTML = `
-    <section class="page-head">${backLink()}<h1>${esc(cfg.title)}</h1><p>מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה, על משבצת או על שורה מסננת את כל הדשבורד.</p></section>
+    <section class="page-head">${backLink()}<h1>${esc(cfg.title)}</h1><p>מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה, על משבצת או על שורה מסננת את כל העמוד.</p></section>
     ${cfg.partner === 'butterflies' ? butterflyCredit() : ''}
     <div class="db">
       <button type="button" class="db-toggle" data-toggle-filters aria-expanded="false">סינון</button>

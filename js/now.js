@@ -1,5 +1,5 @@
 // "מה קורה עכשיו בטבע": מה נצפה בניטור בשבועיים שלפני התאריך של היום ואחריו, לאורך כל השנים.
-// אלה תצפיות מהעבר ולא תחזית. נקראים רק שדות אקולוגיים (אותם קבצים של הדשבורדים).
+// אלה תצפיות מהעבר ולא תחזית. נקראים רק שדות אקולוגיים (אותם קבצים של ניתוחי הנתונים).
 import { t, lang } from './i18n.js';
 import { esc, getJSON } from './own-common.js';
 
@@ -45,14 +45,14 @@ export function nowCards(D) {
   return `<article class="now-card now-card--main"><h3>${t('פורח בתקופה הזו')}</h3>
       ${top.length ? `<ul>${top.map((f) => `<li><b data-i18n-skip>${esc(f.name)}</b><span>${t('נצפה פורח בשנים')}: <bdi>${f.years.size}/${D.years}</bdi></span></li>`).join('')}</ul>` : `<p>${t('אין רשומות פריחה לתקופה הזו.')}</p>`}
       <p class="now-note">${t('הסקר האחרון')}: ${dateText(D.lastSurvey.date)}. ${t('מינים בפריחה')}: ${D.lastSurvey.species}.</p>
-      <div class="now-links"><a href="map.html#tool=now">${t('הצגה על המפה')}</a><a href="monitor.html?m=phenology">${t('לדשבורד')}</a></div></article>
+      <div class="now-links"><a href="map.html#tool=now">${t('הצגה על המפה')}</a><a href="monitor.html?m=phenology">${t('לניתוח הנתונים')}</a></div></article>
     <article class="now-card"><h3>${t('ציפורי שיר')}</h3>
       <p>${D.birds.top.length ? `${t('בסקר הקינון נרשמו בתקופה הזו')}: <span data-i18n-skip>${D.birds.top.slice(0, 4).map(esc).join(', ')}</span>.` : `${t('עכשיו אין סקר קינון. הסקר נערך בחודשים')}: ${months(D.birds.months)}.`}</p>
-      <div class="now-links"><a href="birds.html">${t('לדשבורד')}</a></div></article>
+      <div class="now-links"><a href="birds.html">${t('לניתוח הנתונים')}</a></div></article>
     <article class="now-card"><h3>${t('דבורים')}</h3>
       <p>${D.bees.n ? `${t('נחיתות דבורים שנרשמו בתקופה הזו')}: ${D.bees.n.toLocaleString()}.` : `${t('עכשיו אין ניטור דבורים. הניטור נערך בחודשים')}: ${months(D.bees.months)}.`}</p>
-      <div class="now-links"><a href="monitor.html?m=bees">${t('לדשבורד')}</a></div></article>
+      <div class="now-links"><a href="monitor.html?m=bees">${t('לניתוח הנתונים')}</a></div></article>
     <article class="now-card"><h3>${t('פרפרים')}</h3>
       <p>${t('ספירת הפרפרים הגדולה, יוזמה של אגודת חובבי הפרפרים בישראל, נערכת בחול המועד פסח.')}</p>
-      <div class="now-links"><a href="dashboard.html?d=butterflies">${t('לדשבורד')}</a></div></article>`;
+      <div class="now-links"><a href="dashboard.html?d=butterflies">${t('לניתוח הנתונים')}</a></div></article>`;
 }

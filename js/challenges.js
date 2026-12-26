@@ -107,7 +107,7 @@ function topic(t) {
     ${h ? `<section class="ch-box">${chart(h.s, color, t.colors)}</section>` : ''}
     ${t.missing ? `<section class="ch-missing"><h2>מה עוד חסר</h2><p data-i18n-skip>${esc(pick(t.missing))}</p></section>` : ''}
     ${t.map ? '<section class="ch-box"><h2>איפה?</h2><ul class="ch-legend" data-map-legend></ul><div class="ch-map"></div></section>' : ''}
-    <div class="ch-actions">${t.page ? `<a class="ch-btn" href="${esc(t.page)}">לדשבורד המלא</a>` : ''}</div>
+    <div class="ch-actions">${t.page ? `<a class="ch-btn" href="${esc(t.page)}">לניתוח המלא</a>` : ''}</div>
     ${t.links?.length ? `<section class="ch-box"><h2>לקריאה נוספת</h2><ul class="ch-links">${t.links.map(([title, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${title ? `<bdi data-i18n-skip>${esc(title)}</bdi>` : '<span>עוד באתר רמת הנדיב</span>'}</a></li>`).join('')}</ul></section>` : ''}
     <nav class="ch-next">${nb(-1, 'is-prev')}${nb(1, 'is-next')}</nav></article>`;
   if (t.map) drawMap(t).catch((e) => { console.error(e); root.querySelector('.ch-map').innerHTML = '<p class="ch-note">לא הצלחנו לטעון את המפה.</p>'; });

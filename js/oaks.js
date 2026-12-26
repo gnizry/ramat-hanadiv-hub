@@ -219,7 +219,7 @@ try {
   const where = placeMap((pick) => { if (pick.startsWith('tree:')) return openTree(pick.slice(5)); state.plot = String(state.plot) === pick ? '' : pick; bar.querySelector('[data-k="plot"]').value = state.plot; draw(); });
   function showPlaces() {
     nodes.overview.querySelector('.db-kpis')?.after(where.el);
-    where.update({ title: t('איפה החלקות והעצים'), note: t('כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את הדשבורד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.'), fit: 'areas',
+    where.update({ title: t('איפה החלקות והעצים'), note: t('כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את העמוד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.'), fit: 'areas',
       areas: D.plots.map((p) => ({ rings: p.rings, color: '#c9a400', label: plotName(p.id), pick: String(p.id), text: plotName(p.id) })),
       points: trees().filter((tr) => tr.xy).map((tr) => ({ at: tr.xy, color: STATUS[tr.status] || STATUS[''], r: 4, pick: `tree:${tr.p}-${tr.t}`, text: `${plotName(tr.p)} · ${t('עץ')} ${tr.t}` })),
       key: Object.entries(STATUS).filter(([k]) => k).map(([k, color]) => ({ label: t(k), color })) });

@@ -2,6 +2,7 @@
 // יש כותרת בגוון רך לפי הסוג, עם קווי גובה ואייקון. תמונה מותאמת אפשרית רק אם מוגדר cover בפריט ב-config/apps.json.
 const LOOK = {
   story:     { icon: 'book',      tint: '#f4eee3', ink: '#8a6d46' },
+  analysis:  { icon: 'graph-bar', tint: '#e6f0f1', ink: '#3f7280' },
   dashboard: { icon: 'graph-bar', tint: '#e6f0f1', ink: '#3f7280' },
   app:       { icon: 'apps',      tint: '#ecedf3', ink: '#616a8c' },
   map:       { icon: 'map',       tint: '#e9efe4', ink: '#5b7650' },

@@ -376,7 +376,7 @@ UTM 36N: מזרח, צפון|UTM 36N: East, North|UTM 36N: شرق، شمال
 חירום וביטחון|Emergency & security|الطوارئ والأمن
 דרכי רכב, שערים, הידרנטים ונקודות דיווח לכוחות ההצלה|Vehicle roads, gates, hydrants and reporting points for rescue forces|طرق المركبات والبوابات وصنابير الإطفاء ونقاط التبليغ لقوات الإنقاذ
 מפות סיפור ואפליקציות|Story maps & apps|خرائط قصصية وتطبيقات
-סיורים, דשבורדים ומפות נושאיות.|Tours, dashboards and thematic maps.|جولات ولوحات معلومات وخرائط موضوعية.
+סיורים, ניתוחי נתונים ומפות נושאיות.|Tours, data analyses and thematic maps.|جولات وتحليلات بيانات وخرائط موضوعية.
 לכל האפליקציות|All apps|كل التطبيقات
 מפות סיפור|Story maps|خرائط قصصية
 פתיחה ↗|Open ↗|فتح ↗
@@ -384,8 +384,8 @@ UTM 36N: מזרח, צפון|UTM 36N: East, North|UTM 36N: شرق، شمال
 אפליקציה|App|تطبيق
 דשבורד|Dashboard|لوحة معلومات
 שכבות מידע|Data layers|طبقات المعلومات
-אפליקציות, מפות סיפור ודשבורדים|Apps, story maps and dashboards|تطبيقات وخرائط قصصية ولوحات معلومات
-סיורים, דשבורדים ומפות נושאיות של רמת הנדיב.|Ramat Hanadiv tours, dashboards and thematic maps.|جولات ولوحات معلومات وخرائط موضوعية لرمات هنديف.
+אפליקציות, מפות סיפור וניתוחי נתונים|Apps, story maps and data analyses|تطبيقات وخرائط قصصية وتحليلات بيانات
+סיורים, ניתוחי נתונים ומפות נושאיות של רמת הנדיב.|Ramat Hanadiv tours, data analyses and thematic maps.|جولات وتحليلات بيانات وخرائط موضوعية لرمات هنديف.
 הכול|All|الكل
 חיפוש…|Search…|بحث…
 חיפוש אפליקציות|Search apps|البحث في التطبيقات
@@ -2020,7 +2020,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תחנות|Stops|المحطات
 פתיחת המקום באטלס ←|Open this place in the atlas →|افتحوا المكان في الأطلس ←
 לא ניתן לטעון את הסיפור כרגע. נסו לרענן את הדף.|The story cannot be loaded right now. Try reloading the page.|لا يمكن تحميل القصة الآن. حاولوا تحديث الصفحة.
-מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה מסננת את כל הדשבורד.|Citizen science: reports from participants. Click a bar to filter the whole dashboard.|علم المواطن: تقارير المشاركين. النقر على عمود يصفّي اللوحة كلها.
+מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה מסננת את כל העמוד.|Citizen science: reports from participants. Click a bar to filter the whole data analysis.|علم المواطن: تقارير المشاركين. النقر على عمود يصفّي التحليل كله.
 כל המינים|All species|كل الأنواع
 איפה ספרו|Where they counted|أين أُحصيت
 דיווחים לפי שנה|Reports per year|التقارير حسب السنة
@@ -2047,7 +2047,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 איפה זה נרשם|Where it was recorded|أين سُجّل
 עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום.|Bigger circle: more. Colour by the largest category there.|دائرة أكبر: أكثر. اللون حسب الفئة الأكبر هناك.
 איפה הדבורים: חלקות וחתכי ניטור|Where the bees are: plots and transects|أين النحل: قطع ومقاطع الرصد
-קו הוא חתך ניטור, ושטח הוא חלקה. לחיצה מסננת את כל הדשבורד לפי המקום, ולחיצה נוספת מבטלת.|A line is a transect and an area is a plot. Click to filter the whole dashboard by place, click again to undo.|الخط مقطع رصد والمساحة قطعة. الضغط يصفّي اللوحة حسب المكان، وضغطة ثانية تلغي.
+קו הוא חתך ניטור, ושטח הוא חלקה. לחיצה מסננת את כל העמוד לפי המקום, ולחיצה נוספת מבטלת.|A line is a transect and an area is a plot. Click to filter the whole data analysis by place, click again to undo.|الخط مقطع رصد والمساحة قطعة. الضغط يصفّي التحليل حسب المكان، وضغطة ثانية تلغي.
 הדבורה השולטת|Dominant bee|النحل الغالب
 כמות נחיתות|Landings|عدد الهبوط
 מגוון צמחים|Plant variety|تنوع النباتات
@@ -2058,7 +2058,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 איפה נצפו העופות|Where the birds were seen|أين شوهدت الطيور
 הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים ללשונית "איפה?".|Lines are survey transects. Bigger circle: more sightings nearby. For a map by species and year open the "where" tab.|الخطوط مقاطع المسح. دائرة أكبر: مشاهدات أكثر. للخريطة حسب النوع والسنة افتحوا لسان "أين؟".
 איפה החלקות והעצים|Where the plots and trees are|أين القطع والأشجار
-כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את הדשבורד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.|Each point is a tree, coloured by its state. Click a plot to filter, click a tree for its photos and history.|كل نقطة شجرة بلون حالتها. اضغطوا على قطعة للتصفية وعلى شجرة لصورها وتاريخها.
+כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את העמוד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.|Each point is a tree, coloured by its state. Click a plot to filter, click a tree for its photos and history.|كل نقطة شجرة بلون حالتها. اضغطوا على قطعة للتصفية وعلى شجرة لصورها وتاريخها.
 איפה העצים בפארק|Where the trees are in the park|أين الأشجار في المتنزه
 כל נקודה היא עץ, בצבע לפי המקום שממנו הגיע. לחיצה מסננת לפי המקור, ולחיצה נוספת מבטלת.|Each point is a tree, coloured by where it came from. Click to filter by origin, click again to undo.|كل نقطة شجرة بلون مصدرها. الضغط يصفّي حسب المصدر، وضغطة ثانية تلغي.
 איפה חלקות הניטור|Where the monitoring plots are|أين قطع الرصد
@@ -2084,7 +2084,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מדרונית|Melitta|Melitta
 מחושית|Eucera|Eucera
 מי הדבורים|Who the bees are|من هي النحلات
-שלוש רמות: סוג דבורה, משפחה וסוג מדעי. לחיצה על שורה מסננת את כל הדשבורד.|Three levels: bee type, family and genus. Click a row to filter the whole dashboard.|ثلاثة مستويات: نوع النحلة والعائلة والجنس. النقر على صف يصفّي اللوحة كلها.
+שלוש רמות: סוג דבורה, משפחה וסוג מדעי. לחיצה על שורה מסננת את כל העמוד.|Three levels: bee type, family and genus. Click a row to filter the whole data analysis.|ثلاثة مستويات: نوع النحلة والعائلة والجنس. النقر على صف يصفّي التحليل كله.
 איזו דבורה על איזה צמח|Which bee on which plant|أي نحلة على أي نبات
 פס עבה יותר: יותר נחיתות. בוחרים את רמת הפירוט של הדבורים.|A thicker band means more landings. Choose the level of detail for the bees.|شريط أعرض يعني هبوطًا أكثر. اختاروا مستوى تفصيل النحل.
 הצמחים המועדפים על כל דבורה|Each bee's favourite plants|النباتات المفضلة لكل نحلة
@@ -2124,7 +2124,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כפתור ההשמעה מקריא את התחנה.|The play button reads the stop aloud.|زر التشغيل يقرأ المحطة بصوت.
 אטלס של אתגרים סביבתיים ברמת הנדיב: מה קורה, איפה, ומה עושים.|An atlas of environmental challenges at Ramat Hanadiv: what is happening, where, and what is done.|أطلس التحديات البيئية في رمات هنديف: ماذا يحدث وأين وما الذي يُعمل.
 בוחרים תחום, ואז נושא.|Choose a theme, then a topic.|اختاروا مجالًا ثم موضوعًا.
-בדף הנושא יש מפה, מספרים וקישורים לדשבורדים ולקריאה נוספת.|Each topic page has a map, figures and links to dashboards and further reading.|في صفحة الموضوع خريطة وأرقام وروابط للوحات المعلومات ولقراءة إضافية.
+בדף הנושא יש מפה, מספרים וקישורים לניתוחי הנתונים ולקריאה נוספת.|Each topic page has a map, figures and links to data analyses and further reading.|في صفحة الموضوع خريطة وأرقام وروابط لتحليلات البيانات ولقراءة إضافية.
 כאן מכירים את צמחי גני הזיכרון: חיפוש, תמונות, ומיקום כל צמח בגן.|Get to know the Memorial Gardens plants: search, photos and where each plant grows.|تعرفوا على نباتات حدائق الذكرى: بحث وصور ومكان كل نبتة.
 מקלידים שם צמח או משפחה בתיבת החיפוש, או מסננים.|Type a plant or family name in the search box, or filter.|اكتبوا اسم نبتة أو عائلة في مربع البحث أو صفّوا.
 בכרטיס הצמח לוחצים "הצגה במפה" או "ניווט לקרוב ביותר".|On a plant card choose show on map or navigate to the nearest.|في بطاقة النبتة اختاروا العرض على الخريطة أو الانتقال إلى الأقرب.
@@ -2140,7 +2140,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עד כמה אפשר לסמוך על המספרים: מה חסר או חריג בנתונים.|How far to trust the numbers: what is missing or unusual in the data.|إلى أي حد يمكن الوثوق بالأرقام: ما الناقص أو غير المعتاد.
 באילו שבועות, ימים ושעות סופרים.|In which weeks, days and hours people count.|في أي أسابيع وأيام وساعات يتم العد.
 בוחרים שתי שנים ורואים מה עלה ומה ירד.|Choose two years and see what went up or down.|اختاروا سنتين لتروا ما ارتفع وما انخفض.
-אילו מינים נצפו וכמה. לחיצה על מין מסננת את הדשבורד.|Which species were seen and how many. Click a species to filter.|أي الأنواع شوهدت وكم. انقروا على نوع للتصفية.
+אילו מינים נצפו וכמה. לחיצה על מין מסננת את העמוד.|Which species were seen and how many. Click a species to filter.|أي الأنواع شوهدت وكم. انقروا على نوع للتصفية.
 מי מדווח, מאיפה ובאיזה בית גידול.|Who reports, from where and in what habitat.|من يبلّغ ومن أين وفي أي موئل.
 רשימת הדיווחים אחד אחד, עם אפשרות להורדה.|The reports one by one, with download.|التقارير واحدًا واحدًا مع إمكانية التنزيل.
 מתי בתוך השנה נרשמו הדברים, ובהשוואה בין שנים.|When in the year things were recorded, compared between years.|متى خلال السنة سُجلت الأمور مقارنة بين السنوات.
@@ -2178,7 +2178,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לדף המקור ↗|Source page ↗|صفحة المصدر ↗
 השרת לא זמין כרגע|Server currently unavailable|الخادم غير متاح حاليًا
 כל האפליקציות|All apps|كل التطبيقات
-מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה, על משבצת או על שורה מסננת את כל הדשבורד.|Citizen science: reports from count participants. Click a bar, a cell or a row to filter the whole dashboard.|علم المواطن: تقارير المشاركين في العد. انقروا على عمود أو خانة أو صف لتصفية اللوحة كلها.
+מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה, על משבצת או על שורה מסננת את כל העמוד.|Citizen science: reports from count participants. Click a bar, a cell or a row to filter the whole data analysis.|علم المواطن: تقارير المشاركين في العد. انقروا على عمود أو خانة أو صف لتصفية التحليل كله.
 סינון|Filter|تصفية
 בית גידול|Habitat|الموئل
 בית גידול: הכול|Habitat: all|الموئل: الكل
@@ -2689,7 +2689,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לפי עונה|By season|حسب الموسم
 מגמה לפי|Trend by|الاتجاه حسب
 לפי|By|حسب
-לחיצה על שורה מסננת את כל הדשבורד.|Clicking a row filters the whole dashboard.|النقر على صف يصفّي اللوحة كلها.
+לחיצה על שורה מסננת את כל העמוד.|Clicking a row filters the whole data analysis.|النقر على صف يصفّي التحليل كله.
 לאורך העונה|Through the season|على مدار الموسم
 לפי חודש|By month|حسب الشهر
 השוואה בין השנים האחרונות|Comparing recent years|مقارنة السنوات الأخيرة
@@ -2700,11 +2700,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 שורות|Rows|صفوف
 עונה|Season|الموسم
 טבלה צולבת לפי בחירה|Cross table of your choice|جدول متقاطع حسب اختياركم
-שורות בדשבורד|Rows in the dashboard|صفوف اللوحة
+שורות בניתוח|Rows in the data analysis|صفوف التحليل
 שורות בלי מיקום תקין|Rows without a valid location|صفوف بلا موقع سليم
 לא מופיעות במפה, ונכללות בתרשימים.|Not shown on the map, but included in the charts.|لا تظهر على الخريطة لكنها محسوبة في الرسوم.
 רשומות בלי תאריך|Records without a date|سجلات بلا تاريخ
-לא נכללות בדשבורד, כי אי אפשר לשייך אותן לשנה.|Not included in the dashboard, since they cannot be assigned to a year.|غير مشمولة في اللوحة لتعذر نسبتها إلى سنة.
+לא נכללות בניתוח, כי אי אפשר לשייך אותן לשנה.|Not included in the data analysis, since they cannot be assigned to a year.|غير مشمولة في التحليل لتعذر نسبتها إلى سنة.
 כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.|Each circle is a place. Bigger circle: more. The colour is the largest category at that place. Hover or tap for details.|كل دائرة هي موقع. دائرة أكبر: أكثر. اللون حسب الفئة الأكبر في ذلك الموقع. مرّروا المؤشر أو انقروا للتفاصيل.
 משנה|From year|من سنة
 עד שנה|To year|حتى سنة
@@ -2746,11 +2746,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 אילו בעלי חיים נדרסים, מתי ואיפה.|Which animals are run over, when and where.|أي الحيوانات تُدهس ومتى وأين.
 נחיתות דבורים על פרחים לפי גודל דבורה, צמח וחלקה.|Bee landings on flowers by bee size, plant and plot.|هبوط النحل على الأزهار حسب حجم النحلة والنبات والقطعة.
 חקר וכל הנתונים|Explore and all data|استكشاف وكل البيانات
-חזרה לדשבורד|Back to the dashboard|العودة إلى اللوحة
+חזרה לניתוח|Back to the data analysis|العودة إلى التحليل
 כל התצפיות של סקר הקינון, לסינון ולחקר עצמי.|All the observations of the nesting survey, to filter and explore.|كل مشاهدات مسح التعشيش للتصفية والاستكشاف.
 כל הרשומות של הסקר: איזה מין נמצא בכל ריבוע ובכל שנה. לסינון ולחקר עצמי.|All the survey records: which species was found in each quadrat and year, to filter and explore.|كل سجلات المسح: أي نوع وُجد في كل مربّع وسنة، للتصفية والاستكشاف.
 כל המינים שדווחו בכל ספירה, לסינון ולחקר עצמי.|All species reported in every count, to filter and explore.|كل الأنواع التي أُبلغ عنها في كل عدّ، للتصفية والاستكشاف.
-לא כל החלקות נדגמו בכל שנה. להשוואה מסודרת בין טיפולים כדאי להשתמש בדשבורד הסקר.|Not every plot was sampled every year. For a proper comparison of treatments use the survey dashboard.|لم تُؤخذ العيّنات من كل القطع كل سنة. للمقارنة المنظمة بين المعالجات استخدموا لوحة المسح.
+לא כל החלקות נדגמו בכל שנה. להשוואה מסודרת בין טיפולים כדאי להשתמש בניתוח הנתונים של הסקר.|Not every plot was sampled every year. For a proper comparison of treatments use the survey data analysis.|لم تُؤخذ العيّنات من كل القطع كل سنة. للمقارنة المنظمة بين المعالجات استخدموا تحليل المسح.
 מספר ימי הסקר משתנה בין השנים, ולכן כדאי להשוות לפי ממוצע ליום סקר.|The number of survey days varies between years, so compare by the average per survey day.|يتغير عدد أيام المسح بين السنوات، لذا يُفضَّل المقارنة بالمتوسط لكل يوم مسح.
 מספר המשתתפים משתנה בין השנים, ולכן עלייה בספירה לא תמיד אומרת שיש יותר פרפרים.|The number of participants varies between years, so a higher count does not always mean more butterflies.|يتغير عدد المشاركين بين السنوات، لذا ارتفاع العدّ لا يعني دائمًا وجود فراشات أكثر.
 הופעות בריבועים|Occurrences in quadrats|مرات الظهور في المربّعات
@@ -2940,7 +2940,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לעומת|vs|مقارنة بـ
 הקו האדום הוא הממוצע:|The red line is the average:|الخط الأحمر هو المعدل:
 מה עוד חסר|What is still missing|ما ينقص بعد
-לדשבורד המלא|Full dashboard|اللوحة الكاملة
+לניתוח המלא|Full data analysis|التحليل الكامل
 לקריאה נוספת|Further reading|للمزيد من القراءة
 עוד באתר רמת הנדיב|More on the Ramat Hanadiv website|المزيد في موقع رمات هنديف
 לא הצלחנו לטעון את המפה.|Could not load the map.|تعذر تحميل الخريطة.
@@ -3225,7 +3225,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ניגודיות צבעים בטקסט, שמות לכפתורים ולתרשימים עבור קוראי מסך, והתאמה להגדלה ולטלפון.|Text colour contrast, names for buttons and charts for screen readers, and support for zoom and phones.|تباين ألوان النص، وأسماء للأزرار والرسوم لقارئات الشاشة، وملاءمة للتكبير وللهاتف.
 התאמה להגדרת "הפחתת תנועה" של המכשיר.|Respects the device's "reduce motion" setting.|مراعاة إعداد "تقليل الحركة" في الجهاز.
 ממשק בעברית, באנגלית ובערבית, בכיוון הכתיבה המתאים.|Interface in Hebrew, English and Arabic with the matching text direction.|واجهة بالعبرية والإنجليزية والعربية باتجاه الكتابة المناسب.
-לצד תרשימים ומפות יש טבלת "כל הנתונים" להורדה בחלק מהדשבורדים.|Some dashboards offer an "All data" table for download next to charts and maps.|في بعض اللوحات جدول "كل البيانات" للتنزيل إلى جانب الرسوم والخرائط.
+לצד תרשימים ומפות יש טבלת "כל הנתונים" להורדה בחלק מניתוחי הנתונים.|Some data analyses offer an "All data" table for download next to charts and maps.|في بعض التحليلات جدول "كل البيانات" للتنزيل إلى جانب الرسوم والخرائط.
 מגבלות ידועות|Known limitations|قيود معروفة
 המפות הן רכיב חזותי, ולא כל המידע שבהן זמין לקורא מסך.|Maps are visual, and not all their information is available to a screen reader.|الخرائط عنصر بصري، وليست كل معلوماتها متاحة لقارئ الشاشة.
 לחלק מהתמונות בסיפורי המפה אין תיאור מילולי, ולסרטונים אין בהכרח כתוביות.|Some story map photos have no text description, and videos may lack captions.|بعض صور الخرائط القصصية بلا وصف نصي، وقد تخلو مقاطع الفيديو من الترجمة.
@@ -3288,7 +3288,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ספירת הפרפרים הגדולה, יוזמה של אגודת חובבי הפרפרים בישראל, נערכת בחול המועד פסח.|The Great Butterfly Count, an initiative of the Israeli Lepidopterists Society, is held during Passover week.|إحصاء الفراشات الكبير، وهو مبادرة من جمعية هواة الفراشات في إسرائيل، يُجرى خلال أيام عيد الفصح.
 מאיפה מתחילים|Where to start|من أين نبدأ
 מפה אחת עם כל שכבות המידע, בשני ובשלושה ממדים.|One map with all the information layers, in 2D and 3D.|خريطة واحدة بكل طبقات المعلومات، ثنائية وثلاثية الأبعاد.
-דשבורדים, מפות סיפור וסיורים לפי נושא.|Dashboards, story maps and tours by topic.|لوحات معلومات وخرائط قصصية وجولات حسب الموضوع.
+ניתוחי נתונים, מפות סיפור וסיורים לפי נושא.|Data analyses, story maps and tours by topic.|تحليلات بيانات وخرائط قصصية وجولات حسب الموضوع.
 הורדת שכבות בפורמטים פתוחים.|Download layers in open formats.|تنزيل الطبقات بصيغ مفتوحة.
 איך עושים כל דבר, צעד אחר צעד.|How to do everything, step by step.|كيف تفعلون كل شيء، خطوة بخطوة.
 טעינת הנתונים נכשלה|Loading the data failed|فشل تحميل البيانات
@@ -3296,11 +3296,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לטייל ולהתמצא|Walk and find your way|تجولوا واعرفوا طريقكم
 שבילים, גנים, אתרים ושמות מקומות על מפה בשני ובשלושה ממדים.|Trails, gardens, sites and place names on a 2D and 3D map.|مسارات وحدائق ومواقع وأسماء أماكن على خريطة ثنائية وثلاثية الأبعاد.
 להבין את הטבע|Understand nature|افهموا الطبيعة
-דשבורדים ומפות סיפור שמציגים את ממצאי הניטור לאורך השנים.|Dashboards and story maps showing monitoring findings over the years.|لوحات معلومات وخرائط قصصية تعرض نتائج الرصد عبر السنين.
+ניתוחי נתונים ומפות סיפור שמציגים את ממצאי הניטור לאורך השנים.|Data analyses and story maps showing monitoring findings over the years.|تحليلات بيانات وخرائط قصصية تعرض نتائج الرصد عبر السنين.
 לחקור בעצמכם|Explore it yourself|ابحثوا بأنفسكم
 טבלאות, סינון, כלי ניתוח והורדת נתונים.|Tables, filters, analysis tools and data download.|جداول وتصفية وأدوات تحليل وتنزيل البيانات.
 ניטור ארוך טווח|Long-term monitoring|الرصد طويل الأمد
-הסקרים שאפשר לחקור באתר. המספרים נקראים מקובצי הנתונים של הדשבורדים.|Surveys you can explore on the site. The numbers are read from the dashboards' data files.|المسوحات التي يمكن استكشافها في الموقع. الأرقام مقروءة من ملفات بيانات اللوحات.
+הסקרים שאפשר לחקור באתר. המספרים נקראים מקובצי הנתונים של ניתוחי הנתונים.|Surveys you can explore on the site. The numbers are read from the data analyses' data files.|المسوحات التي يمكن استكشافها في الموقع. الأرقام مقروءة من ملفات بيانات التحليلات.
 ביקורים בריבועי דגימה|sampling square visits|زيارات لمربعات العيّنة
 חקר חופשי: ביקורת מול טיפול לאורך השנים|Free exploration: control vs treatment over the years|استكشاف حر: الشاهد مقابل المعالجة عبر السنين
 עושר: מינים בחתך|Richness: species per transect|الغنى: أنواع في المقطع
@@ -3357,4 +3357,14 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לפי Open-Meteo, עכשיו|From Open-Meteo, now|حسب Open-Meteo الآن
 נתוני מזג האוויר לא נטענו כרגע. נסו שוב מאוחר יותר.|Weather data could not be loaded now. Try again later.|تعذر تحميل بيانات الطقس. حاولوا لاحقًا.
 זו הדמיה להמחשה. כיוון הצללים בשטח נקבע לפי מיקום השמש, ואין הטלת צל של עצים ומבנים.|This is an illustration. Terrain shading follows the sun position; trees and buildings do not cast shadows.|هذه محاكاة توضيحية. تظليل التضاريس حسب موقع الشمس، ولا تُلقي الأشجار والمباني ظلالًا.
+ניתוח נתונים|Data analysis|تحليل البيانات
+לניתוח הנתונים|To the data analysis|إلى تحليل البيانات
+ניתוח עופות שיר מקננים|Nesting songbirds: data analysis|الطيور المغردة المعششة: تحليل البيانات
+ניתוח סקר עשבוניים|Herbaceous plant survey: data analysis|مسح النباتات العشبية: تحليل البيانات
+ניתוח ניטור אלונים|Oak monitoring: data analysis|رصد السنديان: تحليل البيانات
+ניתוח ספירת פרפרים|Butterfly count: data analysis|إحصاء الفراشات: تحليل البيانات
+ניתוח ניטור דבורים|Bee monitoring: data analysis|رصد النحل: تحليل البيانات
+ניתוח צבאים וחוגלות|Gazelles and chukars: data analysis|الغزلان والحجل: تحليل البيانات
+ניתוח חיות נדרסות|Roadkill: data analysis|دهس الحيوانات: تحليل البيانات
+ניתוח ניטור פנולוגי|Phenology monitoring: data analysis|الرصد الفينولوجي: تحليل البيانات
 `;
