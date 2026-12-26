@@ -1,5 +1,6 @@
 // מעטפת משותפת לדשבורדים: לשונית לכל שאלה, שורת סינון קבועה, ופס מדדים עם גרף זעיר לכל מדד.
 import { t } from './i18n.js';
+import { arrange } from './arrange.js';
 
 // pages: [{ id, title, icon, nodes: [אלמנטים קיימים שעוברים לעמוד] }]. מחזיר פונקציה שמציגה עמוד
 export function shell(host, pages, { bar = null, onNav }) {
@@ -13,6 +14,7 @@ export function shell(host, pages, { bar = null, onNav }) {
     s.className = 'dsh-page'; s.dataset.pageBody = p.id; s.hidden = true;
     s.append(...p.nodes.filter(Boolean));
     main.append(s);
+    if (p.id === 'gallery' || p.id === 'info') arrange(s);
   });
   host.append(wrap);
   // שורת הסינון נשארת קפואה מתחת ללשוניות בזמן גלילה, כדי לראות מה מסונן ולהמשיך לסנן

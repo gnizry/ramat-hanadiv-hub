@@ -3074,4 +3074,13 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תאריך ושעה|Date and time|التاريخ والوقت
 מזהה ייחודי|Unique ID|معرّف فريد
 מסלולי משימות בשטח עם קוד QR, ודפי חקר על הנתונים, לכל הגילים.|Field task routes with QR codes and data inquiry sheets, for all ages.|مسارات مهام ميدانية برمز QR وأوراق استقصاء على البيانات، لكل الأعمار.
+סידור תרשימים|Arrange charts|ترتيب الرسوم
+סיום הסידור|Done arranging|إنهاء الترتيب
+חזרה לפריסה המקורית|Restore original layout|استعادة التخطيط الأصلي
+להזיז קודם|Move earlier|نقل للأمام
+להזיז אחר כך|Move later|نقل للخلف
+להקטין|Make smaller|تصغير
+להגדיל|Make larger|تكبير
+גוררים כרטיס, או משתמשים בכפתורים שעליו.|Drag a card, or use its buttons.|اسحبوا بطاقة أو استخدموا أزرارها.
+הפריסה המקורית חזרה.|Original layout restored.|تمت استعادة التخطيط الأصلي.
 `;
