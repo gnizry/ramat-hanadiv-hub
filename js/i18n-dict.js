@@ -3419,4 +3419,5 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מה קשור למה|What relates to what|ما المرتبط بماذا
 כתום: נצפה יותר כשהערך גבוה. כחול: נצפה פחות. צבע חזק: קשר חזק יותר. לחיצה על משבצת מציגה אותה בתרשימים למעלה.|Orange: more recorded when the value is high. Blue: less. Stronger colour means a stronger relation. Click a cell to show it in the charts above.|برتقالي: سُجل أكثر عند القيمة المرتفعة. أزرق: أقل. اللون الأقوى علاقة أقوى. النقر على خانة يعرضها أعلاه.
 מזג האוויר הוא ממוצע השעות 9:00 עד 14:00 ממודל (ERA5), ולא מדידה בשעת הסקר ובמקומו. יוצאים לניטור בעיקר בימים נוחים, ולכן טווח התנאים צר והקשרים עשויים להיראות חלשים. זה רמז ולא הוכחה.|Weather is the 9:00 to 14:00 average from a model (ERA5), not a measurement at the survey time and place. Surveys run mostly on fair days, so the range of conditions is narrow and relations may look weak. It is a lead, not proof.|الطقس معدل الساعات 9 حتى 14 من نموذج (ERA5) وليس قياسًا وقت المسح ومكانه. يُجرى الرصد غالبًا في الأيام الملائمة فالمدى ضيق وقد تبدو العلاقات ضعيفة. إنها إشارة وليست برهانًا.
+השמיים|The sky|السماء
 `;

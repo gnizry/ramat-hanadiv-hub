@@ -32,17 +32,18 @@ export function initSky(ctx) {
   menu.insertAdjacentHTML('beforeend', '<button data-sky="open">שמיים, אור ומזג אוויר</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel sky-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
-  let tint = null, canvas = null, frame = 0, timer = null, drops = [], clouds = [], daylight = 1;
+  let tint = null, canvas = null, frame = 0, timer = null, drops = [], clouds = [], daylight = 1, glow = 0, sun = null, pitchWas = null;
   const state = { clouds: 20, rain: 0, snow: 0, minutes: 720, day: '' };
 
   function light() {
     if (!tint) return;
-    const sun = sunAt(israelTime(state.day, state.minutes));
+    sun = sunAt(israelTime(state.day, state.minutes));
     const day = Math.max(0, Math.min(1, (sun.alt + 6) / 18)); // 0 לילה, 1 יום
     const low = sun.alt > -6 && sun.alt < 12 ? 1 - Math.abs(sun.alt - 3) / 9 : 0; // זריחה ושקיעה
     const grey = state.clouds / 100;
     daylight = day;
-    tint.style.background = `linear-gradient(to bottom, rgba(${Math.round(8 + 247 * low)}, ${Math.round(18 + 110 * low)}, ${Math.round(58 - 10 * low)}, ${(0.68 * (1 - day) + 0.28 * Math.max(0, low)).toFixed(2)}), rgba(8, 18, 58, ${(0.6 * (1 - day)).toFixed(2)})), rgba(90, 100, 112, ${(0.3 * grey * day).toFixed(2)})`;
+    glow = Math.max(0, low);
+    tint.style.background = `linear-gradient(to bottom, rgba(${Math.round(8 + 247 * low)}, ${Math.round(18 + 110 * low)}, ${Math.round(58 - 10 * low)}, ${(0.68 * (1 - day) + 0.28 * Math.max(0, low)).toFixed(2)}), rgba(8, 18, 58, ${(0.6 * (1 - day)).toFixed(2)})), rgba(90, 100, 112, ${(0.1 * grey * day).toFixed(2)})`;
     if (map.getLayer('hill')) {
       map.setLayoutProperty('hill', 'visibility', 'visible');
       map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'map');
@@ -56,25 +57,54 @@ export function initSky(ctx) {
     q('[data-sun]').textContent = sun.alt > 0 ? `${t('גובה השמש')}: ${Math.round(sun.alt)}°` : t('השמש מתחת לאופק');
   }
 
-  function paint() {
-    const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
-    g.clearRect(0, 0, W, H);
-    const nClouds = Math.round(state.clouds / 4);
-    // צבע העננים לפי האור: לבן ביום, אפור־כחלחל ושקוף יותר בלילה
-    const base = state.rain || state.snow ? [150, 160, 172] : [255, 255, 255], night = [62, 72, 100];
-    const shade = base.map((v, i) => Math.round(night[i] + (v - night[i]) * daylight)).join(',');
-    const alpha = 0.2 + 0.14 * daylight;
-    clouds.slice(0, nClouds).forEach((c) => {
+  // שמיים: צבע לפי האור, שמש או ירח (בתצוגה הקטנה) ועננים לפי אחוז העננות. h: גובה הרצועה בפיקסלים
+  function drawSky(g, W, h, shift, body) {
+    const cover = state.clouds / 100, wet = state.rain || state.snow;
+    const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+    const top = mix([10, 18, 45], mix([78, 138, 214], [138, 150, 164], cover * 0.85), daylight);
+    const bottom = mix(mix([26, 36, 70], mix([196, 224, 246], [202, 208, 214], cover), daylight), [255, 160, 96], glow * (1 - 0.6 * cover));
+    const back = g.createLinearGradient(0, 0, 0, h);
+    back.addColorStop(0, `rgb(${top})`); back.addColorStop(1, `rgb(${bottom})`);
+    g.fillStyle = back; g.fillRect(0, 0, W, h);
+    if (body) {
+      // בתצוגה הקטנה: מזרח מימין לשמאל לפי כיוון השעון, והגובה לפי גובה השמש
+      const up = body.alt > 0, x = W * Math.max(0.06, Math.min(0.94, up ? (body.az - 60) / 240 : 0.78)), y = up ? h * (0.92 - Math.min(70, body.alt) / 90) : h * 0.3;
+      const halo = g.createRadialGradient(x, y, 0, x, y, h * 0.35);
+      halo.addColorStop(0, up ? 'rgba(255,236,170,.9)' : 'rgba(220,230,255,.45)'); halo.addColorStop(1, 'rgba(255,236,170,0)');
+      g.fillStyle = halo; g.fillRect(0, 0, W, h);
+      g.fillStyle = up ? '#ffd43b' : '#e9ecf5'; g.beginPath(); g.arc(x, y, h * 0.09, 0, Math.PI * 2); g.fill();
+    }
+    const colour = mix([58, 68, 94], wet ? [150, 160, 172] : mix([255, 255, 255], [214, 220, 226], cover * 0.6), daylight).join(',');
+    const size = Math.max(W * 0.05, h * 0.55);
+    clouds.slice(0, Math.round(cover * clouds.length)).forEach((c) => {
       c.x = (c.x + c.v) % 1;
-      const r = c.r * W, x = c.x * (W + 4 * r) - 2 * r, y = c.y * H;
-      // כל ענן בנוי מכמה כתמים רכים. הדעיכה נמתחת יחד עם הצורה, ולכן אין קצה חד
+      // ענן נמוך ברצועה רחוק יותר, ולכן קטן יותר
+      const r = size * (0.5 + c.r * 3) * (1 - 0.55 * c.y), x = ((((c.x - shift) % 1) + 1) % 1) * (W + 4 * r) - 2 * r, y = h * (0.08 + c.y * 0.8);
       c.puffs.forEach(([dx, dy, k]) => {
-        g.save(); g.translate(x + dx * r, y + dy * r); g.scale(k * r, k * r * 0.55);
+        g.save(); g.translate(x + dx * r, y + dy * r * 0.6); g.scale(k * r, k * r * 0.42);
         const fill = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-        fill.addColorStop(0, `rgba(${shade},${alpha.toFixed(2)})`); fill.addColorStop(0.5, `rgba(${shade},${(alpha * 0.55).toFixed(2)})`); fill.addColorStop(1, `rgba(${shade},0)`);
+        fill.addColorStop(0, `rgba(${colour},.92)`); fill.addColorStop(0.55, `rgba(${colour},.6)`); fill.addColorStop(1, `rgba(${colour},0)`);
         g.fillStyle = fill; g.fillRect(-1, -1, 2, 2); g.restore();
       });
     });
+  }
+  // קו האופק במסך, לפי זווית ההטיה. ערך שלילי: השמיים לא נראים במבט הזה
+  const horizon = () => canvas.height / 2 - map.transform.cameraToCenterDistance * Math.tan((90 - map.getPitch()) * RAD);
+
+  function paint() {
+    const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height, edge = horizon();
+    g.clearRect(0, 0, W, H);
+    if (edge > 8) {
+      g.save(); g.beginPath(); g.rect(0, 0, W, edge); g.clip();
+      drawSky(g, W, edge, map.getBearing() / 360);
+      g.restore();
+      // מעבר רך בין השמיים לקרקע
+      const haze = g.createLinearGradient(0, edge, 0, edge + 26), tone = Math.round(40 + 175 * daylight);
+      haze.addColorStop(0, `rgba(${tone},${tone + 8},${tone + 18},.85)`); haze.addColorStop(1, `rgba(${tone},${tone + 8},${tone + 18},0)`);
+      g.fillStyle = haze; g.fillRect(0, edge, W, 26);
+    }
+    const view = q('.sky-view');
+    if (view) drawSky(view.getContext('2d'), view.width, view.height, 0, sun);
     const snow = state.snow > 0, n = Math.round((snow ? state.snow : state.rain) * 6);
     g.strokeStyle = 'rgba(120,160,215,.7)'; g.fillStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.2;
     g.beginPath();
@@ -98,6 +128,12 @@ export function initSky(ctx) {
   function close() {
     clearInterval(timer); timer = null; cancelAnimationFrame(frame); frame = 0;
     tint?.remove(); canvas?.remove(); tint = canvas = null; panel.hidden = true;
+    map.off('move', redraw);
+    if (pitchWas !== null) {
+      map.once('moveend', () => map.setMaxPitch(75));
+      map.easeTo({ pitch: pitchWas, duration: 700 }, { rhHistory: true });
+      pitchWas = null;
+    }
     if (map.getLayer('hill')) {
       map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'viewport');
       map.setPaintProperty('hill', 'hillshade-illumination-direction', 335);
@@ -129,6 +165,7 @@ export function initSky(ctx) {
     state.day ||= new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(today);
     const range = (k, label, max, step = 5) => `<label class="an-l">${t(label)}<input type="range" data-v="${k}" min="0" max="${max}" step="${step}" dir="ltr"></label>`;
     panel.innerHTML = `<div class="acct-head"><b>${t('שמיים, אור ומזג אוויר')}</b><button type="button" class="tbl-x" aria-label="${t('סגירה')}">×</button></div>
+      <canvas class="sky-view" width="560" height="130" role="img" aria-label="${t('השמיים')}"></canvas>
       <div class="tl-year"><b data-clock></b><button type="button" class="acct-more" data-play>${t('הנפשת יממה')}</button></div>
       ${range('minutes', 'שעה', 1435)}<div class="acct-msg" data-sun></div>
       <label class="an-l">${t('תאריך')}<input type="date" data-v="day"></label>
@@ -144,6 +181,13 @@ export function initSky(ctx) {
     clouds = Array.from({ length: 25 }, (_, i) => ({ x: rnd(i + 5), y: rnd(i + 50) * 0.55, r: 0.08 + rnd(i + 90) * 0.12, v: 0.0001 + rnd(i + 130) * 0.0002,
       puffs: Array.from({ length: 5 }, (_, k) => [(rnd(i * 7 + k) - 0.5) * 1.8, (rnd(i * 11 + k + 3) - 0.5) * 0.6, 0.55 + rnd(i * 13 + k + 9) * 0.6]) }));
     sync(); light(); redraw();
+    map.on('move', redraw);
+    // בתלת-ממד מטים את המבט כדי לראות את השמיים מעל האופק
+    if (ctx.mode?.() !== '2d') {
+      pitchWas = map.getPitch();
+      map.setMaxPitch(82);
+      map.easeTo({ pitch: 80, duration: 900 }, { rhHistory: true });
+    }
     q('.tbl-x').addEventListener('click', close);
     panel.oninput = (e) => {
       const k = e.target.dataset.v; if (!k) return;
