@@ -73,7 +73,7 @@ export function beeLinks(now, { t, num, label, colorOf, levels, target, plot, tr
   }; });
 
   return who
-    + card(t('איזו דבורה על איזה צמח'), flow, { note: t('פס עבה יותר: יותר נחיתות. בוחרים את רמת הפירוט של הדבורים.'), tools: picker })
+    + card(t('איזו דבורה על איזה צמח'), `<div class="bee-scroll">${flow}</div>`, { note: t('פס עבה יותר: יותר נחיתות. בוחרים את רמת הפירוט של הדבורים.'), tools: picker })
     + card(t('בתי הגידול: מי נמצא בכל חלקה'), habitats + key, { note: t('הפס הצבעוני מראה את הרכב הדבורים בחלקה, ומתחתיו הצמחים שעליהם נחתו הכי הרבה. מספר הביקורים שונה בין החלקות, ולכן משווים אחוזים.'), tools: picker })
     + card(t('חתכי הניטור'), table.length ? heat(table, bees.map((b) => label(at, b.k))) : '', { note: t('המספר הוא נחיתות. צבע כהה: חלק גדול יותר מהדבורים בחתך.') })
     + card(t('הצמחים המועדפים על כל דבורה'), favourites, { note: t('האחוז הוא מתוך כל הנחיתות של אותה דבורה.') })

@@ -579,3 +579,5 @@
 .bee-visit i { height: 14px; } .bee-visit i b { display: block; height: 100%; }
 .bee-favs .bee-mix { height: 16px; margin: 0 6px 8px; }
 .bee-mix b { display: block; height: 100%; }
+.bee-scroll { overflow-x: auto; min-width: 0; }
+.dsh-page .db-card { min-width: 0; }
