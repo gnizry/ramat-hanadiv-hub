@@ -1,4 +1,5 @@
 // דשבורד ניטור כללי (monitor.html?m=...): מסננים משותפים לכל העמודים, לחיצה על עמודה מסננת, מפה וטבלת נתונים.
+import { butterflyCredit } from './partner-credit.js';
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
@@ -145,7 +146,7 @@ try {
   }
 
   // --- מבנה הדף ---
-  root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
+  root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
   const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];

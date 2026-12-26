@@ -1,4 +1,5 @@
 // כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, ומידע בנקודה (קליק ימני / לחיצה ארוכה)
+import { BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { pinSymbol } from './icons.js';
 import { initDraw } from './mapgl-draw.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -94,9 +95,11 @@ export function initTools(ctx) {
   function legend() {
     if (lgPanel.hidden) return;
     const items = [...ctx.mounted].map((k) => ({ L: ctx.cache.get(k), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === k) })).filter((x) => ['feature', 'vt'].includes(x.L?.kind) && x.L.legend?.length && x.cfg && x.cfg.style !== 'places' && x.cfg.style !== 'contours');
+    // שכבה של גוף אחר: שם הגוף מתחת לשם השכבה
+    const owner = (cfg) => (cfg.itemId === BUTTERFLY_ITEM ? `<small class="data-owner">© ${esc(BUTTERFLY_SOCIETY)}</small>` : '');
     const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => (L.legend.length === 1
-      ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}</b></div>`
-      : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
+      ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}${owner(cfg)}</b></div>`
+      : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${owner(cfg)}${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
     if (html !== lgShown) { lgShown = html; lgPanel.innerHTML = html; }
   }
   lgBtn.addEventListener('click', () => {

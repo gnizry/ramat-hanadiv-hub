@@ -1,5 +1,6 @@
 // הדפסה וייצוא של המפה (דף MapLibre): כותרת, מקרא, חץ צפון, קנה מידה, גודל דף, כיוון, רזולוציה וסוג קובץ.
 // המפה מצולמת ברזולוציה גבוהה (pixelRatio) מתוך אותו אזור שנראה במסגרת, והעמוד מורכב על קנבס.
+import { BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { CRS, toGrid, fromGrid } from './geo-grid.js';
 import { t, lang } from './i18n.js';
 
@@ -136,7 +137,9 @@ export function initPrint(ctx) {
   function legendPlan(items, pos, L, size) {
     const rows = items.flatMap(({ l }) => {
       const labeled = l.legend.filter((e) => e.label);
-      return labeled.length ? [{ title: l.cfg.title }, ...labeled.map((e) => ({ l, color: e.color, label: String(e.label) }))] : [{ l, color: l.legend[0].color, single: l.cfg.title }];
+      const items = labeled.length ? [{ title: l.cfg.title }, ...labeled.map((e) => ({ l, color: e.color, label: String(e.label) }))] : [{ l, color: l.legend[0].color, single: l.cfg.title }];
+      if (l.cfg.itemId === BUTTERFLY_ITEM) items.push({ title: `© ${t(BUTTERFLY_SOCIETY)}` }); // גם בהדפסה: של מי הנתונים
+      return items;
     });
     for (let s = size; ; s *= 0.92) {
       const lh = 4.4 * s, colW = 46 * s, pad = 2.5, head = 5 * s;

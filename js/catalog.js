@@ -1,11 +1,12 @@
 // דף קטלוג והורדה. נבנה מאותו config/layers.json של המפה (שכבה עם download:false לא מופיעה).
 // שלוש תצוגות (כרטיסים, רשימה, טבלה), חיפוש, סינון לפי קטגוריה וסוג, ומיון. פרטי הפריטים (תמונה, תיאור, עדכון) מ-ArcGIS Online.
+import { BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { loadConfig, layerKey } from './config.js';
 import { renderLayout } from './layout.js';
 import { downloadUrl, resolveLayerId, serviceLinks, adaptButtons, serviceInfo, FORMATS } from './download.js';
 import { openPreview } from './preview.js';
 import { altQuery } from './keyboard.js';
-import { lang } from './i18n.js';
+import { t, lang } from './i18n.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('data', site);
@@ -63,7 +64,7 @@ const dialog = document.createElement('dialog'); dialog.className = 'dl-dialog';
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 function openDownload(e) {
   const head = el('div', 'dl-head'), close = el('button', 'dl-x', '×'); close.type = 'button'; close.setAttribute('aria-label', 'סגירה'); close.addEventListener('click', () => dialog.close());
-  head.append(el('h3', '', e.title), close);
+  head.append(el('h3', '', e.title), owner(e), close);
   const wrap = el('div', 'dl-body'); wrap.append(downloadMenu(e), el('p', 'dl-note', 'ההורדה מופקת על ידי ArcGIS Hub ועשויה לקחת כמה שניות.'));
   dialog.replaceChildren(head, wrap); dialog.showModal();
 }
@@ -80,6 +81,8 @@ const date = (e) => (e.item?.modified ? new Date(e.item.modified).toLocaleDateSt
 const views = (e) => (e.item?.numViews != null ? e.item.numViews.toLocaleString('en') : '');
 const catChip = (e) => { const s = el('span', 'data-cat', e.cat.title); s.style.setProperty('--c', e.cat.color || '#0b566f'); return s; };
 const typeText = (e) => (e.type ? `${TYPES[e.type][1]} ${TYPES[e.type][0]}` : '');
+// שכבה שהנתונים שלה שייכים לגוף אחר: מציינים אותו ליד השם
+const owner = (e) => (e.l.itemId === BUTTERFLY_ITEM ? el('small', 'data-owner', `© ${t(BUTTERFLY_SOCIETY)}`) : '');
 const typeTag = (e) => { const s = el('span', 'data-type', typeText(e)); s.dataset.key = layerKey(e.l); return s; };
 function thumb(e) {
   const box = el('div', 'data-thumb'); box.style.setProperty('--c', e.cat.color || '#0b566f');
@@ -97,7 +100,7 @@ function card(e) {
   const c = el('article', 'data-card'); c.style.setProperty('--c', e.cat.color || '#0b566f');
   const body = el('div', 'data-card__body'), meta = el('div', 'data-meta');
   meta.append(catChip(e), typeTag(e));
-  body.append(meta, el('h3', '', e.title));
+  body.append(meta, el('h3', '', e.title), owner(e));
   if (e.item?.snippet) { const p = el('p', '', e.item.snippet); p.dataset.i18nSkip = ''; body.append(p); }
   if (date(e)) { const s = el('small'); s.append(el('span', '', 'עודכן'), ` ${date(e)}`); body.append(s); }
   c.append(thumb(e), body, actions(e, true));
@@ -107,7 +110,7 @@ function row(e) {
   const r = el('div', 'data-row'), main = el('div', 'data-row__main'), meta = el('div', 'data-meta');
   meta.append(catChip(e), typeTag(e));
   if (date(e)) { const s = el('small'); s.append(el('span', '', 'עודכן'), ` ${date(e)}`); meta.append(s); }
-  main.append(el('strong', '', e.title), meta);
+  main.append(el('strong', '', e.title), owner(e), meta);
   r.append(thumb(e), main, actions(e));
   return r;
 }

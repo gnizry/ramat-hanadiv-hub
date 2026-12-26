@@ -619,3 +619,16 @@ main:focus { outline: none; }
 
 /* מספר בתוך תג מסומן: בלי שקיפות, כדי שיישאר קריא על הרקע הכהה */
 .chip.is-on em { opacity: 1; }
+
+/* קרדיט לגוף שהנתונים שלו (js/partner-credit.js) */
+.partner { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid #dfe7ea; border-inline-start: 5px solid #e0801b; border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; text-align: start; }
+.partner img { display: block; width: 84px; height: 84px; }
+.partner b { display: block; font-size: 1rem; color: #17313a; }
+.partner p { margin: 4px 0; font-size: .86rem; color: #43565e; line-height: 1.5; }
+.partner a.ext { font-size: .86rem; font-weight: 700; }
+.partner.is-small { padding: 10px 12px; gap: 10px; }
+.partner.is-small img { width: 56px; height: 56px; }
+@media (max-width: 520px) { .partner img { width: 60px; height: 60px; } }
+.rh-pop .pop-credit { display: block; margin-top: 6px; border-top: 1px solid #e4eaec; padding-top: 5px; color: #52666e; }
+.data-owner { display: block; font-weight: 700; color: #8a4b00; }
+.page-head + .partner { margin: 14px 16px; }

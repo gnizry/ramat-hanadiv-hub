@@ -2044,6 +2044,14 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עדכון הנתונים|Data updated|تحديث البيانات
 עדכון הפריט|Item updated|تحديث العنصر
 מקור וקרדיט|Source and credit|المصدر والإسناد
+אגודת חובבי הפרפרים בישראל|The Israeli Lepidopterists Society|جمعية محبي الفراشات في إسرائيل
+לוגו אגודת חובבי הפרפרים בישראל|Logo of the Israeli Lepidopterists Society|شعار جمعية محبي الفراشات في إسرائيل
+ספירת הפרפרים הגדולה: של אגודת חובבי הפרפרים בישראל|The Great Butterfly Count belongs to the Israeli Lepidopterists Society|تعداد الفراشات الكبير تابع لجمعية محبي الفراشات في إسرائيل
+האגודה מובילה ומנהלת את הספירה, והנתונים שלה. השותפים: מוזיאון הטבע ע״ש שטיינהרדט וגני רמת הנדיב, ובסיוע החברה להגנת הטבע, רשות הטבע והגנים וקק״ל. רמת הנדיב מארחת את הנתונים בחשבון ArcGIS Online שלה.|The Society leads and manages the count, and the data are theirs. Partners: the Steinhardt Museum of Natural History and Ramat Hanadiv Gardens, with the help of the Society for the Protection of Nature in Israel, the Israel Nature and Parks Authority and KKL-JNF. Ramat Hanadiv hosts the data in its ArcGIS Online account.|الجمعية تقود التعداد وتديره، والبيانات لها. الشركاء: متحف الطبيعة على اسم شتاينهاردت وحدائق رمات هنديف، وبمساعدة جمعية حماية الطبيعة وسلطة الطبيعة والحدائق والصندوق القومي لإسرائيل. تستضيف رمات هنديف البيانات في حسابها على ArcGIS Online.
+לאתר אגודת חובבי הפרפרים|Lepidopterists Society website|موقع جمعية محبي الفراشات
+ספירת הפרפרים|Butterfly count|تعداد الفراشات
+מקור הנתונים|Data source|مصدر البيانات
+של אגודת חובבי הפרפרים בישראל, ורמת הנדיב שותפה. מדדים, גרפים ומפה.|By the Israeli Lepidopterists Society, with Ramat Hanadiv as a partner. Metrics, charts and a map.|تابع لجمعية محبي الفراشات في إسرائيل، ورمات هنديف شريكة. مؤشرات ورسوم بيانية وخريطة.
 תנאי שימוש|Terms of use|شروط الاستخدام
 לדף המקור ↗|Source page ↗|صفحة المصدر ↗
 השרת לא זמין כרגע|Server currently unavailable|الخادم غير متاح حاليًا

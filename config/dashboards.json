@@ -30,6 +30,7 @@
     "end": "ReportDateEnd",
     "habitat": "Habitat",
     "residence": "ReporterResidence",
-    "speciesInfo": "config/species-butterflies.json"
+    "speciesInfo": "config/species-butterflies.json",
+    "partner": "butterflies"
   }
 }

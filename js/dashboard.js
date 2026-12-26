@@ -1,4 +1,5 @@
 // דשבורד שנבנה באתר: מסננים, מדדים, גרפים, מטריצה, טבלה ומפה שמתעדכנים יחד. המצב נשמר בכתובת.
+import { butterflyCredit, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { lang, t } from './i18n.js';
@@ -73,6 +74,7 @@ try {
   const card = (title, name, cls = '', tools = '') => `<section class="db-card ${cls}"><header><h2>${esc(title)}</h2>${tools}</header><div data-chart="${name}"></div></section>`;
   root.innerHTML = `
     <section class="page-head">${backLink()}<h1>${esc(cfg.title)}</h1><p>מדע אזרחי: דיווחי המשתתפים בספירה. לחיצה על עמודה, על משבצת או על שורה מסננת את כל הדשבורד.</p></section>
+    ${cfg.partner === 'butterflies' ? butterflyCredit() : ''}
     <div class="db">
       <button type="button" class="db-toggle" data-toggle-filters aria-expanded="false">סינון</button>
       <div class="db-filters">
@@ -351,8 +353,9 @@ try {
   // ייצוא הדיווחים המסוננים. בלי שמות ובלי פרטי קשר
   function csv() {
     const cell = (v) => { let s = String(v ?? ''); if (/^[=+@\t\r]/.test(s) || /^-[^\d]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
-    const head = [t('תאריך'), 'lat', 'lon', t('פרפרים'), t('מינים'), ...cfg.groups.map((g) => t(g[1])), ...species.map((s) => s.name)];
-    const body = rows.filter((r) => match(r)).map((r) => [r.d?.toISOString() || '', r.at?.[1], r.at?.[0], r[cfg.total], r.n, ...cfg.groups.map(([f]) => (r[f] ? t(label(f, r[f])) : '')), ...species.map((s) => r[s.key] || 0)]);
+    const source = cfg.partner === 'butterflies' ? t(BUTTERFLY_SOCIETY) : ''; // מי שהנתונים שלו, בכל שורה בקובץ
+    const head = [t('מקור הנתונים'), t('תאריך'), 'lat', 'lon', t('פרפרים'), t('מינים'), ...cfg.groups.map((g) => t(g[1])), ...species.map((s) => s.name)];
+    const body = rows.filter((r) => match(r)).map((r) => [source, r.d?.toISOString() || '', r.at?.[1], r.at?.[0], r[cfg.total], r.n, ...cfg.groups.map(([f]) => (r[f] ? t(label(f, r[f])) : '')), ...species.map((s) => r[s.key] || 0)]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...body].map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
     a.download = 'butterfly-count.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);

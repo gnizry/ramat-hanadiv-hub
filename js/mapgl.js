@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { showLayerInfo } from './layer-info.js';
 import { stripPrivate } from './private-fields.js';
 import { osmFeatures } from './osm.js';
@@ -653,7 +654,7 @@ async function buildLayers(cfg) {
   // בערבית: תוויות המקרא של השבילים מגיעות מהנתונים באנגלית
   if (lang === 'ar') L.legend = L.legend.map((e) => ({ ...e, label: TRAILS_AR[e.label] || e.label }));
   const survey = surveyStyle(L.meta); // שכבות סקר 2025: עיצוב קרטוגרפי משלהן (js/survey-carto.js)
-  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(dense && !survey ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
+  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(cfg.itemId === BUTTERFLY_ITEM ? { attribution: `${t('ספירת הפרפרים')}: ${t(BUTTERFLY_SOCIETY)}` } : {}), ...(dense && !survey ? { cluster: true, clusterRadius: 50, clusterMaxZoom: 15 } : {}) });
   if (survey) { L.legend = addSurveyLayers(survey, { add, sid, gt, field: cs.field }); return; }
 
   if (cfg.style === 'contours') {
@@ -846,7 +847,7 @@ function popupHtml(cfg, L, props) {
     const s = esc(v);
     rows.push(`<dt>${esc(label)}</dt><dd>${/^https?:\/\//.test(String(v)) ? `<a href="${s}" target="_blank" rel="noopener">קישור</a>` : s}</dd>`);
   });
-  return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}</div>`;
+  return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}${cfg.itemId === BUTTERFLY_ITEM ? `<small class="pop-credit">${t('נתונים')}: ${t(BUTTERFLY_SOCIETY)}</small>` : ''}</div>`;
 }
 // הדגשת הישות שמוצגת בפופאפ
 function highlight(geometry) {

@@ -1,4 +1,5 @@
 // "מידע על השכבה": המטה-דאטה של כל שכבה, נקרא בזמן אמת מהפריט ומהשירות.
+import { butterflyCredit, BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { layerKey, loadConfig } from './config.js';
 import { lang, t } from './i18n.js';
 import { isPrivate } from './private-fields.js';
@@ -59,12 +60,14 @@ export async function showLayerInfo(ctx, cfg) {
   const { categories } = await loadConfig();
   if (dialog.run !== run) return;
   const downloadable = categories.some((c) => c.layers.some((l) => l.itemId === cfg.itemId && (l.download !== false || l.sourceItemId)));
-  const meta = [['מקור', source ? t(source) : ''], ['מקור וקרדיט', plain(item.accessInformation || layer.copyrightText || service.copyrightText)], ['נוצר', day(item.created)], ['עדכון הפריט', day(item.modified)]].filter(([, v]) => v);
+  const society = cfg.itemId === BUTTERFLY_ITEM;
+  const meta = [['מקור', society ? t(BUTTERFLY_SOCIETY) : source ? t(source) : ''], ['מקור וקרדיט', plain(item.accessInformation || layer.copyrightText || service.copyrightText)], ['נוצר', day(item.created)], ['עדכון הפריט', day(item.modified)]].filter(([, v]) => v);
   const terms = plain(item.licenseInfo);
   const tags = (item.tags || []).slice(0, 12);
   const link = cfg.itemId && !cfg.ext ? `https://www.arcgis.com/home/item.html?id=${cfg.itemId}` : url;
   const apps = related.length ? `<h3 class="li-apps-title">אפשר לראות את הנתונים גם כאן</h3><ul class="li-apps">${related.map((a) => `<li><a href="${esc(a.url)}">${a.cover ? `<img src="${esc(a.cover)}" alt="">` : `<i>${a.icon}</i>`}<span><b data-i18n-skip>${esc(a.title)}</b><small>${a.kind}</small></span></a></li>`).join('')}</ul>` : '';
   dialog.innerHTML = `${head.replace('</h2>', `</h2>${geom ? `<span class="li-chip">${geom}</span>` : ''}`)}
+    ${society ? butterflyCredit('is-small') : ''}
     ${kpis.length ? `<dl class="li-kpis">${kpis.map(([k, v]) => `<div><dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${summary || about ? '' : '<p class="li-none">לשכבה הזו עדיין לא נכתב תיאור.</p>'}
     ${textBlock('תקציר', summary)}${about === summary ? '' : textBlock('תיאור', about)}
