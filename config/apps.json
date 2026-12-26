@@ -4,7 +4,6 @@
     "story": "מפות סיפור",
     "app": "אפליקציה",
     "analysis": "ניתוח נתונים",
-    "dashboard": "דשבורד",
     "map": "מפה"
   },
   "apps": [
@@ -316,36 +315,6 @@
       "featured": false,
       "url": "https://experience.arcgis.com/experience/005998e97aef4c20a137ae3eb4473979/",
       "image": "https://www.arcgis.com/sharing/rest/content/items/005998e97aef4c20a137ae3eb4473979/info/thumbnail/ago_downloaded.png"
-    },
-    {
-      "id": "fd8bfa840f704231811c8f65acdd00f3",
-      "title": "Ramat Hanadiv Oaks monitoring dashboard",
-      "description": "ניטור אלונים לאורך שנים: מפה, גרפים ונתונים.",
-      "type": "dashboard",
-      "lang": "en",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/fd8bfa840f704231811c8f65acdd00f3",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/fd8bfa840f704231811c8f65acdd00f3/info/thumbnail/thumbnail1652179476442.png"
-    },
-    {
-      "id": "8d6c7758805c4d8c8d4ce2cc0488edfd",
-      "title": "דשבורד אפקט הדבורה 2022",
-      "description": "אפקט הדבורה: מיזם חקר לבני נוער, תוצאות 2022.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/8d6c7758805c4d8c8d4ce2cc0488edfd",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/8d6c7758805c4d8c8d4ce2cc0488edfd/info/thumbnail/ago_downloaded.png"
-    },
-    {
-      "id": "afbd219fb122465ca2c9ecbb868a7676",
-      "title": "מפת סקר עצים זכרון יעקב Dashborad",
-      "description": "סקר העצים בזכרון יעקב.",
-      "type": "dashboard",
-      "lang": "he",
-      "featured": false,
-      "url": "https://ramathanadiv.maps.arcgis.com/apps/dashboards/afbd219fb122465ca2c9ecbb868a7676",
-      "image": "https://www.arcgis.com/sharing/rest/content/items/afbd219fb122465ca2c9ecbb868a7676/info/thumbnail/thumbnail1654582998929.png"
     },
     {
       "id": "own-activities",
