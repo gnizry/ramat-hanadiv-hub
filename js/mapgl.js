@@ -316,11 +316,12 @@ async function refreshBig(key) {
   sidebar.setStatus(key, 'טוען…');
   const features = [];
   let more = false;
-  for (let off = 0; off < BIG; off += 2000) {
+  for (let off = 0; off < BIG;) {
     const q = new URLSearchParams({ where: cfg.where || '1=1', ...envelope(view), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6 });
     const g = await j(`${L.url}/${L.lid}/query?${q}`);
     if (run !== L.run) return; // המפה זזה בינתיים
     features.push(...(g.features || []));
+    off += g.features?.length || 0; // השרת עשוי להחזיר פחות ממה שביקשנו
     more = !!(g.exceededTransferLimit || g.properties?.exceededTransferLimit);
     if (!more || !g.features?.length) break;
   }
@@ -391,12 +392,13 @@ async function loadLayer(cfg) {
   }
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
   const features = [];
-  for (let off = 0; off < 200000; off += 2000) {
+  for (let off = 0; off < 200000;) {
     // קווי גובה (50 ס"מ, כבדים מאוד): רק כל 5 מטר, בפישוט קל של הגאומטריה
     const where = cfg.style === 'contours' ? 'Elevation - 5 * FLOOR(Elevation / 5) = 0' : cfg.where || '1=1'; // cfg.where: סינון קבוע לשכבה
     const q = new URLSearchParams({ where, ...(cfg.clip ? envelope(cfg.clip) : {}), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6, ...(cfg.style === 'contours' ? { maxAllowableOffset: 0.00003 } : {}) });
     const g = await j(`${url}/${lid}/query?${q}`);
     features.push(...(g.features || []));
+    off += g.features?.length || 0; // יש שירותים שמחזירים 1,000 בלבד לבקשה, ואסור לדלג על השאר
     if (!g.exceededTransferLimit && !(g.properties?.exceededTransferLimit)) break;
     if (!g.features?.length) break;
   }
@@ -1390,16 +1392,17 @@ function addSiblings(cfg, L) {
   });
 }
 // פתיחת מפה מהאונליין: כל השכבות האחרות נכבות, ונדלקות שכבות המפה כפי שנשמרו בה
-ctx.openWebMap = async (item, { layers, bounds }) => {
+ctx.openWebMap = async (item, { layers, groups = [], bounds }) => {
   ctx.removeUserLayers(['webmap']);
   setPreset(null);
   allLayers.filter((l) => active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   USER_CATS.webmap.title = `${t('מפה')}: ${item.title}`;
+  sidebar.setGroups(groups);
   // ברשימה השכבה העליונה במפה מופיעה ראשונה, כמו באונליין
   const list = layers.map((l, i) => ({ ...l, i })).reverse();
   for (const l of list) {
     await ctx.addUserLayer('webmap', { id: l.itemId || `wm-${item.id}-${l.wmId}`, title: l.title, ext: { ...l.ext, priv: true },
-      extra: { id: `wm-${item.id.slice(0, 8)}-${l.wmId}`.replace(/[^\w-]/g, '-'), where: l.where, renderer: l.renderer, fieldNames: l.labels, rank: 1000 + l.i, noPopup: l.noPopup, opacity: l.opacity } }, false);
+      extra: { id: `wm-${item.id.slice(0, 8)}-${l.wmId}`.replace(/[^\w-]/g, '-'), where: l.where, renderer: l.renderer, fieldNames: l.labels, rank: 1000 + l.i, noPopup: l.noPopup, opacity: l.opacity, group: l.group } }, false);
   }
   sidebar.openCategory('webmap');
   // בראש הרשימה, כדי שיראו מיד את שכבות המפה שנפתחה
@@ -1410,7 +1413,7 @@ ctx.openWebMap = async (item, { layers, bounds }) => {
   await Promise.all(USER_CATS.webmap.layers.map(async (cfg, n) => {
     if (!list[n].visible) return;
     sidebar.setChecked(layerKey(cfg), true);
-    await setLayerVisible(cfg, true);
+    if (sidebar.groupsOn(layerKey(cfg))) await setLayerVisible(cfg, true); // שכבה בקבוצה כבויה נשארת מוסתרת
   }));
 };
 ctx.removeUserLayer = (cfg) => {

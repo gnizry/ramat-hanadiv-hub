@@ -2704,4 +2704,6 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כל שושנה היא שנה וכל פלח הוא חודש. פלח ארוך: יותר ליום סקר. חודש ריק: לא נדגם או לא נמצא.|Each rose is a year and each slice a month. A longer slice means more per survey day. An empty month was not surveyed or had nothing.|كل وردة سنة وكل قطاع شهر. القطاع الأطول يعني أكثر لكل يوم مسح. الشهر الفارغ لم يُمسح أو لم يوجد فيه شيء.
 ימי הסקר על לוח השנה|Survey days on the calendar|أيام المسح على التقويم
 כל עיגול הוא יום שבו נרשמו תצפיות.|Each circle is a day with records.|كل دائرة يوم سُجلت فيه مشاهدات.
+קיפול הקבוצה|Collapse group|طي المجموعة
+גרירה לשינוי גובה הטבלה|Drag to resize the table|اسحبوا لتغيير ارتفاع الجدول
 `;

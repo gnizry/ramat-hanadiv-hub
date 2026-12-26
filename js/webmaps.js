@@ -9,10 +9,14 @@ const merc = (x, y) => [(x * 180) / 20037508.34, (Math.atan(Math.exp((y * Math.P
 
 // הופך את שכבות המפה לתיאור שהאטלס יודע לטעון. מחזיר גם את שמות השכבות שאין להן תמיכה
 export function readWebMap(data) {
-  const layers = [], skipped = [];
-  const walk = (list, parentVisible, parentOpacity) => (list || []).forEach((l) => {
-    const visible = parentVisible && l.visibility !== false, opacity = parentOpacity * (l.opacity ?? 1);
-    if (l.layerType === 'GroupLayer') return walk(l.layers, visible, opacity);
+  const layers = [], skipped = [], groups = [];
+  const walk = (list, parentOpacity, group) => (list || []).forEach((l) => {
+    const visible = l.visibility !== false, opacity = parentOpacity * (l.opacity ?? 1);
+    if (l.layerType === 'GroupLayer') { // קבוצת שכבות: נשמרת כקבוצה ברשימה, עם הנראות שלה
+      const id = `g${groups.length}`;
+      groups.push({ id, parent: group, title: l.title || id, visible, exclusive: l.visibilityMode === 'exclusive' });
+      return walk(l.layers, opacity, id);
+    }
     const url = l.url?.replace(/^http:/, 'https:').replace(/\/$/, '');
     let ext = null;
     if (l.layerType === 'ArcGISFeatureLayer' && url) ext = { url, type: 'arcgis' };
@@ -22,17 +26,17 @@ export function readWebMap(data) {
     if (!ext) { skipped.push(l.title || l.id); return; }
     const def = l.layerDefinition || {};
     layers.push({
-      title: l.title || url.split('/').slice(-3, -2)[0], wmId: l.id || String(layers.length), itemId: l.itemId, ext, visible,
+      title: l.title || url.split('/').slice(-3, -2)[0], wmId: l.id || String(layers.length), itemId: l.itemId, ext, visible, group,
       opacity: opacity * (def.drawingInfo?.transparency != null ? 1 - def.drawingInfo.transparency / 100 : 1),
       where: def.definitionExpression, renderer: def.drawingInfo?.renderer, noPopup: l.disablePopup === true,
       labels: Object.fromEntries((l.popupInfo?.fieldInfos || []).filter((f) => f.label).map((f) => [f.fieldName, f.label])),
     });
   });
-  walk(data.operationalLayers, true, 1);
+  walk(data.operationalLayers, 1, null);
   const g = data.initialState?.viewpoint?.targetGeometry;
   const metric = g && [102100, 3857].includes(g.spatialReference?.latestWkid || g.spatialReference?.wkid);
   const bounds = g?.xmin != null ? (metric ? [merc(g.xmin, g.ymin), merc(g.xmax, g.ymax)] : g.spatialReference?.wkid === 4326 ? [[g.xmin, g.ymin], [g.xmax, g.ymax]] : null) : null;
-  return { layers, skipped, bounds };
+  return { layers, skipped, groups, bounds };
 }
 
 // לשונית "מפות" בחלונית הוספת השכבות

@@ -962,7 +962,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
   .quick__btn { min-height: 40px; }
   .cat > summary { min-height: 48px; }
   .sidebar .switch { min-height: 44px; }
-  .sidebar .info-btn, .sidebar li:has(input:checked) .opts-btn { min-width: 38px; min-height: 38px; }
+  .sidebar .info-btn, .sidebar li:has(> .switch input:checked) > .opts-btn { min-width: 38px; min-height: 38px; }
   .opt-btns button { min-height: 38px; }
   .acct-panel { max-height: calc(100% - 152px); }
   .acct-list button { min-height: 38px; }
@@ -985,12 +985,12 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .cat__layers li:not(.tbl-item) > .switch { flex: 1; min-width: 0; }
 .cat__layers li .opts, .cat__layers li .flt-state, .cat__layers li .flt-panel { flex-basis: 100%; }
 .flt-btn { display: none; border: 0; background: transparent; width: 30px; height: 30px; border-radius: 50%; color: var(--muted); cursor: pointer; place-items: center; }
-.cat__layers li:has(input:checked) .flt-btn { display: inline-grid; }
+.cat__layers li:has(> .switch input:checked) > .flt-btn { display: inline-grid; }
 .flt-btn:hover, .flt-btn[aria-expanded="true"] { background: var(--green-100); color: var(--green-800); }
 li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .flt-state { display: flex; align-items: center; gap: 8px; margin: -2px 8px 4px; padding-inline-start: 30px; font-size: 12px; color: #0b566f; font-weight: 600; }
 .flt-state button, .flt-clear, .flt-more { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: #0e6b87; text-decoration: underline; cursor: pointer; }
-.cat__layers li:not(:has(input:checked)) .flt-state, .cat__layers li:not(:has(input:checked)) .flt-panel { display: none; }
+.cat__layers li:not(:has(> .switch input:checked)) > .flt-state, .cat__layers li:not(:has(> .switch input:checked)) > .flt-panel { display: none; }
 .flt-state[hidden], .flt-panel[hidden] { display: none; }
 .flt-panel { margin: 2px 8px 10px; padding: 8px 10px; background: var(--green-50, #f2f7f8); border-radius: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; box-sizing: border-box; min-width: 0; }
 .flt-sum { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -1062,3 +1062,18 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 /* רשימת השכבות פתוחה: הטבלה נפתחת לצידה ולא מתחתיה */
 /* הרשימה בצד ימין בכל השפות */
 @media (min-width: 761px) { .map-shell.sidebar-open .tbl-dock { left: 12px; right: calc(var(--sidebar-w) + 100px); } }
+
+/* קבוצות שכבות (מפה מהאונליין) */
+.cat__layers li.lg:not(.tbl-item) { display: block; }
+.lg-head { display: flex; align-items: center; gap: 2px; font-weight: 700; }
+.lg-head .switch { flex: 1; min-width: 0; }
+.lg-tg { border: 0; background: none; width: 24px; height: 28px; cursor: pointer; color: #5b6b73; font-size: 12px; }
+.lg__layers { list-style: none; margin: 0; padding-inline-start: 20px; border-inline-start: 2px solid #dde6e9; margin-inline-start: 11px; }
+.lg__layers[hidden] { display: none; }
+.lg:has(> .lg-head input:not(:checked)) > .lg__layers { opacity: .55; }
+
+/* ידית בראש הטבלה: גוררים כדי להגדיל או להקטין אותה */
+.tbl-grip { flex: none; height: 14px; cursor: ns-resize; touch-action: none; display: grid; place-items: center; background: #f2f7f8; }
+.tbl-grip::after { content: ""; width: 48px; height: 4px; border-radius: 4px; background: #9db0b8; }
+.tbl-grip:hover::after, .tbl-grip:focus-visible::after { background: #0e6b87; }
+.tbl-grip + .tbl-tabs { padding-top: 0; }

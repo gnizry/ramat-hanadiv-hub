@@ -10,11 +10,32 @@ import { attachmentIndex, openGallery, thumbHtml, loadThumbs, IMAGE_URL } from '
 import { t, lang } from './i18n.js';
 // כל הטבלאות (טבלת שכבה, רשומות קשורות, טבלאות מקוננות) נפתחות כלשוניות באותו מקום; לשונית קיימת פשוט מופעלת
 let shell;
+// גרירת הידית (בעכבר או באצבע, וגם בחיצים) משנה את גובה הטבלה על חשבון המפה. הגובה נשמר לטבלה הבאה
+let height = 0;
+function resizable(dock) {
+  const grip = dock.querySelector('.tbl-grip');
+  const set = (h) => {
+    const max = dock.parentElement.clientHeight - 70;
+    height = Math.round(Math.max(110, Math.min(max, h)));
+    dock.classList.remove('is-big');
+    dock.style.height = `${height}px`;
+  };
+  if (height) set(height);
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const y = e.clientY, h = dock.offsetHeight;
+    const move = (ev) => set(h + y - ev.clientY);
+    const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+  grip.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); set(dock.offsetHeight + (e.key === 'ArrowUp' ? 40 : -40)); } });
+}
 export function openTab(id, title, panel) {
   if (!shell) {
     shell = document.createElement('div'); shell.className = 'tbl-dock';
-    shell.innerHTML = '<div class="tbl-tabs" role="tablist"></div><div class="tbl-panels"></div>';
+    shell.innerHTML = '<div class="tbl-grip" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="גרירה לשינוי גובה הטבלה" title="גרירה לשינוי גובה הטבלה"></div><div class="tbl-tabs" role="tablist"></div><div class="tbl-panels"></div>';
     document.querySelector('.map-area').appendChild(shell);
+    resizable(shell);
   }
   const tabs = shell.querySelector('.tbl-tabs'), panels = shell.querySelector('.tbl-panels');
   const activate = (t) => { tabs.querySelectorAll('.tbl-tab').forEach((x) => { x.classList.toggle('on', x === t); x._panel.hidden = x !== t; }); };
@@ -178,6 +199,7 @@ export function showTable(ctx, cfg, L0) {
   function toggleSize(on) {
     const dock = panel.closest('.tbl-dock'); if (!dock) return;
     const big = dock.classList.toggle('is-big', on);
+    dock.style.height = ''; height = 0;
     el('[data-a="size"]').setAttribute('aria-pressed', String(big));
   }
 

@@ -303,7 +303,7 @@ arcgis-search { --calcite-corner-radius: 999px; }
 .cat__layers li .opts { grid-column: 1 / -1; }
 .opts-btn { display: none; border: 0; background: transparent; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); }
 .opts-btn:hover, .opts-btn[aria-expanded="true"] { background: var(--green-100); color: var(--green-800); }
-li:has(input:checked) .opts-btn { display: inline-grid; place-items: center; }
+li:has(> .switch input:checked) > .opts-btn { display: inline-grid; place-items: center; }
 .opts { margin: 2px 8px 10px; padding: 10px 12px; background: var(--green-50); border-radius: 12px; display: grid; gap: 8px; }
 .opts[hidden] { display: none; }
 .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .9rem; }

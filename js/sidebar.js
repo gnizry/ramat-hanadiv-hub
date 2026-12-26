@@ -34,6 +34,36 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
   });
   quick.appendChild(more);
 
+  // --- קבוצות שכבות (כמו במפה מהאונליין): לכל קבוצה תיבת סימון משלה, ואפשר לקפל ---
+  let groupDefs = new Map();
+  // האם כל הקבוצות שמעל השכבה דולקות
+  const groupsOnLi = (li) => { for (let g = li.parentElement.closest('li.lg'); g; g = g.parentElement.closest('li.lg')) if (!g.querySelector('.lg-head input').checked) return false; return true; };
+  function groupList(d, cat, id) {
+    const found = d.querySelector(`ul[data-lg="${id}"]`), def = groupDefs.get(id);
+    if (found || !def) return found;
+    const host = (def.parent && groupList(d, cat, def.parent)) || d.querySelector('.cat__layers');
+    const li = document.createElement('li');
+    li.className = 'lg'; li.dataset.title = def.title;
+    li.innerHTML = `<div class="lg-head"><button type="button" class="lg-tg" aria-expanded="true" aria-label="קיפול הקבוצה">▾</button>
+      <label class="switch"><input type="checkbox" role="switch" class="lg-in"><span class="switch__track" aria-hidden="true"></span><span class="switch__label" data-i18n-skip></span></label></div><ul class="cat__layers lg__layers" data-lg="${id}"></ul>`;
+    li.querySelector('.switch__label').textContent = def.title;
+    if (def.exclusive) li.dataset.exclusive = '1';
+    const input = li.querySelector('input'), ul = li.querySelector('ul'), tg = li.querySelector('.lg-tg');
+    input.checked = def.visible;
+    tg.addEventListener('click', () => { ul.hidden = !ul.hidden; tg.setAttribute('aria-expanded', String(!ul.hidden)); tg.textContent = ul.hidden ? '▸' : '▾'; });
+    input.addEventListener('change', () => {
+      if (input.checked) alone(li);
+      inputs.forEach((e) => { if (li.contains(e.li)) onToggle(e.layer, e.input.checked && groupsOnLi(e.li), cat); });
+    });
+    host.appendChild(li);
+    return ul;
+  }
+  // בקבוצה שבה רק פריט אחד דולק בכל פעם: מכבים את השאר
+  function alone(li) {
+    if (!li.parentElement.closest('li.lg')?.dataset.exclusive) return;
+    [...li.parentElement.children].filter((x) => x !== li).forEach((x) => { const other = x.querySelector('input'); if (other?.checked) { other.checked = false; other.dispatchEvent(new Event('change')); } });
+  }
+
   function addCat(cat) {
     const d = document.createElement('details');
     d.className = 'cat';
@@ -100,7 +130,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
         optsBtn.setAttribute('aria-expanded', String(!opts.hidden));
         if (!opts.hidden && !opts.dataset.built) { opts.dataset.built = '1'; onOptions?.(layer, opts); }
       });
-      if (layer.user) { // שכבה שנוספה ע"י המשתמש: ידית גרירה (שינוי סדר) וכפתור הסרה
+      if (layer.user && cat.id !== 'webmap') { // שכבה שנוספה ע"י המשתמש: ידית גרירה (שינוי סדר) וכפתור הסרה
         const grip = document.createElement('button');
         grip.type = 'button'; grip.className = 'grip-btn'; grip.title = 'גרירה לשינוי סדר'; grip.setAttribute('aria-label', 'גרירה לשינוי סדר'); grip.textContent = '⋮⋮';
         grip.addEventListener('pointerdown', (e) => {
@@ -120,16 +150,23 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
         rm.addEventListener('click', () => { onRemove?.(layer); });
         optsBtn.after(rm);
       }
+      if (layer.user && cat.id === 'webmap') {
+        const rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'rm-btn'; rm.title = 'הסרת השכבה מהרשימה'; rm.setAttribute('aria-label', 'הסרת השכבה'); rm.textContent = '×';
+        rm.addEventListener('click', () => onRemove?.(layer));
+        li.querySelector('.opts-btn').after(rm);
+      }
       li.dataset.key = key;
       li.querySelector('.switch__label').textContent = layer.title;
       const input = li.querySelector('input');
       input.checked = initialOn.has(key);
       input.addEventListener('change', () => {
+        if (input.checked) alone(li);
         updateCount(d);
-        onToggle(layer, input.checked, cat);
+        onToggle(layer, input.checked && groupsOnLi(li), cat);
       });
-      inputs.set(key, { input, li, cat: d });
-      ul.appendChild(li);
+      inputs.set(key, { input, li, cat: d, layer });
+      ((layer.group && groupList(d, cat, layer.group)) || ul).appendChild(li);
     };
     d._addLi = addLi;
     cat.layers.forEach(addLi);
@@ -139,7 +176,7 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
   categories.forEach(addCat);
 
   function updateCount(d) {
-    const n = d.querySelectorAll('input:checked').length;
+    const n = d.querySelectorAll('input:checked:not(.lg-in)').length;
     const badge = d.querySelector('.cat__count');
     badge.hidden = n === 0;
     badge.textContent = n;
@@ -156,11 +193,12 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
     let any = false;
     list.querySelectorAll('details.cat').forEach((d) => {
       let shown = 0;
-      d.querySelectorAll('li').forEach((li) => {
+      d.querySelectorAll('li:not(.lg)').forEach((li) => {
         const match = !q || li.dataset.title.toLowerCase().includes(q);
         li.hidden = !match;
         if (match) shown++;
       });
+      d.querySelectorAll('li.lg').forEach((li) => { li.hidden = !!q && !li.querySelector('li:not(.lg):not([hidden])'); });
       d.hidden = shown === 0;
       if (q) d.open = shown > 0;
       any = any || shown > 0;
@@ -247,6 +285,8 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
       s.textContent = text;
       s.classList.toggle('is-error', isError);
     },
+    setGroups(list) { groupDefs = new Map(list.map((g) => [g.id, g])); },
+    groupsOn(key) { const e = inputs.get(key); return !e || groupsOnLi(e.li); },
     openCategoryOf(keys) {
       list.querySelectorAll('details.cat').forEach((d) => {
         if (d.querySelector('input:checked')) d.open = true;
