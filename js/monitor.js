@@ -107,22 +107,62 @@ try {
       ${card(`${t('לפי')} ${t(cfg.main)}`, now.length ? ranked(mainAt) : empty, { note: t('לחיצה על שורה מסננת את כל הדשבורד.') })}`;
   }
 
+  // --- השוואת קווים לאורך השנה: שנים, מינים, תחנות או כל עמודה אחרת, ובוחרים אילו קווים להציג ---
+  const lineColor = (k) => PALETTE[k] || `hsl(${(k * 47) % 360} 55% 42%)`;
+  const cmp = { by: 'year', on: null };
+  function compareCard(now, xs) {
+    const options = [['year', t(cfg.season ? 'עונות' : 'שנים')], ...F.map((f, i) => [String(i), t(f)]).filter(([i]) => D.dicts[i].length > 1)];
+    const i = cmp.by === 'year' ? null : Number(cmp.by);
+    const keys = i === null ? shownYears().filter((y) => now.some((r) => r.y === y)) : [...groupBy(now, (r) => r.v[i])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, 15).map(([k]) => k);
+    if (!keys.length) return '';
+    cmp.on ||= new Set(i === null ? keys.slice(-3) : keys.slice(0, 3));
+    const name = (k) => (i === null ? yearName(k) : label(i, k));
+    const series = keys.map((k, n) => ({ k, name: name(k), color: lineColor(n) })).filter((x) => cmp.on.has(x.k)).map((x) => {
+      const list = now.filter((r) => (i === null ? r.y === x.k : r.v[i] === x.k)), byBin = groupBy(list, (r) => r.bin);
+      return { ...x, values: xs.map((b) => { const days = D.surveys.filter((d) => binOf(d) === b && (i === null ? yearOf(d) === x.k : yearOf(d) >= state.from && yearOf(d) <= state.to)).length; return days ? Number(scale(value(byBin.get(b) || []), days).toFixed(2)) : null; }) };
+    });
+    const tools = `<label class="mn-cmp">${t('קו לכל')}<select data-cmp>${options.map(([v, l]) => `<option value="${v}"${v === cmp.by ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    const picks = `<div class="mn-lines">${keys.map((k, n) => `<label><input type="checkbox" data-line="${k}"${cmp.on.has(k) ? ' checked' : ''}><i style="background:${lineColor(n)}"></i><span data-i18n-skip>${esc(name(k))}</span></label>`).join('')}</div>`;
+    return card(t('השוואה לאורך השנה'), picks + (series.length ? lines(xs.map(binName), series) : `<p class="db-empty">${t('בחרו לפחות קו אחד')}</p>`), { help: 'mnCompare', note: t('מסמנים אילו קווים להציג.'), tools });
+  }
+  // כל יום סקר בנפרד, בעמודה מחולקת לפי הקטגוריה הראשית
+  function perDayCard() {
+    const now = filtered(), byDay = groupBy(now, (r) => r.d);
+    const days = D.surveys.filter((d) => { const y = yearOf(d); return y >= state.from && y <= state.to && (state.month === null || Number(d.slice(5, 7)) === state.month); });
+    if (!days.length || !now.length) return '';
+    const additive = state.measure !== 'kinds';
+    const parts = (d) => { const l = byDay.get(d) || []; return additive ? [...groupBy(l, (r) => r.v[mainAt])].map(([k, x]) => ({ k, v: value(x) })) : [{ k: null, v: value(l) }]; };
+    const cols = days.map((d) => ({ d, parts: parts(d) })), max = Math.max(1, ...cols.map((c) => c.parts.reduce((s, p) => s + p.v, 0)));
+    const html = cols.map((c) => `<div><span>${c.parts.sort((a, b) => b.v - a.v).map((p) => `<b style="height:${(100 * p.v) / max}%;background:${p.k === null ? '#0e6b87' : colorOf(p.k)}" title="${esc(`${dayName(c.d)}${p.k === null ? '' : ` · ${label(mainAt, p.k)}`}: ${num(p.v)}`)}"></b>`).join('')}</span><small>${esc(dayName(c.d))}</small></div>`).join('');
+    const keys = additive ? leaders.filter((k) => now.some((r) => r.v[mainAt] === k)).map((k) => ({ label: label(mainAt, k), color: colorOf(k), data: true })) : [];
+    return card(t('לפי יום סקר'), `<div class="mn-days" dir="ltr">${html}</div>${keys.length ? legend(keys) : ''}`, { note: `${esc(t(cfg[state.measure]))}. ${t('גוללים לצדדים לראות את כל הימים.')}` });
+  }
+  // כל הערכים (לא רק 30 הגדולים), עם מספרים וסיכום. נפתחת בלחיצה
+  let tableOpen = false;
+  function fullTable(now, xs) {
+    const i = spAt, list = [...groupBy(now, (r) => r.v[i])].sort((a, b) => value(b[1]) - value(a[1]));
+    if (!list.length) return '';
+    // כשסופרים מינים, בטבלה של מין אחר מין סופרים תצפיות
+    const kinds = state.measure === 'kinds', val = (l) => (kinds ? l.length : value(l));
+    const rows = list.map(([k, l]) => { const c = groupBy(l, (r) => r.bin); return `<tr><th data-i18n-skip>${esc(label(i, k))}</th>${xs.map((b) => `<td>${c.has(b) ? num(val(c.get(b))) : ''}</td>`).join('')}<td><b>${num(val(l))}</b></td></tr>`; }).join('');
+    return `<details class="db-card mn-full"${tableOpen ? ' open' : ''}><summary>${t('טבלה מלאה עם מספרים')} (${num(list.length)})</summary><p class="db-note">${esc(t(cfg[kinds ? 'rows' : state.measure]))}</p><div class="ch-scroll"><table class="ov-table"><thead><tr><th>${t(F[i])}</th>${xs.map((b) => `<th>${esc(binName(b))}</th>`).join('')}<th>${t('סה"כ')}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  }
+
   // --- מתי ---
   function season() {
     const now = filtered('month');
     const byBin = groupBy(now, (r) => r.bin);
     const xs = bins.filter((b) => D.surveys.some((d) => binOf(d) === b));
     const total = xs.map((b) => scale(value(byBin.get(b) || []), surveysIn((d) => binOf(d) === b)));
-    // השוואה בין שלוש השנים האחרונות בטווח
-    const last = shownYears().slice(-3);
-    const compare = last.map((y, k) => ({ name: yearName(y), color: PALETTE[k], values: xs.map((b) => { const days = D.surveys.filter((d) => yearOf(d) === y && binOf(d) === b).length; return days ? Number(scale(value((byBin.get(b) || []).filter((r) => r.y === y)), days).toFixed(2)) : null; }) }));
     // טבלת חום: הערכים השכיחים × העונה. כאן זה "לוח הפריחה" בניטור הפנולוגי
     const i = spAt;
     const top = [...groupBy(now, (r) => r.v[i])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, 30);
     const table = top.map(([k, l]) => { const c = groupBy(l, (r) => r.bin); return { label: label(i, k), data: true, attrs: `data-pick="${i}:${k}"`, cells: xs.map((b) => { const v = c.has(b) ? value(c.get(b)) : 0; return v ? { v, text: '', tip: `${label(i, k)} · ${binName(b)}: ${num(v)}` } : null; }) }; });
     return `${card(cfg.halfMonths ? t('לאורך העונה') : t('לפי חודש'), now.length ? bars(xs.map(binName), [{ name: measureName(), color: '#0e6b87', values: total }], { digits: digits(), wide: true }) : empty, { note: esc(measureName()) })}
-      ${last.length > 1 ? card(t('השוואה בין השנים האחרונות'), lines(xs.map(binName), compare), { help: 'mnCompare', note: t('שלוש השנים האחרונות בטווח שנבחר.') }) : ''}
-      ${card(cfg.season ? t('לוח הפריחה') : `${t(F[i])}: ${t('מתי')}`, table.length ? heat(table, xs.map(binName), { cls: 'is-strip mn-cal' }) : empty, { help: 'mnCal', note: t('משבצת כהה יותר: יותר. לחיצה על שם מסננת.') })}`;
+      ${compareCard(now, xs)}
+      ${perDayCard()}
+      ${card(cfg.season ? t('לוח הפריחה') : `${t(F[i])}: ${t('מתי')}`, table.length ? heat(table, xs.map(binName), { cls: 'is-strip mn-cal' }) : empty, { help: 'mnCal', note: t('משבצת כהה יותר: יותר. לחיצה על שם מסננת.') })}
+      ${fullTable(now, xs)}`;
   }
 
   // --- חיתוכים ---
@@ -329,6 +369,13 @@ try {
     Object.entries(state.pick).forEach(([i, k]) => p.set(`f${i}`, k));
     history.replaceState(null, '', `${location.pathname}${location.search}#${p}`);
   }
+  nodes.season?.addEventListener('change', (e) => {
+    if (e.target.matches('[data-cmp]')) { cmp.by = e.target.value; cmp.on = null; }
+    else if (e.target.matches('[data-line]')) cmp.on[e.target.checked ? 'add' : 'delete'](Number(e.target.dataset.line));
+    else return;
+    nodes.season.innerHTML = season();
+  });
+  nodes.season?.addEventListener('toggle', (e) => { if (e.target.matches('.mn-full')) tableOpen = e.target.open; }, true);
   const setPick = (i, k) => { if (k === null) delete state.pick[i]; else state.pick[i] = k; };
 
   root.addEventListener('click', (e) => {

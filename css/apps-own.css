@@ -630,3 +630,17 @@
 .wx-fig figcaption { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
 .wx-fig svg { width: 100%; height: auto; display: block; }
 .wx h3 { font-size: .95rem; margin: 14px 0 4px; }
+
+/* לשונית "מתי?" בניטור: בחירת קווים, עמודה לכל יום סקר וטבלה מלאה */
+.mn-cmp { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; }
+.mn-cmp select { font: inherit; padding: 4px 8px; border: 1px solid #cfdde2; border-radius: 8px; }
+.mn-lines { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; font-size: 13px; }
+.mn-lines label { display: flex; gap: 4px; align-items: center; }
+.mn-lines i { width: 10px; height: 10px; border-radius: 50%; }
+.mn-days { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 6px; }
+.mn-days > div { flex: 1 0 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mn-days span { height: 170px; width: 100%; max-width: 22px; display: flex; flex-direction: column; justify-content: flex-end; }
+.mn-days b { display: block; width: 100%; }
+.mn-days small { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; color: #52666e; white-space: nowrap; }
+.mn-full summary { cursor: pointer; font-weight: 700; }
+.mn-full .ch-scroll { max-height: 70vh; overflow: auto; margin-top: 6px; } .mn-full tbody th { white-space: nowrap; } .mn-full thead th { position: sticky; top: 0; background: #fff; }

@@ -3337,4 +3337,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 גשם בחורף שלפני|Rain in the previous winter|مطر الشتاء السابق
 אומדן|estimate|تقدير
 גודל העיגול: כמה נרשם באותו מקום. שינוי בין שנים יכול לנבוע גם ממספר ימי הסקר.|Circle size: how many were recorded at that place. A change between years may also come from the number of survey days.|حجم الدائرة: عدد المسجل في المكان. قد ينتج التغير بين السنين أيضًا عن عدد أيام المسح.
+קו לכל|A line for each|خط لكل
+השוואה לאורך השנה|Comparison through the year|مقارنة خلال السنة
+בחרו לפחות קו אחד|Choose at least one line|اختاروا خطًا واحدًا على الأقل
+מסמנים אילו קווים להציג.|Tick the lines to show.|حددوا الخطوط المطلوب عرضها.
+לפי יום סקר|By survey day|حسب يوم المسح
+גוללים לצדדים לראות את כל הימים.|Scroll sideways to see all days.|مرروا جانبًا لرؤية كل الأيام.
+טבלה מלאה עם מספרים|Full table with numbers|جدول كامل بالأرقام
 `;
