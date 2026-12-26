@@ -39,12 +39,14 @@ export function readWebMap(data) {
   return { layers, skipped, groups, bounds };
 }
 
-// לשונית "מפות" בחלונית הוספת השכבות
+// רמת השיתוף של מפה, להצגה ברשימה
+const ACCESS = { public: 'ציבורי', org: 'ארגוני', shared: 'משותף לקבוצות', private: 'פרטי' };
+
+// לשונית "מפות" בחלונית הוספת השכבות. ברירת המחדל: כל מפות הארגון שהמשתמש רשאי לראות
 export function renderWebMaps(ctx, host, { session, groups, onDone }) {
   host.innerHTML = `<div class="acct-row">
-      <select data-wm-scope aria-label="אילו מפות להציג"><option value="mine">המפות שלי</option>
-        ${groups.length ? `<option value="groups">כל הקבוצות שלי</option><optgroup label="קבוצה מסוימת">${groups.map((g) => `<option value="g:${esc(g.id)}" data-i18n-skip>${esc(g.title)}</option>`).join('')}</optgroup>` : ''}
-        ${session.orgId ? '<option value="org">כל מפות הארגון</option>' : ''}</select>
+      <select data-wm-scope aria-label="אילו מפות להציג">${session.orgId ? '<option value="org">כל מפות הארגון</option>' : ''}<option value="mine">המפות שלי</option>
+        ${groups.length ? `<option value="groups">כל הקבוצות שלי</option><optgroup label="קבוצה מסוימת">${groups.map((g) => `<option value="g:${esc(g.id)}" data-i18n-skip>${esc(g.title)}</option>`).join('')}</optgroup>` : ''}</select>
       <input type="search" data-wm-q placeholder="חיפוש מפה…" aria-label="חיפוש מפה"></div>
     <div class="acct-msg" data-wm-msg></div><ul class="acct-list" data-wm-list></ul>
     <button type="button" class="acct-more" data-wm-more hidden>עוד תוצאות</button>`;
@@ -65,7 +67,7 @@ export function renderWebMaps(ctx, host, { session, groups, onDone }) {
       if (r.error) throw new Error(r.error.message);
       r.results.forEach((it) => {
         const li = document.createElement('li');
-        li.innerHTML = `<div data-i18n-skip><strong>${esc(it.title)}</strong><small>${esc(it.owner)} · ${new Date(it.modified).toLocaleDateString('he-IL')}</small></div><button type="button">פתיחה</button>`;
+        li.innerHTML = `<div data-i18n-skip><strong>${esc(it.title)}</strong><small>${esc(it.owner)} · ${new Date(it.modified).toLocaleDateString('he-IL')} · ${t(ACCESS[it.access] || 'לא ציבורי')}</small></div><button type="button">פתיחה</button>`;
         li.querySelector('button').addEventListener('click', (e) => open(it, e.target));
         list.append(li);
       });

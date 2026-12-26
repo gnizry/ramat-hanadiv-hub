@@ -2865,4 +2865,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לחצו על משבצת כדי לחשוף עוד. התשובה שווה עכשיו:|Tap a tile to see more. A correct answer is now worth:|انقروا على مربع لكشف المزيد. قيمة الإجابة الآن:
 שלושה מהם מאותה משפחה. מי מהמשפחה האחרת?|Three belong to one family. Which is from another?|ثلاثة من العائلة نفسها. أيّها من عائلة أخرى؟
 מוצא:|Origin:|المنشأ:
+ארגוני|Organization|للمؤسسة
+משותף לקבוצות|Shared with groups|مشترك مع مجموعات
+פרטי|Private|خاص
 `;
