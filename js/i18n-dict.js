@@ -3271,4 +3271,35 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 נגר בפארק הטבע|Runoff in the Nature Park|الجريان في المنتزه الطبيعي
 נגר באזור הגנים|Runoff in the gardens|الجريان في منطقة الحدائق
 הדף נמצא בהכנה ופתוח כרגע רק למשתמשי רמת הנדיב.|This page is still being prepared and is currently open to Ramat Hanadiv users only.|الصفحة قيد الإعداد ومتاحة حاليًا لمستخدمي رمات هنديف فقط.
+מה קורה עכשיו בטבע|Happening now in nature|ما يحدث الآن في الطبيعة
+מה פורח בתקופה הזו, ואיפה|What flowers at this time of year, and where|ما يزهر في هذه الفترة وأين
+לפי תצפיות הניטור בשבועיים שלפני התאריך של היום ואחריו, לאורך כל השנים. זו אינה תחזית.|Based on monitoring records from the two weeks before and after today's date, across all years. This is not a forecast.|حسب سجلات الرصد من الأسبوعين قبل تاريخ اليوم وبعده عبر كل السنين. هذا ليس توقعًا.
+מינים שנצפו פורחים בתחנות הניטור בתקופה הזו של השנה. לחיצה על מין מציגה את התחנות שלו.|Species seen flowering at the monitoring stations at this time of year. Click a species to see its stations.|أنواع شوهدت مزهرة في محطات الرصد في هذه الفترة من السنة. انقروا على نوع لرؤية محطاته.
+פורח בתקופה הזו|In flower at this time of year|يزهر في هذه الفترة
+נצפה פורח בשנים|Years seen in flower|سنوات شوهد فيها مزهرًا
+אין רשומות פריחה לתקופה הזו.|No flowering records for this time of year.|لا سجلات إزهار لهذه الفترة.
+הסקר האחרון|Latest survey|المسح الأخير
+הצגה על המפה|Show on the map|عرض على الخريطة
+ציפורי שיר|Songbirds|الطيور المغردة
+בסקר הקינון נרשמו בתקופה הזו|The nesting survey has recorded at this time of year|سجّل مسح التعشيش في هذه الفترة
+עכשיו אין סקר קינון. הסקר נערך בחודשים|No nesting survey at this time. It runs in|لا يوجد مسح تعشيش الآن. يُجرى في أشهر
+נחיתות דבורים שנרשמו בתקופה הזו|Bee landings recorded at this time of year|هبوط النحل المسجل في هذه الفترة
+עכשיו אין ניטור דבורים. הניטור נערך בחודשים|No bee monitoring at this time. It runs in|لا يوجد رصد للنحل الآن. يُجرى في أشهر
+ספירת הפרפרים הגדולה, יוזמה של אגודת חובבי הפרפרים בישראל, נערכת בחול המועד פסח.|The Great Butterfly Count, an initiative of the Israeli Lepidopterists Society, is held during Passover week.|إحصاء الفراشات الكبير، وهو مبادرة من جمعية هواة الفراشات في إسرائيل، يُجرى خلال أيام عيد الفصح.
+מאיפה מתחילים|Where to start|من أين نبدأ
+מפה אחת עם כל שכבות המידע, בשני ובשלושה ממדים.|One map with all the information layers, in 2D and 3D.|خريطة واحدة بكل طبقات المعلومات، ثنائية وثلاثية الأبعاد.
+דשבורדים, מפות סיפור וסיורים לפי נושא.|Dashboards, story maps and tours by topic.|لوحات معلومات وخرائط قصصية وجولات حسب الموضوع.
+הורדת שכבות בפורמטים פתוחים.|Download layers in open formats.|تنزيل الطبقات بصيغ مفتوحة.
+איך עושים כל דבר, צעד אחר צעד.|How to do everything, step by step.|كيف تفعلون كل شيء، خطوة بخطوة.
+טעינת הנתונים נכשלה|Loading the data failed|فشل تحميل البيانات
+האתר מרכז את שכבות המידע הציבוריות של רמת הנדיב ואת נתוני הניטור במקום אחד, למטיילים, למדריכים, לתלמידים ולחוקרים.|The site brings Ramat Hanadiv's public map layers and monitoring data together, for hikers, guides, students and researchers.|يجمع الموقع طبقات المعلومات العامة وبيانات الرصد لرمات هنديف في مكان واحد للمتنزهين والمرشدين والطلاب والباحثين.
+לטייל ולהתמצא|Walk and find your way|تجولوا واعرفوا طريقكم
+שבילים, גנים, אתרים ושמות מקומות על מפה בשני ובשלושה ממדים.|Trails, gardens, sites and place names on a 2D and 3D map.|مسارات وحدائق ومواقع وأسماء أماكن على خريطة ثنائية وثلاثية الأبعاد.
+להבין את הטבע|Understand nature|افهموا الطبيعة
+דשבורדים ומפות סיפור שמציגים את ממצאי הניטור לאורך השנים.|Dashboards and story maps showing monitoring findings over the years.|لوحات معلومات وخرائط قصصية تعرض نتائج الرصد عبر السنين.
+לחקור בעצמכם|Explore it yourself|ابحثوا بأنفسكم
+טבלאות, סינון, כלי ניתוח והורדת נתונים.|Tables, filters, analysis tools and data download.|جداول وتصفية وأدوات تحليل وتنزيل البيانات.
+ניטור ארוך טווח|Long-term monitoring|الرصد طويل الأمد
+הסקרים שאפשר לחקור באתר. המספרים נקראים מקובצי הנתונים של הדשבורדים.|Surveys you can explore on the site. The numbers are read from the dashboards' data files.|المسوحات التي يمكن استكشافها في الموقع. الأرقام مقروءة من ملفات بيانات اللوحات.
+ביקורים בריבועי דגימה|sampling square visits|زيارات لمربعات العيّنة
 `;

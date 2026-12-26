@@ -2,6 +2,7 @@
 import { t } from './i18n.js';
 import { elev } from './mapgl-profile.js';
 import { around } from './around.js';
+import { nowData, dateText } from './now.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DIRS = ['צפון', 'צפון-מזרח', 'מזרח', 'דרום-מזרח', 'דרום', 'דרום-מערב', 'מערב', 'צפון-מערב'];
@@ -15,7 +16,7 @@ const loadTurf = () => (window.turf ? Promise.resolve(window.turf) : (turfPromis
 export function initExplore(ctx) {
   const { map } = ctx;
   const area = document.querySelector('.map-area'), menu = document.querySelector('#tools-menu');
-  menu.insertAdjacentHTML('afterbegin', '<button data-ex="here">מה יש כאן?</button><button data-ex="near">הקרוב ביותר</button><button data-ex="heat">מפת צפיפות</button>');
+  menu.insertAdjacentHTML('afterbegin', '<button data-ex="now">מה קורה עכשיו בטבע</button><button data-ex="here">מה יש כאן?</button><button data-ex="near">הקרוב ביותר</button><button data-ex="heat">מפת צפיפות</button>');
   const panel = document.createElement('div'); panel.className = 'acct-panel tools-panel an-panel'; panel.hidden = true; area.appendChild(panel);
   const q = (s) => panel.querySelector(s);
   let mode = null, point = null, run = 0;
@@ -51,8 +52,9 @@ export function initExplore(ctx) {
     menu.hidden = true;
     document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
     mode = kind;
-    const title = { here: 'מה יש כאן?', near: 'הקרוב ביותר', heat: 'מפת צפיפות' }[kind];
+    const title = { now: 'מה קורה עכשיו בטבע', here: 'מה יש כאן?', near: 'הקרוב ביותר', heat: 'מפת צפיפות' }[kind];
     const body = {
+      now: `<div class="acct-msg">מינים שנצפו פורחים בתחנות הניטור בתקופה הזו של השנה. לחיצה על מין מציגה את התחנות שלו.</div>`,
       here: `<div class="acct-msg">לחצו על נקודה במפה. יוצג מה נסקר סביבה לאורך השנים, ומה יש שם בשכבות הדולקות.</div>
         <label class="an-l">רדיוס<select data-radius><option value="50">50 מטר</option><option value="100" selected>100 מטר</option><option value="250">250 מטר</option><option value="500">500 מטר</option><option value="1000">קילומטר</option></select></label>`,
       near: `<label class="an-l">מה לחפש?<select data-layer>${layerOptions(usable())}</select></label><div class="acct-msg">לחצו על נקודת המוצא במפה.</div>`,
@@ -61,7 +63,9 @@ export function initExplore(ctx) {
     }[kind];
     panel.innerHTML = `<div class="acct-head"><b>${title}</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div>${body}<div data-out></div>`;
     panel.hidden = false;
-    window.__drawing = kind !== 'heat'; map.getCanvas().style.cursor = kind === 'heat' ? '' : 'crosshair';
+    const picks = kind === 'here' || kind === 'near'; // כלים שמחכים ללחיצה על המפה
+    window.__drawing = picks; map.getCanvas().style.cursor = picks ? 'crosshair' : '';
+    if (kind === 'now') nature();
     q('.tbl-x').addEventListener('click', close);
     q('[data-radius]')?.addEventListener('change', () => point && here());
     if (kind === 'near') q('[data-layer]').addEventListener('change', () => point && nearest());
@@ -70,7 +74,35 @@ export function initExplore(ctx) {
       q('[data-r]').addEventListener('input', (e) => map.getLayer('an-heat') && map.setPaintProperty('an-heat', 'heatmap-radius', +e.target.value));
     }
   }
-  ['here', 'near', 'heat'].forEach((k) => menu.querySelector(`[data-ex="${k}"]`).addEventListener('click', () => open(k)));
+  ['now', 'here', 'near', 'heat'].forEach((k) => menu.querySelector(`[data-ex="${k}"]`).addEventListener('click', () => open(k)));
+  // קישור מדף הבית: map.html#tool=now
+  ctx.openNature = () => open('now');
+
+  async function nature() {
+    const id = ++run, out = q('[data-out]');
+    out.innerHTML = `<div class="acct-msg">${t('טוען נתוני ניטור…')}</div>`;
+    let D;
+    try { D = await nowData(); } catch (e) { console.warn(e); if (id === run) out.innerHTML = `<div class="acct-msg">${t('טעינת הנתונים נכשלה')}</div>`; return; }
+    if (id !== run) return;
+    const top = D.flowers.slice(0, 25);
+    const show = (list) => {
+      const points = [...new Map(list.flatMap((f) => [...f.points])).values()];
+      draw(points.map((c) => feature({ type: 'Point', coordinates: c })));
+      if (!points.length) return;
+      const b = points.reduce((x, p) => x.extend(p), new maplibregl.LngLatBounds(points[0], points[0]));
+      const side = innerWidth > 900 ? { left: panel.offsetWidth + 40, right: 420 } : { left: 30, right: 30 }; // לא מאחורי החלוניות
+      map.fitBounds(b, { padding: { top: 90, bottom: 90, ...side }, maxZoom: 15.5 });
+    };
+    out.innerHTML = `<div class="rs-mini"><span>${t('הסקר האחרון')}: <b>${dateText(D.lastSurvey.date)}</b></span></div>
+      ${top.length ? `<button type="button" class="now-sp is-on" data-n="-1">${t('כל המינים')}</button>${top.map((f, i) => `<button type="button" class="now-sp" data-n="${i}"><b data-i18n-skip>${esc(f.name)}</b><small>${t('נצפה פורח בשנים')}: <bdi>${f.years.size}/${D.years}</bdi></small></button>`).join('')}` : `<div class="acct-msg">${t('אין רשומות פריחה לתקופה הזו.')}</div>`}`;
+    out.onclick = (e) => {
+      const btn = e.target.closest('.now-sp');
+      if (!btn) return;
+      out.querySelectorAll('.now-sp').forEach((x) => x.classList.toggle('is-on', x === btn));
+      show(btn.dataset.n === '-1' ? top : [top[btn.dataset.n]]);
+    };
+    show(top);
+  }
 
   map.on('click', (e) => {
     if (panel.hidden || !mode || mode === 'heat') return;

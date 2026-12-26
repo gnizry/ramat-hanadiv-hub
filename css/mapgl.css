@@ -1149,6 +1149,10 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 [dir="rtl"] .view-hist.maplibregl-ctrl-group button + button { border-left: 0; border-right: 1px solid #ddd; }
 [dir="rtl"] .view-prev svg, [dir="ltr"] .view-next svg { transform: scaleX(-1); }
 
+/* "מה קורה עכשיו בטבע" */
+.now-sp { display: grid; gap: 1px; width: 100%; text-align: start; font: inherit; font-size: 13px; padding: 7px 10px; margin-bottom: 5px; border: 1px solid #dde6e9; border-radius: 10px; background: #fff; cursor: pointer; }
+.now-sp small { color: #60757d; }
+.now-sp.is-on { border-color: #7c3aed; background: #f4efff; }
 /* "מה נסקר כאן" (js/around.js) */
 .ar-head { margin: 12px 0 6px; font-size: 13px; color: #0b566f; }
 .ar-card { border: 1px solid #dde6e9; border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; background: #fff; }

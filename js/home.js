@@ -2,6 +2,7 @@ import { loadConfig, layerKey, presetLayers } from './config.js';
 import { renderLayout } from './layout.js';
 import { appCard } from './appcard.js';
 import { isRH } from './auth.js';
+import { nowData, nowCards } from './now.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('home', site);
@@ -39,3 +40,9 @@ const featured = document.getElementById('featured-apps');
 const drawFeatured = () => featured.replaceChildren(...apps.filter((a) => a.featured && (!a.orgOnly || isRH())).map((app) => appCard(app, types)));
 drawFeatured();
 window.addEventListener('rh-auth', drawFeatured);
+
+// "מה קורה עכשיו בטבע": אם הנתונים לא נטענו, החלק פשוט לא מוצג
+nowData().then((d) => {
+  document.getElementById('now').innerHTML = nowCards(d);
+  document.getElementById('now-section').hidden = false;
+}).catch((e) => console.warn('now', e));

@@ -154,6 +154,8 @@ async function basemapStyle(b) {
 
 // --- מצב התחלתי מהכתובת --------------------------------------------------------------
 // חזרה למפה בלי פרטים בכתובת (למשל מהתפריט): משחזרים את השכבות והמבט מהביקור הקודם באותה לשונית
+// קישור שפותח כלי (map.html#tool=now): קוראים לפני שהכתובת נכתבת מחדש
+const startTool = new URLSearchParams(location.hash.slice(1)).get('tool');
 try { if (!location.hash && sessionStorage.getItem('rh.map')) history.replaceState(null, '', `${location.pathname}${location.search}${sessionStorage.getItem('rh.map')}`); } catch { /* אחסון חסום */ }
 const state = readHash();
 const defaultMode = site.map.defaultMode || '2d';
@@ -1537,6 +1539,7 @@ initRemote(ctx);
 initTrailProfile(ctx);
 initSight(ctx);
 initExplore(ctx);
+if (startTool === 'now') ctx.openNature();
 initWeather(ctx);
   initWxMap(ctx);
   initCad(ctx);

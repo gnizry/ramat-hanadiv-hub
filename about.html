@@ -5,15 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>אודות – רמת הנדיב</title>
   <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="https://js.arcgis.com/calcite-components/3.3.3/calcite.esm.js"></script>
 </head>
 <body>
   <header id="site-header"></header>
   <main>
     <section class="page-head"><h1>אודות</h1><p>מפות, שכבות מידע ונתונים גיאוגרפיים פתוחים של רמת הנדיב</p></section>
-    <section class="section section--tight prose">
+    <section class="section section--tight">
       <h2>על האתר</h2>
-      <p>האתר מרכז את שכבות המידע הציבוריות של רמת הנדיב באטלס אחד פשוט: שבילים, גנים, טבע, מחקר, היסטוריה, מי נגר ועוד. אפשר להדליק שכבות, לחפש מקומות, למדוד, להדפיס ולעבור לתצוגה תלת-ממדית.</p>
-      <p><a href="guide.html">מדריך למשתמש</a></p>
+      <p class="section__lead">האתר מרכז את שכבות המידע הציבוריות של רמת הנדיב ואת נתוני הניטור במקום אחד, למטיילים, למדריכים, לתלמידים ולחוקרים.</p>
+      <div class="cards">
+        <a class="card" href="map.html"><span class="card__icon"><calcite-icon icon="map" scale="m"></calcite-icon></span><h3>לטייל ולהתמצא</h3><p>שבילים, גנים, אתרים ושמות מקומות על מפה בשני ובשלושה ממדים.</p></a>
+        <a class="card" href="apps.html"><span class="card__icon"><calcite-icon icon="graph-bar" scale="m"></calcite-icon></span><h3>להבין את הטבע</h3><p>דשבורדים ומפות סיפור שמציגים את ממצאי הניטור לאורך השנים.</p></a>
+        <a class="card" href="data.html"><span class="card__icon"><calcite-icon icon="download" scale="m"></calcite-icon></span><h3>לחקור בעצמכם</h3><p>טבלאות, סינון, כלי ניתוח והורדת נתונים.</p></a>
+        <a class="card" href="guide.html"><span class="card__icon"><calcite-icon icon="question" scale="m"></calcite-icon></span><h3>מדריך למשתמש</h3><p>איך עושים כל דבר, צעד אחר צעד.</p></a>
+      </div>
+      <div id="surveys" hidden>
+        <h2>ניטור ארוך טווח</h2>
+        <p class="section__lead">הסקרים שאפשר לחקור באתר. המספרים נקראים מקובצי הנתונים של הדשבורדים.</p>
+        <div class="cards"></div>
+      </div>
+    </section>
+    <section class="section section--tight prose">
       <h2>הנתונים</h2>
       <p>הנתונים מנוהלים ב-ArcGIS Online של רמת הנדיב ומוצגים כאן ישירות מהמקור, כך שכל עדכון בשכבה מופיע באתר. בדף "נתונים" אפשר להוריד שכבות בפורמטים פתוחים.</p>
       <h2>דיוק ושימוש</h2>
@@ -39,6 +52,7 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
+  <script type="module" src="js/about.js"></script>
   <script type="module">
     import { loadConfig } from './js/config.js';
     import { renderLayout } from './js/layout.js';

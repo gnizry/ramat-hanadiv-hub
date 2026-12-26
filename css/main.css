@@ -642,3 +642,22 @@ main:focus { outline: none; }
 .how-dialog li { margin-bottom: 6px; }
 .dsh-hint { margin: 0 0 10px; padding: 9px 14px; background: #eef6f8; border-inline-start: 4px solid #0c566e; border-radius: 10px; font-size: .92rem; color: #1d3a45; }
 .how-btn::before { content: "?"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-inline-end: 6px; border-radius: 50%; background: #fff; color: #0c566e; font-size: .75rem; }
+
+/* --- דף הבית: מאיפה מתחילים, ומה קורה עכשיו בטבע --- */
+.starts { max-width: 1120px; margin: -46px auto 0; padding: 0 20px; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.starts a { display: grid; gap: 4px; align-content: start; padding: 18px; border-radius: 20px; background: #fff; color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform .15s; }
+.starts a:hover { transform: translateY(-3px); }
+.starts calcite-icon { color: var(--green-700); }
+.starts b { font-size: 1.1rem; color: var(--green-800); }
+.starts span { color: var(--muted); font-size: .92rem; }
+.now { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.now-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #fff; border-radius: 20px; box-shadow: 0 2px 12px rgba(10,58,76,.07); }
+.now-card h3 { margin: 0; color: var(--green-800); }
+.now-card p { margin: 0; color: var(--muted); }
+.now-card--main { grid-column: 1 / -1; }
+.now-card ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.now-card li { display: grid; padding: 10px 12px; border-radius: 12px; background: var(--green-50); }
+.now-card li span, .now-note { font-size: .85rem; color: var(--muted); }
+.now-links { display: flex; gap: 16px; margin-top: auto; }
+.now-links a { color: var(--green-700); font-weight: 700; }
+#surveys h2 { margin-top: 40px; }
