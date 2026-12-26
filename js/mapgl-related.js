@@ -3,6 +3,7 @@
 // - בטבלת השכבה: עמודה לכל קשר עם מספר הרשומות הקשורות (קישור)
 import { exportButtons } from './table-export.js';
 import { openTab } from './mapgl-table.js';
+import { addOverview } from './related-overview.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
 // שמות שהמשתמש נתן לטבלאות מקושרות (נשמרים בדפדפן)
@@ -374,6 +375,8 @@ export async function addRelated(ctx, popup, L, props, title) {
     const box = document.createElement('div'); box.className = 'rh-rel';
     box.innerHTML = '<h4>רשומות קשורות</h4>' + rels.map((r) => `<div class="rh-relitem" data-r="${r.id}"><a href="#" class="rh-relhead"><b data-nk="${esc(nameKey(L, r))}">${esc(relName(L, r))}</b>: <span>…</span></a></div>`).join('');
     host.appendChild(box);
+    // סיכום כל הרמות, מעל הרשומות
+    addOverview(ctx, box, L, rels, oid, { getRelations, relName }, () => { widenPopup(ctx, box); fitPopup(ctx, popup); });
     rels.forEach(async (r) => {
       const item = box.querySelector(`[data-r="${r.id}"]`), a = item.querySelector('a');
       let recs;

@@ -3485,4 +3485,13 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מקושרת אל|Related to|مرتبطة بـ
 לדף הפריט באונליין|Item page on ArcGIS Online|صفحة العنصر في ArcGIS Online
 לדף השירות|Service page|صفحة الخدمة
+מבט על|Overview|نظرة عامة
+מסכם את כל הרמות…|Summarising all levels…|يلخّص كل المستويات…
+מינים שונים|distinct species|أنواع مختلفة
+מינים שונים בכל שנה|Distinct species each year|أنواع مختلفة في كل سنة
+ביקורים|visits|زيارات
+עונתיות: מינים לפי חודש (כל השנים)|Seasonality: species by month (all years)|الموسمية: الأنواع حسب الشهر (كل السنوات)
+המינים הנפוצים (מספר ביקורים)|Most frequent species (number of visits)|الأنواع الأكثر تكرارًا (عدد الزيارات)
+ביקור אחרון עם תצפיות|Last visit with sightings|آخر زيارة مع مشاهدات
+הסיכום חלקי בגלל כמות הנתונים.|The summary is partial because of the amount of data.|الملخص جزئي بسبب كمية البيانات.
 `;

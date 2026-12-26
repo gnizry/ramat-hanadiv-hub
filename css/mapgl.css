@@ -1210,3 +1210,28 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .li-tree summary::after { content: ''; width: 6px; height: 6px; border: solid #5b7682; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-inline-start: auto; align-self: center; }
 .li-tree details[open] > summary::after { transform: rotate(225deg); }
 .li-tree { white-space: normal; }
+/* "מבט על" בפופאפ: סיכום הרשומות הקשורות (js/related-overview.js) */
+.rh-ov { background: #f4f9fa; border: 1px solid #dbe7ea; border-radius: 12px; padding: 4px 10px; margin-bottom: 8px; }
+.rh-ov > summary { cursor: pointer; font-weight: 700; color: #0c566e; padding: 4px 0; }
+.ov-kpis { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-kpis div { flex: 1 1 80px; background: #fff; border-radius: 10px; padding: 5px 8px; text-align: center; }
+.ov-kpis b { display: block; font-size: 1.15rem; color: #0c566e; }
+.ov-kpis small { color: #52666e; }
+.ov-span, .ov-wait { color: #52666e; font-size: .82rem; margin: 6px 0; }
+.rh-ov h6 { margin: 10px 0 4px; font-size: .82rem; }
+.ov-cols { display: flex; align-items: flex-end; gap: 2px; overflow-x: auto; }
+.ov-cols div { flex: 1 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.ov-cols i { width: 100%; max-width: 22px; background: #0c566e; border-radius: 4px 4px 0 0; }
+.ov-cols em { font-style: normal; font-size: .62rem; color: #24404a; }
+.ov-cols small { font-size: .64rem; color: #52666e; }
+.ov-bars { list-style: none; margin: 0; padding: 0; font-size: .8rem; }
+.ov-bars li { display: grid; grid-template-columns: minmax(0, 1.2fr) 1fr auto; gap: 6px; align-items: center; margin: 2px 0; }
+.ov-bars span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-bars i { display: block; height: 8px; }
+.ov-bars u { display: block; height: 100%; background: #0c566e; border-radius: 4px; }
+.ov-last { font-size: .82rem; margin: 10px 0 4px; }
+.ov-last small { display: block; color: #52666e; }
+.rh-ov > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.rh-ov > summary::-webkit-details-marker { display: none; }
+.rh-ov > summary::after { content: ''; width: 6px; height: 6px; border: solid #5b7682; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.rh-ov[open] > summary::after { transform: rotate(225deg); }
