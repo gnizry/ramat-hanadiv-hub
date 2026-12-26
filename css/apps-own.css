@@ -548,3 +548,10 @@
 .ar-tools { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 6px; }
 .ar-tools button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #0c566e; background: #fff; color: #0c566e; font: 700 1.1rem/1 inherit; cursor: pointer; }
 @media (max-width: 760px) { .ar-grid > .db-card { grid-column: 1 / -1; } .ar-tools [data-ar="small"], .ar-tools [data-ar="big"] { display: none; } }
+
+/* עצי הזית: מפת הארץ ומפת התקריב זו לצד זו */
+.ol-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ol-pair figure { margin: 0; min-width: 0; }
+.ol-pair figcaption { font-weight: 700; margin-bottom: 6px; }
+.ol-pair .db-map { height: 640px; }
+@media (max-width: 800px) { .ol-pair { grid-template-columns: minmax(0, 1fr); } .ol-pair .db-map { height: 60vh; } }

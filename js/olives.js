@@ -60,7 +60,7 @@ try {
     const s = sites.find((x) => x.o === state.site) || sites[0];
     const all = { girth: avg(D.mothers.map((m) => m.girth)), fly: avg(D.mothers.map((m) => m.fly)), spot: avg(D.mothers.map((m) => m.spot)) };
     const fact = (label, value, base) => `<div><dt>${label}</dt><dd>${value}</dd><small><span>${t('ממוצע ארצי')}</span> ${base}</small></div>`;
-    return `<section class="db-card"><header><h2 data-i18n-skip>${esc(name(s.o))}</h2><div class="ok-pick"><select data-site aria-label="${t('בחירת אתר')}">${sites.map((x) => `<option value="${x.o}"${x === s ? ' selected' : ''}>${esc(name(x.o))}</option>`).join('')}</select>${s.kids ? `<button type="button" class="db-btn" data-kids="${s.o}">${t('הצאצאים בפארק')} (${s.kids})</button>` : ''}</div></header>
+    return `<section class="db-card"><header><h2 data-i18n-skip>${esc(name(s.o))}</h2><div class="ok-pick">${s.kids ? `<button type="button" class="db-btn" data-kids="${s.o}">${t('הצאצאים בפארק')} (${s.kids})</button>` : ''}</div></header>
         <dl class="ok-facts">${fact(t('היקף גזע ממוצע'), `${num(s.girth)} ${t('ס"מ')}`, num(all.girth))}${fact(t('זבוב הזית (נגיעות בפרי)'), pct(s.fly), pct(all.fly))}${fact(t('עין הטווס (עלים נגועים)'), pct(s.spot), pct(all.spot))}<div><dt>${t('גובה מעל פני הים')}</dt><dd>${num(s.alt)} ${t('מ׳')}</dd></div></dl>
         <figure class="ol-site-photo" data-site-photo></figure>
         <div class="ol-trees" data-mothers>${s.list.sort((a, b) => a.n - b.n).map((m) => `<figure data-oid="${m.oid}"><figcaption><b><span>${t('עץ')}</span> ${m.n}</b><small>${t('היקף')} ${num(m.girth)} ${t('ס"מ')}</small><small>${t('זבוב')} ${pct(m.fly)} · ${t('עין הטווס')} ${pct(m.spot)}</small></figcaption></figure>`).join('')}</div></section>`;
@@ -115,8 +115,52 @@ try {
     const curve = Array.from({ length: 33 }, (_, i) => { const u = i / 32; return [0, 1].map((k) => (1 - u) ** 2 * a[k] + 2 * u * (1 - u) * mid[k] + u ** 2 * b[k]); });
     return { type: 'Feature', geometry: { type: 'LineString', coordinates: curve }, properties: { o: s.o, color: color(s.o), w: 1 + Math.sqrt(s.kids) / 3 } };
   }));
-  // האתר הנבחר מודגש, השאר נחלשים
-  const markLinks = () => maps.sites?.getLayer('links') && maps.sites.setPaintProperty('links', 'line-opacity', ['case', ['==', ['get', 'o'], state.site], 1, 0.3]);
+  // האתר הנבחר מודגש, השאר נחלשים; מפת התקריב עוברת לצאצאים שלו
+  function markLinks(keepView) {
+    const chosen = ['==', ['get', 'o'], state.site];
+    if (maps.sites?.getLayer('links')) maps.sites.setPaintProperty('links', 'line-opacity', ['case', chosen, 1, 0.3]);
+    if (maps.sites?.getLayer('chosen')) maps.sites.setFilter('chosen', chosen);
+    if (maps.sites?.getLayer('labels')) maps.sites.setFilter('labels', ['!=', ['get', 'o'], state.site]); // שלא יופיע פעמיים
+    const n = D.trees.filter((x) => x.o === state.site).length;
+    nodes.mothers.querySelector('[data-near-title]').textContent = n ? `${t('הצאצאים ברמת הנדיב')}: ${name(state.site)} (${num(n)})` : `${name(state.site)}: ${t('אין צאצאים באוסף')}`;
+    const select = nodes.mothers.querySelector('[data-site]'); if (select) select.value = state.site;
+    drawNear(keepView);
+  }
+  // אורתופוטו: כל הפארק, ומעליו תצלום מפורט של אוסף הזיתים
+  function addOrtho(map) {
+    map.addSource('world', { type: 'raster', tiles: ['https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHOrtho2025/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, minzoom: 12, maxzoom: 20 });
+    map.addSource('ortho', { type: 'raster', tiles: [ORTHO], tileSize: 256, minzoom: 14, maxzoom: 22, bounds: [34.9405, 32.5465, 34.9430, 32.5490] });
+    map.addLayer({ id: 'world', type: 'raster', source: 'world' });
+    map.addLayer({ id: 'ortho', type: 'raster', source: 'ortho' });
+  }
+  function drawNear(keepView) {
+    const map = maps.near;
+    if (!map) {
+      const m = (maps.near = miniMap(nodes.mothers.querySelector('[data-near]'), { zoom: 17, maxZoom: 21 }));
+      m.on('load', () => {
+        addOrtho(m);
+        m.addSource('trees', { type: 'geojson', data: fc(D.trees.map((x) => point(x.xy, { o: x.o, color: color(x.o), text: [name(x.o), x.r, x.y, x.v, x.o && !sites.some((s) => s.o === x.o) ? t('אין עצי אם במפה למקור הזה') : ''].filter(Boolean).join(' · ') }))) });
+        m.addLayer({ id: 'others', type: 'circle', source: 'trees', paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.4, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 2.5, 19, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.5 } });
+        m.addLayer({ id: 'kids', type: 'circle', source: 'trees', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 4, 19, 10], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+        hover(m, 'kids');
+        hover(m, 'others');
+        // לחיצה על עץ בפארק: מפת הארץ מסמנת את עץ האם שלו, בלי להזיז את מפת התקריב
+        ['kids', 'others'].forEach((layer) => m.on('click', layer, (e) => {
+          const o = e.features[0].properties.o;
+          if (o === state.site || !sites.some((s) => s.o === o)) return;
+          state.site = o; drawSiteCard(); markLinks(true);
+        }));
+        drawNear();
+      });
+      return;
+    }
+    if (!map.getLayer('kids')) return;
+    map.resize();
+    map.setFilter('kids', ['==', ['get', 'o'], state.site]);
+    map.setFilter('others', ['!=', ['get', 'o'], state.site]);
+    const kids = D.trees.filter((x) => x.o === state.site), list = kids.length ? kids : D.trees;
+    if (!keepView) map.fitBounds(bounds(list.map((x) => x.xy)), { padding: 50, duration: 0, maxZoom: 19.5 });
+  }
   function hover(map, layer) {
     const popup = new maplibregl.Popup({ closeButton: false });
     map.on('mousemove', layer, (e) => { map.getCanvas().style.cursor = 'pointer'; popup.setLngLat(e.lngLat).setText(e.features[0].properties.text).addTo(map); });
@@ -129,10 +173,7 @@ try {
     if (maps.park) { maps.park.resize(); maps.park.getSource('trees')?.setData(parkData()); if (maps.park.getSource('trees')) fit(); return; }
     const map = (maps.park = miniMap(nodes.park.querySelector('.db-map'), { zoom: 14, maxZoom: 21 }));
     map.on('load', () => {
-      map.addSource('ortho', { type: 'raster', tiles: [ORTHO], tileSize: 256, minzoom: 14, maxzoom: 22, bounds: [34.9405, 32.5465, 34.9430, 32.5490] });
-      map.addSource('world', { type: 'raster', tiles: ['https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHOrtho2025/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, minzoom: 12, maxzoom: 20 });
-      map.addLayer({ id: 'world', type: 'raster', source: 'world' });
-      map.addLayer({ id: 'ortho', type: 'raster', source: 'ortho' });
+      addOrtho(map);
       map.addSource('trees', { type: 'geojson', data: parkData() });
       map.addLayer({ id: 'trees', type: 'circle', source: 'trees', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 17, 5, 20, 10], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
       hover(map, 'trees');
@@ -145,9 +186,14 @@ try {
     map.on('load', () => {
       map.addSource('links', { type: 'geojson', data: links() });
       map.addLayer({ id: 'links', type: 'line', source: 'links', layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'w'], 'line-opacity': 0.3 } });
-      markLinks();
       map.addSource('sites', { type: 'geojson', data: siteData() });
       map.addLayer({ id: 'sites', type: 'circle', source: 'sites', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['get', 'r'], 'circle-opacity': 0.85, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      // שם לכל מקום של עצי אם; כשצפוף, השם עובר לצד אחר, והאתר הנבחר מוצג תמיד
+      const label = { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-variable-anchor': ['right', 'left', 'top', 'bottom', 'top-right', 'top-left', 'bottom-right', 'bottom-left'], 'text-radial-offset': 0.9, 'text-justify': 'auto' };
+      const halo = { 'text-color': '#1f3d12', 'text-halo-color': '#fff', 'text-halo-width': 2 };
+      map.addLayer({ id: 'labels', type: 'symbol', source: 'sites', layout: { ...label, 'text-size': 12, 'text-padding': 1, 'symbol-sort-key': ['-', 0, ['get', 'r']] }, paint: halo });
+      map.addLayer({ id: 'chosen', type: 'symbol', source: 'sites', layout: { ...label, 'text-size': 15, 'text-allow-overlap': true }, paint: { ...halo, 'text-color': '#b3261e' } });
+      markLinks();
       map.addSource('home', { type: 'geojson', data: fc([point([34.944, 32.553], { text: t('אוסף הזיתים ברמת הנדיב') })]) });
       map.addLayer({ id: 'home', type: 'circle', source: 'home', paint: { 'circle-color': '#fff', 'circle-radius': 7, 'circle-stroke-color': '#2f5d1e', 'circle-stroke-width': 4 } });
       map.fitBounds(bounds(sites.map((s) => s.xy)), { padding: 40, duration: 0 });
@@ -175,7 +221,8 @@ try {
   const $ = (s) => root.querySelector(s);
   const PAGES = [['overview', 'הסיפור', 'dashboard'], ['gallery', 'גלריית תרשימים', 'graph-pie'], ['mothers', 'עצי האם', 'tree'], ['park', 'איפה בפארק?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([id]) => { const e = document.createElement('div'); e.className = 'hb-over'; return [id, e]; }));
-  nodes.mothers.innerHTML = `<section class="db-card"><header><h2>${t('מאיפה הגיעו')}</h2></header><p class="db-note">${t('עיגול גדול יותר: יותר צאצאים באוסף. הקווים מחברים כל אתר לעצים שלו ברמת הנדיב. לחיצה על אתר מציגה את עצי האם שלו.')}</p><div class="db-map" data-sites></div></section><div data-site-card></div>`;
+  nodes.mothers.innerHTML = `<section class="db-card"><header><h2>${t('מאיפה הגיעו ואיפה הם גדלים')}</h2><select data-site aria-label="${t('בחירת אתר')}">${sites.map((x) => `<option value="${x.o}"${x.o === state.site ? ' selected' : ''}>${esc(name(x.o))}</option>`).join('')}</select></header><p class="db-note">${t('בוחרים אתר ברשימה או לוחצים עליו במפת הארץ. לצד המפה רואים מקרוב את הצאצאים שלו ברמת הנדיב. ולהיפך: לחיצה על עץ בפארק מסמנת במפת הארץ את המקום שממנו הגיע. עיגול גדול יותר: יותר צאצאים באוסף.')}</p>
+    <div class="ol-pair"><figure><figcaption>${t('עצי האם בארץ')}</figcaption><div class="db-map" data-sites></div></figure><figure><figcaption data-near-title></figcaption><div class="db-map" data-near></div></figure></div></section><div data-site-card></div>`;
   nodes.park.innerHTML = `<section class="db-card"><header><h2>${t('עצי האוסף בפארק')}</h2></header><p class="db-note">${t('צבע לפי מקור. מעבר על עץ מציג את פרטיו.')}</p>${legend([...ranked.slice(0, COLORS.length).map((o) => ({ label: name(o), color: color(o) })), { label: t('מקור אחר'), color: OTHER }, { label: t('מקור לא ידוע'), color: UNKNOWN }])}<div class="db-map"></div></section>`;
   const bar = document.createElement('div');
   bar.className = 'mn-bar';
@@ -190,7 +237,7 @@ try {
   });
 
   const sync = () => bar.querySelectorAll('select').forEach((s) => { s.value = state[s.dataset.k]; });
-  const openSite = (o) => { state.site = o; state.view = 'mothers'; drawSiteCard(); draw(); markLinks(); nodes.mothers.querySelector('[data-site-card]').scrollIntoView({ behavior: 'smooth' }); };
+  const openSite = (o) => { const here = state.view === 'mothers'; state.site = o; state.view = 'mothers'; drawSiteCard(); draw(); if (!here) scrollTo({ top: 0 }); };
   function drawSiteCard() { nodes.mothers.querySelector('[data-site-card]').innerHTML = mothersPage(); photos(); }
   function draw() {
     if (!PAGES.some(([id]) => id === state.view)) state.view = 'overview';
@@ -198,7 +245,7 @@ try {
     bar.hidden = state.view === 'quality' || state.view === 'mothers';
     if (state.view === 'overview') nodes.overview.innerHTML = overview();
     else if (state.view === 'gallery') nodes.gallery.innerHTML = gallery();
-    else if (state.view === 'mothers') { if (!nodes.mothers.querySelector('[data-site-card]').innerHTML) drawSiteCard(); drawSites('sites', nodes.mothers.querySelector('[data-sites]'), openSite); }
+    else if (state.view === 'mothers') { if (!nodes.mothers.querySelector('[data-site-card]').innerHTML) drawSiteCard(); drawSites('sites', nodes.mothers.querySelector('[data-sites]'), openSite); markLinks(); }
     else if (state.view === 'park') drawPark();
     else if (state.view === 'data') table();
     else nodes.quality.innerHTML = quality();

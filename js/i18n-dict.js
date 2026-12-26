@@ -2044,6 +2044,12 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עדכון הנתונים|Data updated|تحديث البيانات
 עדכון הפריט|Item updated|تحديث العنصر
 מקור וקרדיט|Source and credit|المصدر والإسناد
+מאיפה הגיעו ואיפה הם גדלים|Where they came from and where they grow|من أين جاءت وأين تنمو
+בוחרים אתר ברשימה או לוחצים עליו במפת הארץ. לצד המפה רואים מקרוב את הצאצאים שלו ברמת הנדיב. ולהיפך: לחיצה על עץ בפארק מסמנת במפת הארץ את המקום שממנו הגיע. עיגול גדול יותר: יותר צאצאים באוסף.|Choose a site in the list or click it on the country map. Beside it you see its offspring up close at Ramat Hanadiv. And the other way round: click a tree in the park to mark where it came from on the country map. A bigger circle means more offspring in the collection.|اختاروا موقعًا من القائمة أو انقروا عليه في خريطة البلاد. بجانبها ترون نسله عن قرب في رمات هنديف. وبالعكس: النقر على شجرة في المنتزه يحدد على خريطة البلاد المكان الذي جاءت منه. دائرة أكبر تعني نسلًا أكثر في المجموعة.
+אין עצי אם במפה למקור הזה|No mother trees on the map for this origin|لا توجد أشجار أم لهذا المصدر على الخريطة
+עצי האם בארץ|Mother trees across the country|الأشجار الأم في البلاد
+הצאצאים ברמת הנדיב|Offspring at Ramat Hanadiv|النسل في رمات هنديف
+אין צאצאים באוסף|No offspring in the collection|لا يوجد نسل في المجموعة
 אגודת חובבי הפרפרים בישראל|The Israeli Lepidopterists Society|جمعية محبي الفراشات في إسرائيل
 לוגו אגודת חובבי הפרפרים בישראל|Logo of the Israeli Lepidopterists Society|شعار جمعية محبي الفراشات في إسرائيل
 ספירת הפרפרים הגדולה: של אגודת חובבי הפרפרים בישראל|The Great Butterfly Count belongs to the Israeli Lepidopterists Society|تعداد الفراشات الكبير تابع لجمعية محبي الفراشات في إسرائيل
