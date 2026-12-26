@@ -1,4 +1,5 @@
 // דשבורד שנבנה באתר: מסננים, מדדים, גרפים, מטריצה, טבלה ומפה שמתעדכנים יחד. המצב נשמר בכתובת.
+import { fromPesach } from './pesach.js';
 import { butterflyCredit, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
@@ -89,7 +90,7 @@ try {
       <div class="db-active" data-active></div>
       <div data-kpi-help>${kpiHelp()}</div><div class="db-kpis" data-kpis></div>
       <div class="db-species" data-species-card hidden></div>
-      <section class="db-card" data-c="timeline"><header><h2>ציר זמן של העונה: קו לכל שנה</h2><div class="db-seg"><button type="button" data-tl="reports">דיווחים</button><button type="button" data-tl="count">פרפרים</button></div></header><p class="db-note">לפי שבוע, מתחילת מרץ.</p><div data-chart="timeline"></div></section>
+      <section class="db-card" data-c="timeline"><header><h2>סביב פסח: קו לכל שנה</h2><div class="db-seg"><button type="button" data-tl="reports">דיווחים</button><button type="button" data-tl="count">פרפרים</button></div></header><p class="db-note">הספירה נערכת כל שנה סביב חול המועד פסח. 0 הוא היום הראשון של החג, וימים 1 עד 6 הם חול המועד.</p><div data-chart="timeline"></div></section>
       <section class="db-card" data-c="week"><header><h2>יום בשבוע מול שעה${help('week')}</h2></header><p class="db-note">משבצת כהה יותר: יותר דיווחים.</p><div data-chart="week"></div></section>
       <section class="db-card" data-c="vs"><header><h2>שנה מול שנה${help('versus')}</h2></header><div data-chart="vs"></div></section>
       <section class="db-card" data-c="quality"><header><h2>איכות הנתונים</h2></header><p class="db-note">העמוד מראה עד כמה אפשר לסמוך על המספרים. בנתונים שנאספים בשטח יש תמיד חסרים וטעויות, ולכן מפורט כאן מה חסר או חריג ואיך זה משפיע על התרשימים.</p><div data-chart="quality"></div></section>
@@ -261,17 +262,15 @@ try {
     if (coded[field]) chart('experience', donut(sortedValues(field).map((v, i) => ({ label: t(label(field, v)), color: PALETTE[i], value: now.filter((r) => r[field] === v).length, attrs: `data-key="${field}" data-value="${esc(v)}"` })).filter((x) => x.value), { center: num(now.length), sub: t('דיווחים') }));
   }
 
-  // ציר זמן: סכום לפי שבוע בעונה (מתחילת מרץ), קו לכל שנה
+  // ציר זמן: סכום לפי יום ביחס לפסח, קו לכל שנה
   function timeline() {
     const base = rows.filter((r) => r.d && match(r, 'year'));
-    const week = (d) => Math.floor((d - new Date(d.getFullYear(), 2, 1)) / (7 * 864e5));
-    // רק השבועות שיש בהם דיווחים
-    const used = base.map((r) => week(r.d)).filter((w) => w >= 0 && w < 14);
-    const lo = Math.min(...used), weeks = used.length ? Array.from({ length: Math.max(...used) - lo + 1 }, (_, i) => lo + i) : [];
-    const label = (w) => { const d = new Date(2001, 2, 1 + 7 * w); return `${d.getDate()}.${d.getMonth() + 1}`; };
+    const inside = (n) => n >= -10 && n <= 28;
+    const used = base.map((r) => fromPesach(r.d)).filter(inside);
+    const lo = Math.min(...used), days = used.length ? Array.from({ length: Math.max(...used) - lo + 1 }, (_, i) => lo + i) : [];
     const shown = filter.year ? [filter.year] : years.slice(-4);
-    const series = shown.map((y, i) => { const l = base.filter((r) => r.year === y); return { name: String(y), color: PALETTE[(shown.length - 1 - i) % PALETTE.length], values: weeks.map((w) => { const x = l.filter((r) => week(r.d) === w); return x.length ? (view.tl === 'reports' ? x.length : sum(x, value)) : null; }) }; });
-    chart('timeline', base.length ? lines(weeks.map(label), series) : '');
+    const series = shown.map((y, i) => { const l = base.filter((r) => r.year === y); return { name: String(y), color: PALETTE[(shown.length - 1 - i) % PALETTE.length], values: days.map((n) => { const x = l.filter((r) => fromPesach(r.d) === n); return x.length ? (view.tl === 'reports' ? x.length : sum(x, value)) : null; }) }; });
+    chart('timeline', base.length ? lines(days.map(String), series) : '');
     $$('[data-tl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tl === view.tl)));
   }
   function weekHeat(now) {

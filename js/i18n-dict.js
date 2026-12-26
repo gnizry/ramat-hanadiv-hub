@@ -2044,6 +2044,13 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 עדכון הנתונים|Data updated|تحديث البيانات
 עדכון הפריט|Item updated|تحديث العنصر
 מקור וקרדיט|Source and credit|المصدر والإسناد
+סביב פסח: קו לכל שנה|Around Passover: one line per year|حول عيد الفصح: خط لكل سنة
+הספירה נערכת כל שנה סביב חול המועד פסח. 0 הוא היום הראשון של החג, וימים 1 עד 6 הם חול המועד.|The count is held every year around the intermediate days of Passover. 0 is the first day of the holiday, and days 1 to 6 are the intermediate days.|يُجرى التعداد كل سنة حول أيام عيد الفصح. 0 هو اليوم الأول من العيد، والأيام 1 إلى 6 هي أيام وسط العيد.
+כל ספירה סביב פסח|Every count around Passover|كل تعداد حول عيد الفصح
+הספירה נערכת כל שנה באותה תקופה. 0 הוא היום הראשון של פסח, והרקע הצהוב הוא חול המועד. עיגול גדול יותר: יותר פרפרים באותו יום.|The count is held at the same season every year. 0 is the first day of Passover, and the yellow band marks the intermediate days. A bigger circle means more butterflies that day.|يُجرى التعداد في الفترة نفسها كل سنة. 0 هو اليوم الأول من الفصح، والشريط الأصفر أيام وسط العيد. دائرة أكبر تعني فراشات أكثر في ذلك اليوم.
+חול המועד פסח|Intermediate days of Passover|أيام وسط عيد الفصح
+איזה פרפר מאפיין איזה בית גידול|Which butterfly typifies which habitat|أي فراشة تميز أي موئل
+עיגול גדול: בבית הגידול הזה המין תופס חלק גדול יותר מהפרפרים, ביחס לשאר בתי הגידול באותה שורה.|A big circle means the species makes up a larger share of the butterflies in that habitat, compared with the other habitats in the row.|دائرة كبيرة تعني أن النوع يشكل حصة أكبر من الفراشات في هذا الموئل مقارنة ببقية الموائل في الصف.
 כאן רואים את דיווחי המשתתפים בספירת הפרפרים: כמה נספרו, אילו מינים, מתי ואיפה.|Here you see the reports from the butterfly count: how many, which species, when and where.|هنا ترون تقارير المشاركين في تعداد الفراشات: العدد والأنواع والزمان والمكان.
 בוחרים לשונית לפי השאלה שמעניינת אתכם.|Pick a tab by the question you care about.|اختاروا لسانًا حسب السؤال الذي يهمكم.
 לוחצים על עמודה, שורה או משבצת כדי לסנן. לחיצה נוספת מבטלת.|Click a bar, row or cell to filter. Click again to undo.|انقروا على عمود أو صف أو خلية للتصفية. نقرة ثانية تلغيها.

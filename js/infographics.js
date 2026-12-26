@@ -1,5 +1,6 @@
 // אינפוגרפיקות לדשבורדי הניטור (בהשראת התרשימים של Flourish): מרוץ, בועות, כוורת, זרימה, נהר, שושנה, וופל, דירוג, שיפוע ולוח ימים.
 // כולן מחושבות מהנתונים המסוננים, ולחיצה על צורה מסננת את הדשבורד (data-pick="עמודה:ערך").
+import { fromPesach } from './pesach.js';
 import { esc } from './own-common.js';
 import { PALETTE, OTHER, treemap } from './charts.js';
 
@@ -13,7 +14,7 @@ const smooth = (p) => p.slice(1).reduce((d, [x, y], i) => { const [px, py] = p[i
 const textOn = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? '#14262e' : '#fff'; };
 
 export function infographics(ctx) {
-  const { t, num, value, label, F, mainAt, spAt, years, yearName, colorOf, months, monthName, yearOnly } = ctx;
+  const { t, num, value, label, F, mainAt, spAt, years, yearName, colorOf, months, monthName, yearOnly, pesach } = ctx;
   let timer = null;
   const stop = () => { clearInterval(timer); timer = null; };
 
@@ -155,7 +156,7 @@ export function infographics(ctx) {
     })();
 
     // --- שושנה (Nightingale): שנה קטנה לכל שנה, פלח לכל חודש ---
-    const rose = yearOnly ? '' : (() => {
+    const rose = yearOnly || pesach ? '' : (() => {
       const cells = ys.map((y) => months.map((m) => { const l = byYear.get(y).filter((r) => r.m === m); const days = surveysOf(y, m); return days ? { v: value(l) / days, l, days } : null; }));
       const max = Math.max(...cells.flat().map((c) => c?.v || 0), 1e-9);
       const wedge = (i, r) => { const a0 = (i / 12) * 2 * Math.PI, a1 = ((i + 1) / 12) * 2 * Math.PI; return `M80 80L${80 + r * Math.sin(a0)} ${80 - r * Math.cos(a0)}A${r} ${r} 0 0 1 ${80 + r * Math.sin(a1)} ${80 - r * Math.cos(a1)}Z`; };
@@ -163,7 +164,7 @@ export function infographics(ctx) {
     })();
 
     // --- לוח ימי הסקר: נקודה לכל יום, לאורך השנה ---
-    const calendar = yearOnly ? '' : (() => {
+    const calendar = yearOnly || pesach ? '' : (() => {
       const days = [...group(now, (r) => r.d)].map(([d, l]) => ({ d, y: l[0].y, v: value(l) }));
       const max = Math.max(...days.map((x) => x.v), 1), W = 800, H = 26 * ys.length + 24;
       const pos = (d) => { const m = months.indexOf(Number(d.slice(5, 7))); return 60 + ((m + (Number(d.slice(8)) - 1) / 31) * (W - 70)) / 12; };
@@ -192,7 +193,7 @@ export function infographics(ctx) {
       }).join('') + cols.map((c, i) => `<text x="${lab + (i + 0.5) * step}" y="${H - 4}" text-anchor="middle" class="ch-axis">${esc(colName(c))}</text>`).join(''), 'ig-matrix');
     };
     const presence = ys.length < 3 || byItem.length < 2 ? '' : matrix(byItem.slice(0, 40), ys, yearName, (r) => r.y);
-    const punch = yearOnly || months.length < 3 || byItem.length < 2 ? '' : matrix(byItem.slice(0, 20), months, monthName, (r) => r.m);
+    const punch = yearOnly || pesach || months.length < 3 || byItem.length < 2 ? '' : matrix(byItem.slice(0, 20), months, monthName, (r) => r.m);
 
     // --- מרימקו: רוחב העמודה לפי הסך בשנה, והחלוקה שבתוכה לפי הקטגוריה הראשית ---
     const mekko = ys.length < 2 ? '' : (() => {
@@ -244,6 +245,34 @@ export function infographics(ctx) {
         + [0, 0.25, 0.5, 0.75, 1].map((f) => `<text x="${x(max * f * f)}" y="${H - 4}" text-anchor="middle" class="ig-tiny">${num(max * f * f)}</text>`).join(''));
     })();
 
+    // --- ספירת פרפרים: כל שנה סביב פסח, במקום תרשימי החודשים ---
+    const around = !pesach ? '' : (() => {
+      const days = [...group(now, (r) => r.d)].map(([d, l]) => ({ d, y: l[0].y, n: fromPesach(d), v: value(l) })).filter((x) => x.n >= -10 && x.n <= 28);
+      if (!days.length) return '';
+      const max = Math.max(...days.map((x) => x.v), 1), lo = Math.min(...days.map((x) => x.n), 0), hi = Math.max(...days.map((x) => x.n), 6);
+      const W = 800, H = 30 * ys.length + 26, x = (n) => 60 + ((n - lo + 0.5) / (hi - lo + 1)) * (W - 70), w = (W - 70) / (hi - lo + 1);
+      return svg(W, H, `<rect x="${x(1) - w / 2}" y="0" width="${6 * w}" height="${H - 20}" fill="#f4c542" fill-opacity=".22"${tip(t('חול המועד פסח'))}/>`
+        + ys.map((y, i) => `<line x1="60" x2="${W - 10}" y1="${16 + 30 * i}" y2="${16 + 30 * i}" class="ch-grid"/><text x="50" y="${20 + 30 * i}" text-anchor="end" class="ch-axis">${yearName(y)}</text>`).join('')
+        + days.map((p) => `<circle cx="${x(p.n)}" cy="${16 + 30 * ys.indexOf(p.y)}" r="${(3 + 10 * Math.sqrt(p.v / max)).toFixed(1)}" fill="#0e6b87" fill-opacity=".6"${tip(`${p.d.split('-').reverse().join('.')}: ${num(p.v)}`)}/>`).join('')
+        + Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter((n) => n % 5 === 0).map((n) => `<text x="${x(n)}" y="${H - 4}" text-anchor="middle" class="ch-axis">${n}</text>`).join(''), 'ig-cal');
+    })();
+    // לכל מין: באיזה בית גידול חלקו גדול יותר. האחוז מחושב בתוך כל בית גידול, כדי שמספר הדיווחים בו לא יטה
+    const home = !pesach ? '' : (() => {
+      const h = F.indexOf('בית גידול');
+      if (h < 0 || byItem.length < 2) return '';
+      const places = [...group(now.filter((r) => label(h, r.v[h])), (r) => r.v[h])].sort((a, b) => value(b[1]) - value(a[1])).slice(0, 7).map(([k, l]) => ({ k, all: value(l), by: group(l, (r) => r.v[spAt]) }));
+      const items = byItem.slice(0, 15);
+      const share = items.map((x) => places.map((p) => (p.by.has(x.k) && p.all ? (100 * value(p.by.get(x.k))) / p.all : 0)));
+      const W = 800, lab = 190, step = (W - lab - 10) / places.length, row = 26, H = items.length * row + 26;
+      return svg(W, H + 28, items.map((x, j) => { const max = Math.max(...share[j], 1e-9), y = 14 + j * row;
+        return `<g${pick(spAt, x.k)}><line x1="${lab}" x2="${W - 10}" y1="${y}" y2="${y}" class="ch-grid"/><text x="${lab - 10}" y="${y + 4}" text-anchor="end" data-i18n-skip>${esc(short(x.name, 26))}</text>${share[j].map((v, i) => (v ? `<circle cx="${lab + (i + 0.5) * step}" cy="${y}" r="${(3 + 8.5 * Math.sqrt(v / max)).toFixed(1)}" fill="${x.color}"${tip(`${x.name} · ${label(h, places[i].k)}: ${num(v, 1)}%`)}/>` : '')).join('')}</g>`;
+      }).join('') + places.map((p, i) => { // שם ארוך של בית גידול נשבר לשורות
+        const lines = t(label(h, p.k)).split(' ').reduce((l, word) => { const last = l.at(-1); if (last && `${last} ${word}`.length <= 15) l[l.length - 1] = `${last} ${word}`; else l.push(word); return l; }, []).slice(0, 3);
+        const x0 = lab + (i + 0.5) * step;
+        return `<text y="${H - 2}" text-anchor="middle" class="ig-tiny" data-i18n-skip>${lines.map((line, n) => `<tspan x="${x0}" ${n ? 'dy="12"' : ''}>${esc(line)}</tspan>`).join('')}</text>`;
+      }).join(''), 'ig-matrix');
+    })();
+
     const race = ys.length < 3 ? '' : `<div class="ig-race"><div class="ig-race-head"><button type="button" class="db-btn" data-race>${t('הפעלה')}</button><input type="range" min="0" max="${ys.length - 1}" value="${ys.length - 1}" aria-label="${t('שנה')}"><output></output></div><ol></ol></div>`;
 
     const c = (title, body, note, cls = '') => (body ? card(title, body, { note, cls: `ig-card ${cls}` }) : '');
@@ -255,6 +284,8 @@ export function infographics(ctx) {
       + c(t('נהר השנים'), river, t('עובי כל שכבה הוא הכמות באותה שנה.'))
       + c(t('דירוג לאורך השנים'), bump, t('מקום 1 למעלה. קו שעולה: עלה בדירוג.'))
       + c(t('אז מול עכשיו'), slope, yearOnly ? t('החלק של כל מין מכלל ההופעות: השנים הראשונות מול האחרונות. ירוק עלה, אדום ירד.') : t('ממוצע ליום סקר: השנים הראשונות מול האחרונות. ירוק עלה, אדום ירד.'))
+      + c(t('כל ספירה סביב פסח'), around, t('הספירה נערכת כל שנה באותה תקופה. 0 הוא היום הראשון של פסח, והרקע הצהוב הוא חול המועד. עיגול גדול יותר: יותר פרפרים באותו יום.'))
+      + c(t('איזה פרפר מאפיין איזה בית גידול'), home, t('עיגול גדול: בבית הגידול הזה המין תופס חלק גדול יותר מהפרפרים, ביחס לשאר בתי הגידול באותה שורה.'))
       + c(t('שושנת החודשים'), rose, t('כל שושנה היא שנה וכל פלח הוא חודש. פלח ארוך: יותר ליום סקר. חודש ריק: לא נדגם או לא נמצא.'))
       + c(t('ימי הסקר על לוח השנה'), calendar, t('כל עיגול הוא יום שבו נרשמו תצפיות.'))
       + c(`${t('מפת עץ')}: ${what}`, tree, t('מלבן גדול יותר: יותר. לחיצה מסננת.'))

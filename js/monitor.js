@@ -149,7 +149,7 @@ try {
   root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לדשבורד')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
   nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
 
@@ -161,7 +161,7 @@ try {
   bar.innerHTML = `${cfg.measures.length > 1 ? sel('measure', t('מה סופרים'), cfg.measures.map((m) => opt(m, t(cfg[m]))).join('')) : ''}
     ${sel('from', t(cfg.season ? 'מעונה' : 'משנה'), years.map((y) => opt(y, yearName(y))).join(''))}
     ${sel('to', t(cfg.season ? 'עד עונה' : 'עד שנה'), years.map((y) => opt(y, yearName(y))).join(''))}
-    ${cfg.yearOnly ? '' : sel('month', t('חודש'), opt('', t('כל השנה')) + months.map((m) => opt(m, MONTHS[m - 1])).join(''))}
+    ${cfg.yearOnly || cfg.pesach ? '' : sel('month', t('חודש'), opt('', t('כל השנה')) + months.map((m) => opt(m, MONTHS[m - 1])).join(''))}
     ${F.map((f, i) => sel(`f${i}`, t(f), opt('', t('הכול')) + order(i).map((k) => opt(k, label(i, k), true)).join(''))).join('')}
     <label class="db-check" data-per><input type="checkbox" data-k="per"> ${t('ממוצע ליום סקר')}</label>
     <button type="button" class="db-btn" data-reset>${t('ניקוי הסינון')}</button>
@@ -223,7 +223,7 @@ try {
 
   // אינפוגרפיקות: מהנתונים המסוננים, עם מספר ימי הסקר לכל שנה וחודש
   // בספירת מינים כל פריט שווה 1, ולכן באינפוגרפיקות סופרים אז תצפיות
-  const info2 = infographics({ t, num, value: (l) => (state.measure === 'kinds' ? l.length : value(l)), label, F, mainAt, spAt, years, yearName, colorOf, months, monthName: (m) => MONTHS[m - 1], yearOnly: !!cfg.yearOnly, perDay, measureName: () => (state.measure === 'kinds' ? t(cfg.rows) : measureName()) });
+  const info2 = infographics({ t, num, value: (l) => (state.measure === 'kinds' ? l.length : value(l)), label, F, mainAt, spAt, years, yearName, colorOf, months, monthName: (m) => MONTHS[m - 1], yearOnly: !!cfg.yearOnly, pesach: !!cfg.pesach, perDay, measureName: () => (state.measure === 'kinds' ? t(cfg.rows) : measureName()) });
   const surveysOf = (y, m) => D.surveys.filter((d) => yearOf(d) === y && (m === undefined || Number(d.slice(5, 7)) === m)).length;
 
   function draw() {

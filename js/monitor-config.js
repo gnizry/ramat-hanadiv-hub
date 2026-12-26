@@ -72,7 +72,7 @@ export const MONITORS = {
   },
   butterflies: {
     title: 'ספירת הפרפרים הגדולה', intro: 'כל המינים שדווחו בכל ספירה, לסינון ולחקר עצמי.', back: 'dashboard.html?d=butterflies', load: butterflies,
-    partner: 'butterflies', main: 'מין', measures: ['sum', 'rows', 'kinds'], sum: 'פרפרים', rows: 'רשומות', kinds: 'מינים',
+    partner: 'butterflies', pesach: true, main: 'מין', measures: ['sum', 'rows', 'kinds'], sum: 'פרפרים', rows: 'רשומות', kinds: 'מינים',
     layers: [{ title: 'ספירת הפרפרים הגדולה', key: '1874dbdd25574fda9f93222dbb6eba2b' }],
     note: 'מספר המשתתפים משתנה בין השנים, ולכן עלייה בספירה לא תמיד אומרת שיש יותר פרפרים.',
   },
