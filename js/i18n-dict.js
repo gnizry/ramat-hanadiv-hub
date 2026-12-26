@@ -2108,7 +2108,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לא, זו ההתנסות הראשונה שלי|No, this is my first time|لا، هذه تجربتي الأولى
 כן, יש לי ניסיון בסיסי בזיהוי פרפרים|Yes, I have basic experience|نعم، لدي خبرة أساسية
 כן, אני מומחה לזיהוי פרפרים|Yes, I am an expert|نعم، أنا خبير
-אינפוגרפיקות|Infographics|إنفوغرافيك
+גלריית גרפים|Chart gallery|معرض الرسوم البيانية
 חיתוכים ופירוט|Breakdowns and details|تقسيمات وتفاصيل
 משפחות הפרפרים|Butterfly families|عائلات الفراشات
 חלקה של כל משפחה מכלל הפרטים.|Each family's share of all individuals.|حصة كل عائلة من مجموع الأفراد.
@@ -2812,4 +2812,45 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לקריאה נוספת|Further reading|للمزيد من القراءة
 עוד באתר רמת הנדיב|More on the Ramat Hanadiv website|المزيد في موقع رمات هنديف
 לא הצלחנו לטעון את המפה.|Could not load the map.|تعذر تحميل الخريطة.
+איפה זה גדל?|Where does it grow?|أين ينمو هذا؟
+אפשר לראות את הנתונים גם כאן|You can also explore this data here|يمكن استكشاف هذه البيانات هنا أيضًا
+דשבורד חיות נדרסות|Road kill dashboard|لوحة الحيوانات المدهوسة
+דשבורד ספירת פרפרים|Butterfly count dashboard|لوحة عدّ الفراشات
+דשבורד סקר עשבוניים|Herbaceous survey dashboard|لوحة مسح النباتات العشبية
+דשבורד עופות שיר מקננים|Nesting songbirds dashboard|لوحة الطيور المغردة المعششة
+דשבורד צבאים וחוגלות|Gazelles and partridges dashboard|لوحة الغزلان والحجل
+הלאה|Continue|التالي
+המרחק מהצמח:|Distance from the plant:|المسافة من النبتة:
+השיא:|Best:|أفضل نتيجة:
+התאימו כל תמונה לשם שלה.|Match each photo with its name.|طابقوا كل صورة مع اسمها.
+כדי לבדוק שמצאתם צריך להפעיל את המיקום.|Turn on your location so we can check the find.|يجب تشغيل الموقع للتحقق من العثور.
+כל הכבוד, מצאתם את כולם!|Well done, you found them all!|أحسنتم، وجدتموها كلها!
+כמה תשובות ברצף?|How many in a row?|كم إجابة متتالية؟
+לחצו על המפה במקום שלדעתכם הצמח גדל.|Tap the map where you think the plant grows.|انقروا على الخريطة حيث تظنون أن النبتة تنمو.
+לכל המשחקים|All games|كل الألعاب
+מהלכים:|Moves:|النقلات:
+מי נפוץ יותר בגן?|Which is more common in the gardens?|أيّهما أكثر انتشارًا في الحدائق؟
+מנחשים על המפה|Guess on the map|خمّنوا على الخريطة
+מצאו את ששת הצמחים בגן. עומדים ליד הצמח ולוחצים "מצאתי".|Find the six plants in the gardens. Stand next to a plant and tap "Found it".|ابحثوا عن النباتات الستة في الحدائق. قفوا قرب النبتة وانقروا "وجدتها".
+מצאתי|Found it|وجدتها
+משחק הזיכרון|Memory game|لعبة الذاكرة
+משחק חדש|New game|لعبة جديدة
+מתאימים תמונה לשם|Match photo and name|طابقوا الصورة مع الاسم
+נמצא|Found|تم العثور
+נמצאו|Found|تم العثور على
+סיבוב|Round|جولة
+סיימתם!|Finished!|انتهيتم!
+סיפור מפה|Story map|خريطة قصصية
+סיפור מפה: גני הזיכרון|Story map: Memorial Gardens|خريطة قصصية: حدائق الذكرى
+סיפור מפה: מינים פולשים|Story map: invasive species|خريطة قصصية: الأنواع الغازية
+סיפור מפה: מצלמות השביל|Story map: trail cameras|خريطة قصصية: كاميرات المسارات
+סיפור מפה: עצים ייחודיים|Story map: special trees|خريطة قصصية: الأشجار المميزة
+עוד לא. הצמח הקרוב נמצא במרחק|Not yet. The nearest plant is at|ليس بعد. أقرب نبتة على بُعد
+עשר תמונות, ארבע תשובות|Ten photos, four answers each|عشر صور وأربع إجابات
+ציד חדש|New hunt|صيد جديد
+ציד צמחים|Plant hunt|صيد النباتات
+קלף|Card|بطاقة
+רמז במפה|Hint on the map|تلميح على الخريطة
+רצף:|Streak:|متتالية:
+שישה צמחים למצוא בגן|Six plants to find in the gardens|ست نباتات للعثور عليها في الحدائق
 `;

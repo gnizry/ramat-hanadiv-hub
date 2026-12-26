@@ -76,3 +76,40 @@ body { margin: 0; }
   .gd-tabs button { padding: 6px 2px 10px; font-size: .9rem; }
   .gd-gallery img, .gd-quiz img { height: 210px; }
 }
+
+/* תלת-ממד */
+.gd-3d { position: absolute; top: 52px; inset-inline-start: 56px; z-index: 1; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.25); padding: 8px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+[dir="ltr"] .gd-3d { inset-inline-start: auto; inset-inline-end: 10px; }
+.gd-3d[aria-pressed="true"] { background: #1d5c39; color: #fff; }
+
+/* משחקים */
+.gd-games, .gd-hunt { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gd-games button { display: flex; gap: 14px; align-items: center; width: 100%; border: 1px solid #dbe6d8; border-radius: 16px; background: linear-gradient(135deg, #fff, #eef5ea); padding: 14px; font: inherit; text-align: start; cursor: pointer; }
+.gd-games button:hover { border-color: #1d5c39; }
+.gd-games i { font-style: normal; font-size: 2rem; }
+.gd-games span { display: grid; }
+.gd-games small { color: #60746a; }
+.gd-progress { height: 8px; border-radius: 8px; background: #e3eae1; overflow: hidden; }
+.gd-progress i { display: block; height: 100%; background: #008a5a; transition: width .4s; }
+.gd-hunt li { display: flex; gap: 10px; border: 1px solid #e3eae1; border-radius: 12px; padding: 6px; }
+.gd-hunt li.is-found { background: #e2f5ec; border-color: #008a5a; }
+.gd-hunt img, .gd-hunt .gd-noimg { width: 92px; height: 92px; border-radius: 9px; object-fit: cover; flex: none; }
+.gd-hunt div { display: grid; gap: 4px; align-content: center; justify-items: start; }
+.gd-hunt div > span { display: flex; gap: 6px; flex-wrap: wrap; }
+.gd-win { font-size: 1.15rem; font-weight: 800; text-align: center; }
+.gd-where { display: grid; gap: 6px; text-align: center; }
+.gd-where img { width: 100%; height: 190px; object-fit: cover; border-radius: 14px; }
+.gd-memory { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.gd-memory button { aspect-ratio: 1; border: 0; border-radius: 12px; padding: 0; overflow: hidden; background: #2f6b47 radial-gradient(circle, rgba(255,255,255,.18), transparent 60%); font: inherit; cursor: pointer; }
+.gd-memory .gd-face { display: none; width: 100%; height: 100%; }
+.gd-memory .is-up { background: #fff; box-shadow: inset 0 0 0 2px #c8d5c8; cursor: default; }
+.gd-memory .is-up .gd-face { display: grid; place-items: center; }
+.gd-memory .is-done { box-shadow: inset 0 0 0 3px #008a5a; }
+.gd-memory img, .gd-memory .gd-noimg { width: 100%; height: 100%; object-fit: cover; }
+.gd-memory b { padding: 4px; font-size: .84rem; overflow-wrap: anywhere; }
+.gd-versus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-versus button { display: grid; gap: 4px; align-content: start; border: 3px solid #e3eae1; border-radius: 14px; background: #fff; padding: 5px; font: inherit; cursor: pointer; }
+.gd-versus img, .gd-versus .gd-noimg { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; }
+.gd-versus em { font-style: normal; font-weight: 800; color: #1d5c39; }
+.gd-versus .is-right { border-color: #008a5a; background: #e2f5ec; }
+.gd-versus .is-wrong { border-color: #c0392b; background: #fbe9e7; }

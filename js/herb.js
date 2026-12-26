@@ -103,6 +103,7 @@ try {
   const exploreKpis = $('[data-kpis]'), kpiNote = $('[data-kpi-help]'), main = $('.hb-main'), grid = $('.db-grid'), more = $('.hb-more'), source = $('.hb-source');
   const show = shell(db, [
     { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [oMain] },
+    { href: 'monitor.html?m=herb#view=info', title: 'גלריית גרפים', icon: 'graph-pie' },
     { id: 'composition', title: 'אתר או טיפול?', icon: 'graph-scatter-plot', nodes: [oComp] },
     { id: 'treatment', title: 'מה הטיפול עושה?', icon: 'compare', nodes: [oTreat] },
     { id: 'trends', title: 'מה משתנה?', icon: 'graph-line', nodes: [oTrend] },
@@ -110,7 +111,6 @@ try {
     { id: 'explore', title: 'חלקה, חתך וריבוע', icon: 'map', nodes: [kpiNote, exploreKpis, main] },
     { id: 'charts', title: 'לעומק', icon: 'graph-bar', nodes: [grid, more] },
     { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [oQual, source] },
-    { href: 'monitor.html?m=herb#view=info', title: 'אינפוגרפיקות', icon: 'graph-pie' },
     { href: 'monitor.html?m=herb#view=data', title: 'חקר וכל הנתונים', icon: 'table' },
   ], { bar: scope, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
   $('[data-over]').remove(); $('[data-explore]').remove();

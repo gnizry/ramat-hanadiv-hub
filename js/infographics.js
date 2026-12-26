@@ -19,7 +19,7 @@ export function infographics(ctx) {
 
   function render(host, now, { card, empty, surveysOf }) {
     stop();
-    if (!now.length) { host.innerHTML = card(t('אינפוגרפיקות'), empty); return; }
+    if (!now.length) { host.innerHTML = card(t('גלריית גרפים'), empty); return; }
     const byItem = [...group(now, (r) => r.v[spAt])].map(([k, l]) => ({ k, l, v: value(l) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
     // צבע לכל פריט: לפי הקטגוריה הראשית שלו, ואם הפריט הוא הקטגוריה עצמה אז לפי הדירוג
     const domain = (l) => [...group(l, (r) => r.v[mainAt])].sort((a, b) => value(b[1]) - value(a[1]))[0][0];

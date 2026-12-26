@@ -2,6 +2,7 @@
 import { layerKey } from './config.js';
 import { lang, t } from './i18n.js';
 import { isPrivate } from './private-fields.js';
+import { relatedApps } from './related-apps.js';
 
 const ITEMS = 'https://www.arcgis.com/sharing/rest/content/items';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,6 +37,7 @@ export async function showLayerInfo(ctx, cfg) {
       count = (await get(`${base}/${lid}/query?where=1%3D1&returnCountOnly=true&f=json`)).count;
     }
   }
+  const related = await relatedApps(cfg, url);
   if (dialog.run !== run) return;
   const about = [item.description, layer.description, service.serviceDescription, service.description].map(plain).find(Boolean);
   const fields = (layer.fields || []).filter((f) => !isPrivate(f) && !/^(objectid|fid|globalid|shape)/i.test(f.name));
@@ -50,7 +52,8 @@ export async function showLayerInfo(ctx, cfg) {
     ['תנאי שימוש', plain(item.licenseInfo)],
   ].filter(([, v]) => v);
   const link = cfg.itemId && !cfg.ext ? `https://www.arcgis.com/home/item.html?id=${cfg.itemId}` : url;
-  dialog.innerHTML = `${head}
+  const apps = related.length ? `<h3 class="li-apps-title">אפשר לראות את הנתונים גם כאן</h3><ul class="li-apps">${related.map((a) => `<li><a href="${esc(a.url)}">${a.cover ? `<img src="${esc(a.cover)}" alt="">` : `<i>${a.icon}</i>`}<span><b data-i18n-skip>${esc(a.title)}</b><small>${a.kind}</small></span></a></li>`).join('')}</ul>` : '';
+  dialog.innerHTML = `${head}${apps}
     ${about || item.snippet ? '' : '<p class="li-none">לשכבה הזו עדיין לא נכתב תיאור.</p>'}
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd>`).join('')}</dl>
     ${fields.length ? `<details><summary>שדות (${fields.length})</summary><ul data-i18n-skip>${fields.map((f) => `<li>${esc(f.alias || f.name)}</li>`).join('')}</ul></details>` : ''}

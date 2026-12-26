@@ -7,6 +7,8 @@ import { lang, t } from './i18n.js';
 import { esc, getJSON } from './own-common.js';
 import { localizeMap } from './basemap-labels.js';
 import { GARDEN } from './mapgl-garden.js';
+import { createGames } from './garden-games.js';
+import { createTrees3d } from './garden-3d.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site, { footer: false });
@@ -126,7 +128,7 @@ async function setupMap() {
   map.addSource('areas', { type: 'geojson', data: geo(AREAS, 'AreaType') });
   map.addLayer({ id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['match', ['get', 'AreaType'], ...Object.entries(GARDEN).flatMap(([k, v]) => [k, v.base]), '#e6e3d6'], 'fill-opacity': 0.92, 'fill-outline-color': 'rgba(90,110,80,.35)' } });
   map.addSource('plants', { type: 'geojson', data: fc(plants) });
-  map.addLayer({ id: 'plants', type: 'circle', source: 'plants', paint: { 'circle-color': colorExpr, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.5, 18, 4, 21, 9], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 16, 0, 18, 1] } });
+  map.addLayer({ id: 'plants-pt', type: 'circle', source: 'plants', paint: { 'circle-color': colorExpr, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.5, 18, 4, 21, 9], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 16, 0, 18, 1] } });
   map.addSource('sel', { type: 'geojson', data: fc([]) });
   map.addLayer({ id: 'sel-halo', type: 'circle', source: 'sel', paint: { 'circle-color': '#ffd400', 'circle-opacity': 0.45, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 8, 19, 18] } });
   map.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-color': '#d0312d', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 4, 19, 8], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
@@ -136,11 +138,14 @@ async function setupMap() {
   }).catch(() => {});
   map.on('click', (e) => {
     const box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
-    const hit = map.queryRenderedFeatures(box, { layers: ['sel', 'plants'] })[0];
+    if (games?.mapClick(e)) return;
+    const tree = trees3d?.pick(e.point);
+    if (tree) { show(tree, false); return; }
+    const hit = map.queryRenderedFeatures(box, { layers: ['sel', 'plants-pt'] })[0];
     if (hit) show(hit.properties.k, false);
   });
-  map.on('mouseenter', 'plants', () => { map.getCanvas().style.cursor = 'pointer'; });
-  map.on('mouseleave', 'plants', () => { map.getCanvas().style.cursor = ''; });
+  map.on('mouseenter', 'plants-pt', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'plants-pt', () => { map.getCanvas().style.cursor = ''; });
 }
 const phone = () => matchMedia('(max-width: 760px)').matches;
 function fit(spots, maxZoom = 19) {
@@ -152,7 +157,8 @@ function mark(list, zoom = true) {
   if (!map.getSource('sel')) return;
   const spots = list.flatMap((s) => s.spots);
   map.getSource('sel').setData(fc(spots.map((c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: { k: list.find((s) => s.spots.includes(c)).k } }))));
-  map.setPaintProperty('plants', 'circle-opacity', list.length ? 0.25 : 1);
+  map.setPaintProperty('plants-pt', 'circle-opacity', list.length ? 0.25 : 1);
+  trees3d?.only(list);
   if (zoom) fit(spots);
 }
 
@@ -257,6 +263,7 @@ function detail(s) {
 function show(k, zoom = true) {
   const s = byKey.get(k);
   if (!s) return;
+  games?.reset();
   window.speechSynthesis?.cancel();
   open = s;
   detail(s);
@@ -266,30 +273,39 @@ function show(k, zoom = true) {
   history.replaceState(null, '', `${location.pathname}${location.search}#p=${encodeURIComponent(s.k)}`);
 }
 
-// --- חידון: איזה צמח בתמונה? ---
+// --- משחקים ---
+let games = null, trees3d = null;
+// חידון: איזה צמח בתמונה?
 let game = null;
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+const GAMES = [['quiz', '📷', 'איזה צמח בתמונה?', 'עשר תמונות, ארבע תשובות'], ['hunt', '🔎', 'ציד צמחים', 'שישה צמחים למצוא בגן'],
+  ['where', '📍', 'איפה זה גדל?', 'מנחשים על המפה'], ['memory', '🃏', 'משחק הזיכרון', 'מתאימים תמונה לשם'], ['versus', '⚖️', 'מי נפוץ יותר בגן?', 'כמה תשובות ברצף?']];
+function menu() {
+  mark([], false);
+  game = null;
+  body.innerHTML = `<ul class="gd-games">${GAMES.map(([k, icon, title, sub]) => `<li><button type="button" ${k === 'quiz' ? 'data-start' : `data-g="${k}"`}><i>${icon}</i><span><b>${title}</b><small>${sub}</small></span></button></li>`).join('')}</ul>`;
+}
 function quiz() {
   mark([], false);
   if (!game) {
-    body.innerHTML = `<div class="gd-intro"><p>מכירים את צמחי הגן? עשר תמונות, ארבע תשובות לכל אחת.</p><button type="button" class="gd-btn is-main" data-start>התחלת החידון</button>${store.get('rh.garden.best', 0) ? `<p class="gd-note"><span>השיא שלכם:</span> ${store.get('rh.garden.best', 0)}/10</p>` : ''}</div>`;
+    menu();
     return;
   }
   if (game.i >= game.list.length) {
     store.set('rh.garden.best', Math.max(game.score, store.get('rh.garden.best', 0)));
-    body.innerHTML = `<div class="gd-intro"><h2>${game.score}/${game.list.length}</h2><p>${game.score >= 8 ? 'מצוין, אתם מכירים את הגן!' : 'יפה. עוד סיבוב בגן ותכירו את כולם.'}</p><button type="button" class="gd-btn is-main" data-start>עוד פעם</button></div>`;
+    body.innerHTML = `<button type="button" class="gd-back" data-g="menu"><span>לכל המשחקים</span></button><div class="gd-intro"><h2>${game.score}/${game.list.length}</h2><p>${game.score >= 8 ? 'מצוין, אתם מכירים את הגן!' : 'יפה. עוד סיבוב בגן ותכירו את כולם.'}</p><button type="button" class="gd-btn is-main" data-start>עוד פעם</button><p class="gd-note"><span>השיא שלכם:</span> ${store.get('rh.garden.best', 0)}/10</p></div>`;
     return;
   }
   const s = game.list[game.i];
   const others = shuffle(species.filter((x) => x.name !== s.name && x.form === s.form)).slice(0, 3);
   const options = shuffle([s, ...others]);
-  body.innerHTML = `<p class="gd-note"><span>שאלה</span> ${game.i + 1}/${game.list.length} · <span>נקודות</span> ${game.score}</p><div class="gd-quiz">${img(s, 700)}</div><h3>איזה צמח בתמונה?</h3>
+  body.innerHTML = `<button type="button" class="gd-back" data-g="menu"><span>לכל המשחקים</span></button><p class="gd-note"><span>שאלה</span> ${game.i + 1}/${game.list.length} · <span>נקודות</span> ${game.score}</p><div class="gd-quiz">${img(s, 700)}</div><h3>איזה צמח בתמונה?</h3>
     <div class="gd-answers">${options.map((o) => `<button type="button" data-answer="${esc(o.k)}" data-i18n-skip>${esc(o.name)}</button>`).join('')}</div><div class="gd-after"></div>`;
 }
 
-const TABS = [['all', 'כל הצמחים', catalogue], ['near', 'לידי', near], ['mine', 'הרשימה שלי', myList], ['quiz', 'חידון', quiz]];
+const TABS = [['all', 'כל הצמחים', catalogue], ['near', 'לידי', near], ['mine', 'הרשימה שלי', myList], ['quiz', 'משחקים', menu]];
 function render() {
-  open = null; drawn = Date.now();
+  open = null; drawn = Date.now(); game = null; games?.reset();
   tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   TABS.find((x) => x[0] === tab)[2]();
 }
@@ -331,6 +347,7 @@ body.addEventListener('click', async (e) => {
   else if ('more' in d) { state.limit += 40; results(); }
   else if ('back' in d) { history.replaceState(null, '', `${location.pathname}${location.search}`); window.speechSynthesis?.cancel(); render(); }
   else if ('locate' in d) locate.trigger();
+  else if (d.g) games.click(b);
   else if ('show' in d) { panel.classList.add('is-low'); panel.classList.remove('is-high'); setTimeout(() => { map.resize(); fit(open.spots); }, 250); }
   else if ('fav' in d) { mine = mine.includes(open.k) ? mine.filter((k) => k !== open.k) : [...mine, open.k]; store.set('rh.garden.mine', mine); const top = body.scrollTop; detail(open); body.scrollTop = top; }
   else if ('go' in d) { const [x, y] = nearest(open, me || [34.9462, 32.5541]).c; window.open(`https://www.google.com/maps/dir/?api=1&destination=${y},${x}&travelmode=walking`, '_blank', 'noopener'); }
@@ -383,10 +400,23 @@ sat.addEventListener('click', () => {
   map.setPaintProperty('areas', 'fill-opacity', on ? 0 : 0.92);
 });
 root.querySelector('.gd-map').append(sat);
+// כפתור תלת-ממד: שטח, הטיה ודגמי עצים
+const tilt = document.createElement('button');
+tilt.type = 'button'; tilt.className = 'gd-3d'; tilt.textContent = 'תלת-ממד'; tilt.setAttribute('aria-pressed', 'false'); tilt.disabled = true;
+tilt.addEventListener('click', () => {
+  const on = tilt.getAttribute('aria-pressed') !== 'true';
+  tilt.setAttribute('aria-pressed', String(on));
+  trees3d.set(on);
+});
+root.querySelector('.gd-map').append(tilt);
 
 try {
   await loadData();
   await setupMap();
+  trees3d = createTrees3d(map, species);
+  tilt.disabled = false;
+  const lower = () => { if (phone()) { panel.classList.add('is-low'); panel.classList.remove('is-high'); setTimeout(() => map.resize(), 250); } };
+  games = createGames({ body, map, species, img, n, store, nearest, far, shuffle, mark, fit, menu, lower, getMe: () => me, home: () => map.fitBounds(HOME, { duration: 600 }) });
   const hash = new URLSearchParams(location.hash.slice(1));
   const shared = (hash.get('l') || '').split(',').filter((k) => byKey.has(k));
   if (shared.length) { mine = [...new Set([...mine, ...shared])]; store.set('rh.garden.mine', mine); tab = 'mine'; }
