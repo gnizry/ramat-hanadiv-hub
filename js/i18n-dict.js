@@ -2725,4 +2725,74 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 השינוי באחוזים בממוצע ליום סקר לעומת השנה הקודמת. ירוק עלה, אדום ירד.|Percent change in the per-survey-day average from the previous year. Green rose, red fell.|التغيّر بالنسبة المئوية في معدل يوم المسح عن السنة السابقة. الأخضر ارتفع والأحمر انخفض.
 ימים רגילים וימים חריגים|Typical days and unusual days|أيام عادية وأيام استثنائية
 כל נקודה היא יום. ימינה: יותר באותו יום. הקו האדום הוא יום אופייני (חציון).|Each dot is a day. Further right: more that day. The red line is a typical day (median).|كل نقطة يوم. إلى اليمين: أكثر في ذلك اليوم. الخط الأحمر يوم نموذجي (الوسيط).
+סייר הגן|Garden Explorer|مستكشف الحديقة
+סייר הגן – רמת הנדיב|Garden Explorer – Ramat Hanadiv|مستكشف الحديقة – رمات هنديف
+כל צמחי גני הזיכרון על מפה: תמונות, סיפורים, מה לידי, סיור אישי וחידון.|Every plant of the Memorial Gardens on a map: photos, stories, what's near me, a personal tour and a quiz.|كل نباتات حدائق الذكرى على خريطة: صور وقصص وما بقربي وجولة شخصية واختبار.
+קטלוג הצמחים|Plant catalogue|فهرس النباتات
+הגדלה או הקטנה של הרשימה|Make the list bigger or smaller|تكبير أو تصغير القائمة
+כל הצמחים|All plants|كل النباتات
+לידי|Near me|بقربي
+הרשימה שלי|My list|قائمتي
+חידון|Quiz|اختبار
+חיפוש צמח או משפחה…|Search a plant or family…|ابحثوا عن نبات أو عائلة…
+חיפוש צמח או משפחה|Search a plant or family|ابحثوا عن نبات أو عائلة
+עצים|Trees|أشجار
+שיחים|Shrubs|شجيرات
+עשבוניים ודגניים|Herbs and grasses|أعشاب ونجيليات
+בצל ופקעת|Bulbs and tubers|أبصال ودرنات
+דקלים|Palms|نخيل
+סוקולנטים|Succulents|عصاريات
+ישראל והים התיכון|Israel and the Mediterranean|البلاد وحوض المتوسط
+אפריקה|Africa|أفريقيا
+אסיה|Asia|آسيا
+אירופה|Europe|أوروبا
+אמריקה|Americas|أمريكا
+אוסטרליה וניו זילנד|Australia and New Zealand|أستراليا ونيوزيلندا
+זני תרבות|Cultivated varieties|أصناف مزروعة
+מוצא|Origin|المنشأ
+כל אזורי המוצא|All origins|كل مناطق المنشأ
+כל המשפחות|All families|كل العائلات
+עם תמונה קודם|With photo first|مع صورة أولًا
+הנפוצים קודם|Most common first|الأكثر شيوعًا أولًا
+הנדירים קודם|Rarest first|الأندر أولًا
+עם סיפור על הצמח|With a story about the plant|مع قصة عن النبات
+הצמח של היום|Plant of the day|نبتة اليوم
+הצגת עוד|Show more|عرض المزيد
+סוגי צמחים|kinds of plants|أنواع نباتات
+בגן|in the garden|في الحديقة
+מ׳|m|م
+ק״מ|km|كم
+כאן יופיעו הצמחים הקרובים אליכם בזמן הטיול בגן.|The plants closest to you will appear here as you walk in the garden.|ستظهر هنا النباتات الأقرب إليكم أثناء تجولكم في الحديقة.
+הפעלת המיקום שלי|Turn on my location|تشغيل موقعي
+המיקום נשאר במכשיר שלכם ולא נשלח לשום מקום.|Your location stays on your device and is not sent anywhere.|يبقى موقعكم في جهازكم ولا يُرسل إلى أي مكان.
+הצמחים הקרובים אליכם עכשיו|Plants closest to you now|النباتات الأقرب إليكم الآن
+~אתם רחוקים מהגנים|You are far from the gardens|أنتم بعيدون عن الحدائق
+~כשתגיעו, יופיעו כאן הצמחים שלידכם.|When you arrive, the plants near you will appear here.|عند وصولكم ستظهر هنا النباتات القريبة منكم.
+הצמחים ששמרתם. כולם מסומנים במפה.|The plants you saved. All are marked on the map.|النباتات التي حفظتموها. كلها محددة على الخريطة.
+שיתוף הרשימה|Share the list|مشاركة القائمة
+ניקוי הרשימה|Clear the list|مسح القائمة
+עדיין לא שמרתם צמחים. פתחו צמח ולחצו "שמירה לרשימה שלי", ותוכלו לבנות לעצמכם סיור.|No saved plants yet. Open a plant and press "Save to my list" to build your own tour.|لم تحفظوا نباتات بعد. افتحوا نبتة واضغطوا "حفظ في قائمتي" لتبنوا جولتكم.
+הצגה במפה|Show on map|عرض على الخريطة
+שמור ברשימה שלי|Saved in my list|محفوظة في قائمتي
+שמירה לרשימה שלי|Save to my list|حفظ في قائمتي
+ניווט לקרוב ביותר|Directions to the nearest|التوجيه إلى الأقرب
+הקראה|Read aloud|قراءة بصوت
+למידע נוסף:|More information:|لمزيد من المعلومات:
+כמה בגן|How many in the garden|العدد في الحديقة
+הקרוב אליכם|Nearest to you|الأقرب إليكم
+חזרה לרשימה|Back to the list|العودة إلى القائمة
+תמונות. החליקו לצד.|photos. Swipe sideways.|صور. مرروا جانبًا.
+שם נוסף:|Also known as:|اسم آخر:
+עוד מאותה משפחה|More from the same family|المزيد من العائلة نفسها
+מכירים את צמחי הגן? עשר תמונות, ארבע תשובות לכל אחת.|Do you know the garden's plants? Ten photos, four answers each.|هل تعرفون نباتات الحديقة؟ عشر صور وأربع إجابات لكل منها.
+התחלת החידון|Start the quiz|ابدأ الاختبار
+השיא שלכם:|Your best:|أفضل نتيجة لكم:
+מצוין, אתם מכירים את הגן!|Excellent, you know the garden!|ممتاز، تعرفون الحديقة!
+יפה. עוד סיבוב בגן ותכירו את כולם.|Nice. One more walk and you will know them all.|جيد. جولة أخرى وستعرفونها كلها.
+עוד פעם|Again|مرة أخرى
+שאלה|Question|سؤال
+איזה צמח בתמונה?|Which plant is in the photo?|أي نبتة في الصورة؟
+לכרטיס הצמח|Plant card|بطاقة النبتة
+לא הצלחנו לטעון את נתוני הגן. נסו לרענן.|Could not load the garden data. Try refreshing.|تعذر تحميل بيانات الحديقة. حاولوا التحديث.
+צמחים בסך הכול|plants in total|نبتة في المجموع
 `;

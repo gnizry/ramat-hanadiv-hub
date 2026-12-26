@@ -8,6 +8,17 @@
   },
   "apps": [
     {
+      "id": "own-garden",
+      "title": "סייר הגן",
+      "description": "כל צמחי גני הזיכרון על מפה: תמונות, סיפורים, מה לידי, סיור אישי וחידון.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "garden.html",
+      "cover": "assets/apps/tour.jpg",
+      "new": true
+    },
+    {
       "id": "own-tour",
       "title": "סיור וירטואלי בגנים",
       "description": "הסיור בגני הזיכרון, עם מפה שעוקבת אחרי התחנות.",
