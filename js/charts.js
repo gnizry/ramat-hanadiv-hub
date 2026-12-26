@@ -104,13 +104,19 @@ export function treemap(items) {
   return `<div class="ch-tree">${out.map((i) => `<button type="button" style="left:${i.x}%;top:${i.y}%;width:${i.w}%;height:${i.h}%;--c:${i.color}"${attr(`${i.label}: ${i.note}`, i.attrs)}>${i.w > 9 && i.h > 9 ? `<span data-i18n-skip>${esc(i.label)}</span><em>${esc(i.note)}</em>` : ''}</button>`).join('')}</div>`;
 }
 
+// צבע הכיתוב על תא חום (כחול בשקיפות על לבן): הכהה או הלבן, לפי הניגודיות הגבוהה
+function inkOn(alpha) {
+  const lum = [14, 107, 135].map((c) => (255 + (c - 255) * alpha) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.05 ? '#fff' : '#000';
+}
+
 // טבלת חום: שורות × עמודות, גוון אחד
 export function heat(rows, cols, { digits = 1, cls = '' } = {}) {
   const max = Math.max(0.0001, ...rows.flatMap((r) => r.cells.map((c) => c?.v || 0)));
   return `<div class="ch-scroll"><table class="ch-heat ${cls}"><thead><tr><th></th>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th${r.data ? ' data-i18n-skip' : ''}${r.attrs ? ` ${r.attrs}` : ''}>${esc(r.label)}</th>${r.cells.map((c) => {
     if (!c) return '<td><span class="ch-none"></span></td>';
     const a = (c.v / max) ** 0.7;
-    return `<td><button type="button" style="background:rgba(14,107,135,${(0.07 + 0.93 * a).toFixed(2)});color:${a > 0.5 ? '#fff' : '#12323c'}"${attr(c.tip, c.attrs)}>${c.text ?? (digits === null ? '' : f1(c.v))}</button></td>`;
+    return `<td><button type="button" style="background:rgba(14,107,135,${(0.07 + 0.93 * a).toFixed(2)});color:${inkOn(0.07 + 0.93 * a)}"${attr(c.tip, c.attrs)}>${c.text ?? (digits === null ? '' : f1(c.v))}</button></td>`;
   }).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 

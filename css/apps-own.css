@@ -8,10 +8,11 @@
 .st-cover p { max-width: 60ch; font-size: 1.1rem; margin: 0 0 18px; }
 .st-body { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: 28px; max-width: 1400px; margin: 0 auto; padding: 0 20px; }
 .st-step { min-height: 72vh; padding: 56px 4px; scroll-margin-top: calc(var(--header-h, 56px) + 52px); opacity: .45; transition: opacity .3s; line-height: 1.75; }
+.st-step:not(.is-on) { opacity: 1; }
 .st-step.is-on { opacity: 1; }
 .st-step:last-child { min-height: 90vh; }
 .st-step h2 { font-size: 1.8rem; color: #0c566e; margin: 4px 0 14px; line-height: 1.3; }
-.st-num { font-size: .8rem; font-weight: 700; color: #6b8089; }
+.st-num { font-size: .8rem; font-weight: 700; color: #51666e; }
 .st-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 16px 0; }
 .st-thumbs button { border: 0; padding: 0; background: none; cursor: zoom-in; }
 .st-thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
@@ -124,7 +125,7 @@
 .db-bar i { height: 12px; display: block; }
 .db-bar i b { display: block; height: 100%; min-width: 2px; background: #0e6b87; border-start-end-radius: 4px; border-end-end-radius: 4px; }
 .db-bar em { font-style: normal; text-align: end; font-variant-numeric: tabular-nums; }
-.db-empty, .db-note { color: #6b8089; font-size: .9rem; margin: 0 0 8px; }
+.db-empty, .db-note { color: #51666e; font-size: .9rem; margin: 0 0 8px; }
 .db-xscroll { overflow-x: auto; }
 .db-matrix { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: .82rem; }
 .db-matrix th { font-weight: 600; text-align: start; white-space: nowrap; padding: 2px 6px; }
@@ -431,6 +432,7 @@
 .st-video { width: 100%; max-height: 70vh; border-radius: 14px; background: #000; margin-bottom: 12px; }
 .st-link { display: inline-block; margin: 6px 0; font-weight: 700; }
 .st-intro { padding-top: 24px; line-height: 1.75; }
+.st-step:not(.is-on) { opacity: 1; }
 .st-side.no-map { grid-template-rows: 1fr; }
 .st-side.no-map .st-mapbox { display: none; }
 .st-side[hidden] { display: none; }

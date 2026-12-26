@@ -320,6 +320,8 @@ UTM 36N: מזרח, צפון|UTM 36N: East, North|UTM 36N: شرق، شمال
 לא הצלחתי להכין את הקובץ. נסו רזולוציה נמוכה יותר.|Could not create the file. Try a lower resolution.|تعذر إنشاء الملف. جرّبوا دقة أقل.
 רמת הנדיב – מפה|Ramat Hanadiv – Map|رمات هنديف – خريطة
 חזרה למבט על רמת הנדיב|Back to the Ramat Hanadiv view|العودة إلى منظر رمات هنديف
+לתצוגה הקודמת|Previous view|العرض السابق
+לתצוגה הבאה|Next view|العرض التالي
 מפת רמת הנדיב|Ramat Hanadiv Map|خريطة رمات هنديف
 ~הופק: |Created: |أُنتج في: 
 ~קנ"מ|Scale|المقياس
@@ -3083,4 +3085,23 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 להגדיל|Make larger|تكبير
 גוררים כרטיס, או משתמשים בכפתורים שעליו.|Drag a card, or use its buttons.|اسحبوا بطاقة أو استخدموا أزرارها.
 הפריסה המקורית חזרה.|Original layout restored.|تمت استعادة التخطيط الأصلي.
+דילוג לתוכן|Skip to content|تخطَّ إلى المحتوى
+תרשים|Chart|رسم بياني
+הגדלת תמונה|Enlarge photo|تكبير الصورة
+הצהרת נגישות|Accessibility statement|بيان إتاحة
+אנחנו פועלים להתאים את האתר לתקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.0 ברמה AA, כדי שיהיה שימושי לכולם.|We work to make the site meet Israeli Standard SI 5568, based on WCAG 2.0 level AA, so that everyone can use it.|نعمل على ملاءمة الموقع للمواصفة الإسرائيلية 5568 المبنية على إرشادات WCAG 2.0 بمستوى AA ليكون صالحًا للجميع.
+מה נעשה|What has been done|ما الذي تم
+ניווט במקלדת, קישור "דילוג לתוכן" וסימון ברור של הרכיב שבמיקוד.|Keyboard navigation, a "Skip to content" link and a clear focus outline.|التنقل بلوحة المفاتيح ورابط "تخطَّ إلى المحتوى" وإبراز واضح للعنصر المحدد.
+ניגודיות צבעים בטקסט, שמות לכפתורים ולתרשימים עבור קוראי מסך, והתאמה להגדלה ולטלפון.|Text colour contrast, names for buttons and charts for screen readers, and support for zoom and phones.|تباين ألوان النص، وأسماء للأزرار والرسوم لقارئات الشاشة، وملاءمة للتكبير وللهاتف.
+התאמה להגדרת "הפחתת תנועה" של המכשיר.|Respects the device's "reduce motion" setting.|مراعاة إعداد "تقليل الحركة" في الجهاز.
+ממשק בעברית, באנגלית ובערבית, בכיוון הכתיבה המתאים.|Interface in Hebrew, English and Arabic with the matching text direction.|واجهة بالعبرية والإنجليزية والعربية باتجاه الكتابة المناسب.
+לצד תרשימים ומפות יש טבלת "כל הנתונים" להורדה בחלק מהדשבורדים.|Some dashboards offer an "All data" table for download next to charts and maps.|في بعض اللوحات جدول "كل البيانات" للتنزيل إلى جانب الرسوم والخرائط.
+מגבלות ידועות|Known limitations|قيود معروفة
+המפות הן רכיב חזותי, ולא כל המידע שבהן זמין לקורא מסך.|Maps are visual, and not all their information is available to a screen reader.|الخرائط عنصر بصري، وليست كل معلوماتها متاحة لقارئ الشاشة.
+לחלק מהתמונות בסיפורי המפה אין תיאור מילולי, ולסרטונים אין בהכרח כתוביות.|Some story map photos have no text description, and videos may lack captions.|بعض صور الخرائط القصصية بلا وصف نصي، وقد تخلو مقاطع الفيديو من الترجمة.
+שמות ותיאורים שמגיעים מהנתונים מוצגים בשפה שבה נרשמו.|Names and descriptions from the data appear in the language they were recorded in.|تظهر الأسماء والأوصاف من البيانات باللغة التي سُجلت بها.
+נתקלתם בקושי?|Having difficulty?|واجهتم صعوبة؟
+נשמח לשמוע ולתקן. אפשר לפנות דרך|We would like to hear and fix it. Contact us through the|يسعدنا أن نسمع ونصلح. يمكنكم التواصل عبر
+אתר רמת הנדיב|Ramat Hanadiv website|موقع رمات هنديف
+ההצהרה עודכנה בדצמבר 2026.|This statement was updated in December 2026.|حُدّث البيان في كانون الأول 2026.
 `;

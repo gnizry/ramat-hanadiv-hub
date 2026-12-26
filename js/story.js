@@ -24,6 +24,8 @@ function clean(html) {
   }).join('');
   return walk(new DOMParser().parseFromString(String(html || ''), 'text/html').body);
 }
+// פסקה, או רשימה: ברשימות הטקסט מגיע כשורות <li> ולכן צריך לעטוף אותן
+const textTag = (n) => { const tag = { 'bullet-list': 'ul', 'numbered-list': 'ol' }[n.data.type] || 'p'; return `<${tag}>${clean(n.data.text)}</${tag}>`; };
 const plain = (html) => new DOMParser().parseFromString(String(html || ''), 'text/html').body.textContent.trim();
 
 try {
@@ -50,7 +52,7 @@ try {
   function fill(stop, n) {
     if (!n) return;
     if (n.type === 'text' && /^h/.test(n.data.type) && !stop.title) stop.title = plain(n.data.text);
-    else if (n.type === 'text' && plain(n.data.text)) stop.body += `<p>${clean(n.data.text)}</p>`;
+    else if (n.type === 'text' && plain(n.data.text)) stop.body += textTag(n);
     else if (n.type === 'image') { const p = image(n); if (p) stop.photos.push(p); }
     else if (n.type === 'video') stop.video = fileOf(n.data.video) || stop.video;
     else if (n.type === 'webmap') stop.webmap = data.resources[n.data.map]?.data?.itemId || stop.webmap;
@@ -86,7 +88,7 @@ try {
     }
   }
   // טקסט שמחוץ לתחנות: פתיחה וסיום
-  const intro = top.filter((n) => n.type === 'text' && plain(n.data.text)).map((n) => `<p>${clean(n.data.text)}</p>`).join('');
+  const intro = top.filter((n) => n.type === 'text' && plain(n.data.text)).map(textTag).join('');
   stops.forEach((s, i) => { if (!s.title) s.title = stops[i - 1]?.title || plain(cover.data.title); });
 
   // מיקומי התחנות משכבת שמות המקומות
@@ -125,7 +127,7 @@ try {
           ${s2.video ? `<video class="st-video${bigVideo(s2) ? ' st-video--big' : ''}" src="${s2.video}" controls preload="metadata" playsinline></video>` : ''}
           <div class="st-text" data-i18n-skip>${s2.body}</div>
           ${s2.links.map((l) => `<a class="st-link ext" href="${esc(l.url)}" target="_blank" rel="noopener" data-i18n-skip>${esc(l.title)}</a>`).join('')}
-          ${s2.photos.length ? `<div class="st-thumbs">${s2.photos.map((p) => `<button type="button" data-src="${p.src}" data-cap="${esc(p.caption)}"><img src="${p.src}?w=400" alt="${esc(p.caption)}" loading="lazy"></button>`).join('')}</div>` : ''}
+          ${s2.photos.length ? `<div class="st-thumbs">${s2.photos.map((p, n) => `<button type="button" data-src="${p.src}" data-cap="${esc(p.caption)}" aria-label="${esc(p.caption || `${t('הגדלת תמונה')} ${n + 1}`)}"><img src="${p.src}?w=400" alt="${esc(p.caption)}" loading="lazy"></button>`).join('')}</div>` : ''}
           <div class="st-actions">
             ${speech ? `<button type="button" data-say="${i}" aria-pressed="false">🔊 השמעה</button>` : ''}
             ${s2.at ? `<a href="map.html#map=18.5/${s2.at[1].toFixed(5)}/${s2.at[0].toFixed(5)}">פתיחת המקום באטלס</a>
@@ -153,7 +155,9 @@ try {
     if (!s2.at) return null;
     const el = document.createElement('button'); el.type = 'button'; el.className = 'st-pin'; el.textContent = i + 1; el.title = s2.title;
     el.addEventListener('click', () => go(i));
-    return new maplibregl.Marker({ element: el }).setLngLat(s2.at).addTo(map);
+    const marker = new maplibregl.Marker({ element: el }).setLngLat(s2.at).addTo(map);
+    el.setAttribute('aria-label', `${i + 1}. ${s2.title}`); // אחרי ההוספה: MapLibre מחליף את השם ב-"Map marker"
+    return marker;
   });
   // שקופית עם מפה: מציירים את השכבות של המפה מהארגון ומתאימים את התצוגה אליהן
   const webmaps = new Map();

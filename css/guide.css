@@ -12,12 +12,12 @@ html { scroll-behavior: smooth; }
 .g-card { background: #fff; border: 1px solid #dde7ea; border-radius: 16px; padding: 16px 18px; box-shadow: 0 4px 14px rgba(12,86,110,.07); display: flex; flex-direction: column; }
 .g-card h3 { margin: 0 0 6px; font-size: 16px; color: #14262e; }
 .g-card p { margin: 0; font-size: 14px; line-height: 1.6; }
-.g-card small { margin-top: auto; padding-top: 10px; color: #6b8189; font-size: 12px; }
+.g-card small { margin-top: auto; padding-top: 10px; color: #51666e; font-size: 12px; }
 .g-steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .g-steps li { counter-increment: s; background: #eef6f8; border-radius: 16px; padding: 16px 18px; line-height: 1.6; }
 .g-steps li::before { content: counter(s); display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-bottom: 8px; border-radius: 50%; background: #0c566e; color: #fff; font-weight: 700; }
 .g-shot { margin: 18px 0 0; }
 .g-shot img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid #dde7ea; box-shadow: 0 10px 30px rgba(12,86,110,.14); }
-.g-shot figcaption { margin-top: 8px; font-size: 13px; color: #6b8189; text-align: center; }
+.g-shot figcaption { margin-top: 8px; font-size: 13px; color: #51666e; text-align: center; }
 .g-phone { max-width: 320px; margin-inline: auto; }
 @media print { .g-toc, .g-go, #site-header, #site-footer { display: none; } .g-card, .g-shot { break-inside: avoid; } }

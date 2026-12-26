@@ -151,6 +151,8 @@ async function basemapStyle(b) {
 }
 
 // --- מצב התחלתי מהכתובת --------------------------------------------------------------
+// חזרה למפה בלי פרטים בכתובת (למשל מהתפריט): משחזרים את השכבות והמבט מהביקור הקודם באותה לשונית
+try { if (!location.hash && sessionStorage.getItem('rh.map')) history.replaceState(null, '', `${location.pathname}${location.search}${sessionStorage.getItem('rh.map')}`); } catch { /* אחסון חסום */ }
 const state = readHash();
 const defaultMode = site.map.defaultMode || '2d';
 let mode = state.mode || defaultMode;
@@ -193,6 +195,34 @@ homeBtn.type = 'button'; homeBtn.className = 'home-btn'; homeBtn.title = 'חזר
 homeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h4.5v-5h3v5H18V10"/></svg>';
 homeBtn.addEventListener('click', () => { map.stop(); map.jumpTo({ pitch: mode === '3d' ? PITCH_3D : 0 }); goHome(); }); // מבט הפתיחה של האתר
 nav._container.prepend(homeBtn);
+// חיצים לתצוגה הקודמת ולתצוגה הבאה, כמו ב-Map Viewer. נשמרות 50 התצוגות האחרונות
+const views = []; let viewAt = -1, viewTimer;
+const viewCtrl = document.createElement('div'); viewCtrl.className = 'maplibregl-ctrl maplibregl-ctrl-group view-hist';
+const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const [prevBtn, nextBtn] = [['prev', 'לתצוגה הקודמת', -1], ['next', 'לתצוגה הבאה', 1]].map(([cls, label, step]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = `view-${cls}`; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ARROW; b.disabled = true;
+  b.addEventListener('click', () => {
+    if (viewTimer) flushView(); // תזוזה שעדיין לא נרשמה
+    if (!views[viewAt + step]) return;
+    viewAt += step; syncViews(); map.easeTo({ ...views[viewAt], duration: 500 }, { rhHistory: true });
+  });
+  viewCtrl.append(b); return b;
+});
+function flushView() { clearTimeout(viewTimer); viewTimer = 0; addView(); }
+function syncViews() { prevBtn.disabled = viewAt <= 0; nextBtn.disabled = viewAt >= views.length - 1; }
+function addView() {
+  const v = { center: map.getCenter().toArray(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }, last = views[viewAt];
+  if (last && Math.abs(last.zoom - v.zoom) < 0.05 && Math.abs(last.bearing - v.bearing) < 1 && Math.abs(last.pitch - v.pitch) < 1) {
+    const p = map.project(last.center), q = map.project(v.center);
+    if (Math.hypot(p.x - q.x, p.y - q.y) < 8) return;
+  }
+  views.splice(viewAt + 1, Infinity, v); if (views.length > 50) views.shift();
+  viewAt = views.length - 1; syncViews();
+}
+// ממתינים רגע אחרי תזוזה, כדי שכמה גלגולי עכבר ברצף ייחשבו כצעד אחד
+map.on('moveend', (e) => { if (e.rhHistory) return; clearTimeout(viewTimer); viewTimer = setTimeout(flushView, 450); });
+map.once('load', () => { if (!views.length) addView(); });
+map.addControl({ onAdd: () => viewCtrl, onRemove: () => viewCtrl.remove() }, 'bottom-left');
 map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), 'bottom-left');
 initStreetView(map);
 map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
@@ -1187,7 +1217,7 @@ document.addEventListener('rh-filter', ({ detail: { key } }) => {
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => setLayerVisible(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => toggleLayer(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
@@ -1205,6 +1235,7 @@ $('#clear-layers').addEventListener('click', () => {
 function saveHash() {
   const c = map.getCenter();
   writeHash({ zoom: toEsri(map.getZoom()), center: [c.lng, c.lat], layers: [...active], mode, basemap: basemapId === DEFAULT_BASE ? null : basemapId, defaultMode });
+  try { sessionStorage.setItem('rh.map', location.hash); } catch { /* אחסון חסום */ }
 }
 map.on('moveend', saveHash);
 
@@ -1353,21 +1384,33 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
     const key = layerKey(cfg);
     sidebar.setChecked(key, true); sidebar.openCategory(catId); await setLayerVisible(cfg, true);
     if (item.noZoom) return; // למשל שרטוט של המשתמש: נשארים איפה שהוא
-    // קפיצה לשכבה שנוספה (היא עלולה להיות מחוץ לתצוגה הנוכחית); שכבה בלי ישויות מסומנת
-    const L = cache.get(key); if (!L) return;
-    // שכבת אריחים נטענת רק מזום מסוים: מתקרבים אליו
-    if (L.kind === 'vt') { if (map.getZoom() < (cfg.ext.minzoom || 10)) map.easeTo({ center: [34.945, 32.553], zoom: (cfg.ext.minzoom || 10) + 0.2 }); return; }
-    if (cfg.ext?.url.includes('tiles.arcgis.com')) { map.easeTo({ center: [34.945, 32.553], zoom: 12 }); return; } // תשריט ארצי: נשארים באזור הפארק
-    // שכבה ארצית או בלי גבולות ידועים: נשארים באזור הפארק, בזום שבו היא נראית
-    if (L.kind === 'raster' && (!L.bounds || (cfg.ext && !cfg.clip && cfg.ext.minzoom))) { map.easeTo({ center: [34.945, 32.553], zoom: Math.max((cfg.ext?.minzoom || 12) + 2, 14) }); return; }
-    if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
-    if (L.big) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
-    const b = new maplibregl.LngLatBounds();
-    const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
-    L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
-    if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
+    zoomToLayer(key, cfg);
   }
 };
+// קפיצה לשכבה שהודלקה (היא עלולה להיות מחוץ לתצוגה הנוכחית); שכבה בלי ישויות מסומנת
+function zoomToLayer(key, cfg) {
+  const L = cache.get(key); if (!L) return;
+  // שכבת אריחים נטענת רק מזום מסוים: מתקרבים אליו
+  if (L.kind === 'vt') { if (map.getZoom() < (cfg.ext.minzoom || 10)) map.easeTo({ center: [34.945, 32.553], zoom: (cfg.ext.minzoom || 10) + 0.2 }); return; }
+  if (cfg.ext?.url.includes('tiles.arcgis.com')) { map.easeTo({ center: [34.945, 32.553], zoom: 12 }); return; } // תשריט ארצי: נשארים באזור הפארק
+  // שכבה ארצית או בלי גבולות ידועים: נשארים באזור הפארק, בזום שבו היא נראית
+  if (L.kind === 'raster' && (!L.bounds || (cfg.ext && !cfg.clip && cfg.ext.minzoom))) { map.easeTo({ center: [34.945, 32.553], zoom: Math.max((cfg.ext?.minzoom || 12) + 2, 14) }); return; }
+  if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
+  if (L.big) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
+  const b = new maplibregl.LngLatBounds();
+  const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
+  L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
+  if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
+}
+// הדלקה מרשימת השכבות: מתקרבים לשכבה, ואם יש בה כמה צבעים נפתח המקרא (פעם אחת)
+async function toggleLayer(cfg, on) {
+  const key = layerKey(cfg);
+  await setLayerVisible(cfg, on);
+  if (!on || !active.has(key)) return;
+  // רקע, קווי גובה, שמות מקומות וגבול הפארק לא מזיזים את המפה
+  if (cfg.category.id !== 'imagery' && !['contours', 'places'].includes(cfg.style) && cfg.itemId !== BORDER_ID && !cfg.alwaysOn) zoomToLayer(key, cfg);
+  if (cache.get(key)?.legend?.length > 1) ctx.autoLegend?.();
+}
 // שירות עם כמה שכבות: מוסיפים לרשימה (כבויות) גם את שאר שכבות השירות, לפי הסדר בפריט (שכבה 0 ראשונה ומצוירת למעלה)
 function addSiblings(cfg, L) {
   const all = L.siblings || []; if (!all.length) return;

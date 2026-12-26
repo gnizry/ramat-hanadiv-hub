@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הצהרת נגישות – רמת הנדיב</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="a11y-page">
+    <h1>הצהרת נגישות</h1>
+    <p>אנחנו פועלים להתאים את האתר לתקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.0 ברמה AA, כדי שיהיה שימושי לכולם.</p>
+    <h2>מה נעשה</h2>
+    <ul>
+      <li>ניווט במקלדת, קישור "דילוג לתוכן" וסימון ברור של הרכיב שבמיקוד.</li>
+      <li>ניגודיות צבעים בטקסט, שמות לכפתורים ולתרשימים עבור קוראי מסך, והתאמה להגדלה ולטלפון.</li>
+      <li>התאמה להגדרת "הפחתת תנועה" של המכשיר.</li>
+      <li>ממשק בעברית, באנגלית ובערבית, בכיוון הכתיבה המתאים.</li>
+      <li>לצד תרשימים ומפות יש טבלת "כל הנתונים" להורדה בחלק מהדשבורדים.</li>
+    </ul>
+    <h2>מגבלות ידועות</h2>
+    <ul>
+      <li>המפות הן רכיב חזותי, ולא כל המידע שבהן זמין לקורא מסך.</li>
+      <li>לחלק מהתמונות בסיפורי המפה אין תיאור מילולי, ולסרטונים אין בהכרח כתוביות.</li>
+      <li>שמות ותיאורים שמגיעים מהנתונים מוצגים בשפה שבה נרשמו.</li>
+    </ul>
+    <h2>נתקלתם בקושי?</h2>
+    <p>נשמח לשמוע ולתקן. אפשר לפנות דרך <a class="ext" href="https://www.ramat-hanadiv.org.il" target="_blank" rel="noopener">אתר רמת הנדיב</a>.</p>
+    <p>ההצהרה עודכנה בדצמבר 2026.</p>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module">
+    import { loadConfig } from './js/config.js';
+    import { renderLayout } from './js/layout.js';
+    const { site } = await loadConfig();
+    renderLayout('accessibility', site);
+  </script>
+</body>
+</html>

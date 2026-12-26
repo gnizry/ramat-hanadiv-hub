@@ -1,6 +1,7 @@
 // כותרת ותחתית משותפות לכל הדפים. כדי להוסיף דף לתפריט, מוסיפים שורה ל-PAGES.
 import { languageSwitcher } from './i18n.js';
 import { signinControl } from './signin.js';
+import { accessibility } from './a11y.js';
 const PAGES = [
   { id: 'home', label: 'דף הבית', href: 'index.html' },
   { id: 'map', label: 'אטלס<span class="nav-long"> רמת הנדיב</span>', href: 'map.html' },
@@ -62,6 +63,7 @@ export function renderLayout(current, site, { footer = true } = {}) {
     const end = document.createElement('div'); end.className = 'header-end';
     end.append(signinControl(site.auth?.clientId), help, languageSwitcher());
     header.appendChild(end);
+    accessibility(header);
     if (current === 'apps' && !/\/apps\.html$/.test(location.pathname)) breadcrumbs(header);
   }
   const foot = document.getElementById('site-footer');
@@ -69,6 +71,6 @@ export function renderLayout(current, site, { footer = true } = {}) {
     foot.className = 'site-footer';
     foot.innerHTML = `
       <p>רמת הנדיב · מפות ומידע גיאוגרפי</p>
-      <p><a href="${site.links.ramatHanadivSite}" target="_blank" rel="noopener">לאתר רמת הנדיב</a></p>`;
+      <p><a href="${site.links.ramatHanadivSite}" target="_blank" rel="noopener">לאתר רמת הנדיב</a> · <a href="accessibility.html">הצהרת נגישות</a></p>`;
   }
 }

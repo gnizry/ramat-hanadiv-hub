@@ -105,6 +105,11 @@ export function initTools(ctx) {
     legend();
   });
   map.on('idle', legend);
+  // במחשב, בהדלקה הראשונה של שכבה עם כמה צבעים המקרא נפתח מעצמו. פעם אחת בלבד, כדי לא להציק
+  ctx.autoLegend = () => {
+    try { if (innerWidth <= 760 || localStorage.getItem('rh.legend.auto')) return; localStorage.setItem('rh.legend.auto', '1'); } catch { return; }
+    if (lgPanel.hidden) lgBtn.click();
+  };
 
   // --- ייצוא השכבות הגלויות -------------------------------------------------------------
   function exportLayers() {

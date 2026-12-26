@@ -25,7 +25,8 @@ const entries = categories.flatMap((cat, ci) => cat.layers.filter((l) => l.downl
 // --- כפתורים -----------------------------------------------------------------------------
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
 const link = (cls, text, href) => { const a = el('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
-const mapHref = (l) => `map.html#layers=${[...new Set([BORDER, layerKey(l)])].join(',')}`;
+const remembered = () => { try { return new URLSearchParams(sessionStorage.getItem('rh.map')?.slice(1)).get('layers')?.split(',').filter(Boolean) || []; } catch { return []; } };
+const mapHref = (l) => `map.html#layers=${[...new Set([BORDER, ...remembered(), layerKey(l)])].join(',')}`;
 
 // תפריט ההורדה נבנה רק בפתיחה (כדי לא לשלוח עשרות בקשות בטעינת הדף)
 function downloadMenu(e) {

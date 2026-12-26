@@ -834,18 +834,18 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .lp-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 13px; text-align: start; padding: 8px 10px; border: 1px solid #c3d4da; border-radius: 8px; background: #fff; color: #17313a; cursor: pointer; }
 .lp-btn::after { content: ''; flex: none; width: 7px; height: 7px; border: solid #0e6b87; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
 .lp-btn[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
-.lp-btn.is-empty { color: #6b8089; }
+.lp-btn.is-empty { color: #51666e; }
 .lp-btn:hover, .lp-btn:focus-visible { border-color: #0e6b87; }
 .lp-menu { border: 1px solid #0e6b87; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px rgba(14,86,108,.18); padding: 6px; }
 .lp-menu[hidden] { display: none; }
 .an-panel input.lp-search { padding: 7px 10px; margin-bottom: 4px; }
 .lp-list { max-height: 230px; overflow: auto; overscroll-behavior: contain; }
-.lp-group b { display: block; position: sticky; top: 0; background: #fff; font-size: 11px; color: #6b8089; padding: 6px 8px 2px; }
+.lp-group b { display: block; position: sticky; top: 0; background: #fff; font-size: 11px; color: #51666e; padding: 6px 8px 2px; }
 .lp-item { display: block; width: 100%; text-align: start; font: inherit; font-size: 13px; border: 0; background: none; color: #17313a; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
 .lp-item:hover, .lp-item:focus-visible { background: #eaf3f6; }
 .lp-item[aria-selected="true"] { background: #0e6b87; color: #fff; }
 .lp-item[hidden], .lp-group[hidden], .lp-empty[hidden] { display: none; }
-.lp-empty { font-size: 12.5px; color: #6b8089; padding: 8px; }
+.lp-empty { font-size: 12.5px; color: #51666e; padding: 8px; }
 
 /* חלונות ארגז הכלים */
 .tb-panel { gap: 10px; padding-top: 0; align-content: start; }
@@ -857,7 +857,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .tb-panel [data-group="terrain"] { --tb: #8a6420; }
 .tb-head { position: sticky; top: 0; z-index: 3; gap: 9px; justify-content: flex-start; margin: 0 -14px; padding: 12px 14px 10px; background: #fff; border-bottom: 1px solid #e3ecef; }
 .tb-title { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
-.tb-title small { font-size: 11px; font-weight: 600; color: var(--tb, #6b8089); }
+.tb-title small { font-size: 11px; font-weight: 600; color: var(--tb, #51666e); }
 .tb-title b { font-size: 16px; color: #12323c; }
 .tb-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font-style: normal; font-size: 18px; background: var(--tb, #0e6b87); color: #fff; }
 .tb-back { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 0; border-radius: 8px; background: none; cursor: pointer; color: #0e6b87; }
@@ -913,7 +913,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .tb-filter summary em { font-style: normal; font-size: 11.5px; direction: ltr; }
 .tb-filter.is-on summary em { background: #00799a; color: #fff; border-radius: 999px; padding: 1px 8px; }
 .tb-fbody { display: grid; gap: 7px; padding: 4px 10px 10px; min-width: 0; }
-.tb-fh { font-size: 11.5px; color: #6b8089; border-top: 1px solid #e3ecef; padding-top: 6px; }
+.tb-fh { font-size: 11.5px; color: #51666e; border-top: 1px solid #e3ecef; padding-top: 6px; }
 .tb-fbody label { display: grid; gap: 3px; font-size: 12px; }
 .tb-fbody [hidden] { display: none !important; }
 .tb-fbody .tb-fnot { display: flex; align-items: center; gap: 6px; }
@@ -1117,3 +1117,11 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .li-fields small { color: #5b7682; font-size: .7rem; border-inline-start: 1px solid #dbe7ea; padding-inline-start: 6px; }
 .li-source { display: flex; flex-wrap: wrap; gap: 8px; }
 .li-source a.is-main { background: #0c566e; border-color: #0c566e; color: #fff; }
+
+/* חיצי תצוגה קודמת והבאה: זה לצד זה; "קודמת" מצביעה לכיוון ההתחלה של השפה */
+.view-hist.maplibregl-ctrl-group { display: flex; direction: ltr; }
+.view-hist.maplibregl-ctrl-group button + button { border-top: 0; border-left: 1px solid #ddd; }
+.view-hist button:disabled { opacity: .35; cursor: default; }
+[dir="rtl"] .view-hist.maplibregl-ctrl-group { direction: rtl; }
+[dir="rtl"] .view-hist.maplibregl-ctrl-group button + button { border-left: 0; border-right: 1px solid #ddd; }
+[dir="rtl"] .view-prev svg, [dir="ltr"] .view-next svg { transform: scaleX(-1); }
