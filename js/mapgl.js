@@ -14,6 +14,7 @@ import { t, lang } from './i18n.js';
 import { renderLayout } from './layout.js';
 import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
+import { bootMyMap, initMyMap } from './mymap.js';
 import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
 import { pinSymbol } from './icons.js';
 import { showTable } from './mapgl-table.js';
@@ -158,6 +159,8 @@ async function basemapStyle(b) {
 // חזרה למפה בלי פרטים בכתובת (למשל מהתפריט): משחזרים את השכבות והמבט מהביקור הקודם באותה לשונית
 // קישור שפותח כלי (map.html#tool=now): קוראים לפני שהכתובת נכתבת מחדש
 const startTool = new URLSearchParams(location.hash.slice(1)).get('tool');
+// "המפה שלי": בפתיחה חדשה של האטלס (לא חזרה באותה לשונית) נפתחת המפה השמורה
+const myMap = bootMyMap(sessionStorage.getItem('rh.map'));
 try { if (!location.hash && sessionStorage.getItem('rh.map')) history.replaceState(null, '', `${location.pathname}${location.search}${sessionStorage.getItem('rh.map')}`); } catch { /* אחסון חסום */ }
 const state = readHash();
 const defaultMode = site.map.defaultMode || '2d';
@@ -1568,5 +1571,6 @@ initHydro(ctx);
 initMeasure(ctx);
 arrangeToolsMenu();
 initPrint(ctx);
+initMyMap(ctx, myMap);
 initCoords(ctx);
 $('.toolbar').append($('#settings'), $('#reset-btn')); // הגדרות ואיפוס בתחתית סרגל הכלים (אחרי הכפתורים שנוספו ע"י המודולים)

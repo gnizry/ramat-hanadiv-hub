@@ -3461,4 +3461,21 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 קונוס תנועה|Traffic cone|قمع مروري
 מצפה|Lookout|مرصد
 חבילת קש|Hay bale|بالة قش
+המפה שלי|My map|خريطتي
+נשמרים: המבט, השכבות הדולקות, מפת הרקע, והצבעים, הסמלים והתוויות שבחרתם.|Saved: the view, visible layers, base map, and the colours, symbols and labels you chose.|يُحفظ: العرض والطبقات الظاهرة وخريطة الخلفية والألوان والرموز والتسميات التي اخترتموها.
+לפתוח את המפה שלי בפעם הבאה|Open my map next time|افتح خريطتي في المرة القادمة
+שמירת המפה הנוכחית|Save the current map|حفظ الخريطة الحالية
+פתיחת המפה השמורה|Open the saved map|فتح الخريطة المحفوظة
+פתיחה מהחשבון שלי|Open from my account|الفتح من حسابي
+נשמרה בדפדפן הזה|Saved in this browser|محفوظة في هذا المتصفح
+אתם מחוברים, ולכן המפה נשמרת גם בתוכן שלכם ב-ArcGIS Online, כפריט פרטי.|You are signed in, so the map is also saved in your ArcGIS Online content as a private item.|أنتم متصلون، لذا تُحفظ الخريطة أيضًا في محتواكم في ArcGIS Online كعنصر خاص.
+כדי שהמפה תהיה זמינה גם במחשבים אחרים, התחברו לפני השמירה.|To have the map on other computers too, sign in before saving.|لتتوفر الخريطة على حواسيب أخرى، سجلوا الدخول قبل الحفظ.
+המפה נשמרה.|The map was saved.|حُفظت الخريطة.
+הדפדפן חוסם שמירה.|The browser blocks saving.|المتصفح يمنع الحفظ.
+המפה נשמרה בדפדפן ובחשבון שלכם.|The map was saved in the browser and in your account.|حُفظت الخريطة في المتصفح وفي حسابكم.
+המפה נשמרה בדפדפן. השמירה בחשבון לא הצליחה (ייתכן שאין הרשאה ליצור תוכן).|Saved in the browser. Saving to the account failed (you may lack permission to create content).|حُفظت في المتصفح. فشل الحفظ في الحساب (ربما لا توجد صلاحية لإنشاء محتوى).
+המפה השמורה נמחקה.|The saved map was deleted.|حُذفت الخريطة المحفوظة.
+אין עדיין מפה שמורה בחשבון.|There is no saved map in the account yet.|لا توجد خريطة محفوظة في الحساب بعد.
+לא הצלחנו לקרוא מהחשבון.|Could not read from the account.|تعذرت القراءة من الحساب.
+נמצאה מפה שמורה בחשבון שלכם.|A saved map was found in your account.|وُجدت خريطة محفوظة في حسابكم.
 `;
