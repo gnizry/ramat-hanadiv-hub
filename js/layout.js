@@ -25,6 +25,17 @@ function howTo(nav) {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
   nav.append(b); document.body.append(d);
 }
+const FULL_SCREEN = ['garden'];
+function aboutButton(nav, panel) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'about-btn'; b.setAttribute('data-i18n-skip', '');
+  b.textContent = panel.querySelector('h2').textContent;
+  const d = document.createElement('dialog'); d.className = 'how-dialog about-dialog';
+  const close = document.createElement('button'); close.type = 'button'; close.className = 'about-close'; close.textContent = '×'; close.setAttribute('aria-label', t('סגירה'));
+  d.append(close, panel);
+  b.addEventListener('click', () => d.showModal());
+  d.addEventListener('click', (e) => { if (e.target === d || e.target === close) d.close(); });
+  nav.append(b); document.body.append(d);
+}
 function breadcrumbs(header) {
   const nav = document.createElement('nav');
   nav.className = 'crumbs'; nav.setAttribute('aria-label', 'איפה אנחנו באתר');
@@ -32,6 +43,8 @@ function breadcrumbs(header) {
   header.append(nav);
   howTo(nav);
   about = aboutPanel();
+  // באפליקציה שתופסת את כל המסך ההסבר נפתח מכפתור, ולא תופס מקום בדף
+  if (about && FULL_SCREEN.includes(appKey())) { aboutButton(nav, about); about = null; }
   if (about) document.querySelector('main')?.before(about);
   document.body.classList.add('has-crumbs');
   crumbList = nav.querySelector('ol');

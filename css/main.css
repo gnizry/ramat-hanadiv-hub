@@ -662,3 +662,14 @@ main:focus { outline: none; }
 .now-links a { color: var(--green-700); font-weight: 700; }
 #surveys h2 { margin-top: 40px; }
 @media (min-width: 761px) { .starts a.starts__phone { display: none; } } /* מצב שטח: בטלפון בלבד */
+
+/* "על המחקר והנתונים" באפליקציה במסך מלא: כפתור מוצנע בשורת הניווט */
+.about-btn { flex: none; margin-inline-start: 8px; border: 0; background: none; color: #0c566e; font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; padding: 3px 4px; white-space: nowrap; }
+.about-dialog { width: min(640px, calc(100% - 24px)); max-height: 85dvh; overflow: auto; }
+.about-dialog .about-study { margin: 0; border: 0; padding: 0; }
+.about-dialog .about-more { grid-template-columns: minmax(0, 1fr); }
+.about-close { float: inline-end; border: 0; background: #eef3f5; border-radius: 50%; width: 30px; height: 30px; font-size: 18px; cursor: pointer; }
+@media (max-width: 560px) {
+  .about-btn { width: 24px; height: 24px; padding: 0; border: 1.5px solid #0c566e; border-radius: 50%; font-size: 0; text-decoration: none; }
+  .about-btn::before { content: "i"; font: italic 700 14px/1 Georgia, serif; }
+}
