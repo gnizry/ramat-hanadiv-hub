@@ -5,6 +5,7 @@ import { loadConfig } from './config.js';
 import { renderLayout, setCrumb } from './layout.js';
 import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
+import { isRH } from './auth.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -223,10 +224,21 @@ function play(route, key) {
   gps();
 }
 
+// בשלב זה הדף פתוח רק למשתמשי רמת הנדיב מחוברים, כולל קישורי מסלול ששותפו
+function locked() {
+  setCrumb();
+  root.innerHTML = `${head(t('פעילויות להדרכה'), t('הדף נמצא בהכנה ופתוח כרגע רק למשתמשי רמת הנדיב.'))}
+    <div class="ac-wrap"><button type="button" class="ac-btn is-main">${t('התחברות')}</button></div>`;
+  // עוצרים את הלחיצה כדי שלא תסגור מיד את חלונית הכניסה
+  root.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); scrollTo(0, 0); window.dispatchEvent(new CustomEvent('rh-signin-open')); });
+}
+window.addEventListener('rh-auth', () => go());
+
 // --- ניתוב לפי הקישור ---
 async function go() {
   leave();
   const [k, v] = location.hash.slice(1).split('=');
+  if (!isRH()) return locked();
   try {
     if (k === 'play' && sample(v)) play(sample(v), v);
     else if (k === 'r' && v) play(safe(await unpack(v)), v.slice(-24));

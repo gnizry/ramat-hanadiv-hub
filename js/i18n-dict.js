@@ -3270,4 +3270,5 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מים בגנים|Water in the gardens|المياه في الحدائق
 נגר בפארק הטבע|Runoff in the Nature Park|الجريان في المنتزه الطبيعي
 נגר באזור הגנים|Runoff in the gardens|الجريان في منطقة الحدائق
+הדף נמצא בהכנה ופתוח כרגע רק למשתמשי רמת הנדיב.|This page is still being prepared and is currently open to Ramat Hanadiv users only.|الصفحة قيد الإعداد ومتاحة حاليًا لمستخدمي رمات هنديف فقط.
 `;

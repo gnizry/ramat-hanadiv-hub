@@ -2,6 +2,7 @@ import { loadConfig } from './config.js';
 import { renderLayout } from './layout.js';
 import { appCard } from './appcard.js';
 import { altQuery } from './keyboard.js';
+import { isRH } from './auth.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -17,6 +18,7 @@ function render() {
   const q = search.value.trim().toLowerCase();
   grid.replaceChildren();
   const find = (s) => apps.filter((a) =>
+    (!a.orgOnly || isRH()) &&
     (filter === 'all' || a.type === filter) &&
     (!s || `${a.title} ${a.description}`.toLowerCase().includes(s)));
   // אין תוצאות? אולי הוקלד בפריסת מקלדת לא נכונה
@@ -43,4 +45,5 @@ function render() {
   chips.appendChild(b);
 });
 search.addEventListener('input', render);
+window.addEventListener('rh-auth', render);
 render();

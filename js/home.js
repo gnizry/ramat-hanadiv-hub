@@ -1,6 +1,7 @@
 import { loadConfig, layerKey, presetLayers } from './config.js';
 import { renderLayout } from './layout.js';
 import { appCard } from './appcard.js';
+import { isRH } from './auth.js';
 
 const { site, categories } = await loadConfig();
 renderLayout('home', site);
@@ -35,4 +36,6 @@ document.getElementById('stats').innerHTML = `
 // אפליקציות מומלצות (featured:true ב-config/apps.json), באותו כרטיס כמו בדף האפליקציות
 const { types, apps } = await (await fetch('config/apps.json', { cache: 'no-cache' })).json();
 const featured = document.getElementById('featured-apps');
-apps.filter((a) => a.featured).forEach((app) => featured.appendChild(appCard(app, types)));
+const drawFeatured = () => featured.replaceChildren(...apps.filter((a) => a.featured && (!a.orgOnly || isRH())).map((app) => appCard(app, types)));
+drawFeatured();
+window.addEventListener('rh-auth', drawFeatured);

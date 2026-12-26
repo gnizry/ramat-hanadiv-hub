@@ -9,6 +9,8 @@ export const getSession = () => {
     return s && s.expires > Date.now() ? s : null;
   } catch { return null; }
 };
+// משתמש מחובר של ארגון רמת הנדיב. משמש להצגת דפים שעדיין לא פתוחים לציבור (הסתרה בממשק בלבד, לא אבטחה)
+export const isRH = () => getSession()?.orgId === '8lB32dT1LAPsoSlg';
 export const signOut = () => sessionStorage.removeItem(KEY);
 
 // מוסיף token לבקשות ל-arcgis.com כשהמשתמש מחובר
