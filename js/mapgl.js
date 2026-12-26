@@ -16,6 +16,7 @@ import { buildSidebar } from './sidebar.js';
 import { readHash, writeHash } from './urlstate.js';
 import { PALETTE, variant, shade, tint, mix, fieldLabel } from './style.js';
 import { pinSymbol } from './icons.js';
+import { showTable } from './mapgl-table.js';
 import { buildOptions, reapplyOptions, colorFor } from './mapgl-options.js';
 import { initTrees, syncTrees, pickTree, debugTree } from './mapgl-trees.js';
 import { initPrint } from './mapgl-print.js';
@@ -794,6 +795,7 @@ async function setLayerVisible(cfg, on) {
       catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
       if (!allLayers.includes(cfg)) { cache.delete(key); return; } // השכבה הוסרה בזמן הטעינה
       sidebar.setStatus(key, '');
+      if (cache.get(key).kind !== 'feature') sidebar.setNoTable(key);
       if (cache.get(key).kind === 'feature') { addTableItems(ctx, sidebar, key, cache.get(key), cfg); addSiblings(cfg, cache.get(key)); }
     }
     if (cfg.category.id === 'added') autoStyle(cfg, cache.get(key)); // צבע ואייקון לפי הנושא
@@ -833,11 +835,16 @@ function popupHtml(cfg, L, props) {
   const fields = L.meta.fields || [];
   const nf = L.kind === 'vt' ? null : nameField(L.meta); // בשכבת אריחים אין שדה שם: כל השדות בפרטים
   // popupTitle בהגדרות השכבה: כותרת מתבנית עם {שם שדה}; שדה השם עובר לשורות הפרטים
-  const custom = cfg.popupTitle?.replace(/\{([^}]+)\}/g, (_, name) => props[name] ?? '').trim();
+  const o = L.opts || {};
+  // בחירת המשתמש בהגדרות השכבה גוברת: שדה לכותרת, ורשימת שדות לפי הסדר שנבחר
+  const tf = o.popupTitle && fields.find((f) => f.name === o.popupTitle);
+  const custom = tf ? String(tf.domain?.codedValues?.find((c) => c.code === props[tf.name])?.name ?? props[tf.name] ?? '')
+    : cfg.popupTitle?.replace(/\{([^}]+)\}/g, (_, name) => props[name] ?? '').trim();
   const title = custom ? esc(custom) : nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
+  const chosen = o.popupFields ? o.popupFields.map((n) => fields.find((f) => f.name === n)).filter(Boolean) : fields;
   const rows = [];
-  fields.forEach((f) => {
-    if (HIDDEN.test(f.name) || (f === nf && !custom)) return;
+  chosen.forEach((f) => {
+    if (HIDDEN.test(f.name) || (!o.popupFields && f === nf && !custom) || f === tf) return;
     let v = props[f.name];
     if (v == null || v === '') return;
     const label = fieldLabel({ name: f.name, alias: f.alias }, cfg);
@@ -1224,7 +1231,7 @@ document.addEventListener('rh-filter', ({ detail: { key } }) => {
 
 // --- סרגל צד ------------------------------------------------------------------------------
 const shell = $('.map-shell');
-const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => toggleLayer(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
+const sidebar = buildSidebar($('#sidebar-body'), categories, { onPreset: (cat, sub) => runPreset(cat, sub), onRemove: (cfg) => ctx.removeUserLayer(cfg), onReorder: (c, keys) => ctx.reorderUserLayers(c, keys), onToggle: (cfg, on) => toggleLayer(allLayers.find((l) => layerKey(l) === layerKey(cfg)), on), onOptions: (cfg, root) => buildOptions(ctx, cfg, root), onAction: (cfg, name) => layerAction(allLayers.find((l) => layerKey(l) === layerKey(cfg)), name), onInfo: (cfg) => showLayerInfo(ctx, allLayers.find((l) => layerKey(l) === layerKey(cfg))), initialOn: active });
 buildBasemapMenu();
 const syncToggle = () => $('#sidebar-toggle').classList.toggle('is-on', shell.classList.contains('sidebar-open'));
 $('#sidebar-toggle').addEventListener('click', () => { shell.classList.toggle('sidebar-open'); syncToggle(); });
@@ -1408,6 +1415,12 @@ function zoomToLayer(key, cfg) {
   const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
   L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
   if (b.isEmpty()) sidebar.setStatus(key, 'אין ישויות בשכבה', true); else map.fitBounds(b, { padding: 60, maxZoom: 17 });
+}
+// הפעולות המהירות ברשימת השכבות
+function layerAction(cfg, name) {
+  const key = layerKey(cfg), L = cache.get(key); if (!L) return; // עדיין בטעינה
+  if (name === 'zoom') zoomToLayer(key, cfg);
+  else if (name === 'table' && L.kind === 'feature') showTable(ctx, cfg, L);
 }
 // הדלקה מרשימת השכבות: מתקרבים לשכבה, ואם יש בה כמה צבעים נפתח המקרא (פעם אחת)
 async function toggleLayer(cfg, on) {

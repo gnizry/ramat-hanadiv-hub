@@ -1,9 +1,9 @@
 // אפשרויות לכל שכבה בדף MapLibre: שקיפות, סימבולוגיה (צבע / לפי שדה / מספרי), גודל, אייקון,
 // הצגת פופאפ, ותוויות לפי שדה לבחירה. ההגדרות נשמרות על השכבה ומוחלות מחדש אחרי החלפת מפת רקע.
+import { isPrivate } from './private-fields.js';
 import { PALETTES, tint, shade, mix } from './style.js';
 import { GLYPH_NAMES, MARKERS, pinSymbol, glyphWords } from './icons.js';
 import { altQuery } from './keyboard.js';
-import { showTable } from './mapgl-table.js';
 import { SHAPES_HE, PLANT_SHAPES, symbolOf } from './mapgl-trees.js';
 
 const NEUTRAL = '#9aa7ab';
@@ -164,10 +164,15 @@ function applyLabels(ctx, key) {
   if (map.getLayer(id)) { map.removeLayer(id); L.ids = L.ids.filter((x) => x !== id); }
   if (!o.labelField) return;
   const g = geomOf(L);
-  const layout = { 'text-field': ['to-string', ['coalesce', ['get', o.labelField], '']], 'text-font': FONT, 'text-size': o.labelSize || 12, 'text-optional': true };
-  if (g === 'point') Object.assign(layout, { 'text-offset': [0, 1.3], 'text-anchor': 'top' });
+  const val = (name) => ['to-string', ['coalesce', ['get', name], '']];
+  const text = o.labelField2 ? ['concat', val(o.labelField), '\n', val(o.labelField2)] : val(o.labelField);
+  const layout = { 'text-field': text, 'text-font': o.labelBold ? ['Noto Sans Bold'] : FONT, 'text-size': o.labelSize || 12, 'text-optional': true };
+  if (o.labelAll) Object.assign(layout, { 'text-allow-overlap': true, 'text-ignore-placement': true });
+  if (g === 'point') Object.assign(layout, { above: { 'text-offset': [0, -1.3], 'text-anchor': 'bottom' }, center: { 'text-anchor': 'center' } }[o.labelPos] || { 'text-offset': [0, 1.3], 'text-anchor': 'top' });
   if (g === 'line') layout['symbol-placement'] = 'line';
-  map.addLayer({ id, type: 'symbol', source: `src-${key}`, ...(L.kind === 'vt' ? { 'source-layer': 'f' } : {}), layout, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.5 } });
+  // הילה כהה סביב טקסט בהיר, כדי שיישאר קריא
+  const color = o.labelColor || '#14262e', light = parseInt(color.slice(1, 3), 16) * 0.3 + parseInt(color.slice(3, 5), 16) * 0.6 + parseInt(color.slice(5, 7), 16) * 0.1 > 160;
+  map.addLayer({ id, type: 'symbol', source: `src-${key}`, ...(L.kind === 'vt' ? { 'source-layer': 'f' } : {}), ...(o.labelMin ? { minzoom: o.labelMin } : {}), layout, paint: { 'text-color': color, 'text-halo-color': light ? 'rgba(20,38,46,.9)' : 'rgba(255,255,255,.92)', 'text-halo-width': 1.5 } });
   L.ids.push(id);
   ctx.restack?.();
 }
@@ -194,13 +199,13 @@ function shapeOptions() {
 export function buildOptions(ctx, cfg, root) {
   const key = ctx.layerKey(cfg);
   const get = () => ctx.cache.get(key);
+  const opened = new Set(); // אילו קבוצות הגדרות פתוחות, כדי שבנייה מחדש לא תסגור אותן
   const need = () => { const L = get(); if (!L) return null; L.opts = L.opts || {}; return L; };
   const h = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
   root.innerHTML = '';
   const note = h('<p class="opts-note">הפעילו את השכבה כדי לשנות הגדרות.</p>');
   const box = h('<div class="opts-box"></div>');
   root.append(note, box);
-  if (!cfg.sourceItemId && cfg.download !== false) root.append(h(`<div><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת הנתונים (דף ההורדות)</a></div>`));
   if (cfg.sourceItemId) root.append(h(`<div><a class="opts-dl" href="data.html#q=${encodeURIComponent(cfg.title)}" target="_blank" rel="noopener">הורדת קובץ המקור (דף ההורדות)</a></div>`)); // תצלום אוויר: קובץ מקור להורדה
 
   const range = (name, label, min, max, step, value, fmt) => {
@@ -281,12 +286,77 @@ export function buildOptions(ctx, cfg, root) {
     reset();
   };
 
+  // --- תוויות: שדה, שדה נוסף, צבע, גודל, הדגשה, מיקום ומאיזה זום ---
+  function labelCard(text, o, g, fopts) {
+    const set = (prop, v) => { need().opts[prop] = v; applyLabels(ctx, key); };
+    const select = (prop, label, options, value = o[prop] || '') => {
+      const row = h(`<label class="so-row"><span>${label}</span><select>${options}</select></label>`);
+      const sel = row.querySelector('select'); sel.value = value;
+      sel.addEventListener('change', () => { set(prop, sel.value); if (prop === 'labelField') more.hidden = !sel.value; });
+      return row;
+    };
+    const check = (prop, label) => {
+      const row = h(`<label class="so-check"><input type="checkbox" ${o[prop] ? 'checked' : ''}><span>${label}</span></label>`);
+      row.querySelector('input').addEventListener('change', (e) => set(prop, e.target.checked));
+      return row;
+    };
+    const slide = (prop, label, min, max, value, fmt) => {
+      const row = range(prop, label, min, max, 1, value, fmt);
+      row.querySelector('input').addEventListener('input', (e) => set(prop, +e.target.value));
+      return row;
+    };
+    const more = h('<div class="so-more"></div>'); more.hidden = !o.labelField;
+    const color = h(`<label class="so-row"><span>צבע</span><input type="color" value="${o.labelColor || '#14262e'}"></label>`);
+    color.querySelector('input').addEventListener('input', (e) => set('labelColor', e.target.value));
+    more.append(select('labelField2', 'שורה שנייה', `<option value="">ללא</option>${fopts}`), color,
+      slide('labelSize', 'גודל טקסט', 9, 22, o.labelSize || 12, (v) => `${v} px`),
+      slide('labelMin', 'מזום', 0, 19, o.labelMin || 0, (v) => (v ? String(v) : '–')));
+    if (g === 'point') more.append(select('labelPos', 'מיקום', '<option value="">מתחת</option><option value="above">מעל</option><option value="center">במרכז</option>'));
+    more.append(check('labelBold', 'טקסט מודגש'), check('labelAll', 'להציג את כל התוויות, גם כשהן חופפות'));
+    text.append(select('labelField', 'שדה', `<option value="">ללא תוויות</option>${fopts}`), more);
+  }
+
+  // --- פופאפ: הצגה, שדה כותרת, ואילו שדות ובאיזה סדר ---
+  function popupCard(text, L, o, flds) {
+    const pop = h(`<label class="so-check"><input type="checkbox" ${L.popup !== false ? 'checked' : ''}><span>הצג פופאפ בלחיצה</span></label>`);
+    pop.querySelector('input').addEventListener('change', (e) => { get().popup = e.target.checked; });
+    const usable = flds.filter((f) => !isPrivate(f));
+    const title = h(`<label class="so-row"><span>כותרת</span><select><option value="">ברירת מחדל</option>${usable.map((f) => `<option value="${f.name}">${f.label}</option>`).join('')}</select></label>`);
+    title.querySelector('select').value = o.popupTitle || '';
+    title.querySelector('select').addEventListener('change', (e) => { need().opts.popupTitle = e.target.value; });
+    // הרשימה: קודם השדות שנבחרו לפי הסדר שלהם, ואחריהם השאר
+    const picked = o.popupFields || usable.map((f) => f.name);
+    let order = [...picked.filter((n) => usable.some((f) => f.name === n)), ...usable.map((f) => f.name).filter((n) => !picked.includes(n))];
+    const on = new Set(picked);
+    const list = h('<div class="so-fields"></div>');
+    const save = () => { need().opts.popupFields = order.filter((n) => on.has(n)); };
+    const draw = () => {
+      list.replaceChildren(...order.map((n, i) => {
+        const row = h(`<div><label><input type="checkbox" ${on.has(n) ? 'checked' : ''}><span></span></label><button type="button" title="העלאה" aria-label="העלאה" ${i ? '' : 'disabled'}>▲</button><button type="button" title="הורדה למטה" aria-label="הורדה למטה" ${i < order.length - 1 ? '' : 'disabled'}>▼</button></div>`);
+        row.querySelector('span').textContent = usable.find((f) => f.name === n).label;
+        row.querySelector('input').addEventListener('change', (e) => { on[e.target.checked ? 'add' : 'delete'](n); save(); });
+        row.querySelectorAll('button').forEach((b, k) => b.addEventListener('click', () => { const j = i + (k ? 1 : -1); [order[i], order[j]] = [order[j], order[i]]; save(); draw(); }));
+        return row;
+      }));
+    };
+    draw();
+    const bulk = h('<div class="so-bulk"><button type="button">כל השדות</button><button type="button">ניקוי</button></div>');
+    bulk.firstElementChild.addEventListener('click', () => { delete need().opts.popupFields; order = usable.map((f) => f.name); order.forEach((n) => on.add(n)); draw(); });
+    bulk.lastElementChild.addEventListener('click', () => { on.clear(); save(); draw(); });
+    text.append(pop, title, h('<div class="so-sub">שדות להצגה וסדרם</div>'), bulk, list);
+  }
+
   const build = () => {
     const L = get();
     if (!L) { note.hidden = false; box.hidden = true; return; }
     note.hidden = true; box.hidden = false; box.replaceChildren();
     const o = L.opts || {};
-    const card = (title) => { const c = h('<section class="so"></section>'); if (title) c.append(h(`<h4>${title}</h4>`)); box.append(c); return c; };
+    // כל קבוצת הגדרות מקופלת, ונפתחת בלחיצה על שמה
+    const card = (title) => {
+      const c = h(`<details class="so" ${opened.has(title) ? 'open' : ''}><summary>${title}</summary></details>`);
+      c.addEventListener('toggle', () => opened[c.open ? 'add' : 'delete'](title));
+      box.append(c); return c;
+    };
     const opacity = () => {
       const row = range('op', 'אטימות', 0.1, 1, 0.05, o.opacity ?? 1, pct);
       row.querySelector('input').addEventListener('input', (e) => { const L2 = need(); L2.opts.opacity = +e.target.value; applyOpacity(ctx, key); ctx.syncTrees(); });
@@ -410,28 +480,13 @@ export function buildOptions(ctx, cfg, root) {
     look.append(opacity());
 
     // --- תוויות ופופאפ ---
-    const text = card('תוויות ופופאפ');
-    const lbl = h(`<label class="so-row"><span>תווית</span><select><option value="">ללא</option>${fopts}</select></label>`);
-    lbl.querySelector('select').value = o.labelField || '';
-    const lsize = range('lsize', 'גודל טקסט', 9, 20, 1, o.labelSize || 12, (v) => `${v} px`);
-    lsize.hidden = !o.labelField;
-    lbl.querySelector('select').addEventListener('change', (e) => { need().opts.labelField = e.target.value; lsize.hidden = !e.target.value; applyLabels(ctx, key); });
-    lsize.querySelector('input').addEventListener('input', (e) => { need().opts.labelSize = +e.target.value; applyLabels(ctx, key); });
-    const pop = h(`<label class="so-check"><input type="checkbox" ${L.popup !== false ? 'checked' : ''}><span>הצג פופאפ בלחיצה</span></label>`);
-    pop.querySelector('input').addEventListener('change', (e) => { get().popup = e.target.checked; });
-    text.append(lbl, lsize, pop);
+    labelCard(card('תוויות'), o, g, fopts);
+    popupCard(card('פופאפ'), L, o, flds);
 
     // --- פעולות ---
     const foot = h('<div class="so-foot"></div>');
     const action = (icon, label, fn) => { const b = h(`<button type="button"><calcite-icon icon="${icon}" scale="s" preload></calcite-icon><span>${label}</span></button>`); foot.append(b); b.addEventListener('click', fn); };
     action('reset', 'איפוס', async () => { const L2 = get(); L2.opts = {}; L2.popup = true; await remount(); applyLabels(ctx, key); });
-    action('zoom-to-object', 'התמקדות', () => {
-      const b = new maplibregl.LngLatBounds();
-      const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
-      get().geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
-      if (!b.isEmpty()) ctx.map.fitBounds(b, { padding: 60, maxZoom: 17 });
-    });
-    action('table', 'טבלה', () => showTable(ctx, cfg, get()));
     box.append(foot);
   };
   // התפריט נבנה כשהשכבה נטענה; אם עוד לא, מנסים שוב בכל פתיחה/שינוי מתג

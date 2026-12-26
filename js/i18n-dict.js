@@ -3234,4 +3234,17 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 נשמח לשמוע ולתקן. אפשר לפנות דרך|We would like to hear and fix it. Contact us through the|يسعدنا أن نسمع ونصلح. يمكنكم التواصل عبر
 אתר רמת הנדיב|Ramat Hanadiv website|موقع رمات هنديف
 ההצהרה עודכנה בדצמבר 2026.|This statement was updated in December 2026.|حُدّث البيان في كانون الأول 2026.
+תוויות|Labels|التسميات
+פופאפ|Popup|النافذة المنبثقة
+שורה שנייה|Second line|سطر ثانٍ
+מזום|From zoom|من تكبير
+מתחת|Below|أسفل
+במרכז|Centre|في الوسط
+טקסט מודגש|Bold text|نص غامق
+להציג את כל התוויות, גם כשהן חופפות|Show all labels, even when they overlap|إظهار كل التسميات حتى عند تداخلها
+ללא תוויות|No labels|بدون تسميات
+שדות להצגה וסדרם|Fields to show and their order|الحقول المعروضة وترتيبها
+כל השדות|All fields|كل الحقول
+העלאה|Move up|تحريك للأعلى
+הורדה למטה|Move down|تحريك للأسفل
 `;

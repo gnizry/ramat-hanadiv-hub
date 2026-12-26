@@ -342,7 +342,8 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .opts-box { display: grid; gap: 8px; }
 .opts-box[hidden], .so [hidden] { display: none !important; }
 .so { background: #fff; border: 1px solid #dde6e9; border-radius: 12px; padding: 10px; display: grid; gap: 9px; }
-.so h4 { margin: 0; font-size: 12px; font-weight: 800; color: #0b566f; }
+.so > summary { margin: -10px; padding: 9px 10px; font-size: 12.5px; font-weight: 800; color: #0b566f; cursor: pointer; }
+.so[open] > summary { margin-bottom: 0; }
 .so-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #eaf0f2; border-radius: 9px; padding: 3px; gap: 2px; }
 .so-seg button { border: 0; background: none; border-radius: 7px; padding: 4px 2px; font: inherit; font-size: 12.5px; color: #48606a; cursor: pointer; }
 .so-seg button[aria-pressed="true"] { background: #fff; color: #0b566f; font-weight: 800; box-shadow: 0 1px 3px rgba(10,58,76,.2); }
@@ -374,7 +375,19 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .so-range output { text-align: end; font-size: 11.5px; font-weight: 700; color: #0b566f; direction: ltr; }
 .so-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
 .so-check input { accent-color: #0e6b87; }
-.so-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.so-foot { display: grid; gap: 6px; }
+.so-more { display: grid; gap: 9px; }
+.so-more input[type="color"] { width: 40px; height: 24px; padding: 0; border: 1px solid #cfdbe0; border-radius: 6px; background: none; cursor: pointer; }
+.so-bulk { display: flex; gap: 6px; }
+.so-bulk button { border: 1px solid #cfdbe0; background: #fff; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 11.5px; font-weight: 700; color: #0b566f; cursor: pointer; }
+.so-fields { display: grid; gap: 2px; max-height: 220px; overflow: auto; }
+.so-fields > div { display: flex; align-items: center; gap: 4px; font-size: 12.5px; padding: 2px 4px; border-radius: 6px; }
+.so-fields > div:hover { background: #f1f6f8; }
+.so-fields label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.so-fields label span { overflow-wrap: anywhere; }
+.so-fields button { flex: none; border: 0; background: none; color: #5b6b73; font-size: 10px; width: 22px; height: 22px; cursor: pointer; border-radius: 5px; }
+.so-fields button:hover:not(:disabled) { background: #e3f0f4; }
+.so-fields button:disabled { opacity: .25; cursor: default; }
 .so-foot button { display: grid; justify-items: center; gap: 3px; border: 1px solid #dde6e9; background: #fff; border-radius: 10px; padding: 7px 2px; font: inherit; font-size: 11.5px; font-weight: 700; color: #0b566f; cursor: pointer; }
 .so-foot button:hover { background: #e3f0f4; }
 .so-foot calcite-icon { pointer-events: none; }
@@ -998,6 +1011,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .cat__layers li:not(.tbl-item) { display: flex; flex-wrap: wrap; align-items: center; }
 .cat__layers li:not(.tbl-item) > .switch { flex: 1; min-width: 0; }
 .cat__layers li .opts, .cat__layers li .flt-state, .cat__layers li .flt-panel { flex-basis: 100%; }
+.lyr-acts { display: none; flex-basis: 100%; gap: 6px; flex-wrap: wrap; margin: 0 8px 4px; }
+.cat__layers li:has(> .switch input:checked) > .lyr-acts { display: flex; }
+.lyr-acts > * { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #cfdee3; background: #fff; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; color: #0b566f; text-decoration: none; cursor: pointer; }
+.lyr-acts > *:hover { background: #e3f0f4; }
+.lyr-acts calcite-icon { pointer-events: none; }
+li.no-table > .lyr-acts [data-act="table"] { display: none; }
+@media (max-width: 760px) { .lyr-acts > * { min-height: 34px; } }
 .flt-btn { display: none; border: 0; background: transparent; width: 30px; height: 30px; border-radius: 50%; color: var(--muted); cursor: pointer; place-items: center; }
 .cat__layers li:has(> .switch input:checked) > .flt-btn { display: inline-grid; }
 .flt-btn:hover, .flt-btn[aria-expanded="true"] { background: var(--green-100); color: var(--green-800); }

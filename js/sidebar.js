@@ -4,7 +4,7 @@ import { altQuery } from './keyboard.js';
 
 // סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
-export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, onRemove, onReorder, onPreset, initialOn = new Set() }) {
+export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, onRemove, onReorder, onPreset, onAction, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="quick" role="group" aria-label="מפות מוכנות"><span class="quick__title">מפות מוכנות</span></div>
     <div class="sb-search">
@@ -110,6 +110,21 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
           <calcite-icon icon="sliders-horizontal" scale="s"></calcite-icon>
         </button>
         <div class="opts" hidden></div>`;
+      // שורת פעולות מהירות מתחת לשכבה דלוקה: טבלה, התמקדות והורדת הנתונים
+      const acts = document.createElement('div');
+      acts.className = 'lyr-acts';
+      const act = (name, icon, label, el = document.createElement('button')) => {
+        el.dataset.act = name; el.innerHTML = `<calcite-icon icon="${icon}" scale="s" aria-hidden="true"></calcite-icon><span>${label}</span>`;
+        if (el.tagName === 'BUTTON') { el.type = 'button'; el.addEventListener('click', () => onAction?.(layer, name)); }
+        acts.append(el);
+      };
+      act('table', 'table', 'טבלה');
+      act('zoom', 'zoom-to-object', 'התמקדות');
+      if (layer.download !== false && !layer.sourceItemId) { // לתצלום אוויר יש כפתור הורדה משלו בשורה
+        const a = document.createElement('a'); a.href = `data.html#q=${encodeURIComponent(layer.title)}`; a.target = '_blank'; a.rel = 'noopener';
+        act('dl', 'download', 'הורדה', a);
+      }
+      li.querySelector('.opts').before(acts);
       if (layer.sourceItemId) { // אורתופוטו: כפתור הורדה של קובץ המקור ישר מרשימת השכבות
         const dl = document.createElement('a'), what = `הורדת אורתופוטו ${layer.sourceFormat || ''} (zip, ${layer.sourceSize || ''})`;
         dl.className = 'src-dl'; dl.href = `https://www.arcgis.com/sharing/rest/content/items/${layer.sourceItemId}/data`;
@@ -210,6 +225,8 @@ export function buildSidebar(root, categories, { onToggle, onOptions, onInfo, on
     // הוספת קטגוריה/שכבה בזמן ריצה (שכבות הארגון והשכבות שהמשתמש מוסיף אחרי כניסה)
     addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) addCat({ ...cat, layers: [] }); },
     addLayer(catId, layer) { list.querySelector(`details[data-cat="${catId}"]`)?._addLi(layer); },
+    // שכבת תמונה או אריחים: אין לה טבלה
+    setNoTable(key) { inputs.get(key)?.li.classList.add('no-table'); },
     removeLayer(key) { const e = inputs.get(key); if (!e) return; this.removeTableItems(key); e.li.remove(); updateCount(e.cat); inputs.delete(key); },
     // כפתור סינון מהיר לשכבה טעונה: פותח חלונית מתחת לשם השכבה
     addFilter(key, build, clear) {
