@@ -109,7 +109,7 @@ async function applyStyle(ctx, key) {
         else { img = ['step', ['to-number', ['get', plan.field], 0], await pin(plan.cols[0])]; for (let i = 0; i < plan.breaks.length; i++) img.push(plan.breaks[i], await pin(plan.cols[i + 1])); }
         map.setLayoutProperty(`${sid}-pt`, 'icon-image', img);
       }
-      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.65 * k, 16, 0.85 * k, 19, 1.2 * k]);
+      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.75 * k, 16, 0.95 * k, 19, 1.25 * k]);
     }
     // שכבה צפופה: גם עיגולי האיגוד משתנים, כדי שהשינוי ייראה גם בזום רחוק
     if (k && has(`${sid}-cl`)) {

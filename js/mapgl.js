@@ -713,7 +713,7 @@ async function buildLayers(cfg) {
       // ככל שיש יותר נקודות, האייקונים מופיעים בזום קרוב יותר, כדי שלא ייווצרו גושים
       const from = own || shape ? 0 : dense || n > 150 ? 17 : n > 60 ? 16 : n > 25 ? 15 : 0;
       if (from) add({ id: `${sid}-dot`, type: 'circle', ...zr, ...single, maxzoom: Math.min(from, zr.maxzoom ?? 24), paint: { 'circle-color': dotColor, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 3.8, 17, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4] } });
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...(from ? { minzoom: Math.max(from, zr.minzoom ?? 0) } : {}), ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.65, 16, 0.85, 19, 1.2] } });
+      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...(from ? { minzoom: Math.max(from, zr.minzoom ?? 0) } : {}), ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75, 16, 0.95, 19, 1.25] } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }
