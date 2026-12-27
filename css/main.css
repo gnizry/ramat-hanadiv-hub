@@ -679,3 +679,20 @@ main:focus { outline: none; }
 .so > summary::-webkit-details-marker, .mn-full > summary::-webkit-details-marker, .tbl-cols > summary::-webkit-details-marker, .tb-group > summary::-webkit-details-marker, #contour-opts > summary::-webkit-details-marker, .rs-panel details:not([class]) > summary::-webkit-details-marker { display: none; }
 .so > summary::after, .mn-full > summary::after, .tbl-cols > summary::after, .tb-group > summary::after, #contour-opts > summary::after, .rs-panel details:not([class]) > summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-inline-start: auto; background: #5f7d87; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 9.5l5.5 5.5 5.5-5.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; transition: transform .2s ease; }
 .so[open] > summary::after, .mn-full[open] > summary::after, .tbl-cols[open] > summary::after, .tb-group[open] > summary::after, #contour-opts[open] > summary::after, .rs-panel details:not([class])[open] > summary::after { transform: rotate(180deg); }
+/* ניתוח האלונים: גשם ואקלים (js/oaks-climate.js) */
+.cl-h { font-size: .9rem; margin: 14px 0 4px; }
+.cl-cols { position: relative; display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; }
+.cl-cols div { flex: 1 0 18px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.cl-cols em { font-style: normal; font-size: .66rem; color: #24404a; }
+.cl-cols i { width: 100%; max-width: 34px; border-radius: 4px 4px 0 0; }
+.cl-cols small { font-size: .68rem; color: #52666e; height: 17px; }
+.cl-line { position: absolute; inset-inline: 0; border-top: 1.5px dashed #40565e; }
+.cl-key { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0; font-size: .8rem; }
+.cl-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; }
+.cl-story { background: #f4f9fa; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+.cl-matrix { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: .8rem; }
+.cl-matrix th { font-weight: 600; text-align: start; padding: 2px 4px; }
+.cl-matrix thead th { vertical-align: bottom; font-size: .74rem; min-width: 84px; }
+.cl-matrix button { width: 100%; border: 2px solid transparent; border-radius: 8px; padding: 7px 4px; font: inherit; cursor: pointer; }
+.cl-matrix button.on { border-color: #0b2f3c; }
+.cl-picks { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }

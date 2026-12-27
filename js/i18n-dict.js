@@ -3496,4 +3496,47 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 הסיכום חלקי בגלל כמות הנתונים.|The summary is partial because of the amount of data.|الملخص جزئي بسبب كمية البيانات.
 הנפוץ|Most frequent|الأكثر تكرارًا
 שכבות גדולות מדי שלא נשמרו|Layers too large to save|طبقات كبيرة جدًا لم تُحفظ
+גשם ואקלים|Rain and climate|المطر والمناخ
+שינוי בעלווה מהשנה הקודמת|Change in canopy since the year before|التغير في الأوراق عن السنة السابقة
+עצים בלי עלווה|Leafless trees|أشجار بلا أوراق
+ נק׳| pts| نقطة
+ מ״מ| mm| ملم
+הגשם בחורף שלפני הסקר|Rain in the winter before the survey|مطر الشتاء قبل المسح
+ממוצע הגשם בשני החורפים האחרונים|Average rain of the last two winters|معدل مطر آخر شتاءين
+ממוצע הגשם בשלושת החורפים האחרונים|Average rain of the last three winters|معدل مطر آخر ثلاثة أشتية
+טמפרטורת מקסימום בקיץ|Summer maximum temperature|الحرارة العظمى صيفًا
+אין מספיק שנים|Not enough years|لا تكفي السنوات
+נראה קשר|There appears to be a link|تبدو هناك علاقة
+רמז לקשר, לא מובהק|A hint of a link, not significant|تلميح لعلاقة غير دالة
+לא נראה קשר|No apparent link|لا تظهر علاقة
+ממוצע רב־שנתי|Long-term average|المعدل متعدد السنوات
+חורף יבש|Dry winter|شتاء جاف
+חורף רגיל|Normal winter|شتاء عادي
+חורף גשום|Wet winter|شتاء ماطر
+החורף היבש ביותר בשנות הסקר|Driest winter of the survey years|أجف شتاء في سنوات المسح
+השינוי בצפיפות העלווה באותו סתיו|Change in canopy density that autumn|التغير في كثافة الأوراق ذلك الخريف
+בשנה שאחריה|The following year|في السنة التالية
+חורף אחר חורף, מול מצב העצים|Winter by winter against the state of the trees|شتاء بعد شتاء مقابل حالة الأشجار
+גשם בחורף שלפני הסקר (מ״מ)|Rain in the winter before the survey (mm)|مطر الشتاء قبل المسح (ملم)
+שינוי בצפיפות העלווה מהשנה הקודמת (נקודות)|Change in canopy density from the year before (points)|التغير في كثافة الأوراق عن السنة السابقة (نقاط)
+העלווה התעבתה|Canopy thickened|ازدادت كثافة الأوراق
+העלווה הידלדלה|Canopy thinned|تناقصت الأوراق
+צפיפות עלווה ממוצעת (%)|Average canopy density (%)|معدل كثافة الأوراق (%)
+עלים יבשים בממוצע (%)|Average dry leaves (%)|معدل الأوراق اليابسة (%)
+חום הקיץ: מקסימום יומי ממוצע, יוני עד ספטמבר (°)|Summer heat: mean daily maximum, June to September (°)|حر الصيف: معدل العظمى اليومية، حزيران حتى أيلول (°)
+כל הלוחות מסודרים לפי אותן שנים. השינוי מחושב לאותם עצים בשתי שנים עוקבות, ולכן הוא לא מושפע מעצים שמתו או שלא נמדדו.|All panels share the same years. Change is computed on the same trees in two consecutive years, so trees that died or were not measured do not affect it.|كل اللوحات بنفس السنوات. يُحسب التغير لنفس الأشجار في سنتين متتاليتين، لذا لا تؤثر فيه الأشجار التي ماتت أو لم تُقَس.
+יש קשר?|Is there a link?|هل توجد علاقة؟
+מתאם בין כל נתון אקלים לכל מדד של העצים. כחול: עולים יחד. כתום: כשהאחד עולה השני יורד. ★: קשר שקשה להסביר במקרה. לחיצה על משבצת מציגה את השנים עצמן.|Correlation of each climate figure with each tree measure. Blue: they rise together. Orange: one falls as the other rises. ★: unlikely to be chance. Click a cell to see the years.|الارتباط بين كل معطى مناخي وكل مقياس للأشجار. أزرق: يرتفعان معًا. برتقالي: يرتفع أحدهما وينخفض الآخر. ★: يصعب تفسيره بالصدفة. انقروا خانة لرؤية السنوات.
+שנה אחר שנה|Year by year|سنة بعد سنة
+אקלים|Climate|المناخ
+מדד עצים|Tree measure|مقياس الأشجار
+מתאם|Correlation|الارتباط
+כל נקודה היא שנת סקר. ימינה: ערך האקלים. למעלה: ערך המדד.|Each dot is a survey year. Right: climate value. Up: tree measure.|كل نقطة سنة مسح. يمينًا: قيمة المناخ. أعلى: قيمة المقياس.
+התמונה הארוכה: גשם מאז 2005|The long view: rain since 2005|الصورة الطويلة: المطر منذ 2005
+גשם בכל חורף (מ״מ)|Rain each winter (mm)|المطر في كل شتاء (ملم)
+עד 2023 מדידות התחנה של רמת הנדיב, ואחר כך אומדן ממודל מזג אוויר.|Ramat Hanadiv station measurements up to 2023, then a weather-model estimate.|قياسات محطة رمات هنديف حتى 2023، ثم تقدير من نموذج جوي.
+אין מדידות אלונים ציבוריות אחרי 2021.|There are no public oak measurements after 2021.|لا توجد قياسات بلوط عامة بعد 2021.
+מתאם אינו הוכחה לסיבה. יש מעט שנות סקר, בשנים 2009–2011 ההערכה הייתה בקטגוריות, וב־2010 ו־2012 חסרים נתונים.|Correlation is not proof of cause. There are few survey years, 2009–2011 were estimated in categories, and 2010 and 2012 lack data.|الارتباط ليس دليلًا على السببية. سنوات المسح قليلة، وتقدير 2009–2011 كان بفئات، وتنقص بيانات 2010 و2012.
+משווים את הגשם והחום לכל שנת סקר. לחיצה על משבצת בטבלה מציגה את הקשר.|Compare rain and heat for each survey year. Click a table cell to see the link.|قارنوا المطر والحرارة لكل سنة مسح. انقروا خانة في الجدول لرؤية العلاقة.
+בלשונית "גשם ואקלים" משווים את החורף שלפני כל סקר למצב העצים.|The "Rain and climate" tab compares the winter before each survey with the trees.|يقارن لسان "المطر والمناخ" الشتاء قبل كل مسح بحالة الأشجار.
 `;

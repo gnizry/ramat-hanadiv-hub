@@ -8,6 +8,7 @@ import { placeMap } from './place-map.js';
 import { lines, heat, stacked, donut, columns, scatter, diverging, legend, PALETTE } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
 import { dataPanel } from './data-panel.js';
+import { climatePage } from './oaks-climate.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -26,7 +27,7 @@ const plotName = (p) => `${t('חלקה')} ${p}`;
 try {
   const D = await getJSON('data/oaks.json');
   const YEARS = D.years;
-  const state = { view: 'overview', plot: '', status: '', alive: false, year: YEARS.at(-1), metric: 0, tree: null };
+  const state = { view: 'overview', plot: '', status: '', alive: false, year: YEARS.at(-1), metric: 0, tree: null, pick: { climate: 'rain', tree: 'change' } };
   const val = (tr, y, m = 0) => { const v = tr.s[y]?.[m]; return v === undefined || v === null || (state.alive && m === 0 && v === 0) ? null : v; };
   const trees = () => D.trees.filter((tr) => (!state.plot || tr.p === Number(state.plot)) && (!state.status || tr.status === state.status));
   const values = (list, y, m) => list.map((tr) => val(tr, y, m)).filter((v) => v !== null);
@@ -197,7 +198,7 @@ try {
   // --- מבנה הדף ---
   root.innerHTML = `<section class="page-head">${backLink()}<h1>${t('ניטור אלונים')}</h1><p>${t('מצב האלונים בשלוש חלקות ניטור בפארק הטבע, משנת 2009: צפיפות העלווה, עלים יבשים, מטפסים, בלוטים וזריעים.')}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['gallery', 'גלריית תרשימים', 'graph-pie'], ['map', 'איפה?', 'map'], ['tree', 'עץ־עץ', 'tree'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['climate', 'גשם ואקלים', 'drop'], ['gallery', 'גלריית תרשימים', 'graph-pie'], ['map', 'איפה?', 'map'], ['tree', 'עץ־עץ', 'tree'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([id]) => { const e = document.createElement('div'); e.className = 'hb-over'; return [id, e]; }));
   nodes.map.innerHTML = `<section class="db-card"><header><h2><span>${t('צפיפות העלווה בשנת')}</span> <span data-year-label></span></h2><label class="db-check"><input type="checkbox" data-seeds> ${t('הצגת זריעים')}</label></header>
     <div class="ok-time"><button type="button" class="db-btn" data-play>${t('הפעלה')}</button><input type="range" data-year min="0" max="${yearsWith(0).length - 1}" step="1" aria-label="${t('שנה')}"></div>
@@ -231,6 +232,7 @@ try {
     show(state.view);
     bar.hidden = state.view === 'quality';
     if (state.view === 'overview') { nodes.overview.innerHTML = overview(); showPlaces(); }
+    else if (state.view === 'climate') climate();
     else if (state.view === 'gallery') nodes.gallery.innerHTML = gallery();
     else if (state.view === 'tree') { nodes.tree.innerHTML = treePage(); photos(); }
     else if (state.view === 'quality') nodes.quality.innerHTML = quality();
@@ -240,7 +242,10 @@ try {
     history.replaceState(null, '', `${location.pathname}${location.search}#${p}`);
   }
 
+  const climate = () => climatePage(nodes.climate, { trees, val, years: yearsWith(0), pick: state.pick });
   root.addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-cl]');
+    if (cell) { const [c, m] = cell.dataset.cl.split('|'); Object.assign(state.pick, { climate: c, tree: m }); return climate(); }
     const tr = e.target.closest('[data-tree]');
     if (tr) return openTree(tr.dataset.tree);
     const step = e.target.closest('[data-step]');
@@ -256,6 +261,7 @@ try {
     }
   });
   root.addEventListener('change', (e) => {
+    if (e.target.dataset.clPick) { state.pick[e.target.dataset.clPick] = e.target.value; return climate(); }
     const k = e.target.dataset.k;
     if (k) { state[k] = k === 'alive' ? e.target.checked : e.target.value; draw(); }
     else if (e.target.matches('[data-pick-tree]')) { state.tree = e.target.value; draw(); }
