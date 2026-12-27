@@ -78,7 +78,7 @@ async function finish(zip, sheets) {
 }
 
 // serviceUrl – כתובת ה-FeatureServer. onProgress(טקסט) מדווח התקדמות. מחזיר Blob של xlsx
-export async function buildWorkbook(serviceUrl, onProgress = () => {}) {
+export async function buildWorkbook(serviceUrl, onProgress = () => {}, skip = isPrivate) {
   const meta = await get(`${serviceUrl}/layers?f=json`);
   const all = [...(meta.layers || []), ...(meta.tables || [])].filter((l) => l.type !== 'Group Layer');
   const zip = zipWriter(), used = new Set(), sheets = [];
@@ -86,7 +86,7 @@ export async function buildWorkbook(serviceUrl, onProgress = () => {}) {
     const url = `${serviceUrl}/${l.id}`;
     const total = (await get(`${url}/query`, { f: 'json', where: '1=1', returnCountOnly: 'true' })).count;
     const isPoint = l.geometryType === 'esriGeometryPoint';
-    const cols = (l.fields || []).filter((f) => f.type !== 'esriFieldTypeGeometry' && !/^shape__/i.test(f.name) && !isPrivate(f)).map((f) => ({
+    const cols = (l.fields || []).filter((f) => f.type !== 'esriFieldTypeGeometry' && !/^shape__/i.test(f.name) && !skip(f)).map((f) => ({
       name: f.name, label: f.alias || f.name, date: f.type === 'esriFieldTypeDate',
       domain: f.domain?.codedValues ? new Map(f.domain.codedValues.map((c) => [c.code, c.name])) : null,
     }));
@@ -98,7 +98,7 @@ export async function buildWorkbook(serviceUrl, onProgress = () => {}) {
     await out.write(`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15" defaultColWidth="18"/><sheetData>`);
     await out.write(`<row>${cols.map((c) => text(c.label, 2)).join('')}${isPoint ? text('קו אורך', 2) + text('קו רוחב', 2) : ''}</row>`);
     // כמה עמודים במקביל, ונכתבים לפי הסדר
-    const fetchPage = (offset) => get(`${url}/query`, { f: 'json', where: '1=1', outFields: '*', returnGeometry: String(isPoint), outSR: '4326', ...(oid ? { orderByFields: oid } : {}), resultOffset: String(offset), resultRecordCount: String(page) });
+    const fetchPage = (offset) => get(`${url}/query`, { f: 'json', where: '1=1', outFields: cols.map((c) => c.name).join(','), returnGeometry: String(isPoint), outSR: '4326', ...(oid ? { orderByFields: oid } : {}), resultOffset: String(offset), resultRecordCount: String(page) });
     let done = 0;
     for (let start = 0; start < total; start += page * 4) {
       const batch = [0, 1, 2, 3].map((k) => start + k * page).filter((o) => o < total).map(fetchPage);

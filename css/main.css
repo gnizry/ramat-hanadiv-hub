@@ -696,3 +696,13 @@ main:focus { outline: none; }
 .cl-matrix button { width: 100%; border: 2px solid transparent; border-radius: 8px; padding: 7px 4px; font: inherit; cursor: pointer; }
 .cl-matrix button.on { border-color: #0b2f3c; }
 .cl-picks { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+/* כל השכבות והטבלאות של המחקר (js/linked-data.js) */
+.ld-src { margin-top: 8px; }
+.ld-src ul { list-style: none; margin: 0; padding: 0 10px 0 0; border-inline-start: 2px solid #cfdde2; padding-inline: 10px 0; }
+.ld-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+.ld-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #e7eef0; }
+.ld-name { display: flex; flex-direction: column; min-width: 0; }
+.ld-name small { color: #52666e; }
+.ld-acts { display: flex; gap: 5px; }
+.ld-view { margin: 8px 0; max-width: 100%; min-width: 0; }
+.ld-view .db-xscroll { max-height: 360px; overflow: auto; }

@@ -3,19 +3,13 @@
 // - בטבלת השכבה: עמודה לכל קשר עם מספר הרשומות הקשורות (קישור)
 import { exportButtons } from './table-export.js';
 import { openTab } from './mapgl-table.js';
+import { HEB_NAMES } from './table-names.js';
 import { addOverview } from './related-overview.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
 // שמות שהמשתמש נתן לטבלאות מקושרות (נשמרים בדפדפן)
 const NAMES = 'rh.tblnames';
 const nameKey = (L, rel) => `${L.url}/${rel.tableId}`;
-// שמות בעברית לטבלאות שבשירות נקראות באנגלית (שם שהמשתמש נתן גובר)
-const HEB_NAMES = {
-  HerbationMonitoringPlots: 'חלקות ניטור', HerbationMonitoringTransects: 'חתכי ניטור', HerbationMonitoringQuadrants: 'ריבועי דגימה',
-  HerbationMonitoringQuadrantVegSpecies: 'מיני צומח בריבוע', RHOaksMonitoring: 'אלונים בניטור', Sampling: 'דגימות',
-  BeeMonitoringCypersses2019Points: 'נקודות ניטור דבורים', BeesLandingsVegSpecies: 'ביקורי דבורים לפי מין צמח',
-  RHPhenologicalMonitoring: 'נקודות ניטור פנולוגי', PhenologyMonitoring: 'מועדי ניטור', MonitoringSpecies: 'מינים שנצפו', Species: 'מינים',
-};
 const readNames = () => { try { return JSON.parse(localStorage.getItem(NAMES) || '{}'); } catch { return {}; } };
 export const relName = (L, rel) => readNames()[nameKey(L, rel)] || HEB_NAMES[rel.name] || rel.name;
 const setRelName = (L, rel, v) => {

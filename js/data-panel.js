@@ -2,6 +2,7 @@
 import { t, lang } from './i18n.js';
 import { esc } from './own-common.js';
 import { tableWorkbook } from './xlsx-export.js';
+import { linkedData } from './linked-data.js';
 
 const PAGE = 100;
 const save = (blob, name) => {
@@ -15,14 +16,16 @@ export const layerLinks = (layers) => `<ul class="dp-links">${layers.map((l) => 
 
 // columns: שמות העמודות. rows(): שורות לפי הסינון הנוכחי (מערך של מערכים). מחזיר פונקציית רענון
 export function dataPanel(host, { columns, rows, name, layers = [] }) {
-  host.innerHTML = `<section class="db-card"><header><h2>${t('כל הנתונים')}</h2></header>
+  host.innerHTML = `${layers.length ? '<section class="db-card ld"></section>' : ''}<section class="db-card" data-all><header><h2>${t('כל הנתונים')}</h2></header>
     <p class="db-note">${t('הטבלה וההורדה כוללות את השורות לפי הסינון הנוכחי. לחיצה על כותרת עמודה ממיינת.')}</p>
     <div class="dp-bar"><input type="search" aria-label="${t('חיפוש בטבלה')}" placeholder="${t('חיפוש בטבלה')}"><button type="button" class="db-btn" data-dp="xlsx">${t('הורדה ל-Excel')}</button><button type="button" class="db-btn" data-dp="csv">${t('הורדת CSV')}</button><output></output></div>
     <div class="db-xscroll"><table class="dp-table"><thead><tr>${columns.map((c, i) => `<th><button type="button" data-col="${i}">${c}</button></th>`).join('')}</tr></thead><tbody></tbody></table></div>
     <button type="button" class="db-btn" data-dp="more">${t('עוד שורות')}</button></section>
     ${layers.length ? `<section class="db-card"><header><h2>${t('השכבות באטלס ובדף הנתונים')}</h2></header>${layerLinks(layers)}</section>` : ''}`;
+  if (layers.length) linkedData(host.querySelector('.ld'), layers);
   const state = { q: '', col: null, dir: 1, shown: PAGE };
-  const $ = (s) => host.querySelector(s);
+  const table = host.querySelector('[data-all]');
+  const $ = (s) => table.querySelector(s);
   const current = () => {
     let list = rows();
     if (state.q) list = list.filter((r) => r.some((v) => String(v ?? '').toLowerCase().includes(state.q)));
@@ -39,7 +42,7 @@ export function dataPanel(host, { columns, rows, name, layers = [] }) {
     $('[data-dp="more"]').hidden = list.length <= state.shown;
   }
   $('input').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); state.shown = PAGE; draw(); });
-  host.addEventListener('click', async (e) => {
+  table.addEventListener('click', async (e) => {
     const col = e.target.closest('[data-col]'), act = e.target.closest('[data-dp]')?.dataset.dp;
     if (col) { const i = Number(col.dataset.col); state.dir = state.col === i ? -state.dir : 1; state.col = i; draw(); }
     if (act === 'more') { state.shown += PAGE * 3; draw(); }

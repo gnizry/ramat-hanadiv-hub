@@ -3539,4 +3539,8 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מתאם אינו הוכחה לסיבה. יש מעט שנות סקר, בשנים 2009–2011 ההערכה הייתה בקטגוריות, וב־2010 ו־2012 חסרים נתונים.|Correlation is not proof of cause. There are few survey years, 2009–2011 were estimated in categories, and 2010 and 2012 lack data.|الارتباط ليس دليلًا على السببية. سنوات المسح قليلة، وتقدير 2009–2011 كان بفئات، وتنقص بيانات 2010 و2012.
 משווים את הגשם והחום לכל שנת סקר. לחיצה על משבצת בטבלה מציגה את הקשר.|Compare rain and heat for each survey year. Click a table cell to see the link.|قارنوا المطر والحرارة لكل سنة مسح. انقروا خانة في الجدول لرؤية العلاقة.
 בלשונית "גשם ואקלים" משווים את החורף שלפני כל סקר למצב העצים.|The "Rain and climate" tab compares the winter before each survey with the trees.|يقارن لسان "المطر والمناخ" الشتاء قبل كل مسح بحالة الأشجار.
+כל השכבות והטבלאות של המחקר|All layers and tables of the study|كل طبقات وجداول الدراسة
+כאן הטבלאות המלאות של המקור, בלי הסינון של הדף. טלפון, דוא״ל וכתובת אינם נכללים.|The full source tables, without the page filters. Phone, email and address are not included.|هنا جداول المصدر الكاملة دون تصفية الصفحة. لا تشمل الهاتف والبريد والعنوان.
+הכול בקובץ Excel אחד|All in one Excel file|الكل في ملف Excel واحد
+צפייה|View|عرض
 `;
