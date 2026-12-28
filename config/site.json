@@ -3,7 +3,7 @@
   "title": "רמת הנדיב – מפות ומידע גיאוגרפי",
   "tagline": "גלו את גני הזיכרון ופארק הטבע על המפה",
   "portalUrl": "https://www.arcgis.com",
-  "stats": { "_readme": "מזהה המדידה של Google Analytics 4 (G-XXXXXXXXXX). ריק = אין ספירה", "ga4": "" },
+  "stats": { "_readme": "מזהה המדידה של Google Analytics 4 (G-XXXXXXXXXX). ריק = אין ספירה", "ga4": "G-WH9PYKSK48" },
   "map": {
     "center": [
       34.9441,
