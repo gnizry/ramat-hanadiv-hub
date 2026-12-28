@@ -3543,4 +3543,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כאן הטבלאות המלאות של המקור, בלי הסינון של הדף. טלפון, דוא״ל וכתובת אינם נכללים.|The full source tables, without the page filters. Phone, email and address are not included.|هنا جداول المصدر الكاملة دون تصفية الصفحة. لا تشمل الهاتف والبريد والعنوان.
 הכול בקובץ Excel אחד|All in one Excel file|الكل في ملف Excel واحد
 צפייה|View|عرض
+סטטיסטיקת שימוש|Usage statistics|إحصاءات الاستخدام
+באישורכם, האתר סופר כניסות ושימוש בכלים בעזרת Google Analytics, עם עוגיות. בכניסה מקישור אישי נרשם גם הקוד שבקישור.|With your consent, the site counts visits and tool use with Google Analytics, using cookies. A visit through a personal link also records the code in the link.|بموافقتكم يحصي الموقع الزيارات واستخدام الأدوات بواسطة Google Analytics مع ملفات تعريف الارتباط. عند الدخول من رابط شخصي يُسجل أيضًا الرمز الوارد فيه.
+האתר משתמש ב-Google Analytics, עם עוגיות, כדי להבין איך משתמשים בו.|This site uses Google Analytics, with cookies, to understand how it is used.|يستخدم الموقع Google Analytics مع ملفات تعريف الارتباط لفهم كيفية استخدامه.
+אישור|Accept|موافقة
+לא תודה|No thanks|لا، شكرًا
+הכניסות מהדפדפן הזה לא ייספרו בסטטיסטיקה.|Visits from this browser will not be counted.|لن تُحصى الزيارات من هذا المتصفح.
+הכניסות מהדפדפן הזה ייספרו שוב.|Visits from this browser will be counted again.|ستُحصى الزيارات من هذا المتصفح مجددًا.
 `;

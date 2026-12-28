@@ -706,3 +706,8 @@ main:focus { outline: none; }
 .ld-acts { display: flex; gap: 5px; }
 .ld-view { margin: 8px 0; max-width: 100%; min-width: 0; }
 .ld-view .db-xscroll { max-height: 360px; overflow: auto; }
+/* בקשת הסכמה לסטטיסטיקה (js/stats.js) */
+.stats-ask { position: fixed; inset-inline: 12px; bottom: 12px; z-index: 1000; margin-inline: auto; max-width: 560px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fff; border: 1px solid #cfdde2; border-radius: 14px; box-shadow: 0 6px 24px rgb(0 0 0 / .18); padding: 10px 14px; }
+.stats-ask p { flex: 1 1 260px; margin: 0; font-size: .88rem; }
+.stats-ask button { border: 1px solid #0c566e; border-radius: 999px; padding: 5px 16px; font: inherit; cursor: pointer; background: #fff; color: #0c566e; }
+.stats-ask [data-a="yes"] { background: #0c566e; color: #fff; }

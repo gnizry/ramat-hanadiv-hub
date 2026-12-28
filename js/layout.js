@@ -1,4 +1,5 @@
 // כותרת ותחתית משותפות לכל הדפים. כדי להוסיף דף לתפריט, מוסיפים שורה ל-PAGES.
+import { initStats } from './stats.js';
 import { APP_HELP, appKey } from './app-help.js';
 import { languageSwitcher, t } from './i18n.js';
 import { aboutPanel } from './app-about.js';
@@ -76,6 +77,7 @@ function drawCrumbs() {
 export function setCrumb(text = '') { inner = text; drawCrumbs(); }
 
 export function renderLayout(current, site, { footer = true } = {}) {
+  initStats(site);
   const header = document.getElementById('site-header');
   if (header) {
     header.className = 'site-header';
