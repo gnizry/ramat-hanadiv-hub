@@ -29,10 +29,11 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
     const shot = async (p, name, ms = 4000) => { await wait(p, ms); await p.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 82 }); console.log(lang, name); };
     const step = async (name, fn) => { if (process.env.ONLY && process.env.ONLY !== name) return; let p; try { p = await desktop(); await fn(p); } catch (e) { console.log(lang, 'FAIL', name, e.message.split('\n')[0]); } await p?.context().close(); };
 
-    await step('layers', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await shot(p, 'layers', 8000); });
+    await step('layers', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await wait(p, 5000); await p.locator('[data-tab=on]').click(); await p.locator('.more-btn:visible').first().click(); await shot(p, 'layers', 3000); });
     await step('tools', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await p.locator('#tools-btn').click(); await shot(p, 'tools', 2000); });
     await step('options', async (p) => {
       await turnOn(p, 'שבילי טיול מסומנים'); await wait(p, 2000);
+      await p.locator('[data-tab=on]').click(); await p.locator('.more-btn:visible').first().click();
       await p.locator('.opts-btn:visible').first().click(); await shot(p, 'options');
     });
     await step('popup', async (p) => {

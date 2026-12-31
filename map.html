@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
   <link rel="stylesheet" href="css/mapgl.css">
+  <link rel="stylesheet" href="css/layers-panel.css">
   <!-- רק לאייקונים של הממשק (calcite). המפה עצמה מצוירת ע"י MapLibre GL JS, שכלול בתיקיית vendor -->
   <script type="module" src="https://js.arcgis.com/calcite-components/3.3.3/calcite.esm.js"></script>
   <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
@@ -28,9 +29,9 @@
       <div id="gl" aria-label="מפה"></div>
       <div class="gl-search"><input type="search" id="place-search" placeholder="חיפוש מקום…" autocomplete="off" aria-label="חיפוש מקום"><ul id="place-results" hidden></ul></div>
       <div class="bm">
-        <button type="button" class="bm__btn" id="bm-btn" aria-haspopup="true" aria-expanded="false" title="מפות רקע">
-          <span><calcite-icon icon="layers" scale="s"></calcite-icon>רקע</span>
-        </button>
+        <!-- לחיצה על התמונה מחליפה מיד בין מפה ללוויין. הרצועה שמתחת פותחת את כל מפות הרקע -->
+        <button type="button" class="bm__btn" id="bm-swap"><span></span></button>
+        <button type="button" class="bm__more" id="bm-btn" aria-haspopup="true" aria-expanded="false" title="כל מפות הרקע" aria-label="כל מפות הרקע">רקעים</button>
         <div class="menu bm__menu" id="bm-menu" hidden></div>
       </div>
       <div class="toolbar" role="toolbar" aria-label="כלי מפה">

@@ -857,6 +857,7 @@ async function setLayerVisible(cfg, on) {
     if (!active.has(key)) { unmount(key); mounted.delete(key); return; } // כובתה בזמן הציור
     await reapplyOptions(ctx, key);
     if (cache.get(key).kind === 'feature') addFilterTool(cfg);
+    if (cfg.style !== 'places' && cfg.style !== 'contours') sidebar.setSwatch(key, ctx.legendSwatch?.(cache.get(key), cfg, cache.get(key).base || cfg.color || '#0e6b87') || '');
     refreshBig(key).catch((e) => { console.warn(e); sidebar.setStatus(key, 'שגיאה בטעינה', true); });
     syncTrees();
     if (rank(key) < -50000) { liftBasemapContours(); applyDemContours(); }
@@ -1260,10 +1261,10 @@ async function remountAll() {
   applyTerrain();
   syncTrees();
 }
+const AERIAL = ['esri-sat', 'imagery'];
 async function setBasemap(id) {
   // חזרה מלוויין למפה: מכבים גם את שכבת האורתופוטו 2025, שאחרת הייתה מסתירה את המפה
-  const aerial = ['esri-sat', 'imagery'];
-  if (aerial.includes(basemapId) && !aerial.includes(id)) {
+  if (AERIAL.includes(basemapId) && !AERIAL.includes(id)) {
     allLayers.filter((l) => l.itemId === ORTHO_ITEM && active.has(layerKey(l))).forEach((l) => { sidebar.setChecked(layerKey(l), false); setLayerVisible(l, false); });
   }
   basemapId = id;
@@ -1273,12 +1274,19 @@ async function setBasemap(id) {
   buildBasemapMenu();
   saveHash();
 }
-// מפות רקע: כפתור "רקע" בפינה העליונה (כמו כפתור השכבות בגוגל) פותח חלונית עם תמונות ממוזערות
-const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['esri-sat', 'לוויין וצילום אוויר', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
+// מפות רקע: לחיצה אחת על התמונה מחליפה בין הלוויין למפה האחרונה שנבחרה, והרצועה שמתחתיה פותחת את כל המפות
+const BASE_TILES = [['ofm-liberty', 'מפה', 'map'], ['esri-sat', 'לוויין', 'sat'], ['he-topo', 'טופוגרפית', 'topo'], ['outdoor', 'שטח', 'outdoor']];
+const lastBase = { map: 'ofm-liberty', sat: 'esri-sat' }; // הבחירה האחרונה בכל סוג, כדי שההחלפה תחזור אליה
 function buildBasemapMenu() {
-  const btn = $('#bm-btn'), menu = $('#bm-menu');
-  // התמונה על הכפתור מראה את הרקע המשלים: לוויין כשהמפה מוצגת, ומפה כשהלוויין מוצג
-  btn.style.backgroundImage = `url(assets/bm/${['esri-sat', 'imagery'].includes(basemapId) ? 'map' : 'sat'}.jpg)`;
+  const btn = $('#bm-swap'), menu = $('#bm-menu');
+  // הכפתור מראה לאן עוברים: תמונה ושם של הרקע השני
+  const isSat = AERIAL.includes(basemapId);
+  lastBase[isSat ? 'sat' : 'map'] = basemapId;
+  const target = lastBase[isSat ? 'map' : 'sat'], tile = BASE_TILES.find(([id]) => id === target);
+  btn.dataset.base = target;
+  btn.style.backgroundImage = `url(assets/bm/${isSat ? tile?.[2] || 'map' : 'sat'}.jpg)`;
+  btn.firstElementChild.textContent = t(isSat ? tile?.[1] || 'מפה' : 'לוויין');
+  btn.title = isSat ? t('מעבר למפה') : t('מעבר ללוויין'); btn.setAttribute('aria-label', btn.title);
   if (!menu.childElementCount) {
     const item = (id, title, img) => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.base = id; b.className = img ? 'bm-tile' : 'bm-item';
@@ -1288,7 +1296,7 @@ function buildBasemapMenu() {
       return b;
     };
     const tiles = document.createElement('div'); tiles.className = 'bm-tiles';
-    tiles.append(...BASE_TILES.map((t) => item(...t)));
+    tiles.append(...BASE_TILES.map((x) => item(...x)));
     const more = document.createElement('details'); more.className = 'bm-more';
     more.innerHTML = '<summary>עוד מפות רקע</summary>';
     more.append(...BASEMAPS.filter((b) => !BASE_TILES.some(([id]) => id === b.id)).map((b) => item(b.id, b.title)));
@@ -1308,6 +1316,7 @@ function bindMenu(btn, menu) {
   menu.addEventListener('click', (e) => e.stopPropagation());
 }
 document.addEventListener('click', closeMenus);
+$('#bm-swap').addEventListener('click', () => setBasemap($('#bm-swap').dataset.base));
 bindMenu($('#bm-btn'), $('#bm-menu'));
 bindMenu($('#settings-btn'), $('#settings-menu'));
 
@@ -1348,6 +1357,9 @@ ctx.showFeatures = async (cfg, oids) => {
 ctx.titleOf = (cfg, L, props) => { const nf = nameField(L.meta); return t(cfg.popupTitle || '').replace(/\{([^}]+)\}/g, (_, n) => props[n] ?? '').trim() || String((nf && props[nf.name]) ?? '').trim(); };
 // טעינת נתוני שכבה (גם כשהיא כבויה): לכלי הניתוח
 // הדלקת שכבה מתוך כלי (אם כבויה): מסומנת גם ברשימת השכבות
+ctx.isOn = (cfg) => active.has(layerKey(cfg));
+ctx.turnOff = async (cfg) => { sidebar.setChecked(layerKey(cfg), false); await setLayerVisible(cfg, false); };
+ctx.zoomToLayer = (cfg) => zoomToLayer(layerKey(cfg), cfg);
 ctx.turnOn = async (cfg) => { const key = layerKey(cfg); if (mounted.has(key)) return; sidebar.setChecked(key, true); await setLayerVisible(cfg, true); };
 ctx.load = async (cfg) => { const key = layerKey(cfg); if (!cache.has(key)) cache.set(key, await loadLayer(cfg)); return cache.get(key); };
 // רקע כהה (תצלום לוויין/אוויר או מפת לילה): משמש את ההדפסה לבחירת צבע קווי הגריד
@@ -1444,8 +1456,7 @@ async function runPreset(cat, sub) { // sub – מפה נושאית בתוך ה�
     return;
   }
   setPreset({ cat, sub });
-  sidebar.openCategory(cat.id);
-  sidebar.showCategory(cat.id);
+  sidebar.showTab('on'); // רואים מיד אילו שכבות המפה הדליקה
   await showLayers(listOf(cat, sub), (sub || cat).view);
 }
 // קישור מדף הבית או קישור משותף: אם השכבות הן בדיוק של מפה מוכנה, מסמנים אותה
@@ -1465,7 +1476,8 @@ markFromLayers();
 // הגעה מקישור למפה מוכנה שיש לה מבט מוגדר (כמו מדף הבית): אותה זווית כמו בלחיצה על הכפתור
 const linked = preset && (preset.sub || preset.cat).view;
 if (linked?.pitch && state.center && Math.hypot(state.center[0] - linked.center[0], state.center[1] - linked.center[1]) < 1e-4) moveTo(linked);
-sidebar.openCategoryOf(); // הקטגוריות של השכבות שנבחרו נפתחות מיד, והשכבות נטענות במקביל
+// נכנסו מקישור עם שכבות, או שהמפה שונה מברירת המחדל: מתחילים ברשימת מה שדולק
+if (preset || [...active].sort().join() !== allLayers.filter((l) => l.visible && !l.alwaysOn).map(layerKey).sort().join()) sidebar.openCategoryOf();
 await Promise.all([...active].map((k) => { const cfg = allLayers.find((l) => layerKey(l) === k); return cfg && setLayerVisible(cfg, true); }));
 
 // --- איפוס המפה למצב ההתחלתי: שכבות, מפת רקע, תצוגה, מצלמה וכלים ---------------------------------

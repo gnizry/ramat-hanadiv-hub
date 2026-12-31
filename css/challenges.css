@@ -1,9 +1,9 @@
 /* אטלס האתגרים */
 #challenges { max-width: 1180px; margin: 0 auto; padding: 16px 16px 40px; }
 .ch-loading { text-align: center; color: #667; }
-.ch-hero { background: linear-gradient(135deg, #12323c, #1d5c4a); color: #fff; border-radius: 18px; padding: 24px 28px; }
-.ch-hero h1 { margin: 0 0 6px; font-size: 1.9rem; }
-.ch-hero p { margin: 0 0 14px; max-width: 70ch; opacity: .92; }
+.ch-hero { background: linear-gradient(135deg, #12323c, #1d5c4a); color: #fff; border-radius: 16px; padding: 16px 22px; }
+.ch-hero h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.ch-hero p { margin: 0 0 10px; max-width: 70ch; opacity: .92; }
 .ch-status { display: flex; flex-wrap: wrap; gap: 8px; }
 .ch-status button { border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.1); color: #fff; border-radius: 999px; padding: 6px 16px; font: inherit; cursor: pointer; }
 .ch-status button[aria-pressed="true"] { background: #fff; color: #12323c; }

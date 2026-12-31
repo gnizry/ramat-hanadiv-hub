@@ -13,6 +13,7 @@ const chips = document.getElementById('apps-chips');
 const search = document.getElementById('apps-search');
 const empty = document.getElementById('apps-empty');
 let filter = 'all';
+const GROUPS = [['analysis', 'ניתוחי נתונים'], ['app', 'אפליקציות'], ['story', 'מפות סיפור'], ['map', 'מפות']];
 
 function render() {
   const q = search.value.trim().toLowerCase();
@@ -26,7 +27,13 @@ function render() {
   if (!shown.length && altQuery(q)) shown = find(altQuery(q));
   // החדשות (שנבנו באתר) ראשונות, ואחריהן היישומים הקודמים מ-ArcGIS תחת כותרת נפרדת
   const fresh = shown.filter((a) => a.new), older = shown.filter((a) => !a.new);
-  fresh.forEach((a) => grid.appendChild(appCard(a, types)));
+  if (filter === 'all' && !q) { // בלי סינון: כותרת לכל סוג, כדי שקל יהיה להתמצא
+    GROUPS.forEach(([type, title]) => {
+      const list = fresh.filter((a) => a.type === type);
+      if (list.length) grid.insertAdjacentHTML('beforeend', `<h2 class="cards__type">${title}</h2>`);
+      list.forEach((a) => grid.appendChild(appCard(a, types)));
+    });
+  } else fresh.forEach((a) => grid.appendChild(appCard(a, types)));
   if (fresh.length && older.length) grid.insertAdjacentHTML('beforeend', '<h2 class="cards__split">אפליקציות קודמות</h2>');
   older.forEach((a) => grid.appendChild(appCard(a, types)));
   empty.hidden = shown.length > 0;

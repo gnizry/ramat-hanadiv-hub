@@ -14,8 +14,8 @@ export function initAccount(ctx) {
   // הכפתור יושב בראש חלונית השכבות
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'sidebar__add'; btn.id = 'add-layers-btn';
-  btn.innerHTML = '<calcite-icon icon="add-layer" scale="s"></calcite-icon><span>הוספת שכבות</span>';
-  document.querySelector('.sidebar__head').after(btn);
+  btn.innerHTML = '<calcite-icon icon="add-layer" scale="s"></calcite-icon><span>הוספה</span>'; btn.title = 'הוספת שכבות';
+  document.querySelector('.sb-search').append(btn);
 
   const panel = document.createElement('div');
   panel.className = 'acct-panel'; panel.hidden = true;

@@ -198,7 +198,7 @@ try {
   // --- מבנה הדף ---
   root.innerHTML = `<section class="page-head">${backLink()}<h1>${t('ניטור אלונים')}</h1><p>${t('מצב האלונים בשלוש חלקות ניטור בפארק הטבע, משנת 2009: צפיפות העלווה, עלים יבשים, מטפסים, בלוטים וזריעים.')}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['climate', 'גשם ואקלים', 'drop'], ['gallery', 'גלריית תרשימים', 'graph-pie'], ['map', 'איפה?', 'map'], ['tree', 'עץ־עץ', 'tree'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['climate', 'גשם ואקלים', 'rain'], ['gallery', 'גלריית תרשימים', 'pie-chart'], ['map', 'איפה?', 'map'], ['tree', 'עץ־עץ', 'tree'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([id]) => { const e = document.createElement('div'); e.className = 'hb-over'; return [id, e]; }));
   nodes.map.innerHTML = `<section class="db-card"><header><h2><span>${t('צפיפות העלווה בשנת')}</span> <span data-year-label></span></h2><label class="db-check"><input type="checkbox" data-seeds> ${t('הצגת זריעים')}</label></header>
     <div class="ok-time"><button type="button" class="db-btn" data-play>${t('הפעלה')}</button><input type="range" data-year min="0" max="${yearsWith(0).length - 1}" step="1" aria-label="${t('שנה')}"></div>

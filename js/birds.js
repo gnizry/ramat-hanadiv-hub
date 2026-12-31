@@ -8,6 +8,7 @@ import { placeMap } from './place-map.js';
 import { lines, bars, scatter, heat, legend } from './charts.js';
 import { pcoa, bray } from './herb-research.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { APPS, appMenu } from './app-pages.js';
 import { info, kpiHelp } from './explain.js';
 
 const { site } = await loadConfig();
@@ -149,7 +150,7 @@ try {
   root.innerHTML = `<section class="page-head">${backLink()}<h1>סקר קינון ציפורי שיר</h1><p>ניטור ארוך טווח של העופות המקננים בפארק הטבע: סקר אחת לשלוש שנים בעונת הקינון.</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ['trends', 'מה משתנה?', 'graph-line'], ['community', 'הרכב החברה', 'graph-scatter-plot'], ['young', 'צעירים וקינון', 'organization'], ['map', 'איפה?', 'map'], ['species', 'כל המינים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = APPS.birds.pages;
   const nodes = Object.fromEntries(PAGES.map(([id]) => [id, box()]));
   nodes.map.innerHTML = `<div class="hb-scope br-scope"><label>${t('מין')}<select data-m="sp"></select></label><label>${t('שנה')}<select data-m="year"></select></label><button type="button" class="db-btn" data-play>${t('הפעלה')}</button></div>
     <section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל נקודה היא תצפית. הקווים הם שלושת חתכי הסקר.')}</p></section>`;
@@ -157,7 +158,7 @@ try {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (PAGES.some(([id]) => id === hash.get('view'))) state.view = hash.get('view');
   if (sp[hash.get('sp')]) state.sp = Number(hash.get('sp'));
-  const show = shell($('.db'), PAGES.map(([id, title, icon]) => ({ id, title: t(title), icon, nodes: [nodes[id]] })).toSpliced(1, 0, { href: 'monitor.html?m=birds#view=info', title: t('גלריית תרשימים'), icon: 'graph-pie' }).concat({ href: 'monitor.html?m=birds#view=data', title: t('חקר וכל הנתונים'), icon: 'table' }), { onNav: (id) => { go(id); scrollTo({ top: 0 }); } });
+  const show = shell($('.db'), appMenu('birds', 'home', Object.fromEntries(PAGES.map(([id]) => [id, [nodes[id]]]))), { about: false, onNav: (id) => { go(id); scrollTo({ top: 0 }); } });
 
   nodes.overview.innerHTML = overview();
   // איפה נצפו: חתכי הסקר, ועיגול לכל אזור של כ-100 מטר לפי מספר התצפיות בו
@@ -166,7 +167,7 @@ try {
   const cellsAt = new Map();
   obs.filter((o) => o.lon).forEach((o) => { const k = `${o.lon.toFixed(3)},${o.lat.toFixed(3)}`; cellsAt.set(k, (cellsAt.get(k) || 0) + 1); });
   const most = Math.max(1, ...cellsAt.values());
-  where.update({ title: t('איפה נצפו העופות'), note: t('הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים ללשונית "איפה?".'), lines: D.transects.map((path) => ({ path })),
+  where.update({ title: t('איפה נצפו העופות'), note: t('הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים לעמוד "איפה?".'), lines: D.transects.map((path) => ({ path })),
     points: [...cellsAt].map(([k, n]) => ({ at: k.split(',').map(Number), r: 3 + 10 * Math.sqrt(n / most), text: `${num(n)} ${t('תצפיות')}` })) });
   nodes.trends.innerHTML = trends();
   nodes.community.innerHTML = community(null);

@@ -11,6 +11,7 @@ import { lang, t } from './i18n.js';
 import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { lines, bars, heat, legend, PALETTE, OTHER } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { appMenu } from './app-pages.js';
 import { info, kpiHelp } from './explain.js';
 import { dataPanel } from './data-panel.js';
 import { MONITORS } from './monitor-config.js';
@@ -194,7 +195,7 @@ try {
   root.innerHTML = `<section class="page-head">${cfg.back ? `<a class="own-back" href="${cfg.back}">${t('חזרה לניתוח')}</a>` : backLink()}<h1>${esc(t(cfg.title))}</h1><p>${t(cfg.intro)}</p></section>${cfg.partner === 'butterflies' ? butterflyCredit() : ''}<div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
-  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'graph-pie'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ...(cfg.weather ? [['weather', 'מזג אוויר', 'partly-cloudy']] : []), ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'pie-chart'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ...(cfg.weather ? [['weather', 'מזג אוויר', 'partly-cloudy']] : []), ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
   nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
 
@@ -217,7 +218,10 @@ try {
   const wrap = document.createElement('div');
   wrap.append(toggle, bar);
   toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); bar.classList.toggle('is-open', open); });
-  const show = shell($('.db'), PAGES.map(([k, title, icon]) => ({ id: k, title: t(title), icon, nodes: [nodes[k]] })), { bar: wrap, onNav: (k) => { state.view = k; draw(); scrollTo({ top: 0 }); } });
+  // לאפליקציה שיש לה דף שאלות (birds, herb, butterflies): אותו תפריט צד בשני הדפים
+  const menu = cfg.back ? appMenu(id, 'monitor', Object.fromEntries(PAGES.map(([k]) => [k, [nodes[k]]])))
+    : PAGES.map(([k, title, icon]) => ({ id: k, title: t(title), icon, nodes: [nodes[k]] }));
+  const show = shell($('.db'), menu, { bar: wrap, onNav: (k) => { state.view = k; draw(); scrollTo({ top: 0 }); } });
 
   const value2 = (r, i) => label(i, r.v[i]);
   const refreshData = dataPanel(nodes.data, {
@@ -347,7 +351,7 @@ try {
   const surveysOf = (y, m) => D.surveys.filter((d) => yearOf(d) === y && (m === undefined || Number(d.slice(5, 7)) === m)).length;
 
   function draw() {
-    if (!PAGES.some(([k]) => k === state.view)) state.view = 'overview';
+    if (!menu.some((p) => p.id === state.view)) state.view = menu.find((p) => p.id).id;
     if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
     show(state.view);
     info2.stop();

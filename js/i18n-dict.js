@@ -2056,7 +2056,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תחנות הניטור והחתך|Monitoring stations and transect|محطات الرصد والمقطع
 כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. ריחוף מציג את הנתונים של התחנה.|Each flower is a numbered sampling station, and the line is the transect walked. Hover for the station data.|كل زهرة محطة عيّنة مرقمة، والخط هو المقطع. مرروا المؤشر لرؤية بيانات المحطة.
 איפה נצפו העופות|Where the birds were seen|أين شوهدت الطيور
-הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים ללשונית "איפה?".|Lines are survey transects. Bigger circle: more sightings nearby. For a map by species and year open the "where" tab.|الخطوط مقاطع المسح. دائرة أكبر: مشاهدات أكثر. للخريطة حسب النوع والسنة افتحوا لسان "أين؟".
+הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים לעמוד "איפה?".|Lines are survey transects. Bigger circle: more sightings nearby. For a map by species and year open the "where" page.|الخطوط مقاطع المسح. دائرة أكبر: مشاهدات أكثر. للخريطة حسب النوع والسنة افتحوا صفحة "أين؟".
 איפה החלקות והעצים|Where the plots and trees are|أين القطع والأشجار
 כל נקודה היא עץ, בצבע לפי מצבו. לחיצה על חלקה מסננת את העמוד, ולחיצה על עץ פותחת את התמונות וההיסטוריה שלו.|Each point is a tree, coloured by its state. Click a plot to filter, click a tree for its photos and history.|كل نقطة شجرة بلون حالتها. اضغطوا على قطعة للتصفية وعلى شجرة لصورها وتاريخها.
 איפה העצים בפארק|Where the trees are in the park|أين الأشجار في المتنزه
@@ -2100,23 +2100,23 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 איזה פרפר מאפיין איזה בית גידול|Which butterfly typifies which habitat|أي فراشة تميز أي موئل
 עיגול גדול: בבית הגידול הזה המין תופס חלק גדול יותר מהפרפרים, ביחס לשאר בתי הגידול באותה שורה.|A big circle means the species makes up a larger share of the butterflies in that habitat, compared with the other habitats in the row.|دائرة كبيرة تعني أن النوع يشكل حصة أكبر من الفراشات في هذا الموئل مقارنة ببقية الموائل في الصف.
 כאן רואים את דיווחי המשתתפים בספירת הפרפרים: כמה נספרו, אילו מינים, מתי ואיפה.|Here you see the reports from the butterfly count: how many, which species, when and where.|هنا ترون تقارير المشاركين في تعداد الفراشات: العدد والأنواع والزمان والمكان.
-בוחרים לשונית לפי השאלה שמעניינת אתכם.|Pick a tab by the question you care about.|اختاروا لسانًا حسب السؤال الذي يهمكم.
+בוחרים עמוד לפי השאלה שמעניינת אתכם.|Pick a page by the question you care about.|اختاروا صفحةًا حسب السؤال الذي يهمكم.
 לוחצים על עמודה, שורה או משבצת כדי לסנן. לחיצה נוספת מבטלת.|Click a bar, row or cell to filter. Click again to undo.|انقروا على عمود أو صف أو خلية للتصفية. نقرة ثانية تلغيها.
-שורת הסינון שמעל התרשימים משפיעה על כל הלשוניות.|The filter bar above the charts affects all the tabs.|شريط التصفية فوق الرسوم يؤثر على كل الألسنة.
+שורת הסינון שמעל התרשימים משפיעה על כל העמודים.|The filter bar above the charts affects all the pages.|شريط التصفية فوق الرسوم يؤثر على كل الصفحات.
 כפתור i ליד כותרת מסביר איך לקרוא את התרשים.|The i button beside a title explains how to read the chart.|زر i بجانب العنوان يشرح كيف يُقرأ الرسم.
 כאן חוקרים את נתוני הניטור: כמה נרשם בכל שנה, מה נרשם, מתי ואיפה.|Here you explore the monitoring data: how much was recorded each year, what, when and where.|هنا تستكشفون بيانات الرصد: كم سُجل كل سنة وماذا ومتى وأين.
 בסרגל הסינון בוחרים מה סופרים, טווח שנים וקטגוריות.|In the filter bar choose what to count, the years and the categories.|في شريط التصفية اختاروا ماذا تعدّون ونطاق السنوات والفئات.
-בלשונית הנתונים אפשר לראות את הרשומות בטבלה ולהוריד אותן.|The data tab shows the records in a table and lets you download them.|يعرض لسان البيانات السجلات في جدول ويتيح تنزيلها.
+בעמוד הנתונים אפשר לראות את הרשומות בטבלה ולהוריד אותן.|The data page shows the records in a table and lets you download them.|يعرض صفحة البيانات السجلات في جدول ويتيح تنزيلها.
 כאן רואים את סקר העופות המקננים: אילו מינים, איך הם משתנים לאורך השנים ואיפה נצפו.|Here you see the nesting bird survey: which species, how they change over the years and where they were seen.|هنا ترون مسح الطيور المعششة: الأنواع وكيف تتغير عبر السنين وأين شوهدت.
-מתחילים בלשונית "מה המצב?" וממשיכים לפי השאלה.|Start with the current state tab and continue by question.|ابدأوا بلسان الوضع الحالي ثم تابعوا حسب السؤال.
+מתחילים בעמוד "מה המצב?" וממשיכים לפי השאלה.|Start with the current state page and continue by question.|ابدأوا بصفحة الوضع الحالي ثم تابعوا حسب السؤال.
 כאן רואים את סקר הצמחים העשבוניים ואיך טיפולים כמו רעייה משפיעים עליהם.|Here you see the herbaceous plant survey and how treatments such as grazing affect them.|هنا ترون مسح النباتات العشبية وكيف تؤثر عليها معالجات مثل الرعي.
-כל לשונית עונה על שאלה אחת.|Each tab answers one question.|كل لسان يجيب عن سؤال واحد.
-בלשונית "חלקה, חתך וריבוע" בוחרים מקום במפה ויורדים לפרטים.|In the plot tab pick a place on the map and drill down.|في لسان القطعة اختاروا مكانًا على الخريطة وادخلوا في التفاصيل.
+כל עמוד עונה על שאלה אחת.|Each page answers one question.|كل صفحة يجيب عن سؤال واحد.
+בעמוד "חלקה, חתך וריבוע" בוחרים מקום במפה ויורדים לפרטים.|In the plot page pick a place on the map and drill down.|في صفحة القطعة اختاروا مكانًا على الخريطة وادخلوا في التفاصيل.
 כאן רואים את ניטור האלונים: מצב העלווה של כל עץ לאורך השנים.|Here you see the oak monitoring: the canopy condition of each tree over the years.|هنا ترون رصد البلوط: حالة أوراق كل شجرة عبر السنين.
 בוחרים שנה במפה כדי לראות איפה העלווה דלילה.|Pick a year on the map to see where the canopy is thin.|اختاروا سنة على الخريطة لتروا أين الأوراق خفيفة.
-בלשונית "עץ־עץ" בוחרים עץ ורואים את ההיסטוריה והתמונות שלו.|In the tree tab choose a tree to see its history and photos.|في لسان الشجرة اختاروا شجرة لتروا تاريخها وصورها.
+בעמוד "עץ־עץ" בוחרים עץ ורואים את ההיסטוריה והתמונות שלו.|In the tree page choose a tree to see its history and photos.|في صفحة الشجرة اختاروا شجرة لتروا تاريخها وصورها.
 כאן רואים את אוסף הזיתים ואת עצי האם העתיקים שמהם הוא הגיע.|Here you see the olive collection and the ancient mother trees it came from.|هنا ترون مجموعة الزيتون وأشجار الأم العتيقة التي جاءت منها.
-בלשונית "עצי האם" לוחצים על מקום במפת הארץ ורואים את צאצאיו בפארק, ולהיפך.|In the mother trees tab click a place on the country map to see its offspring in the park, and the other way round.|في لسان أشجار الأم انقروا على مكان في خريطة البلاد لتروا نسله في المنتزه، وبالعكس.
+בעמוד "עצי האם" לוחצים על מקום במפת הארץ ורואים את צאצאיו בפארק, ולהיפך.|In the mother trees page click a place on the country map to see its offspring in the park, and the other way round.|في صفحة أشجار الأم انقروا على مكان في خريطة البلاد لتروا نسله في المنتزه، وبالعكس.
 מסננים לפי מקור וחלקה.|Filter by origin and plot.|صفّوا حسب المصدر والقطعة.
 זהו סיפור מפה: תחנות עם טקסט ותמונות, ולצידן מפה שזזה איתכם.|This is a story map: stops with text and photos, beside a map that moves with you.|هذه قصة خرائطية: محطات بنص وصور وبجانبها خريطة تتحرك معكم.
 גוללים למטה, או לוחצים על החצים או על מספר במפה.|Scroll down, or use the arrows or a number on the map.|مرروا للأسفل أو استخدموا الأسهم أو رقمًا على الخريطة.
@@ -3538,7 +3538,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 אין מדידות אלונים ציבוריות אחרי 2021.|There are no public oak measurements after 2021.|لا توجد قياسات بلوط عامة بعد 2021.
 מתאם אינו הוכחה לסיבה. יש מעט שנות סקר, בשנים 2009–2011 ההערכה הייתה בקטגוריות, וב־2010 ו־2012 חסרים נתונים.|Correlation is not proof of cause. There are few survey years, 2009–2011 were estimated in categories, and 2010 and 2012 lack data.|الارتباط ليس دليلًا على السببية. سنوات المسح قليلة، وتقدير 2009–2011 كان بفئات، وتنقص بيانات 2010 و2012.
 משווים את הגשם והחום לכל שנת סקר. לחיצה על משבצת בטבלה מציגה את הקשר.|Compare rain and heat for each survey year. Click a table cell to see the link.|قارنوا المطر والحرارة لكل سنة مسح. انقروا خانة في الجدول لرؤية العلاقة.
-בלשונית "גשם ואקלים" משווים את החורף שלפני כל סקר למצב העצים.|The "Rain and climate" tab compares the winter before each survey with the trees.|يقارن لسان "المطر والمناخ" الشتاء قبل كل مسح بحالة الأشجار.
+בעמוד "גשם ואקלים" משווים את החורף שלפני כל סקר למצב העצים.|The "Rain and climate" page compares the winter before each survey with the trees.|يقارن صفحة "المطر والمناخ" الشتاء قبل كل مسح بحالة الأشجار.
 כל השכבות והטבלאות של המחקר|All layers and tables of the study|كل طبقات وجداول الدراسة
 כאן הטבלאות המלאות של המקור, בלי הסינון של הדף. טלפון, דוא״ל וכתובת אינם נכללים.|The full source tables, without the page filters. Phone, email and address are not included.|هنا جداول المصدر الكاملة دون تصفية الصفحة. لا تشمل الهاتف والبريد والعنوان.
 הכול בקובץ Excel אחד|All in one Excel file|الكل في ملف Excel واحد
@@ -3694,4 +3694,28 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תצפיות במינים נדירים|Rare species observations|مشاهدات أنواع نادرة
 תצפיות גיאופיטים|Geophyte observations|مشاهدات النباتات الأرضية
 בכמה רשומות נספר כל אחד|Number of records in which each was counted|عدد السجلات التي عُدّ فيها كل منها
+על המפה|On the map|على الخريطة
+מפה מוכנה|Ready-made map|خريطة جاهزة
+בחירה במפה מוכנה מחליפה את השכבות הדולקות ומעבירה את המבט למקום המתאים.|Choosing a ready-made map replaces the layers that are on and moves the view to the right place.|اختيار خريطة جاهزة يستبدل الطبقات المفعّلة وينقل العرض إلى المكان المناسب.
+אין שכבות דולקות. מסמנים שכבות בלשונית "כל השכבות", או בוחרים מפה מוכנה.|No layers are on. Tick layers in the "All layers" tab, or choose a ready-made map.|لا توجد طبقات مفعّلة. حدّدوا طبقات في لسان "كل الطبقات" أو اختاروا خريطة جاهزة.
+מפות מוכנות בנושא הזה|Ready-made maps on this topic|خرائط جاهزة في هذا الموضوع
+כלים לשכבה|Layer tools|أدوات الطبقة
+טבלה, סינון, עיצוב ועוד|Table, filter, style and more|جدول وتصفية وتصميم وغير ذلك
+עיצוב|Style|تصميم
+רקעים|Basemaps|خلفيات
+כל מפות הרקע|All basemaps|كل خرائط الأساس
+מעבר למפה|Switch to map|الانتقال إلى الخريطة
+מעבר ללוויין|Switch to satellite|الانتقال إلى القمر الصناعي
+שכבות קשורות|Related layers|طبقات ذات صلة
+הצגת כולן יחד|Show all together|عرضها جميعًا معًا
+מוצגת במפה|On the map|معروضة على الخريطة
+התמקדות במפה|Zoom to layer|تركيز على الخريطة
+לכרטיס השכבה|Open the layer card|إلى بطاقة الطبقة
+ממצאים|Findings|نتائج
+חקר ונתונים|Explore the data|استكشاف البيانات
+העמוד הבא|Next page|الصفحة التالية
+עוד מסננים|More filters|مزيد من عوامل التصفية
+פחות מסננים|Fewer filters|عوامل تصفية أقل
+ניתוחי נתונים|Data analysis|تحليل البيانات
+עמודי הניתוח|Analysis pages|صفحات التحليل
 `;

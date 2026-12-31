@@ -128,3 +128,9 @@ body { margin: 0; }
 .gd-versus em { font-style: normal; font-weight: 800; color: #1d5c39; }
 .gd-versus .is-right { border-color: #008a5a; background: #e2f5ec; }
 .gd-versus .is-wrong { border-color: #c0392b; background: #fbe9e7; }
+
+/* מסננים נוספים בקטלוג: מקופלים */
+.gd-more { border: 0; background: none; padding: 5px 4px; font: inherit; font-weight: 700; color: #1d5c39; cursor: pointer; }
+.gd-more:hover { text-decoration: underline; }
+.gd-extra { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-extra[hidden] { display: none; }

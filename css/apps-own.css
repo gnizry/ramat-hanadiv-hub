@@ -267,7 +267,7 @@
 .hb-views { display: flex; flex-wrap: wrap; gap: 6px; }
 .hb-views button { font: inherit; font-weight: 700; border: 1.5px solid #0e6b87; background: #fff; color: #0e566c; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
 .hb-views button[aria-selected="true"] { background: #0e6b87; color: #fff; }
-.hb-over, .hb-explore { display: grid; gap: 12px; min-width: 0; }
+.hb-over, .hb-explore { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .hb-over[hidden], .hb-explore[hidden] { display: none; }
 /* הניווט והמפה באותו גובה, בלי חורים מתחת לאחד מהם */
 #herb .hb-main { align-items: stretch; }
@@ -305,17 +305,62 @@
 .hb-more[open] > summary { margin-bottom: 10px; }
 
 /* --- מעטפת הדשבורדים: לשוניות-שאלה, שורת סינון קבועה ועמודים --- */
-.db:has(.dsh) { max-width: 1320px; }
-.dsh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.dsh-nav { position: sticky; top: var(--header-h); z-index: 8; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; background: #f6f9fa; border-bottom: 2px solid #d5e3e8; padding-top: 6px; }
-.dsh-nav a, .dsh-nav button { text-decoration: none; display: flex; align-items: center; gap: 7px; font: inherit; font-weight: 700; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: transparent; color: #52666e; padding: 10px 14px; cursor: pointer; }
-.dsh-nav a:hover, .dsh-nav button:hover { color: #0e566c; }
-.dsh-nav button[aria-current="page"] { color: #0e566c; border-bottom-color: #c2500a; }
-.dsh-main, .dsh-page { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.db:has(.dsh) { max-width: 1480px; padding: 18px 20px 28px; }
+@media (max-width: 760px) { .db:has(.dsh) { padding: 10px; } }
+/* במחשב: תפריט צד קבוע ותוכן לידו. בטלפון: שם האפליקציה, כפתור עמודים קפוא, ותוכן */
+.dsh { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 26px; align-items: start; }
+.dsh-side { position: sticky; top: calc(var(--header-h) + 14px); max-height: calc(100vh - var(--header-h) - 28px); overflow-y: auto; scrollbar-width: thin; display: grid; gap: 14px; align-content: start; }
+.dsh-app h1 { margin: 6px 0 4px; font-size: 1.3rem; line-height: 1.25; color: #0c4a5e; }
+.dsh-app p { margin: 0; font-size: .82rem; line-height: 1.5; color: #52666e; }
+.dsh-back { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 600; color: #0e6b87; text-decoration: none; }
+.dsh-back::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+[dir="ltr"] .dsh-back::before { transform: rotate(-135deg); }
+.dsh-back:hover { text-decoration: underline; }
+.dsh-pick { display: none; }
+.dsh-nav { display: grid; gap: 1px; }
+.dsh-nav p { margin: 10px 12px 3px; font-size: .74rem; font-weight: 700; color: #6b7f88; }
+.dsh-nav p:first-child { margin-top: 0; }
+.dsh-nav a, .dsh-nav button { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; border: 0; border-radius: 10px; background: none; padding: 7px 12px; font: inherit; font-size: .93rem; line-height: 1.4; font-weight: 600; color: #33505b; text-align: start; text-decoration: none; cursor: pointer; }
+.dsh-nav calcite-icon { color: #7a939c; flex: none; }
+.dsh-nav a:hover, .dsh-nav button:hover { background: #e9f1f4; color: #0c4a5e; }
+.dsh-nav button[aria-current="page"] { background: #0e566c; color: #fff; font-weight: 700; }
+.dsh-nav button[aria-current="page"] calcite-icon { color: #fff; }
+.dsh-help { display: grid; justify-items: start; gap: 2px; border-top: 1px solid #dbe6ea; padding-top: 10px; }
+.dsh-help:empty { display: none; }
+.dsh-help .about-btn, .dsh-help .how-btn { display: flex; align-items: center; gap: 10px; width: auto; height: auto; margin: 0; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: #33505b; font-size: .88rem; font-weight: 600; text-decoration: none; }
+.dsh-help button:hover { background: #e9f1f4; color: #0c4a5e; }
+.dsh-help .about-btn::before, .dsh-help .how-btn::before { display: inline-grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1.5px solid #7a939c; border-radius: 50%; box-sizing: border-box; background: none; color: #52666e; font: 700 11px/1 sans-serif; flex: none; }
+.dsh-help .about-btn::before { content: "i"; font-family: Georgia, serif; font-style: italic; }
+.dsh-side .partner { margin: 0; padding: 9px 10px; gap: 9px; align-items: flex-start; }
+.dsh-side .partner img { width: 38px; height: 38px; }
+.dsh-side .partner a.ext { font-size: .78rem; }
+.dsh-side .partner p { display: none; }
+.dsh-side .partner b { font-size: .82rem; line-height: 1.4; }
+
+/* כותרת העמוד, הצצה להסבר, ומעבר לעמוד הבא */
+.dsh-top h2 { margin: 0; font-size: 1.5rem; line-height: 1.25; color: #12323c; }
+.dsh-top p { margin: 4px 0 0; max-width: 85ch; font-size: .93rem; line-height: 1.5; color: #52666e; }
+.dsh-about { display: flex; align-items: baseline; gap: 10px; width: 100%; border: 0; border-radius: 12px; background: #eaf3f5; padding: 9px 14px; font: inherit; font-size: .88rem; color: #33505b; text-align: start; cursor: pointer; }
+.dsh-about span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-about b { flex: none; color: #0e6b87; }
+.dsh-about:hover b { text-decoration: underline; }
+.dsh-next { justify-self: end; display: grid; gap: 1px; margin-top: 6px; border: 1px solid #cfdde2; border-radius: 14px; background: #fff; padding: 9px 40px 10px 18px; font: inherit; text-align: start; text-decoration: none; color: #0c4a5e; cursor: pointer; position: relative; padding-inline: 18px 40px; }
+.dsh-next small { color: #6b7f88; font-size: .78rem; }
+.dsh-next::after { content: ""; position: absolute; inset-inline-end: 18px; top: 50%; width: 8px; height: 8px; border: solid #0e6b87; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(-135deg); }
+[dir="ltr"] .dsh-next::after { transform: translateY(-50%) rotate(45deg); }
+.dsh-next:hover { border-color: #0e6b87; background: #f3f9fa; }
+
+/* מסננים: הראשונים ואלה שבשימוש, והשאר בלחיצה */
+:is(.mn-bar, .db-filters):not(.is-all) > .mn-extra:not(.is-on):not(:has(select.is-on, input:checked)) { display: none; }
+:is(.mn-bar, .db-filters) .mn-more { border: 0; background: none; padding: 8px 6px; font: inherit; font-size: .86rem; font-weight: 700; color: #0e6b87; cursor: pointer; }
+:is(.mn-bar, .db-filters) .mn-more:hover { text-decoration: underline; }
+.mn-bar:not(:has(select.is-on, input:checked)) > [data-reset] { display: none; }
+
+.dsh-main, .dsh-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
 .dsh-page[hidden], .dsh-bar[hidden] { display: none; }
 .dsh-bar { min-width: 0; }
 .dsh .db-kpis, #herb .db-kpis { display: flex; flex-wrap: wrap; gap: 1px; background: #2a7f98; border: 1px solid #0c566e; border-radius: 6px 22px 6px 22px; overflow: hidden; }
-.dsh .db-kpi { flex: 1 1 170px; background: #0e566c; color: #fff; border: 0; border-radius: 0; display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 10px; align-content: start; }
+.dsh .db-kpi { flex: 1 1 150px; background: #0e566c; color: #fff; border: 0; border-radius: 0; display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 10px; align-content: start; }
 .dsh .db-kpi > span { grid-column: 1 / -1; color: #bfe0ea; font-size: .8rem; }
 .dsh .db-kpi > b { color: #fff; font-size: 1.7rem; line-height: 1.1; }
 .db-kpi svg { width: 100%; height: 28px; min-width: 0; }
@@ -335,8 +380,25 @@
 .dsh-play input { flex: 1; min-width: 0; accent-color: #0e6b87; }
 .dsh-play output { font-size: .85rem; font-weight: 700; min-width: 7.5em; text-align: center; }
 @media (max-width: 900px) {
-  .dsh-nav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  .dsh-nav a, .dsh-nav button { flex: none; padding: 9px 10px; }
+  .dsh { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dsh-side { display: contents; }
+  .dsh-app p { display: none; }
+  .dsh-app h1 { margin: 4px 0 0; }
+  .dsh-navbox { position: sticky; top: var(--header-h); z-index: 9; margin-inline: -10px; padding: 6px 10px; background: #f6f9fa; }
+  .dsh-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; border: 1.5px solid #0e566c; border-radius: 12px; background: #fff; padding: 6px 14px; font: inherit; text-align: start; color: #0c4a5e; cursor: pointer; }
+  .dsh-pick small { order: 2; margin-inline-start: auto; color: #52666e; }
+  .dsh-pick::after { content: ""; order: 3; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .dsh-pick[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+  .dsh-nav { display: none; }
+  .dsh-nav.is-open { display: grid; position: absolute; inset-inline: 10px; top: 100%; max-height: 66vh; overflow-y: auto; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(10,40,52,.3); }
+  .dsh-nav a, .dsh-nav button { min-height: 44px; }
+  .dsh-help { grid-auto-flow: column; justify-content: start; order: 9; }
+  .dsh-side .partner { order: 8; }
+  .dsh-top h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* השם כבר מופיע על כפתור העמודים */
+  .dsh-top p { margin: 0; }
+  .dsh-about { flex-direction: column; gap: 2px; }
+  .dsh-about span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .mn-bar .mn-extra { display: grid !important; } .mn-bar .mn-extra.db-check { display: flex !important; } :is(.mn-bar, .db-filters) .mn-more { display: none; }
   .dsh .db-kpi { flex-basis: 45%; }
 }
 
@@ -450,7 +512,7 @@
 @media (max-width: 860px) { .st-side.no-map-now { visibility: hidden; } .st-side.no-map-now .st-mapbox { display: block; } }
 
 /* שורת הסינון של הדשבורדים קפואה בגלילה */
-.dsh-bar:not([hidden]) { position: sticky; top: calc(var(--header-h, 56px) + var(--dsh-nav-h, 50px)); z-index: 7; background: #f6f9fa; padding: 8px 0; max-height: 45vh; overflow-y: auto; overscroll-behavior: contain; }
+.dsh-bar:not([hidden]) { position: sticky; top: calc(var(--header-h, 56px) + var(--dsh-nav-h, 0px)); z-index: 7; background: #f6f9fa; padding: 8px 0; max-height: 45vh; overflow-y: auto; overscroll-behavior: contain; }
 .dsh-bar.is-stuck { box-shadow: 0 8px 12px -10px rgba(0,0,0,.45); }
 .dsh-bar .db-toggle { position: static; }
 @media (max-width: 700px) { .dsh-bar:not([hidden]) { max-height: 60vh; padding: 6px 0; } }
@@ -509,7 +571,6 @@
 .ig-radial { max-width: 560px; font-size: 13px; }
 
 /* דשבורד ניטור אלונים */
-#oaks .db { max-width: 1200px; margin: 0 auto; padding: 0 16px 24px; }
 .ok-stripes rect { shape-rendering: crispEdges; } .ok-stripes g { cursor: pointer; } .ok-stripes g:hover rect { stroke: #000; stroke-width: .6; }
 .ok-flow path:hover { fill-opacity: .8; }
 .ok-waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 320px; margin: 0 auto 10px; }
@@ -525,7 +586,6 @@
 @media (max-width: 700px) { .ok-stripes, .ok-flow { min-width: 620px; } #oaks .db-card { overflow-x: auto; } }
 #oaks .ch-stack { gap: 3px; } #oaks .ch-stack > div { min-width: 0; } #oaks .ch-stack small { font-size: .64rem; }
 /* אפליקציית עצי הזית */
-#olives .db { max-width: 1200px; margin: 0 auto; padding: 0 16px 24px; }
 #olives .ch-stack > div { min-width: 0; }
 .ol-bars { display: grid; gap: 3px; }
 .ol-bars button { display: grid; grid-template-columns: minmax(90px, 32%) 1fr 48px; gap: 8px; align-items: center; border: 0; background: none; font: inherit; font-size: .84rem; color: inherit; text-align: start; padding: 2px 0; cursor: pointer; border-radius: 6px; }
@@ -679,3 +739,9 @@
 .se-matrix th { padding: 2px 8px; text-align: start; white-space: nowrap; }
 .se-matrix td { border-radius: 4px; background: #f1f3f5; text-align: center; min-width: 76px; }
 .se-matrix td button { border: 0; background: none; font: inherit; width: 100%; padding: 4px; cursor: pointer; }
+
+@media (max-width: 700px) { /* בטלפון כל המסננים נפתחים יחד מכפתור "סינון" */
+  :is(.mn-bar, .db-filters) > .mn-extra:not([hidden]) { display: grid !important; }
+  .mn-bar > .mn-extra.db-check:not([hidden]), .db-filters > .db-check { display: flex !important; }
+  :is(.mn-bar, .db-filters) .mn-more { display: none !important; }
+}

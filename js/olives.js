@@ -221,7 +221,7 @@ try {
   // --- מבנה הדף ---
   root.innerHTML = `<section class="page-head">${backLink()}<h1>${t('עצי הזית')}</h1><p>${t('אוסף הזיתים של רמת הנדיב ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ, איפה הוא גדל ומה ידוע על ההורים שלו.')}</p></section><div class="db"></div><div class="db-tip" hidden></div>`;
   const $ = (s) => root.querySelector(s);
-  const PAGES = [['overview', 'הסיפור', 'dashboard'], ['gallery', 'גלריית תרשימים', 'graph-pie'], ['mothers', 'עצי האם', 'tree'], ['park', 'איפה בפארק?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
+  const PAGES = [['overview', 'הסיפור', 'dashboard'], ['gallery', 'גלריית תרשימים', 'pie-chart'], ['mothers', 'עצי האם', 'tree'], ['park', 'איפה בפארק?', 'map'], ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([id]) => { const e = document.createElement('div'); e.className = 'hb-over'; return [id, e]; }));
   nodes.mothers.innerHTML = `<section class="db-card"><header><h2>${t('מאיפה הגיעו ואיפה הם גדלים')}</h2><select data-site aria-label="${t('בחירת אתר')}">${sites.map((x) => `<option value="${x.o}"${x.o === state.site ? ' selected' : ''}>${esc(name(x.o))}</option>`).join('')}</select></header><p class="db-note">${t('בוחרים אתר ברשימה או לוחצים עליו במפת הארץ. לצד המפה רואים מקרוב את הצאצאים שלו ברמת הנדיב. ולהיפך: לחיצה על עץ בפארק מסמנת במפת הארץ את המקום שממנו הגיע. עיגול גדול יותר: יותר צאצאים באוסף.')}</p>
     <div class="ol-pair"><figure><figcaption>${t('עצי האם בארץ')}</figcaption><div class="db-map" data-sites></div></figure><figure><figcaption data-near-title></figcaption><div class="db-map" data-near></div></figure></div></section><div data-site-card></div>`;

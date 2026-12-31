@@ -26,7 +26,9 @@ function howTo(nav) {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
   nav.append(b); document.body.append(d);
 }
-const FULL_SCREEN = ['garden'];
+// בסייר הגן ובניתוחי הנתונים ההסבר נפתח מכפתור, כדי שהתוכן יתחיל מיד
+const FULL_SCREEN = ['garden'], DASH = ['monitor', 'birds', 'herb', 'oaks', 'olives', 'dashboard'];
+const isDash = () => DASH.includes(location.pathname.split('/').pop().replace('.html', ''));
 function aboutButton(nav, panel) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'about-btn'; b.setAttribute('data-i18n-skip', '');
   b.textContent = panel.querySelector('h2').textContent;
@@ -45,7 +47,8 @@ function breadcrumbs(header) {
   howTo(nav);
   about = aboutPanel();
   // באפליקציה שתופסת את כל המסך ההסבר נפתח מכפתור, ולא תופס מקום בדף
-  if (about && FULL_SCREEN.includes(appKey())) { aboutButton(nav, about); about = null; }
+  if (isDash()) document.body.classList.add('is-dash'); // הניווט עובר לתפריט הצד (dash-shell.js)
+  if (about && (isDash() || FULL_SCREEN.includes(appKey()))) { aboutButton(nav, about); about = null; }
   if (about) document.querySelector('main')?.before(about);
   document.body.classList.add('has-crumbs');
   crumbList = nav.querySelector('ol');

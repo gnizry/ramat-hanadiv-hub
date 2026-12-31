@@ -236,7 +236,7 @@ arcgis-scene { position: absolute; inset: 0; }
 .card:hover { box-shadow: var(--shadow); border-color: transparent; }
 .card__icon { background: var(--green-800); color: #fff; border-radius: 14px; }
 .stat { background: #fff; box-shadow: 0 2px 12px rgba(10,58,76,.07); border-radius: 20px; }
-.page-head { background: linear-gradient(135deg, var(--green-900), var(--green-700)); padding: 56px 20px; }
+.page-head { background: linear-gradient(135deg, var(--green-900), var(--green-700)); padding: 28px 20px; }
 .chip.is-on, .btn-dl, .cat__count { background: var(--green-800); border-color: var(--green-800); }
 .site-footer { background: var(--green-900); }
 
@@ -301,9 +301,6 @@ arcgis-search { --calcite-corner-radius: 999px; }
 .switch input:checked + .switch__track::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); inset-inline-start: auto; left: 50%; }
 .cat__layers li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; }
 .cat__layers li .opts { grid-column: 1 / -1; }
-.opts-btn { display: none; border: 0; background: transparent; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); }
-.opts-btn:hover, .opts-btn[aria-expanded="true"] { background: var(--green-100); color: var(--green-800); }
-li:has(> .switch input:checked) > .opts-btn { display: inline-grid; place-items: center; }
 .opts { margin: 2px 8px 10px; padding: 10px 12px; background: var(--green-50); border-radius: 12px; display: grid; gap: 8px; }
 .opts[hidden] { display: none; }
 .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .9rem; }
@@ -567,8 +564,6 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 @media (min-width: 761px) and (min-height: 521px) { .toolbar .settings-menu { top: auto; bottom: 0; max-height: 70vh; overflow-y: auto; } .toolbar .settings-menu:has(details[open]) { top: -240px; bottom: auto; max-height: calc(100vh - 100px); } }
 .maplibregl-ctrl-group button.home-btn { display: grid; place-items: center; color: #333; }
 
-/* כפתור "הוספת שכבות" בראש רשימת השכבות */
-.sidebar__add { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 14px 10px; font: inherit; font-weight: 700; cursor: pointer; border: 1.5px dashed #0e6b87; border-radius: 12px; background: #f2f9fb; color: #0c566e; padding: 8px; flex: none; }
 .settings-menu .set-toggle.is-on::before { content: none; }
 
 /* טאבלט לאורך: כדי שהתפריט והכפתורים בכותרת לא יחרגו מהמסך */
@@ -577,6 +572,7 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 /* אפליקציות חדשות, קרדיט לצילום וכותרת ביניים */
 .card--app .card__new { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1; background: #c2500a; color: #fff; font-size: .78rem; font-weight: 700; padding: 3px 11px; border-radius: 999px; }
 .card--app .card__credit { position: absolute; bottom: 4px; left: 8px; z-index: 1; direction: ltr; color: #fff; font-size: .66rem; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.cards__type { grid-column: 1 / -1; margin: 14px 0 -4px; font-size: 1.2rem; color: #0c4a5e; } .cards__type:first-child { margin-top: 0; }
 .cards__split { grid-column: 1 / -1; margin: 18px 0 0; font-size: 1.1rem; color: #52666e; border-top: 1px solid var(--line); padding-top: 14px; }
 .card--app .card__thumb img ~ calcite-icon { display: none; }
 /* אקורדיון עדין: שברון בצד הסוף (שמאל בעברית) */
@@ -598,7 +594,10 @@ a.ext::after { content: ""; display: inline-block; width: .95em; height: .95em; 
 [dir="rtl"] a.ext::after { transform: scaleX(-1); }
 /* שורת "איפה אנחנו" בתוך כותרת האתר, בדפי האפליקציות */
 body.has-crumbs { --header-h: 90px; }
-.has-crumbs .site-header { padding-bottom: 34px; }
+/* ניתוחי נתונים: הניווט בתפריט הצד, בלי שורת הפירורים */
+body.has-crumbs.is-dash { --header-h: 56px; }
+.is-dash .crumbs { display: none; }
+.has-crumbs:not(.is-dash) .site-header { padding-bottom: 34px; }
 .crumbs { position: absolute; inset-inline: 0; bottom: 0; height: 34px; display: flex; align-items: center; padding: 0 16px; background: #f1f7f9; border-top: 1px solid #dbe7ea; overflow: hidden; }
 .crumbs ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; min-width: 0; font-size: .86rem; white-space: nowrap; }
 .crumbs li { display: flex; align-items: center; min-width: 0; }
@@ -640,7 +639,6 @@ main:focus { outline: none; }
 .how-dialog header { display: flex; justify-content: space-between; align-items: center; }
 .how-dialog header button { border: 0; background: none; font-size: 1.6rem; cursor: pointer; }
 .how-dialog li { margin-bottom: 6px; }
-.dsh-hint { margin: 0 0 10px; padding: 9px 14px; background: #eef6f8; border-inline-start: 4px solid #0c566e; border-radius: 10px; font-size: .92rem; color: #1d3a45; }
 .how-btn::before { content: "?"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-inline-end: 6px; border-radius: 50%; background: #fff; color: #0c566e; font-size: .75rem; }
 
 /* --- דף הבית: מאיפה מתחילים, ומה קורה עכשיו בטבע --- */

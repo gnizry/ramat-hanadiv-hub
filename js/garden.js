@@ -198,6 +198,8 @@ function results() {
   body.querySelector('[data-more]').hidden = list.length <= state.limit;
   mark(on ? list : [], !!on);
 }
+// המסננים הנוספים מקופלים, ונפתחים לבד כשאחד מהם בשימוש
+const moreFilters = () => state.more || !!(state.region || state.family || state.withText);
 function catalogue() {
   const families = [...new Set(species.map((s) => s.family).filter(Boolean))].sort((a, b) => a.localeCompare(b, lang));
   const withPhoto = species.filter((s) => s.photos.length);
@@ -206,10 +208,13 @@ function catalogue() {
   body.innerHTML = `<input type="search" class="gd-search" placeholder="חיפוש צמח או משפחה…" aria-label="חיפוש צמח או משפחה" value="${esc(state.q)}">
     <div class="gd-chips">${FORMS.map(([k, label]) => `<button type="button" data-form="${k}" aria-pressed="${state.form === k}" style="--c:${COLORS[k]}">${icon(k, 16)} <span>${label}</span></button>`).join('')}</div>
     <div class="gd-selects">
+      <select data-s="sort" aria-label="מיון">${[['photos', 'עם תמונה קודם'], ['common', 'הנפוצים קודם'], ['rare', 'הנדירים קודם'], ['name', 'לפי שם']].map(([k, l]) => opt(k, t(l), state.sort)).join('')}</select>
+      <button type="button" class="gd-more" data-filters aria-expanded="${moreFilters()}">עוד מסננים</button>
+      <div class="gd-extra"${moreFilters() ? '' : ' hidden'}>
       <select data-s="region" aria-label="מוצא">${opt('', t('כל אזורי המוצא'), state.region)}${REGIONS.map(([k, l]) => opt(k, t(l), state.region)).join('')}</select>
       <select data-s="family" aria-label="משפחה">${opt('', t('כל המשפחות'), state.family)}${families.map((f) => opt(f, f, state.family, true)).join('')}</select>
-      <select data-s="sort" aria-label="מיון">${[['photos', 'עם תמונה קודם'], ['common', 'הנפוצים קודם'], ['rare', 'הנדירים קודם'], ['name', 'לפי שם']].map(([k, l]) => opt(k, t(l), state.sort)).join('')}</select>
       <label><input type="checkbox" data-text${state.withText ? ' checked' : ''}> <span>עם סיפור על הצמח</span></label>
+      </div>
     </div>
     ${day ? `<button type="button" class="gd-day" data-sp="${esc(day.k)}">${img(day, 600)}<span><small>הצמח של היום</small><b data-i18n-skip>${esc(day.name)}</b></span></button>` : ''}
     <p class="gd-row"><span class="gd-count"></span><button type="button" class="gd-clear">ניקוי הסינון</button></p>
@@ -349,6 +354,7 @@ body.addEventListener('click', async (e) => {
   if (d.sp) show(d.sp);
   else if (d.form) { state.form = state.form === d.form ? '' : d.form; body.querySelectorAll('[data-form]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.form === state.form))); state.limit = 40; results(); }
   else if (b.matches('.gd-clear')) { Object.assign(state, { q: '', form: '', region: '', family: '', withText: false, limit: 40 }); catalogue(); fit(species.flatMap((s) => s.spots), 17); }
+  else if ('filters' in d) { const box = body.querySelector('.gd-extra'); box.hidden = !box.hidden; state.more = !box.hidden; b.setAttribute('aria-expanded', String(state.more)); }
   else if ('more' in d) { state.limit += 40; results(); }
   else if ('back' in d) { history.replaceState(null, '', `${location.pathname}${location.search}`); window.speechSynthesis?.cancel(); render(); }
   else if ('locate' in d) locate.trigger();

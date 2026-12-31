@@ -1,0 +1,107 @@
+/* פאנל השכבות: לשוניות, שורות שקטות, וכלים שנפתחים לשכבה אחת בכל פעם (js/sidebar.js) */
+.sidebar__head { padding: 14px 16px 8px; }
+.sb-tabs { display: flex; gap: 2px; margin: 0 14px 10px; padding: 3px; border-radius: 12px; background: #e9f0f2; flex: none; }
+.sb-tabs button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 9px; background: none; padding: 7px 4px; font: inherit; font-size: .88rem; font-weight: 600; color: #46606a; cursor: pointer; white-space: nowrap; }
+.sb-tabs button:hover { color: #0c566e; }
+.sb-tabs button[aria-selected="true"] { background: #fff; color: #0c4a5e; font-weight: 700; box-shadow: 0 1px 4px rgba(10,40,50,.18); }
+.sb-tabs b { min-width: 20px; padding: 0 5px; border-radius: 999px; background: #0e6b87; color: #fff; font-size: .74rem; line-height: 20px; box-sizing: border-box; }
+.sb-tabs b[hidden] { display: none; }
+
+/* כל לשונית מציגה דבר אחד */
+#sidebar-body:not([data-tab="all"]) .sb-search, #sidebar-body:not([data-tab="on"]) .sb-onbar, #sidebar-body:not([data-tab="maps"]) .sb-maps,
+#sidebar-body[data-tab="maps"] .sb-list, #sidebar-body[data-tab="on"] .preset { display: none; }
+
+.sb-search { display: flex; gap: 8px; padding: 0 14px 10px; flex: none; }
+.sb-search input { min-width: 0; flex: 1; padding: 8px 14px; font-size: .92rem; }
+.sidebar__add { display: flex; align-items: center; gap: 5px; flex: none; border: 1px solid #c9dade; border-radius: 999px; background: #fff; color: #0c566e; padding: 0 12px; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.sidebar__add:hover { background: #eaf4f6; border-color: #0e6b87; }
+.sb-empty { padding: 18px 26px; line-height: 1.6; }
+
+/* שורת "על המפה": שם המפה המוכנה וכיבוי */
+.sb-onbar { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 16px 8px; flex: none; }
+.sb-onbar p { margin: 0; line-height: 1.3; min-width: 0; font-size: .95rem; }
+.sb-onbar p small { display: block; color: #5b6b73; font-size: .74rem; }
+.sb-onbar .sidebar__clear { margin-inline-end: 0; flex: none; }
+
+/* קטגוריות: הכותרת נשארת למעלה בזמן גלילה */
+.sb-list { padding: 0 8px 14px; }
+.cat > summary { position: sticky; top: 0; z-index: 2; background: #fff; border-radius: 10px; padding: 10px 12px; }
+.cat[open] > summary { background: #eef5f7; }
+#sidebar-body[data-tab="on"] .cat > summary { position: static; background: none; cursor: default; padding: 10px 8px 2px; font-size: .78rem; color: #5b6b73; gap: 6px; }
+#sidebar-body[data-tab="on"] .cat > summary::after, #sidebar-body[data-tab="on"] .cat__count, #sidebar-body[data-tab="on"] .cat > summary calcite-icon { display: none; }
+.preset { padding: 6px 14px 2px; }
+.preset__maps { border: 0; background: none; padding: 2px 0; font: inherit; font-size: .84rem; font-weight: 600; color: #0e6b87; cursor: pointer; }
+.preset__maps:hover { text-decoration: underline; }
+
+/* שורת שכבה */
+.cat__layers li:not(.tbl-item) { border-radius: 10px; }
+.cat__layers { padding: 2px 2px 8px; }
+.switch { padding: 6px 8px; gap: 9px; }
+.lyr-sw { display: none; flex: none; line-height: 0; }
+li.is-on > .switch > .lyr-sw:not(:empty) { display: block; }
+.lyr-sw .lg-sw { width: 22px; height: 18px; object-fit: contain; }
+.switch__label { line-height: 1.3; min-width: 0; }
+li.is-on > .switch > .switch__label { font-weight: 600; }
+.switch:has(.switch__status.is-error) { flex-wrap: wrap; }
+.switch__status.is-error { flex-basis: 100%; }
+.info-btn { width: 19px; height: 19px; border-width: 1px; border-color: #b4c4ca; color: #6b7f88; margin-inline-end: 6px; }
+.more-btn { display: none; place-items: center; width: 32px; height: 32px; margin-inline-end: 2px; border: 0; border-radius: 50%; background: #e7f0f3; color: #0c566e; cursor: pointer; flex: none; padding: 0; }
+.more-btn i { width: 3.6px; height: 3.6px; border-radius: 50%; background: currentColor; box-shadow: -6px 0 currentColor, 6px 0 currentColor; }
+.more-btn:hover, .more-btn[aria-expanded="true"] { background: #0e6b87; color: #fff; }
+li.is-on > .more-btn { display: grid; }
+li.is-on:not(.is-open) > .info-btn, li:not(.is-on) > .info-btn { opacity: .9; }
+
+/* כלי השכבה */
+.cat__layers li.is-open:not(.lg) { background: #f1f7f9; box-shadow: inset 0 0 0 1px #d5e5ea; }
+.lyr-tools { flex-basis: 100%; min-width: 0; padding: 2px 8px 8px; }
+.lyr-tools[hidden] { display: none; }
+.lyr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.lyr-acts > * { display: grid; justify-items: center; gap: 3px; border: 1px solid transparent; border-radius: 10px; background: #fff; padding: 7px 2px 6px; font: inherit; font-size: .74rem; font-weight: 600; color: #1d4350; text-decoration: none; cursor: pointer; min-width: 0; }
+.lyr-acts calcite-icon { pointer-events: none; color: #0e6b87; }
+.lyr-acts > *:hover { border-color: #9cc3cf; }
+.lyr-acts > [aria-expanded="true"], .lyr-acts > [aria-expanded="true"] calcite-icon { background: #0e6b87; color: #fff; }
+li.is-filtered .flt-btn:not([aria-expanded="true"]) { border-color: #0e6b87; }
+li.no-table .lyr-acts [data-act="table"] { display: none; }
+.lyr-tools .opts, .lyr-tools .flt-panel { margin: 6px 0 0; background: #fff; padding: 8px 10px; }
+.lyr-tools .opts[hidden], .lyr-tools .flt-panel[hidden] { display: none; }
+.flt-state { flex-basis: 100%; }
+li:not(.is-on) > .flt-state { display: none; }
+
+/* טבלאות מקושרות: מוצגות רק כשהכלים של השכבה פתוחים, או כשהחיפוש מצא אותן */
+.tbl-item { display: none; align-items: center; gap: 4px; margin-inline-start: 14px; padding: 1px 10px; border-inline-start: 2px solid #bcd6de; }
+.tbl-item.is-shown, .cat__layers .tbl-item.is-shown { display: flex; }
+
+/* "על המפה": רק מה שדולק. שכבה שכובתה כאן נשארת מעומעמת עד שיוצאים מהלשונית */
+#sidebar-body[data-tab="on"] .cat__layers li:not(.is-on):not(.was-on):not(.is-shown) { display: none; }
+#sidebar-body[data-tab="on"] li.was-on > * { opacity: .55; }
+#sidebar-body[data-tab="on"] .lg__layers[hidden] { display: block; }
+#sidebar-body[data-tab="on"] .lg-head :is(.lg-tg, .lg-n) { display: none; }
+#sidebar-body[data-tab="on"] .cat__layers { padding-bottom: 2px; }
+
+/* מפות מוכנות */
+.sb-maps { overflow-y: auto; padding: 0 14px 16px; min-height: 0; }
+.sb-lead { margin: 0 2px 10px; font-size: .84rem; line-height: 1.5; color: #52666e; }
+.sb-maps h3 { margin: 16px 2px 8px; font-size: .84rem; color: #52666e; scroll-margin-top: 8px; }
+.map-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.map-tile { display: flex; align-items: center; gap: 8px; min-height: 42px; border: 1px solid #dbe6e9; border-radius: 12px; background: #fff; padding: 6px 10px; font: inherit; font-size: .86rem; font-weight: 600; line-height: 1.25; text-align: start; color: #14262e; cursor: pointer; }
+.map-tile calcite-icon { color: #0e6b87; flex: none; }
+.map-tile:hover { border-color: #0e6b87; background: #f1f8fa; }
+.map-tile[aria-pressed="true"] { background: #0e6b87; border-color: #0e6b87; color: #fff; }
+.map-tile[aria-pressed="true"] calcite-icon { color: #fff; }
+.map-tile[aria-pressed="true"]::after { content: "✓"; margin-inline-start: auto; }
+.sidebar :is(.sb-tabs button, .map-tile, .more-btn, .lyr-acts > *, .sidebar__add):focus-visible { outline: 2px solid #f0a020; outline-offset: 1px; }
+
+/* בטלפון כל הפאנל נגלל, והלשוניות נשארות למעלה */
+@media (max-width: 760px), (max-height: 520px) {
+  .sb-tabs { position: sticky; top: 0; z-index: 4; box-shadow: 0 0 0 4px #fff; }
+  .sb-tabs button { min-height: 40px; }
+  .cat > summary { top: 50px; }
+  .sb-maps { overflow: visible; }
+  .sb-maps h3 { scroll-margin-top: 58px; }
+  .sidebar__add { min-height: 40px; }
+  .map-tile { min-height: 48px; }
+  .lyr-acts > * { min-height: 48px; }
+}
+#sidebar-body[data-tab="on"] .sb-list { display: flex; flex-direction: column; }
+#sidebar-body[data-tab="on"] .cat { flex: none; }
+#sidebar-body[data-tab="on"] .cat[hidden] { display: none; }

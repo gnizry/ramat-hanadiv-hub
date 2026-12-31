@@ -2,37 +2,102 @@ import { t } from './i18n.js';
 import { layerKey } from './config.js';
 import { altQuery } from './keyboard.js';
 
-// סרגל הצד: קטגוריות מתקפלות, מתג לכל שכבה וחיפוש שכבות.
+// פאנל השכבות. שלוש לשוניות, וכל אחת מציגה דבר אחד:
+//   "כל השכבות" – קטגוריות מתקפלות וחיפוש. "על המפה" – רק מה שדולק. "מפות מוכנות" – סטים לבחירה.
+// השורה של כל שכבה שקטה (סימון, דוגמית, שם, מידע). הכלים שלה נפתחים בלחיצה על ⋯, ורק לשכבה אחת בכל פעם.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
 export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, onInfo, onRemove, onReorder, onPreset, onAction, initialOn = new Set() }) {
   root.innerHTML = `
-    <div class="quick" role="group" aria-label="מפות מוכנות"><span class="quick__title">מפות מוכנות</span></div>
+    <div class="sb-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="all">כל השכבות</button>
+      <button type="button" role="tab" data-tab="on"><span>על המפה</span><b data-i18n-skip hidden></b></button>
+      <button type="button" role="tab" data-tab="maps">מפות מוכנות</button>
+    </div>
     <div class="sb-search">
       <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
     </div>
+    <div class="sb-onbar"><p hidden><small>מפה מוכנה</small> <b data-preset-name></b></p></div>
+    <div class="sb-maps"><p class="sb-lead">בחירה במפה מוכנה מחליפה את השכבות הדולקות ומעבירה את המבט למקום המתאים.</p></div>
     <div class="sb-list" id="sb-list"></div>
-    <p class="sb-empty" id="sb-empty" hidden>לא נמצאו שכבות מתאימות</p>`;
-  const list = root.querySelector('#sb-list');
+    <p class="sb-empty" id="sb-empty" hidden></p>`;
+  const list = root.querySelector('#sb-list'), empty = root.querySelector('#sb-empty'), search = root.querySelector('#layer-search');
   const inputs = new Map(); // layerKey -> checkbox
+  const clearBtn = document.querySelector('#clear-layers'); // "כבה הכול" שייך ללשונית "על המפה"
+  if (clearBtn) root.querySelector('.sb-onbar').append(clearBtn);
 
-  // כפתורים מהירים ל"מפות מוכנות": המסומנות quick ב-config מוצגות תמיד, השאר אחרי "עוד"
-  const quick = root.querySelector('.quick');
-  categories.forEach((cat) => {
+  // --- לשוניות ---
+  let presetCat = ''; // הקטגוריה של המפה המוכנה שנבחרה: ראשונה ב"על המפה"
+  let tab = 'all', openCat = ''; // הקטגוריה הפתוחה ב"כל השכבות": אחת בכל פעם, כדי שהרשימה תישאר קצרה
+  const cats = () => [...list.querySelectorAll('details.cat')];
+  const scroller = () => (getComputedStyle(list).overflowY === 'visible' ? root : list);
+  function layout() {
+    root.dataset.tab = tab;
+    root.querySelectorAll('.sb-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    const q = !!search.value.trim();
+    cats().forEach((d) => {
+      d.style.order = d.dataset.cat === presetCat ? -1 : '';
+      if (tab === 'on') { d.open = true; d.hidden = !d.querySelector('li.is-on, li.was-on'); } else { d.hidden = q && !d.querySelector('li:not(.lg):not(.tbl-item):not([hidden])'); d.open = q ? !d.hidden : d.dataset.cat === openCat; }
+    });
+    const none = tab !== 'maps' && cats().every((d) => d.hidden);
+    empty.hidden = !none;
+    if (none) empty.textContent = tab === 'on' ? 'אין שכבות דולקות. מסמנים שכבות בלשונית "כל השכבות", או בוחרים מפה מוכנה.' : 'לא נמצאו שכבות מתאימות';
+  }
+  function setTab(next) {
+    if (tab !== next) { list.querySelectorAll('.was-on').forEach((li) => li.classList.remove('was-on')); closeTools(); }
+    tab = next; layout(); scroller().scrollTop = 0;
+  }
+  root.querySelectorAll('.sb-tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  // פתיחת קטגוריה סוגרת את הקודמת. הכותרת שנלחצה נשארת מתחת לסמן, כדי לא לאבד את המקום
+  function toggleCat(d) {
+    const box = scroller(), before = d.getBoundingClientRect().top;
+    openCat = d.open ? '' : d.dataset.cat;
+    cats().forEach((x) => { if (x !== d) x.open = false; });
+    d.open = !d.open;
+    box.scrollTop += d.getBoundingClientRect().top - before;
+    if (!d.open) return;
+    const over = d.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom, room = d.getBoundingClientRect().top - box.getBoundingClientRect().top - (box === root ? 46 : 0);
+    if (over > 0 && room > 0) box.scrollTo({ top: box.scrollTop + Math.min(over, room), behavior: 'smooth' });
+  }
+
+  // --- מפות מוכנות: אריח לכל קטגוריה, ואחריהם המפות הנושאיות (cat.maps) ---
+  const maps = root.querySelector('.sb-maps');
+  const mapTile = (cat, sub) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'quick__btn'; b.hidden = !cat.quick; b.dataset.cat = cat.id; b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<calcite-icon icon="${cat.icon}" scale="s" aria-hidden="true"></calcite-icon><span></span>`;
-    b.querySelector('span').textContent = cat.title;
-    b.addEventListener('click', () => onPreset?.(cat));
-    quick.appendChild(b);
+    b.type = 'button'; b.className = 'map-tile'; b.dataset.cat = cat.id; if (sub) b.dataset.sub = sub.title;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `${sub ? '' : `<calcite-icon icon="${cat.icon}" scale="s" aria-hidden="true"></calcite-icon>`}<span></span>`;
+    b.querySelector('span').textContent = (sub || cat).title;
+    b.addEventListener('click', () => onPreset?.(cat, sub));
+    return b;
+  };
+  const tileBox = (...tiles) => { const g = document.createElement('div'); g.className = 'map-tiles'; g.append(...tiles); return g; };
+  maps.append(tileBox(...[...categories].sort((x, y) => !!y.quick - !!x.quick).map((cat) => mapTile(cat))));
+  categories.filter((cat) => cat.maps).forEach((cat) => {
+    const h = document.createElement('h3'); h.dataset.maps = cat.id; h.textContent = cat.title;
+    maps.append(h, tileBox(...cat.maps.map((m) => mapTile(cat, m))));
   });
-  const more = document.createElement('button');
-  more.type = 'button'; more.className = 'quick__btn quick__more'; more.textContent = 'עוד…'; more.setAttribute('aria-expanded', 'false');
-  more.addEventListener('click', () => {
-    const open = more.getAttribute('aria-expanded') !== 'true';
-    more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'פחות' : 'עוד…';
-    categories.forEach((cat, i) => { const b = quick.querySelectorAll('.quick__btn')[i]; if (!cat.quick) b.hidden = !open && b.getAttribute('aria-pressed') !== 'true'; });
-  });
-  quick.appendChild(more);
+
+  // --- כלי השכבה (⋯): נפתחים מתחת לשורה, לשכבה אחת בכל פעם ---
+  // פריטי הטבלאות המקושרות יושבים ברשימה אחרי השכבה, ומוצגים רק כשהכלים שלה פתוחים
+  function tablesOf(li) { const out = []; for (let n = li.nextElementSibling; n?.classList.contains('tbl-item'); n = n.nextElementSibling) out.push(n); return out; }
+  function openTools(li, open) {
+    if (open) closeTools(li);
+    li.classList.toggle('is-open', open);
+    li.querySelector(':scope > .lyr-tools').hidden = !open;
+    li.querySelector(':scope > .more-btn').setAttribute('aria-expanded', String(open));
+    tablesOf(li).forEach((n) => n.classList.toggle('is-shown', open));
+  }
+  function closeTools(except) { list.querySelectorAll('li.is-open').forEach((li) => { if (li !== except) openTools(li, false); }); }
+  // בתוך הכלים פתוח רק אזור אחד: סינון או עיצוב
+  function panelToggle(li, btn, panel, build) {
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => {
+      const open = panel.hidden;
+      li.querySelectorAll('.lyr-acts [aria-expanded="true"]').forEach((b) => b !== btn && b.click());
+      panel.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open && !panel.dataset.built) { panel.dataset.built = '1'; build(panel); }
+    });
+  }
 
   // --- קבוצות שכבות (כמו במפה מהאונליין): לכל קבוצה תיבת סימון משלה, ואפשר לקפל ---
   let groupDefs = new Map();
@@ -108,24 +173,14 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
       </summary>
       <ul class="cat__layers"></ul>`;
     const ul = d.querySelector('ul');
-    if (cat.maps) { // מפות נושאיות: כל כפתור פותח סט שכבות משלו
-      const bar = document.createElement('div'); bar.className = 'preset preset--maps';
-      bar.innerHTML = '<span class="quick__title">מפות מוכנות בנושא</span>';
-      cat.maps.forEach((m) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'quick__btn'; b.textContent = m.title; b.dataset.sub = m.title;
-        b.addEventListener('click', () => onPreset?.(cat, m));
-        bar.appendChild(b);
-      });
-      ul.before(bar);
+    d.querySelector('summary').addEventListener('click', (e) => { e.preventDefault(); if (tab === 'all') toggleCat(d); });
+    const bar = document.createElement('div'); bar.className = 'preset';
+    if (cat.maps) { // המפות הנושאיות עצמן נמצאות בלשונית "מפות מוכנות"
+      bar.innerHTML = '<button type="button" class="preset__maps ext">מפות מוכנות בנושא הזה</button>';
+      bar.firstChild.addEventListener('click', () => { setTab('maps'); maps.querySelector(`h3[data-maps="${cat.id}"]`).scrollIntoView({ block: 'start' }); });
     }
-    if (cat.preset) { // כפתור שמדליק מפה מוכנה, וקישור לגרסת ההדפסה
-      const bar = document.createElement('div'); bar.className = 'preset';
-      bar.innerHTML = '<button type="button" class="preset__go"></button>';
-      bar.firstChild.textContent = `הדלקת ${cat.preset.title}`; bar.firstChild.dataset.preset = cat.id;
-      bar.firstChild.addEventListener('click', () => onPreset?.(cat));
-      if (cat.preset.pdf) bar.insertAdjacentHTML('beforeend', `<a class="preset__pdf" href="${cat.preset.pdf}" target="_blank" rel="noopener">מפה להדפסה (PDF)</a>`);
-      ul.before(bar);
-    }
+    if (cat.preset?.pdf) bar.insertAdjacentHTML('beforeend', `<a class="preset__pdf" href="${cat.preset.pdf}" target="_blank" rel="noopener">מפה להדפסה (PDF)</a>`);
+    if (bar.childElementCount) ul.before(bar);
     const addLi = (layer) => {
       const key = layerKey(layer);
       const li = document.createElement('li');
@@ -135,48 +190,35 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
         <label class="switch" for="${id}">
           <input type="checkbox" id="${id}" role="switch">
           <span class="switch__track" aria-hidden="true"></span>
+          <span class="lyr-sw" aria-hidden="true"></span>
           <span class="switch__label"></span>
           <span class="switch__status" aria-live="polite"></span>
         </label>
-        <button type="button" class="opts-btn" aria-label="אפשרויות שכבה" aria-expanded="false" title="אפשרויות שכבה">
-          <calcite-icon icon="sliders-horizontal" scale="s"></calcite-icon>
-        </button>
-        <div class="opts" hidden></div>`;
-      // שורת פעולות מהירות מתחת לשכבה דלוקה: טבלה, התמקדות והורדת הנתונים
-      const acts = document.createElement('div');
-      acts.className = 'lyr-acts';
+        <button type="button" class="more-btn" aria-label="כלים לשכבה" aria-expanded="false" title="טבלה, סינון, עיצוב ועוד"><i></i></button>
+        <div class="lyr-tools" hidden><div class="lyr-acts"></div><div class="opts" hidden></div></div>`;
+      const acts = li.querySelector('.lyr-acts'), opts = li.querySelector('.opts');
       const act = (name, icon, label, el = document.createElement('button')) => {
         el.dataset.act = name; el.innerHTML = `<calcite-icon icon="${icon}" scale="s" aria-hidden="true"></calcite-icon><span>${label}</span>`;
-        if (el.tagName === 'BUTTON') { el.type = 'button'; el.addEventListener('click', () => onAction?.(layer, name)); }
+        if (el.tagName === 'BUTTON') el.type = 'button';
         acts.append(el);
+        return el;
       };
-      act('table', 'table', 'טבלה');
-      act('zoom', 'zoom-to-object', 'התמקדות');
-      if (layer.download !== false && !layer.sourceItemId) { // לתצלום אוויר יש כפתור הורדה משלו בשורה
-        const a = document.createElement('a'); a.href = `data.html#q=${encodeURIComponent(layer.title)}`; a.target = '_blank'; a.rel = 'noopener';
-        act('dl', 'download', 'הורדה', a);
-      }
-      li.querySelector('.opts').before(acts);
-      if (layer.sourceItemId) { // אורתופוטו: כפתור הורדה של קובץ המקור ישר מרשימת השכבות
-        const dl = document.createElement('a'), what = `הורדת אורתופוטו ${layer.sourceFormat || ''} (zip, ${layer.sourceSize || ''})`;
-        dl.className = 'src-dl'; dl.href = `https://www.arcgis.com/sharing/rest/content/items/${layer.sourceItemId}/data`;
-        dl.target = '_blank'; dl.rel = 'noopener'; dl.title = what; dl.setAttribute('aria-label', what);
-        dl.innerHTML = `<calcite-icon icon="download" scale="s"></calcite-icon><span>${layer.sourceFormat || 'zip'}</span>`;
-        li.classList.add('has-dl'); li.querySelector('.opts-btn').before(dl);
-      }
+      const link = (href) => Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener' });
+      act('table', 'table', 'טבלה').addEventListener('click', () => onAction?.(layer, 'table'));
+      act('zoom', 'zoom-to-object', 'התמקדות').addEventListener('click', () => onAction?.(layer, 'zoom'));
+      const optsBtn = act('style', 'sliders-horizontal', 'עיצוב'); optsBtn.classList.add('opts-btn');
+      panelToggle(li, optsBtn, opts, (box) => onOptions?.(layer, box)); // נבנה בפתיחה הראשונה
+      if (layer.sourceItemId) { // אורתופוטו: הורדה של קובץ המקור
+        const a = act('dl', 'download', 'הורדה', link(`https://www.arcgis.com/sharing/rest/content/items/${layer.sourceItemId}/data`));
+        a.title = `הורדת אורתופוטו ${layer.sourceFormat || ''} (zip, ${layer.sourceSize || ''})`;
+      } else if (layer.download !== false) act('dl', 'download', 'הורדה', link(`data.html#q=${encodeURIComponent(layer.title)}`));
+      const moreBtn = li.querySelector('.more-btn');
+      moreBtn.addEventListener('click', () => openTools(li, !li.classList.contains('is-open')));
       // כפתור המטה-דאטה של השכבה
       const info = document.createElement('button');
       info.type = 'button'; info.className = 'info-btn'; info.title = 'מידע על השכבה'; info.setAttribute('aria-label', 'מידע על השכבה'); info.textContent = 'i';
       info.addEventListener('click', () => onInfo?.(layer));
-      const optsBtn = li.querySelector('.opts-btn');
-      optsBtn.before(info);
-      const opts = li.querySelector('.opts');
-      // תפריט אפשרויות לשכבה (שקיפות, תוויות, פופאפ, צבע, טבלה): נבנה בפתיחה הראשונה
-      optsBtn.addEventListener('click', () => {
-        opts.hidden = !opts.hidden;
-        optsBtn.setAttribute('aria-expanded', String(!opts.hidden));
-        if (!opts.hidden && !opts.dataset.built) { opts.dataset.built = '1'; onOptions?.(layer, opts); }
-      });
+      moreBtn.before(info);
       if (layer.user && cat.id !== 'webmap') { // שכבה שנוספה ע"י המשתמש: ידית גרירה (שינוי סדר) וכפתור הסרה
         const grip = document.createElement('button');
         grip.type = 'button'; grip.className = 'grip-btn'; grip.title = 'גרירה לשינוי סדר'; grip.setAttribute('aria-label', 'גרירה לשינוי סדר'); grip.textContent = '⋮⋮';
@@ -195,20 +237,21 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
         const rm = document.createElement('button');
         rm.type = 'button'; rm.className = 'rm-btn'; rm.title = 'הסרת השכבה מהרשימה'; rm.setAttribute('aria-label', 'הסרת השכבה'); rm.textContent = '×';
         rm.addEventListener('click', () => { onRemove?.(layer); });
-        optsBtn.after(rm);
+        moreBtn.after(rm);
       }
       if (layer.user && cat.id === 'webmap') {
         const rm = document.createElement('button');
         rm.type = 'button'; rm.className = 'rm-btn'; rm.title = 'הסרת השכבה מהרשימה'; rm.setAttribute('aria-label', 'הסרת השכבה'); rm.textContent = '×';
         rm.addEventListener('click', () => onRemove?.(layer));
-        li.querySelector('.opts-btn').after(rm);
+        moreBtn.after(rm);
       }
       li.dataset.key = key;
       li.querySelector('.switch__label').textContent = layer.title;
       const input = li.querySelector('input');
       input.checked = initialOn.has(key);
       input.addEventListener('change', () => {
-        if (input.checked) alone(li);
+        if (input.checked) alone(li); else openTools(li, false);
+        li.classList.toggle('was-on', tab === 'on' && !input.checked); // נשארת ברשימה מעומעמת, כדי שאפשר יהיה להתחרט
         updateCount(d); syncBundle(li);
         onToggle(layer, input.checked && groupsOnLi(li), cat);
       });
@@ -228,39 +271,35 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     const badge = d.querySelector('.cat__count');
     badge.hidden = n === 0;
     badge.textContent = n;
+    d.querySelectorAll('li[data-key]:not(.tbl-item)').forEach((li) => li.classList.toggle('is-on', li.querySelector('.switch > input').checked));
+    // בקבוצה: מסומנת אם יש בה שכבה דולקת, כדי שתוצג ב"על המפה"
+    d.querySelectorAll('li.lg').forEach((li) => li.classList.toggle('is-on', !!li.querySelector('li.is-on, li.was-on')));
+    const total = list.querySelectorAll('li.is-on:not(.lg)').length, tabBadge = root.querySelector('[data-tab="on"] b');
+    tabBadge.hidden = !total; tabBadge.textContent = total;
+    if (tab === 'on') layout();
   }
 
   // חיפוש: מסתיר שכבות שלא תואמות ופותח קטגוריות עם תוצאות
-  const search = root.querySelector('#layer-search');
-  const empty = root.querySelector('#sb-empty');
   search.addEventListener('input', () => {
     let q = search.value.trim().toLowerCase();
     // אם אין שום התאמה, מחפשים לפי אותן הקשות בפריסת המקלדת השנייה
-    const has = (t) => [...list.querySelectorAll('li')].some((li) => li.dataset.title.toLowerCase().includes(t));
+    const has = (x) => [...list.querySelectorAll('li')].some((li) => li.dataset.title.toLowerCase().includes(x));
     if (q && !has(q) && altQuery(q) && has(altQuery(q))) q = altQuery(q);
-    let any = false;
-    list.querySelectorAll('details.cat').forEach((d) => {
-      let shown = 0;
-      d.querySelectorAll('li:not(.lg)').forEach((li) => {
-        const match = !q || li.dataset.title.toLowerCase().includes(q);
-        li.hidden = !match;
-        if (match) shown++;
-      });
+    cats().forEach((d) => {
+      d.querySelectorAll('li:not(.lg)').forEach((li) => { li.hidden = !!q && !li.dataset.title.toLowerCase().includes(q); });
       d.querySelectorAll('li.lg').forEach((li) => {
         li.hidden = !!q && !li.querySelector('li:not(.lg):not([hidden])');
         // בזמן חיפוש פותחים קבוצות כדי שהתוצאות ייראו, ואחריו מחזירים
         if (li.dataset.bundle) foldGroup(li, q ? !li.hidden : !!li.querySelector('.lg__layers input:checked'));
       });
-      d.hidden = shown === 0;
-      if (q) d.open = shown > 0;
-      any = any || shown > 0;
     });
-    empty.hidden = any;
+    layout();
   });
+  layout();
 
   return {
     // הוספת קטגוריה/שכבה בזמן ריצה (שכבות הארגון והשכבות שהמשתמש מוסיף אחרי כניסה)
-    addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) addCat({ ...cat, layers: [] }); },
+    addCategory(cat) { if (!list.querySelector(`details[data-cat="${cat.id}"]`)) { addCat({ ...cat, layers: [] }); layout(); } },
     addLayer(catId, layer) { list.querySelector(`details[data-cat="${catId}"]`)?._addLi(layer); },
     // שכבת תמונה או אריחים: אין לה טבלה
     setNoTable(key) { inputs.get(key)?.li.classList.add('no-table'); },
@@ -269,20 +308,19 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     addFilter(key, build, clear) {
       const e = inputs.get(key); if (!e || e.li.querySelector('.flt-btn')) return;
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'flt-btn'; btn.title = 'סינון השכבה'; btn.setAttribute('aria-label', 'סינון השכבה'); btn.setAttribute('aria-expanded', 'false');
-      btn.innerHTML = '<calcite-icon icon="filter" scale="s"></calcite-icon>';
-      e.li.querySelector('.info-btn').before(btn);
+      btn.type = 'button'; btn.className = 'flt-btn'; btn.dataset.act = 'filter';
+      btn.innerHTML = '<calcite-icon icon="filter" scale="s" aria-hidden="true"></calcite-icon><span>סינון</span>';
+      e.li.querySelector('.opts-btn').before(btn);
       const state = document.createElement('div'); state.className = 'flt-state'; state.hidden = true;
       state.innerHTML = '<span data-i18n-skip></span><button type="button">ניקוי</button>';
       state.lastChild.addEventListener('click', clear);
+      e.li.querySelector('.more-btn').parentElement.insertBefore(state, e.li.querySelector('.lyr-tools'));
       const panel = document.createElement('div'); panel.hidden = true;
-      e.li.append(state, panel);
-      btn.addEventListener('click', () => {
-        panel.hidden = !panel.hidden;
-        btn.setAttribute('aria-expanded', String(!panel.hidden));
-        if (!panel.hidden && !panel.dataset.built) { panel.dataset.built = '1'; build(panel); }
-      });
+      e.li.querySelector('.lyr-tools').append(panel);
+      panelToggle(e.li, btn, panel, build);
     },
+    // דוגמית הסמל ליד השם, כמו במקרא
+    setSwatch(key, html) { const box = inputs.get(key)?.li.querySelector('.lyr-sw'); if (box) box.innerHTML = html; },
     setFiltered(key, counts) {
       const li = inputs.get(key)?.li, state = li?.querySelector('.flt-state'); if (!state) return;
       li.classList.toggle('is-filtered', !!counts);
@@ -292,7 +330,7 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     // פריט "טבלה מקושרת" ברשימה: פותח את הטבלה, ואפשר לשנות את שמו (עריכה במקום); מוצג מתחת לשכבת האב
     addTableItem(afterKey, { key, title, onOpen, onRename }) {
       const parent = inputs.get(afterKey); if (!parent || list.querySelector(`li[data-key="${key}"]`)) return;
-      const li = document.createElement('li'); li.className = 'tbl-item'; li.dataset.key = key; li.dataset.title = title;
+      const li = document.createElement('li'); li.className = `tbl-item${parent.li.classList.contains('is-open') ? ' is-shown' : ''}`; li.dataset.key = key; li.dataset.title = title;
       li.innerHTML = '<button type="button" class="tbl-open"><calcite-icon icon="table" scale="s"></calcite-icon><span></span></button><button type="button" class="tbl-ren" title="שינוי שם" aria-label="שינוי שם">✎</button>';
       const span = li.querySelector('span'); span.textContent = title;
       li.querySelector('.tbl-open').addEventListener('click', () => onOpen());
@@ -330,6 +368,7 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
       const e = inputs.get(key);
       if (!e) return;
       e.input.checked = on;
+      if (!on) openTools(e.li, false);
       updateCount(e.cat); syncBundle(e.li);
       if (on) { const b = e.li.parentElement.closest('li.lg[data-bundle]'); if (b) foldGroup(b, true); }
     },
@@ -342,31 +381,22 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     },
     setGroups(list) { groupDefs = new Map(list.map((g) => [g.id, g])); },
     groupsOn(key) { const e = inputs.get(key); return !e || groupsOnLi(e.li); },
-    openCategoryOf(keys) {
-      list.querySelectorAll('details.cat').forEach((d) => {
-        if (d.querySelector('input:checked')) d.open = true;
-      });
-    },
+    // עובר ללשונית: all / on / maps
+    showTab: setTab,
+    openCategoryOf() { if (list.querySelector('li.is-on')) setTab('on'); },
     // מסמן את המפה המוכנה שנבחרה (catId ו-sub ריקים = אין)
     markPreset(catId, sub) {
-      root.querySelectorAll('.quick > .quick__btn[data-cat]').forEach((b) => {
-        const on = b.dataset.cat === catId;
+      let name = '';
+      presetCat = catId || '';
+      maps.querySelectorAll('.map-tile').forEach((b) => {
+        const on = b.dataset.cat === catId && (b.dataset.sub || '') === (sub || '');
         b.setAttribute('aria-pressed', String(on));
-        if (on) b.hidden = false;
+        if (on) name = b.querySelector('span').textContent;
       });
-      list.querySelectorAll('.preset--maps .quick__btn').forEach((b) => b.setAttribute('aria-pressed', String(!!sub && b.dataset.sub === sub && b.closest('details').dataset.cat === catId)));
-      list.querySelectorAll('.preset__go').forEach((b) => {
-        const on = b.dataset.preset === catId, title = categories.find((c) => c.id === b.dataset.preset).preset.title;
-        b.textContent = `${on ? 'כיבוי' : 'הדלקת'} ${title}`; b.setAttribute('aria-pressed', String(on));
-      });
+      const bar = root.querySelector('.sb-onbar p');
+      bar.hidden = !name; bar.querySelector('b').textContent = name;
+      layout();
     },
-    // גולל אל ראש הקטגוריה
-    showCategory(id) {
-      requestAnimationFrame(() => list.querySelector(`details[data-cat="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-    },
-    openCategory(id) {
-      const d = list.querySelector(`details[data-cat="${id}"]`);
-      if (d) d.open = true;
-    },
+    openCategory(id) { openCat = id; setTab('all'); },
   };
 }

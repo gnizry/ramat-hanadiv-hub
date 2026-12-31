@@ -8,6 +8,7 @@ import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { placeMap } from './place-map.js';
 import { PALETTE, OTHER, legend, donut, radar, stacked, columns, treemap, heat, clock, lines } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { APPS, appMenu } from './app-pages.js';
 import { info as help, kpiHelp } from './explain.js';
 
 const { site } = await loadConfig();
@@ -133,24 +134,23 @@ try {
     bar.className = 'dsh-filterbar';
     bar.append($('[data-toggle-filters]'), $('.db-filters'), $('[data-active]'));
     const kpiNote = $('[data-kpi-help]'), kpis = $('[data-kpis]'), sp = $('[data-species-card]'), metric = $('.db-metric');
-    const pages = [
-      { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [kpiNote, kpis, sp, $('[data-c="timeline"]'), grid(pick('families'), pick('year'))] },
-      { href: 'monitor.html?m=butterflies#view=info', title: 'גלריית תרשימים', icon: 'graph-pie' },
-      { id: 'time', title: 'מתי סופרים?', icon: 'clock', nodes: [$('[data-c="week"]'), grid(pick('clock'), pick('hour')), pick('calendar')] },
-      { id: 'compare', title: 'מה השתנה?', icon: 'compare', nodes: [$('[data-c="vs"]'), grid(pick('radar'), pick('stack')), by('[data-matrix]')] },
-      { id: 'species', title: 'אילו מינים?', icon: 'organization', nodes: [pick('tree'), grid(pick('species'), pick('richness'))] },
-      { id: 'map', title: 'איפה?', icon: 'map', nodes: [by('.db-map')] },
-      { id: 'people', title: 'מי ובאיזה נוף?', icon: 'users', nodes: [metric, grid(...cfg.groups.map(([f]) => pick(f)), pick('experience'), cfg.residence ? pick('residence') : null, cfg.reporter ? pick('reporter') : null)] },
-      { id: 'reports', title: 'כל הדיווחים', icon: 'table', nodes: [by('[data-table]')] },
-      { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [$('[data-c="quality"]')] },
-      { href: 'monitor.html?m=butterflies#view=data', title: 'חקר וכל הנתונים', icon: 'table' },
-    ];
+    // שמות העמודים והסדר שלהם: js/app-pages.js
+    const pages = appMenu('butterflies', 'home', {
+      overview: [kpiNote, kpis, sp, $('[data-c="timeline"]'), grid(pick('families'), pick('year'))],
+      time: [$('[data-c="week"]'), grid(pick('clock'), pick('hour')), pick('calendar')],
+      compare: [$('[data-c="vs"]'), grid(pick('radar'), pick('stack')), by('[data-matrix]')],
+      species: [pick('tree'), grid(pick('species'), pick('richness'))],
+      map: [by('.db-map')],
+      people: [metric, grid(...cfg.groups.map(([f]) => pick(f)), pick('experience'), cfg.residence ? pick('residence') : null, cfg.reporter ? pick('reporter') : null)],
+      reports: [by('[data-table]')],
+      quality: [$('[data-c="quality"]')],
+    });
     const fn = shell(db, pages, { bar, onNav: (id) => { view.page = id; draw(false); scrollTo({ top: 0 }); } });
     [...db.children].filter((n) => !n.classList.contains('dsh')).forEach((n) => n.remove());
     return fn;
   }
   const showPage = () => {
-    if (!['overview', 'time', 'compare', 'species', 'map', 'people', 'reports', 'quality'].includes(view.page)) view.page = 'overview';
+    if (!APPS.butterflies.pages.some(([id]) => id === view.page)) view.page = 'overview';
     show(view.page);
   };
 

@@ -110,8 +110,7 @@ export function initMyMap(ctx, boot) {
   const when = (m) => new Date(m.saved).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
 
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'mymap-btn', textContent: t('המפה שלי') });
-  const clear = document.querySelector('#clear-layers');
-  clear.before(button);
+  document.querySelector('#sheet-size').before(button);
   const dialog = document.createElement('dialog'); dialog.className = 'how-dialog mymap';
   document.body.append(dialog);
   dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); });

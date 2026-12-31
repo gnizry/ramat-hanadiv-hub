@@ -10,6 +10,7 @@ import { overview, TREAT_COLOR } from './herb-overview.js';
 import { research } from './herb-research.js';
 import { explorer } from './herb-explore.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { appMenu } from './app-pages.js';
 import { info, kpiHelp } from './explain.js';
 
 const { site } = await loadConfig();
@@ -103,18 +104,11 @@ try {
   scope.className = 'hb-explore';
   scope.append($('[data-levels]'), $('.hb-scope'));
   const exploreKpis = $('[data-kpis]'), kpiNote = $('[data-kpi-help]'), main = $('.hb-main'), grid = $('.db-grid'), more = $('.hb-more'), source = $('.hb-source');
-  const show = shell(db, [
-    { id: 'overview', title: 'מה המצב?', icon: 'dashboard', nodes: [oMain] },
-    { href: 'monitor.html?m=herb#view=info', title: 'גלריית תרשימים', icon: 'graph-pie' },
-    { id: 'composition', title: 'אתר או טיפול?', icon: 'graph-scatter-plot', nodes: [oComp] },
-    { id: 'treatment', title: 'מה הטיפול עושה?', icon: 'compare', nodes: [oTreat] },
-    { id: 'trends', title: 'מה משתנה?', icon: 'graph-line', nodes: [oTrend] },
-    { id: 'habitats', title: 'מה גדל איפה?', icon: 'organization', nodes: [oHab] },
-    { id: 'explore', title: 'חלקה, חתך וריבוע', icon: 'map', nodes: [kpiNote, exploreKpis, main] },
-    { id: 'charts', title: 'לעומק', icon: 'graph-bar', nodes: [grid, more] },
-    { id: 'quality', title: 'כמה לסמוך?', icon: 'check-shield', nodes: [oQual, source] },
-    { href: 'monitor.html?m=herb#view=data', title: 'חקר וכל הנתונים', icon: 'table' },
-  ], { bar: scope, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
+  // שמות העמודים והסדר שלהם: js/app-pages.js
+  const show = shell(db, appMenu('herb', 'home', {
+    overview: [oMain], composition: [oComp], treatment: [oTreat], trends: [oTrend], habitats: [oHab],
+    explore: [kpiNote, exploreKpis, main], charts: [grid, more], quality: [oQual, source],
+  }), { bar: scope, about: false, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
   $('[data-over]').remove(); $('[data-explore]').remove();
 
   const chart = (name, html) => { $(`[data-chart="${name}"]`).innerHTML = html || '<p class="db-empty">אין נתונים בסינון הזה</p>'; };

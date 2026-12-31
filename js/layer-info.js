@@ -10,6 +10,7 @@ import { acc, textBlock } from './fold.js';
 import { layerOverview, profile } from './layer-overview.js';
 import { drawOverview } from './overview-view.js';
 import { relName } from './mapgl-related.js';
+import { findRelated, relatedHtml, bindRelated } from './related-layers.js';
 
 const ITEMS = 'https://www.arcgis.com/sharing/rest/content/items';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -136,24 +137,33 @@ export async function showLayerInfo(ctx, cfg) {
   const page = item.id ? item : serviceItem?.id ? serviceItem : null;
   const link = page ? `https://${page.orgId === RH_ORG ? 'ramathanadiv.maps' : 'www'}.arcgis.com/home/item.html?id=${page.id}` : url;
   const apps = related.length ? `<h3 class="li-apps-title">אפשר לראות את הנתונים גם כאן</h3><ul class="li-apps">${related.map((a) => `<li><a href="${esc(a.url)}">${a.cover ? `<img src="${esc(a.cover)}" alt="">` : `<i>${a.icon}</i>`}<span><b data-i18n-skip>${esc(a.title)}</b><small>${a.kind}</small></span></a></li>`).join('')}</ul>` : '';
+  const kin = findRelated(cfg, categories, ctx.allLayers), kinHtml = relatedHtml(ctx, kin), known = ctx.allLayers.includes(cfg);
   const tab = (id, title, on) => `<button type="button" role="tab" data-t="${id}" aria-selected="${on}">${title}</button>`;
   dialog.innerHTML = `${head.replace('</h2>', `</h2>${geom ? `<span class="li-chip">${geom}</span>` : ''}`)}
     ${society ? butterflyCredit('is-small') : ''}
     ${facts.length ? `<dl class="li-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${vector ? `<div class="rl-tabs" role="tablist">${tab('over', 'מבט על', true)}${tab('data', 'נתונים', false)}${tab('about', 'על השכבה', false)}</div>
-    <div class="rl-panel" data-p="over"><div class="li-over"><div class="ov-load" role="status"><i></i><i></i><i></i><span>${t('מסכם את כל השכבה…')}</span></div></div>${apps}</div>
+    <div class="rl-panel" data-p="over"><div class="li-over"><div class="ov-load" role="status"><i></i><i></i><i></i><span>${t('מסכם את כל השכבה…')}</span></div></div>${kinHtml}${apps}</div>
     <div class="rl-panel" data-p="data" hidden></div>` : ''}
     <div class="rl-panel" data-p="about"${vector ? ' hidden' : ''}>
     ${summary || about ? '' : '<p class="li-none">לשכבה הזו עדיין לא נכתב תיאור.</p>'}
     ${textBlock('תקציר', summary)}${about === summary ? '' : textBlock('תיאור', about)}
-    ${vector ? '' : apps}
+    ${vector ? '' : kinHtml + apps}
     ${meta.length ? `<dl class="li-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd data-i18n-skip>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${tags.length ? `<p class="li-tags" data-i18n-skip>${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
     ${terms ? acc('תנאי שימוש', `<p data-i18n-skip>${esc(terms)}</p>`) : ''}
     ${fields.length && !vector ? acc('שדות', fieldList(fields), fields.length) : ''}
     ${itemTree(all, lid, item.title || cfg.title)}
     </div>
-    <p class="li-source">${downloadable ? `<a class="is-main" href="data.html#q=${encodeURIComponent(cfg.title)}">להורדת הנתונים</a>` : ''}${/^https?:/.test(link) ? `<a class="ext" href="${esc(link)}" target="_blank" rel="noopener">${page ? 'לדף הפריט באונליין' : 'לדף השירות'}</a>` : ''}</p>`;
+    <p class="li-source">${known ? `<button type="button" class="is-main" data-show>${t(ctx.isOn(cfg) ? 'התמקדות במפה' : 'הצגה במפה')}</button>` : ''}${downloadable ? `<a href="data.html#q=${encodeURIComponent(cfg.title)}">להורדת הנתונים</a>` : ''}${known && !cfg.user ? `<button type="button" data-copy>${t('העתקת קישור')}</button>` : ''}${/^https?:/.test(link) ? `<a class="ext" href="${esc(link)}" target="_blank" rel="noopener">${page ? 'לדף הפריט באונליין' : 'לדף השירות'}</a>` : ''}</p>`;
+  bindRelated(dialog, ctx, cfg, kin, { openCard: (l) => showLayerInfo(ctx, l), close: () => dialog.close() });
+  dialog.scrollTop = 0;
+  dialog.querySelector('[data-show]')?.addEventListener('click', async () => { dialog.close(); await ctx.turnOn(cfg); ctx.zoomToLayer(cfg); });
+  // קישור שפותח את המפה עם השכבה הזו
+  dialog.querySelector('[data-copy]')?.addEventListener('click', async (e) => {
+    const url = new URL(`map.html#layers=${layerKey(cfg)}`, location.href).href, b = e.currentTarget;
+    try { await navigator.clipboard.writeText(url); b.textContent = t('הקישור הועתק'); } catch { prompt(t('העתקת קישור'), url); }
+  });
   // מספר הרשומות נטען רק כשפותחים שכבה או טבלה
   dialog.querySelectorAll('.li-tree details').forEach((d) => d.addEventListener('toggle', async () => {
     const out = d.querySelector('[data-count]');
