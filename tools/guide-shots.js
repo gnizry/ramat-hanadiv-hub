@@ -51,6 +51,20 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
       const [x, y] = await aim(); await wait(p, 1500); // פעם שנייה, אחרי שהגובה נטען
       await p.mouse.click(x, y - 12); await shot(p, 'popup');
     });
+    await step('related', async (p) => { // חלון עם טבלאות מקושרות: תחנת ניטור פנולוגי
+      const title = 'ניטור פנולוגי';
+      await turnOn(p, title); await wait(p, 4000);
+      const aim = () => p.evaluate((t) => {
+        const { map, ctx } = window.__rh, l = ctx.allLayers.find((i) => i.title === t);
+        const c = ctx.cache.get(ctx.layerKey(l)).geojson.features.find((i) => i.properties.PhenologyPointID === 3).geometry.coordinates;
+        map.jumpTo({ center: c, zoom: 16.5, pitch: 0 });
+        const q = map.project(c), r = map.getCanvas().getBoundingClientRect();
+        return [r.x + q.x, r.y + q.y];
+      }, title);
+      await aim(); await wait(p, 5000);
+      const [x, y] = await aim(); await wait(p, 1500);
+      await p.mouse.click(x, y); await p.waitForSelector('.ov-stage', { timeout: 20000 }); await shot(p, 'related', 1500);
+    });
     await step('3d', async (p) => {
       await p.getByRole('button', { name: UI[lang].gardens }).first().click(); // המבט של המפה המוכנה עצמה
       await shot(p, '3d', 20000);

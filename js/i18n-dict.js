@@ -3644,4 +3644,24 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תחנה {PhenologyPointID}|Station {PhenologyPointID}|محطة {PhenologyPointID}
 תצפית חוזרת|Repeat sighting|مشاهدة متكررة
 עמוד סימון {MarkColor}|Trail marker post {MarkColor}|عمود علامة {MarkColor}
+לפי חודש, כל השנים|by month, all years|حسب الشهر، كل السنوات
+לפי שנה וחודש|by year and month|حسب السنة والشهر
+שנת שיא|Peak year|سنة الذروة
+חודש שיא|Peak month|شهر الذروة
+לוח הניטור|Calendar|تقويم الرصد
+ביקור אחרון|Last visit|آخر زيارة
+מדידות|measurements|قياسات
+מדדים|Measurements|مقاييس
+נוספים|more|أخرى
+לחיצה על נתון מציגה את הרשומות שלו|Tap a value to see its records|انقروا على قيمة لعرض سجلاتها
+הצגת הרשומות|Show records|عرض السجلات
+התרשים הקודם|Previous chart|الرسم السابق
+התרשים הבא|Next chart|الرسم التالي
+תרשימים|Charts|رسوم بيانية
+ביטול הסינון|Clear filter|إلغاء التصفية
+הצגת עוד רשומות|Show more records|عرض المزيد من السجلات
+לא נמצאו רשומות|No records found|لم يتم العثور على سجلات
+אין רשומות קשורות לישות הזו.|This feature has no related records.|لا سجلات مرتبطة بهذا العنصر.
+שגיאה בטעינת רשומות קשורות|Could not load related records|تعذّر تحميل السجلات المرتبطة
+סך הכול|total|المجموع
 `;

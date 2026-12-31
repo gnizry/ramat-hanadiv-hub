@@ -897,8 +897,10 @@ function popupHtml(cfg, L, props) {
     rows.push({ label, text: String(v).trim(), kind });
   });
   const geom = { esriGeometryPolygon: 'area', esriGeometryPolyline: 'line' }[L.meta.geometryType] || (L.kind === 'vt' && !/point/.test(L.vt.gt || '') && !L.vt.point ? 'area' : 'point');
+  // "מספר נקודה: 14" מתחת לכותרת "תחנה 14" הוא חזרה, ומזהה פנימי (GUID) לא אומר דבר לקורא
+  const numbers = String(title).match(/\d+/g) || [];
   return cardHtml({
-    title, layer: cfg.title, rows, geom, color: o.mode ? colorFor(L, props) || L.base : colorOfFeature(cs, props, L.base || cfg.category.color || '#0e6b87'),
+    title, layer: cfg.title, rows: rows.filter((r) => !/^\{?[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\}?$/i.test(r.text) && !(r.kind === 'num' && /^מספר/.test(r.label) && numbers.includes(r.text))), geom, color: o.mode ? colorFor(L, props) || L.base : colorOfFeature(cs, props, L.base || cfg.category.color || '#0e6b87'),
     glyph: o.icon || (cfg.iconField && cfg.icons?.[props[cfg.iconField]]) || (cs?.uv && cfg.icons?.[props[cs.field]]) || (cfg.icon === 'none' ? '' : cfg.icon), marker: o.marker || cfg.marker,
     credit: cfg.itemId === BUTTERFLY_ITEM ? `${t('נתונים')}: ${t(BUTTERFLY_SOCIETY)}` : '',
   });

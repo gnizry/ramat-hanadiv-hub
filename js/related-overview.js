@@ -1,8 +1,8 @@
 // "מבט על" בפופאפ: סיכום של כל הרמות שמתחת לישות (מועדי ניטור, תצפיות וכו') בלי לקדוח לתוכן.
 // עובד לפי הקשרים והשדות של השירות. קוראים רק תאריך, שדות קטגוריה ומדדים, לא שמות אנשים והערות.
-import { t } from './i18n.js';
+import { t, lang } from './i18n.js';
+import { drawOverview } from './overview-view.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v) => v.toLocaleString('he-IL', { maximumFractionDigits: 1 });
 const DEPTH = 3, LIMIT = 40000;
 const NEVER = /surveyor|botanist|technician|observer|username|creator|editor|comment|note|descri|remark|phone|mail|owner|created|edit_?date|creationdate|editdate|הערות|סוקר|מנטר|בוטנאי|טכנאי|מדווח|תיאור/i;
@@ -50,8 +50,11 @@ async function walk(ctx, L, getRelations, rel, parents, depth, out, seen, path =
     seen.n += got.length;
     got.forEach(({ parent, a }) => {
       const p = byOid.get(parent);
-      const date = p.date ?? (f.date ? a[f.date.name] : null);
-      rows.push({ oid: a[oid] ?? a.OBJECTID, a, date, visit: p.visit ?? (p.date == null && date != null ? `${rel.tableId}:${a[oid] ?? a.OBJECTID}` : null) });
+      // לרשומה עם תאריך משלה הוא קובע: ריבוע דגימה אחד מכיל תצפיות משנים רבות
+      const own = f.date ? a[f.date.name] : null, date = own ?? p.date, id = a[oid] ?? a.OBJECTID;
+      const visit = p.date != null && (own == null || day(own) === day(p.date)) ? p.visit : own == null ? null : depth === 1 ? `${rel.tableId}:${id}` : `${p.oid}@${day(own)}`;
+      // root: הרשומה ברמה הראשונה שממנה הגיעו, כדי לעבור מתרשים לרשומות שמאחוריו
+      rows.push({ oid: id, a, date, visit, root: p.root ?? `${rel.id}:${id}` });
     });
   }
   out.push({ rel, parentL, f, rows, depth, path });
@@ -59,104 +62,114 @@ async function walk(ctx, L, getRelations, rel, parents, depth, out, seen, path =
   for (const c of rels) await walk(ctx, T, getRelations, c, rows, depth + 1, out, seen, `${path}/${c.tableId}`);
 }
 
-const count = (list, key) => list.reduce((m, x) => { const k = key(x); if (k != null && k !== '') m.set(k, (m.get(k) || 0) + 1); return m; }, new Map());
-const kpi = (v, k) => `<div><b>${v}</b><small>${k}</small></div>`;
-const columns = (title, items) => {
-  const max = Math.max(...items.map((i) => i.v), 1);
-  return `<h6>${title}</h6><div class="ov-cols" dir="ltr">${items.map((i) => `<div title="${esc(i.tip)}"><em>${i.v ? num(i.v) : ''}</em><i style="height:${Math.round((i.v / max) * 46)}px"></i><small>${esc(i.k)}</small></div>`).join('')}</div>`;
-};
-const bars = (title, items) => {
-  const max = Math.max(...items.map((i) => i[1]), 1);
-  return `<h6>${title}</h6><ul class="ov-bars">${items.map(([k, v]) => `<li><span data-i18n-skip>${esc(k)}</span><i><u style="width:${Math.max(2, (v / max) * 100)}%"></u></i><b>${num(v)}</b></li>`).join('')}</ul>`;
-};
-const MONTHS = [...'123456789', '10', '11', '12'];
+const locale = { he: 'he-IL', en: 'en-GB', ar: 'ar' }[lang];
+const MONTHS = [...Array(12).keys()].map((m) => new Date(2024, m, 15).toLocaleDateString(locale, { month: 'short' }));
+const MONTHS_LONG = [...Array(12).keys()].map((m) => new Date(2024, m, 15).toLocaleDateString(locale, { month: 'long' }));
+const TOP = 7; // שורות בתרשים מוטות
+const day = (v) => new Date(v).toLocaleDateString('he-IL');
+const yearOf = (r) => new Date(r.date).getFullYear(), monthOf = (r) => new Date(r.date).getMonth();
+const rootsOf = (rows) => new Set(rows.map((r) => r.root));
+// באנגלית: כותרת אחת מכמה חלקים, אות גדולה רק בהתחלה
+const phrase = (...parts) => { const s = parts.join(' '); return lang === 'en' ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s; };
+const low = (s) => (lang === 'en' ? s.toLowerCase() : s);
+const best = (items) => items.reduce((a, b) => (b.v > a.v ? b : a));
 
-// מחזיר את גוף הסיכום, ואת עיקרי הדברים לכותרת כשהוא מקופל
-function render(tables, relName) {
-  const day = (v) => new Date(v).toLocaleDateString('he-IL');
-  const dated = tables.find((x) => x.rows.some((r) => r.date != null));
-  const kpis = tables.filter((x) => x.rows.length).map((x) => kpi(num(x.rows.length), `<span data-i18n-skip>${esc(relName(x))}</span>`));
-  let html = '', span = '', top = null;
-  const hi = tables.filter((x) => x.rows.length).slice(0, 1).map((x) => `${num(x.rows.length)} <span data-i18n-skip>${esc(relName(x))}</span>`);
+// תרשימי הסיכום. כל תרשים: סוג, כותרת, "שורה תחתונה" לכרטיסון (hint + head) והפריטים שלו.
+// לכל פריט: ערך, הסבר (tip) והרשומות שמאחוריו (roots)
+function build(tables, tableName) {
+  const relName = (x) => t(tableName(x)), alias = (f) => t(f.alias || f.name);
+  const full = tables.filter((x) => x.rows.length);
+  const kpis = full.map((x) => ({ v: num(x.rows.length), k: relName(x), data: true }));
+  const charts = [], stats = [], byRoot = new Map();
+  let span = null;
+  const yearsIn = (x) => new Set(x.rows.filter((r) => r.date != null).map(yearOf)).size;
+  const dated = full.reduce((a, x) => (yearsIn(x) > (a ? yearsIn(a) : 0) ? x : a), null); // הטבלה שמכסה הכי הרבה שנים
   if (dated) {
     const dates = dated.rows.map((r) => r.date).filter((d) => d != null);
-    const years = count(dates, (d) => new Date(d).getFullYear());
-    const [from, to] = [day(Math.min(...dates)), day(Math.max(...dates))];
-    const [y1, y2] = [Math.min(...years.keys()), Math.max(...years.keys())];
-    hi.push(`<bdi>${y1 === y2 ? y1 : `${y1}–${y2}`}</bdi>`);
-    span = `<p class="ov-span"><bdi>${from}</bdi>${from === to ? '' : ` – <bdi>${to}</bdi>`} · ${t('שנות ניטור')}: ${num(years.size)}</p>`;
+    span = { from: day(Math.min(...dates)), to: day(Math.max(...dates)), years: new Set(dates.map((d) => new Date(d).getFullYear())).size };
   }
-  // טבלאות עם שדה מין (מכל ענף). אם אין, מציגים את מספר הביקורים לפי שנה
+  // ניטור כמעט רציף: מציגים גם שנים בלי ניטור, כדי שהפערים ייראו. ניטור פעם בכמה שנים: רק שנות הניטור
+  const years = (rows) => {
+    const ys = [...new Set(rows.filter((r) => r.date != null).map(yearOf))].sort((a, b) => a - b);
+    const n = ys.length ? ys.at(-1) - ys[0] + 1 : 0;
+    return ys.length < 2 ? [] : n <= 25 && n <= ys.length * 1.6 ? [...Array(n).keys()].map((i) => ys[0] + i) : ys;
+  };
+  const timeCharts = (rows, value, unit, title) => {
+    const withDate = rows.filter((r) => r.date != null), ys = years(withDate);
+    const item = (k, list, label) => ({ k, v: value(list), label, roots: rootsOf(list), tip: `${num(value(list))} ${low(unit)} · ${num(new Set(list.map((r) => r.visit)).size)} ${t('ביקורים')}` });
+    // רשומה אחת בכל מועד: אין מה להשוות, והתאריכים ממילא ברשימה
+    if (Math.max(0, ...ys.map((y) => value(withDate.filter((r) => yearOf(r) === y)))) === 1) return;
+    if (ys.length) {
+      const items = ys.map((y) => item(ys.length > 8 ? `'${String(y).slice(2)}` : String(y), withDate.filter((r) => yearOf(r) === y), String(y)));
+      charts.push({ kind: 'cols', title: phrase(title, t('לפי שנה')), hint: t('שנת שיא'), head: best(items).label, items });
+    }
+    const months = MONTHS.map((m, i) => item(m, withDate.filter((r) => monthOf(r) === i), MONTHS_LONG[i]));
+    if (months.filter((m) => m.v).length > 1) charts.push({ kind: 'cols', title: phrase(title, t('לפי חודש, כל השנים')), hint: t('חודש שיא'), head: best(months).label, items: months });
+    if (ys.length > 2 && months.filter((m) => m.v).length > 1) {
+      const cells = [...ys].reverse().map((y) => ({ k: String(y), items: MONTHS.map((m, i) => item(m, withDate.filter((r) => yearOf(r) === y && monthOf(r) === i), `${MONTHS_LONG[i]} ${y}`)) }));
+      charts.push({ kind: 'heat', title: phrase(title, t('לפי שנה וחודש')), hint: t('לוח הניטור'), head: `${num(ys.length)} × 12`, items: cells, cols: MONTHS });
+    }
+  };
+  const barChart = (title, hint, groups, unit, opts = {}) => {
+    const items = groups.map(([k, v, rows]) => ({ k, v, label: k, roots: rootsOf(rows), tip: `${num(v)} ${low(unit)}` })).sort((a, b) => b.v - a.v);
+    if (items.length > 1) charts.push({ kind: 'bars', title, hint, head: items[0].k, items: items.slice(0, TOP), more: items.length - TOP, headData: true, ...opts });
+  };
+  const groupBy = (rows, key) => rows.reduce((m, r) => { const k = key(r); if (k != null && k !== '') (m.get(k) || m.set(k, []).get(k)).push(r); return m; }, new Map());
+
+  // טבלאות עם שדה מין (מכל ענף). אם אין, מציגים את מספר הביקורים לפי זמן
   // שדה "מינים" ברמת ביניים (רשימה כטקסט) מדולג כשיש מתחתיו טבלה של מינים
-  const withSpecies = tables.filter((x) => x.f.species && x.rows.length && !tables.some((y) => y.f.species && y.rows.length && y.depth > x.depth && y.path.startsWith(`${x.path}/`)));
-  const yearsOf = (rows) => [...new Set(rows.filter((r) => r.date != null).map((r) => new Date(r.date).getFullYear()))].sort();
-  if (!withSpecies.length && dated) {
-    const ys = yearsOf(dated.rows);
-    if (ys.length > 1) html += columns(`<span data-i18n-skip>${esc(relName(dated))}</span> ${t('לפי שנה')}`, ys.map((y) => { const v = dated.rows.filter((r) => r.date != null && new Date(r.date).getFullYear() === y).length; return { k: String(y).slice(2), v, tip: `${y}: ${v}` }; }));
-  }
+  const withSpecies = full.filter((x) => x.f.species && !full.some((y) => y.f.species && y.depth > x.depth && y.path.startsWith(`${x.path}/`)));
+  if (!withSpecies.length && dated) timeCharts(dated.rows, (l) => l.length, relName(dated), relName(dated));
   for (const x of withSpecies) {
-    const name = (r) => { const v = r.a[x.f.species.name]; return v == null ? null : decode(x.f.species, v); };
-    const all = count(x.rows, name);
-    if (!all.size) continue;
-    kpis.push(kpi(num(all.size), t('מינים שונים')));
-    const first = !top;
-    if (first) hi.splice(1, 0, `${num(all.size)} ${t('מינים שונים')}`);
-    const distinct = (rows) => new Set(rows.map(name).filter(Boolean)).size;
-    const ys = yearsOf(x.rows);
-    if (ys.length > 1) html += columns(t('מינים שונים בכל שנה'), ys.map((y) => { const rows = x.rows.filter((r) => r.date != null && new Date(r.date).getFullYear() === y); const v = distinct(rows); return { k: String(y).slice(2), v, tip: `${y}: ${v} ${t('מינים')}, ${new Set(rows.map((r) => r.visit)).size} ${t('ביקורים')}` }; }));
-    const months = MONTHS.map((m) => { const v = distinct(x.rows.filter((r) => r.date != null && new Date(r.date).getMonth() === m - 1)); return { k: m, v, tip: `${t('חודש')} ${m}: ${v} ${t('מינים')}` }; });
-    if (months.filter((m) => m.v).length > 1) html += columns(t('עונתיות: מינים לפי חודש (כל השנים)'), months);
+    const name = (r) => { const v = r.a[x.f.species.name]; return v == null || v === '' ? null : decode(x.f.species, v); };
+    const groups = groupBy(x.rows, name);
+    if (!groups.size) continue;
+    kpis.push({ v: num(groups.size), k: phrase(t('מינים שונים')) });
+    x.rows.forEach((r) => { const n = name(r); if (n) (byRoot.get(r.root) || byRoot.set(r.root, new Set()).get(r.root)).add(n); });
+    timeCharts(x.rows, (l) => new Set(l.map(name).filter(Boolean)).size, t('מינים'), withSpecies.length > 1 ? `${relName(x)}: ${t('מינים שונים')}` : t('מינים שונים'));
     // לכל מין: בכמה ביקורים נצפה
-    const visits = new Map();
-    x.rows.forEach((r) => { const k = name(r); if (k) (visits.get(k) || visits.set(k, new Set()).get(k)).add(r.visit ?? r.oid); });
-    const common = [...visits].map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    if (first) top = common[0]?.[0];
-    html += bars(t('המינים הנפוצים (מספר ביקורים)'), common);
-    const last = Math.max(...x.rows.map((r) => r.date ?? -Infinity));
+    barChart(t('המינים הנפוצים (מספר ביקורים)'), t('הנפוץ'), [...groups].map(([k, l]) => [k, new Set(l.map((r) => r.visit ?? r.oid)).size, l]), t('ביקורים'));
     // ביקור אחרון מעניין רק כשיש יותר ממועד אחד
+    const last = x.rows.reduce((m, r) => Math.max(m, r.date ?? -Infinity), -Infinity);
     if (Number.isFinite(last) && x.rows.some((r) => r.date != null && day(r.date) !== day(last))) {
-      const seen = [...new Set(x.rows.filter((r) => r.date != null && day(r.date) === day(last)).map(name).filter(Boolean))];
-      html += `<p class="ov-last"><b>${t('ביקור אחרון עם תצפיות')}</b> <bdi>${day(last)}</bdi> · ${t('מינים')}: ${num(seen.length)}<small data-i18n-skip>${esc(seen.slice(0, 8).join(', '))}${seen.length > 8 ? '…' : ''}</small></p>`;
+      const rows = x.rows.filter((r) => r.date != null && day(r.date) === day(last)), here = [...groupBy(rows, name).keys()];
+      charts.push({ kind: 'chips', title: t('ביקור אחרון עם תצפיות'), hint: t('ביקור אחרון'), head: new Date(last).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }), items: here.map((k) => ({ k })), all: { label: day(last), tip: `${num(here.length)} ${low(t('מינים'))}`, roots: rootsOf(rows) } });
     }
   }
   const shownGroups = new Set(); // אותו שדה בכמה רמות מוצג פעם אחת
-  for (const x of tables.filter((y) => y.rows.length)) {
+  for (const x of full) {
     for (const f of x.f.groups) {
-      const items = [...count(x.rows, (r) => (r.a[f.name] == null ? null : decode(f, r.a[f.name])))].sort((a, b) => b[1] - a[1]).slice(0, 5);
-      if (shownGroups.has(f.alias || f.name)) continue;
-      shownGroups.add(f.alias || f.name);
-      if (items.length > 1) html += bars(`<span data-i18n-skip>${esc(f.alias || f.name)}</span>`, items);
+      const title = alias(f);
+      if (shownGroups.has(title)) continue;
+      shownGroups.add(title);
+      barChart(title, title, [...groupBy(x.rows, (r) => (r.a[f.name] == null ? null : decode(f, r.a[f.name])))].map(([k, l]) => [k, l.length, l]), t('רשומות'), { data: true });
     }
     for (const f of x.f.measures) {
       const rows = x.rows.filter((r) => r.a[f.name] != null);
       if (!rows.length) continue;
-      const sum = SUM.test(label(f));
-      const agg = (list) => list.reduce((s, r) => s + Number(r.a[f.name]), 0) / (sum ? 1 : list.length);
-      const ys = yearsOf(rows);
-      const title = `<span data-i18n-skip>${esc(f.alias || f.name)}</span> · ${t(sum ? 'סך הכול' : 'ממוצע')} ${num(agg(rows))}`;
-      html += ys.length > 1
-        ? columns(title, ys.map((y) => { const v = Math.round(agg(rows.filter((r) => r.date != null && new Date(r.date).getFullYear() === y))); return { k: String(y).slice(2), v, tip: `${y}: ${v}` }; }))
-        : `<h6>${title}</h6>`;
+      const title = alias(f), sum = SUM.test(label(f)), how = t(sum ? 'סך הכול' : 'ממוצע');
+      const agg = (list) => list.reduce((s, r) => s + Number(r.a[f.name]), 0) / (sum ? 1 : list.length || 1);
+      const ys = years(rows);
+      if (!ys.length) { stats.push({ k: title, v: num(agg(rows)), how }); continue; }
+      const items = ys.map((y) => { const l = rows.filter((r) => r.date != null && yearOf(r) === y), v = Math.round(agg(l) * 10) / 10; return { k: ys.length > 8 ? `'${String(y).slice(2)}` : String(y), v, label: String(y), roots: rootsOf(l), tip: `${how} ${num(v)} · ${num(l.length)} ${t('מדידות')}` }; });
+      charts.push({ kind: 'cols', title: `${title} (${how})`, hint: title, head: num(agg(rows)), items, data: true });
     }
   }
-  if (top) hi.push(`${t('הנפוץ')}: <span data-i18n-skip>${esc(top)}</span>`);
-  return { body: `<div class="ov-kpis">${kpis.join('')}</div>${span}${html}`, highlights: hi.join(' · ') };
+  if (stats.length) charts.push({ kind: 'stats', title: t('מדדים'), hint: stats[0].k, head: stats[0].v, items: stats, data: true });
+  return { kpis, span, charts, byRoot, total: rootsOf(full.filter((x) => x.depth === 1).flatMap((x) => x.rows)).size };
 }
 
-// host: המקום בפופאפ. rels: הקשרים של הישות
-export async function addOverview(ctx, host, L, rels, oid, { getRelations, relName }, after) {
-  const el = document.createElement('details');
-  el.className = 'rh-ov'; el.open = true;
-  el.innerHTML = `<summary><span class="ov-head"><b>${t('מבט על')}</b><small class="ov-hi"></small></span></summary><div class="ov-body"><p class="ov-wait">${t('מסכם את כל הרמות…')}</p></div>`;
-  host.prepend(el);
+// panel: לשונית הסיכום. מחזיר את המינים בכל רשומה ברמה הראשונה, או null כשאין מה לסכם
+export async function addOverview(ctx, panel, L, rels, oid, { getRelations, relName }, onPick) {
+  panel.innerHTML = `<div class="ov-load" role="status"><i></i><i></i><i></i><span>${t('מסכם את כל הרמות…')}</span></div>`;
   try {
     const out = [], seen = { n: 0 };
-    for (const r of rels) await walk(ctx, L, getRelations, r, [{ oid, date: null, visit: null }], 1, out, seen);
+    for (const r of rels) await walk(ctx, L, getRelations, r, [{ oid, date: null, visit: null, root: null }], 1, out, seen);
     // מעט רשומות ברמה אחת: הרשימה עצמה מספיקה
-    if (seen.n < 3) { el.remove(); return; }
-    const { body, highlights } = render(out, (x) => relName(x.parentL || L, x.rel));
-    el.querySelector('.ov-hi').innerHTML = highlights;
-    el.querySelector('.ov-body').innerHTML = body + (seen.n >= LIMIT ? `<p class="ov-wait">${t('הסיכום חלקי בגלל כמות הנתונים.')}</p>` : '');
-    after?.();
-  } catch (e) { console.warn('overview', e); el.remove(); }
+    if (seen.n < 3) return null;
+    const sum = build(out, (x) => relName(x.parentL || L, x.rel));
+    drawOverview(panel, sum, onPick);
+    if (seen.n >= LIMIT) panel.insertAdjacentHTML('beforeend', `<p class="ov-wait">${t('הסיכום חלקי בגלל כמות הנתונים.')}</p>`);
+    return sum.byRoot;
+  } catch (e) { console.warn('overview', e); return null; }
 }
