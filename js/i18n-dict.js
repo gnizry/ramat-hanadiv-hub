@@ -3665,4 +3665,33 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 שגיאה בטעינת רשומות קשורות|Could not load related records|تعذّر تحميل السجلات المرتبطة
 סך הכול|total|المجموع
 ~השכבה לא נטענה, אפשר להדליק אותה שוב|The layer did not load, try turning it on again|لم تُحمَّل الطبقة، يمكن تشغيلها مرة أخرى
+מסכם את כל השכבה…|Summarising the whole layer…|جارٍ تلخيص الطبقة كلها…
+מסכם את השדות…|Summarising the fields…|جارٍ تلخيص الحقول…
+השכבה עצמה|The layer itself|الطبقة نفسها
+על השכבה|About|عن الطبقة
+לחיצה על נתון מאפשרת להציג אותו במפה|Click a value to show it on the map|انقر على قيمة لعرضها على الخريطة
+לא מסוכמים (שמות, הערות ומזהים):|Not summarised (names, comments and IDs):|غير ملخّصة (أسماء وملاحظات ومعرّفات):
+אין שדות להצגה.|No fields to show.|لا توجد حقول للعرض.
+אין ערכים|No values|لا توجد قيم
+ערכים שונים|different values|قيم مختلفة
+ועוד|and|و
+רשומות עם ערך|Records with a value|سجلات ذات قيمة
+הנתונים לא נטענו, אפשר לנסות שוב.|The data did not load. You can try again.|لم تُحمَّل البيانات، يمكن المحاولة مرة أخرى.
+המינים הנפוצים (מספר תצפיות)|Common species (number of observations)|الأنواع الشائعة (عدد المشاهدات)
+מינים שונים בכל מקום|Different species at each place|أنواع مختلفة في كل مكان
+הכי מגוון|Most diverse|الأكثر تنوعًا
+היכן נמצא כל מין|Where each species is found|أين يوجد كل نوع
+מינים ומקומות|Species and places|أنواع وأماكن
+השוואה בין מקומות|comparison between places|مقارنة بين الأماكن
+מ"ר בסך הכול|sq m in total|م² إجمالًا
+דונם בסך הכול|dunams in total|دونم إجمالًا
+ק"מ בסך הכול|km in total|كم إجمالًا
+ק"מ|km|كم
+הגדולים ביותר (דונם)|Largest (dunams)|الأكبر (دونم)
+הארוכים ביותר (ק"מ)|Longest (km)|الأطول (كم)
+הגדול ביותר|Largest|الأكبر
+הארוך ביותר|Longest|الأطول
+תצפיות במינים נדירים|Rare species observations|مشاهدات أنواع نادرة
+תצפיות גיאופיטים|Geophyte observations|مشاهدات النباتات الأرضية
+בכמה רשומות נספר כל אחד|Number of records in which each was counted|عدد السجلات التي عُدّ فيها كل منها
 `;

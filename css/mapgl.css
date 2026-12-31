@@ -947,11 +947,11 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 /* מידע על השכבה */
 .info-btn { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #7a8c94; background: transparent; color: #5b6b73; font: italic 700 12px/1 Georgia, serif; padding: 0; cursor: pointer; align-self: center; }
 .info-btn:hover, .info-btn:focus-visible { border-color: #0e6b87; color: #0e6b87; }
-.li-dialog { border: 0; overflow-x: hidden; border-radius: 16px; width: min(520px, 94vw); max-height: 82vh; padding: 0 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); line-height: 1.6; }
+.li-dialog { border: 0; overflow-x: hidden; border-radius: 16px; width: min(720px, 94vw); max-height: 86vh; padding: 0 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); line-height: 1.6; }
 .li-dialog::backdrop { background: rgba(10,30,40,.45); }
-.li-dialog header { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; margin: 0 -18px 10px; padding: 12px 18px; background: linear-gradient(120deg, #0c4a60, #0e6b87); color: #fff; }
+.li-dialog > header { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; margin: 0 -18px 10px; padding: 12px 18px; background: linear-gradient(120deg, #0c4a60, #0e6b87); color: #fff; }
 .li-dialog h2 { margin: 0; font-size: 1.15rem; flex: 1; min-width: 0; }
-.li-dialog header button { border: 0; background: rgba(255,255,255,.16); color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+.li-dialog > header button { border: 0; background: rgba(255,255,255,.16); color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
 .li-chip { border-radius: 999px; padding: 1px 10px; background: rgba(255,255,255,.18); font-size: .76rem; white-space: nowrap; }
 .li-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 0 0 12px; }
 .li-kpis div { display: flex; flex-direction: column-reverse; justify-content: flex-end; background: linear-gradient(160deg, #f3f9fa, #e6f1f4); border: 1px solid #d7e7ec; border-radius: 12px; padding: 8px 6px; text-align: center; }
@@ -1461,3 +1461,59 @@ li.is-filtered .flt-btn { background: #0e6b87; color: #fff; }
 .edge-sw--dark { background: #9fa9a9; }
 .edge-sw--haze { background: #fbfbf8; }
 .edge-sw--band::after { border: 3px solid #6fae9d; }
+
+/* כרטיס המידע של שכבה: לשוניות, מבט על וסיכום השדות (js/layer-info.js) */
+.li-dialog { --ink: color-mix(in srgb, var(--c, #0e6b87) 62%, #10242c); }
+.li-dialog .rl-tabs { top: 54px; margin: 0 -18px; padding: 0 16px; }
+.li-dialog .rl-panel { padding-top: 12px; }
+.li-facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 0 4px; font-size: .84rem; color: #52666e; }
+.li-facts div { display: flex; flex-direction: row-reverse; gap: 5px; }
+.li-facts dd { margin: 0; font-weight: 700; color: #10242c; font-variant-numeric: tabular-nums; }
+.li-over { margin-bottom: 12px; }
+.li-dialog .ov { gap: 10px; }
+.li-dialog .ov-kpis { flex-wrap: wrap; }
+.li-dialog .ov-kpis div { flex: 1 0 92px; padding: 8px 6px 9px; }
+.li-dialog .ov-kpis b { font-size: 1.4rem; }
+.li-dialog .ov-nav { flex-wrap: wrap; overflow: visible; }
+.li-dialog .ov-nav button { flex: 1 1 112px; max-width: 170px; }
+.li-dialog .ov-plot { height: clamp(150px, 86vh - 556px, 216px); }
+.li-dialog .ov-plot .ov-bars button { grid-template-columns: minmax(0, 32%) 1fr 48px; }
+.li-dialog .li-source { position: sticky; bottom: -14px; margin: 10px -18px -14px; padding: 9px 18px 11px; background: #fff; border-top: 1px solid #e6eef0; }
+.ov-heat.is-wide { grid-template-columns: minmax(84px, 26%) repeat(var(--n), minmax(12px, 1fr)); }
+.ov-heat.is-wide small { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; font-size: .7rem; }
+.ov-heat.is-wide small[title] { text-align: end; font-size: .76rem; }
+.li-dialog:dir(ltr) .ov-step svg { transform: scaleX(-1); }
+.li-dialog:dir(ltr) .ov-bars u { border-radius: 0 4px 4px 0; }
+.lf-src { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.lf-src button { border: 1px solid #cfdde2; border-radius: 999px; padding: 4px 13px; background: #fff; font: inherit; font-size: .84rem; cursor: pointer; }
+.lf-src button:hover { border-color: var(--ink); }
+.lf-src button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+.lf { list-style: none; margin: 0; padding: 0; }
+.lf li { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr) 76px; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid #e9eff1; font-size: .86rem; }
+.lf li:first-child { border-top: 0; }
+.lf small, .lf-dim { font-size: .76rem; color: #52666e; }
+.lf-name b, .lf-name small { display: block; line-height: 1.3; overflow-wrap: anywhere; }
+.lf-val { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.lf-range { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lf-top { display: contents; }
+.lf-top > span { display: inline-flex; gap: 6px; max-width: 100%; padding: 1px 9px; border-radius: 7px; font-size: .8rem; background: linear-gradient(to left, color-mix(in srgb, var(--c, #0e6b87) 26%, #fff) var(--w), #f1f5f7 var(--w)); }
+.lf:dir(ltr) .lf-top > span { background: linear-gradient(to right, color-mix(in srgb, var(--c, #0e6b87) 26%, #fff) var(--w), #f1f5f7 var(--w)); }
+.lf-top bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-fill { display: flex; align-items: center; gap: 6px; }
+.lf-fill i { flex: 1; height: 5px; border-radius: 3px; background: #e6edf0; overflow: hidden; }
+.lf-fill u { display: block; height: 100%; border-radius: 3px; background: var(--ink); }
+.lf-fill small { min-width: 30px; text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .li-dialog .ov-nav { flex-wrap: nowrap; overflow-x: auto; }
+  .li-dialog .ov-nav button { flex: 1 0 96px; }
+  .li-dialog .ov-plot { height: 190px; }
+  .lf li { grid-template-columns: minmax(0, 1fr) 70px; gap: 3px 10px; }
+  .lf-val { grid-column: 1 / -1; grid-row: 2; }
+}
+.lf-rest { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #e9eff1; font-size: .78rem; color: #52666e; }
+@media (max-width: 640px) {
+  .li-dialog .ov-kpis div { flex-basis: 74px; }
+  .li-dialog .ov-kpis b { font-size: 1.2rem; }
+  .li-dialog .li-source { flex-wrap: nowrap; }
+  .li-dialog .li-source a { padding: 4px 11px; font-size: .8rem; }
+}

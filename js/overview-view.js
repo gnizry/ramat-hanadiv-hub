@@ -22,7 +22,7 @@ const DRAW = {
   },
   heat(c) {
     const max = Math.max(...c.items.map((r) => maxOf(r.items)));
-    return `<div class="ov-heat" dir="ltr"><span></span>${c.cols.map((m) => `<small>${esc(m)}</small>`).join('')}${c.items.map((r, y) => `<small>${esc(r.k)}</small>${r.items.map((i, m) => `<button type="button" tabindex="-1" data-k="${y}.${m}" style="--v:${i.v ? Math.round(18 + (i.v / max) * 82) : 0}%" aria-label="${esc(`${i.label}: ${i.tip}`)}"${i.v ? '' : ' disabled'}></button>`).join('')}`).join('')}</div>`;
+    return `<div class="ov-heat${c.wide ? ' is-wide' : ''}" dir="ltr" style="--n:${c.cols.length}"><span></span>${c.cols.map((m) => `<small${raw(c.colsData)}>${esc(m)}</small>`).join('')}${c.items.map((r, y) => `<small${raw(c.wide)} title="${esc(r.k)}">${esc(r.k)}</small>${r.items.map((i, m) => `<button type="button" tabindex="-1" data-k="${y}.${m}" style="--v:${i.v ? Math.round(18 + (i.v / max) * 82) : 0}%" aria-label="${esc(`${i.label}: ${i.tip}`)}"${i.v ? '' : ' disabled'}></button>`).join('')}`).join('')}</div>`;
   },
   chips: (c) => `<div class="ov-chips">${c.items.map((i) => `<span data-i18n-skip>${esc(i.k)}</span>`).join('')}</div>`,
   stats: (c) => `<div class="ov-stats">${c.items.map((i) => `<div><b>${esc(i.v)}</b><small><span data-i18n-skip>${esc(i.k)}</span> · ${esc(i.how)}</small></div>`).join('')}</div>`,
@@ -39,22 +39,23 @@ function mini(c) {
     return `<span class="ov-mb" aria-hidden="true">${c.items.slice(0, 3).map((i) => `<i style="width:${(i.v / max) * 100}%"></i>`).join('')}</span>`;
   }
   if (c.kind === 'heat') {
-    const max = Math.max(...c.items.map((r) => maxOf(r.items))), h = 16 / c.items.length;
-    return `<svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true">${c.items.flatMap((r, y) => r.items.map((i, m) => (i.v ? `<rect x="${m * 5}" y="${(y * h).toFixed(1)}" width="4.4" height="${(h * 0.85).toFixed(1)}" opacity="${(0.25 + (i.v / max) * 0.75).toFixed(2)}"/>` : ''))).join('')}</svg>`;
+    const max = Math.max(...c.items.map((r) => maxOf(r.items))), h = 16 / c.items.length, w = 60 / c.cols.length;
+    return `<svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true">${c.items.flatMap((r, y) => r.items.map((i, m) => (i.v ? `<rect x="${(m * w).toFixed(1)}" y="${(y * h).toFixed(1)}" width="${(w * 0.88).toFixed(1)}" height="${(h * 0.85).toFixed(1)}" opacity="${(0.25 + (i.v / max) * 0.75).toFixed(2)}"/>` : ''))).join('')}</svg>`;
   }
   const n = c.items.length;
   return `<span class="ov-md" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 8))}</span>`;
 }
 
+// always: הכפתור מופיע גם כשהנתון כולל את כל הרשומות.
 // sum: תוצאת החישוב. onPick: מעבר לרשומות שמאחורי נתון שנבחר
-export function drawOverview(panel, sum, onPick) {
-  const { kpis, span, charts, total } = sum;
+export function drawOverview(panel, sum, onPick, { goLabel = t('הצגת הרשומות'), idle = t('לחיצה על נתון מציגה את הרשומות שלו'), always = false } = {}) {
+  const { kpis, span, charts, total, spanUnit = t('שנות ניטור') } = sum;
   const chevron = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
   panel.innerHTML = `<div class="ov">
     <div class="ov-kpis">${kpis.map((k) => `<div><b>${esc(k.v)}</b><small${raw(k.data)}>${esc(k.k)}</small></div>`).join('')}</div>
-    ${span ? `<p class="ov-span"><bdi>${span.from}</bdi>${span.from === span.to ? '' : ` – <bdi>${span.to}</bdi>${span.years > 1 ? ` · <span dir="${DIR}">${num(span.years)} ${lang === 'en' ? t('שנות ניטור').toLowerCase() : t('שנות ניטור')}</span>` : ''}`}</p>` : ''}
+    ${span ? `<p class="ov-span"><bdi>${span.from}</bdi>${span.from === span.to ? '' : ` – <bdi>${span.to}</bdi>${span.years > 1 ? ` · <span dir="${DIR}">${num(span.years)} ${lang === 'en' ? spanUnit.toLowerCase() : spanUnit}</span>` : ''}`}</p>` : ''}
     ${charts.length ? `<div class="ov-nav" role="tablist" aria-label="${t('תרשימים')}">${charts.map((c, i) => `<button type="button" role="tab" data-c="${i}" title="${esc(c.title)}"><small${raw(c.data)}>${esc(c.hint)}</small><b${raw(c.headData)}><bdi>${esc(c.head)}</bdi></b>${mini(c)}</button>`).join('')}</div>
-    <div class="ov-stage" role="tabpanel"><header><h5 dir="${DIR}"></h5><span class="ov-step"><button type="button" data-d="-1" aria-label="${t('התרשים הקודם')}" title="${t('התרשים הקודם')}">${chevron('M6 3l5 5-5 5')}</button><small dir="ltr"></small><button type="button" data-d="1" aria-label="${t('התרשים הבא')}" title="${t('התרשים הבא')}">${chevron('M10 3L5 8l5 5')}</button></span></header><div class="ov-plot"></div><footer aria-live="polite"><span dir="${DIR}" data-i18n-skip></span><button type="button" class="ov-go" hidden>${t('הצגת הרשומות')} <i></i></button></footer></div>` : ''}
+    <div class="ov-stage" role="tabpanel"><header><h5 dir="${DIR}"></h5><span class="ov-step"><button type="button" data-d="-1" aria-label="${t('התרשים הקודם')}" title="${t('התרשים הקודם')}">${chevron('M6 3l5 5-5 5')}</button><small dir="ltr"></small><button type="button" data-d="1" aria-label="${t('התרשים הבא')}" title="${t('התרשים הבא')}">${chevron('M10 3L5 8l5 5')}</button></span></header><div class="ov-plot"></div><footer aria-live="polite"><span dir="${DIR}" data-i18n-skip></span><button type="button" class="ov-go" hidden>${goLabel} <i></i></button></footer></div>` : ''}
   </div>`;
   if (!charts.length) return;
   const $ = (q) => panel.querySelector(q);
@@ -65,9 +66,9 @@ export function drawOverview(panel, sum, onPick) {
   // השורה שמתחת לתרשים: הנתון שמצביעים עליו או שנבחר, ומעבר לרשומות שלו
   const read = (key) => {
     const c = charts[cur], i = at(c, key) || c.all;
-    note.innerHTML = i ? `<b><bdi>${esc(i.label)}</bdi></b> ${esc(i.tip)}` : c.more > 0 ? esc(`+ ${num(c.more)} ${t('נוספים')}`) : c.kind === 'stats' ? '' : esc(t('לחיצה על נתון מציגה את הרשומות שלו'));
+    note.innerHTML = i ? `<b><bdi>${esc(i.label)}</bdi></b> ${esc(i.tip)}` : c.more > 0 ? esc(`+ ${num(c.more)} ${t('נוספים')}`) : c.kind === 'stats' ? '' : esc(idle);
     const n = i?.roots?.size || 0;
-    go.hidden = !(n && n < total && (key === fixed));
+    go.hidden = !(n && (always || n < total) && key === fixed);
     go.querySelector('i').textContent = num(n);
     plot.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('is-on', b.dataset.k === fixed));
   };

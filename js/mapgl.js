@@ -1,6 +1,7 @@
 // דף ניסוי: אותה מפה ואותן שכבות, אבל מצוירת במנוע MapLibre GL JS (כמו "מפה לעם") במקום מנוע Esri.
 // הנתונים עדיין נשלפים משירותי ArcGIS Online הציבוריים (GeoJSON), והעיצוב נגזר מאותה פלטת צבעים
 // ומאותה הגדרת קטגוריות (config/layers.json). אין כאן מפתחות או שרת.
+import { SATELLITE, aerialSources, aerialLayers } from './aerial.js';
 import { BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
 import { showLayerInfo } from './layer-info.js';
 import { stripPrivate } from './private-fields.js';
@@ -82,8 +83,8 @@ const BASEMAPS = [
   { id: 'ofm-bright', title: 'OpenStreetMap וקטורית (Bright)', style: 'https://tiles.openfreemap.org/styles/bright' },
   { id: 'ofm-positron', title: 'OpenStreetMap בהירה (Positron)', style: 'https://tiles.openfreemap.org/styles/positron' },
   // לוויין היברידי: תצלום של Esri עם שמות מקומות ודרכים מ-OpenStreetMap (במקום אריחי גוגל, שאסור למשוך ישירות)
-  { id: 'esri-sat', title: 'לוויין וצילום אוויר', ortho: true, hybrid: 'https://tiles.openfreemap.org/styles/liberty', raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
-  { id: 'imagery', title: 'לוויין וצילום אוויר ללא שמות', ortho: true, raster: 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
+  { id: 'esri-sat', title: 'לוויין וצילום אוויר', ortho: true, hybrid: 'https://tiles.openfreemap.org/styles/liberty', raster: SATELLITE },
+  { id: 'imagery', title: 'לוויין וצילום אוויר ללא שמות', ortho: true, raster: SATELLITE },
   // מפות רקע של Esri בעברית (סגנונות וקטוריים ציבוריים, בלי מפתח) ומפות אריחים של Esri
   { id: 'he-nav', title: 'Esri ניווט (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/20aa6023c1a441b78f8d3f795f8a6293/resources/styles/root.json' },
   { id: 'he-topo', title: 'Esri טופוגרפית (עברית)', style: 'https://www.arcgis.com/sharing/rest/content/items/bf36cbae639c40eb862ed66f264889ba/resources/styles/root.json' },
@@ -121,11 +122,7 @@ maplibregl.addProtocol('esrigz', async (params, abort) => {
   return { data: buf.buffer };
 });
 const styleCache = new Map();
-// אורתופוטו רמת הנדיב 2025: מונח מעל תצלום הלוויין, רק בתחום הצילום
 const ORTHO_ITEM = '89cd3c41e30449278528af2d3a1e94fa'; // פריט האורתופוטו 2025 בארגון
-const ORTHO = { type: 'raster', tiles: ['https://tiles.arcgis.com/tiles/8lB32dT1LAPsoSlg/arcgis/rest/services/RHOrtho2025/MapServer/tile/{z}/{y}/{x}'],
-  tileSize: 256, minzoom: 12, maxzoom: 21, bounds: [34.9333, 32.535, 34.9573, 32.5624], attribution: 'אורתופוטו 2025: רמת הנדיב' };
-const ORTHO_LAYER = { id: 'ortho25', type: 'raster', source: 'ortho25', minzoom: 12 };
 // מפת לוויין היברידית: תצלום אוויר ומעליו רק תוויות השמות מהסגנון הווקטורי, בלבן עם הילה כהה
 async function hybridStyle(b) {
   if (!styleCache.has(b.id)) {
@@ -135,16 +132,16 @@ async function hybridStyle(b) {
       delete l.layout['icon-image'];
       l.paint = { ...l.paint, 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.8)', 'text-halo-width': 1.4 };
     });
-    s.sources.base = { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics' };
-    styleCache.set(b.id, { version: 8, glyphs: s.glyphs, sources: { base: s.sources.base, ortho25: ORTHO, openmaptiles: s.sources.openmaptiles }, layers: [{ id: 'base', type: 'raster', source: 'base' }, ORTHO_LAYER, ...labels] });
+    s.sources.base = { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 18, attribution: 'Esri, Maxar, Earthstar Geographics' };
+    styleCache.set(b.id, { version: 8, glyphs: s.glyphs, sources: { base: s.sources.base, ...aerialSources(), openmaptiles: s.sources.openmaptiles }, layers: [{ id: 'base', type: 'raster', source: 'base' }, ...aerialLayers(), ...labels] });
   }
   return structuredClone(styleCache.get(b.id));
 }
 async function basemapStyle(b) {
   if (b.hybrid) return localizeStyle(await hybridStyle(b));
   if (b.raster) {
-    const st = { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
-    if (b.ortho) { st.sources.ortho25 = ORTHO; st.layers.push(ORTHO_LAYER); }
+    const st = { version: 8, glyphs: GLYPHS, sources: { base: { type: 'raster', tiles: [b.raster], tileSize: 256, maxzoom: b.ortho ? 18 : 19, attribution: b.attr || 'Esri, Maxar' } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] };
+    if (b.ortho) { Object.assign(st.sources, aerialSources()); st.layers.push(...aerialLayers()); }
     return st;
   }
   if (!styleCache.has(b.id)) {
@@ -934,8 +931,9 @@ function popupHtml(cfg, L, props) {
   });
 }
 // הדגשת הישות שמוצגת בפופאפ
+// geometry: צורה אחת, או רשימה של צורות (בחירה מכרטיס השכבה)
 function highlight(geometry, color = '#0e6b87', pin = false) {
-  const data = { type: 'FeatureCollection', features: geometry ? [{ type: 'Feature', properties: { c: color }, geometry }] : [] };
+  const data = { type: 'FeatureCollection', features: [geometry].flat().filter(Boolean).map((g) => ({ type: 'Feature', properties: { c: color }, geometry: g })) };
   if (map.getSource('rh-hl')) map.getSource('rh-hl').setData(data);
   else {
     if (!geometry) return;
@@ -1330,6 +1328,24 @@ Object.assign(ctx, { showPopup, highlight, closePopup: () => infoPopup?.remove()
 ctx.getMode = () => mode;
 ctx.setMode = (m) => { if (m !== mode) setMode(m); };
 ctx.restack = restack;
+// מציג ישויות נבחרות של שכבה על המפה: מדליק אותה, מתקרב אליהן ומדגיש. ישות אחת נפתחת בחלון המידע
+ctx.showFeatures = async (cfg, oids) => {
+  await ctx.turnOn(cfg);
+  const key = layerKey(cfg), L = cache.get(key), id = L.meta.objectIdField || 'OBJECTID', want = new Set(oids);
+  const found = L.geojson.features.filter((f) => f.geometry && want.has(f.properties[id] ?? f.properties.OBJECTID));
+  if (!found.length) return;
+  infoPopup?.remove();
+  const box = new maplibregl.LngLatBounds(), each = (c) => (Array.isArray(c[0]) ? c.forEach(each) : box.extend(c.slice(0, 2)));
+  found.forEach((f) => each(f.geometry.coordinates));
+  const side = document.querySelector('.sidebar-open #sidebar, #sidebar')?.offsetWidth || 0;
+  map.fitBounds(box, { padding: innerWidth > 900 ? { top: 90, bottom: 90, left: 90, right: Math.min(side + 90, innerWidth * 0.45) } : 60, maxZoom: found.length > 1 ? 16.5 : 17, duration: 900 });
+  map.once('moveend', () => {
+    if (found.length === 1) showPopup(box.getCenter(), [{ key, props: found[0].properties, geometry: found[0].geometry }]);
+    else { highlight(found.map((f) => f.geometry), L.base, (L.opts?.marker || cfg.marker) === 'pin'); map.once('click', () => { if (!infoPopup) highlight(null); }); }
+  });
+};
+// שם של ישות כמו בכותרת חלון המידע שלה
+ctx.titleOf = (cfg, L, props) => { const nf = nameField(L.meta); return t(cfg.popupTitle || '').replace(/\{([^}]+)\}/g, (_, n) => props[n] ?? '').trim() || String((nf && props[nf.name]) ?? '').trim(); };
 // טעינת נתוני שכבה (גם כשהיא כבויה): לכלי הניתוח
 // הדלקת שכבה מתוך כלי (אם כבויה): מסומנת גם ברשימת השכבות
 ctx.turnOn = async (cfg) => { const key = layerKey(cfg); if (mounted.has(key)) return; sidebar.setChecked(key, true); await setLayerVisible(cfg, true); };

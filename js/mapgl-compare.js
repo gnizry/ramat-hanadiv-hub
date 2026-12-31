@@ -1,9 +1,9 @@
 // השוואת תצלומי אוויר: מסך השוואה על כל שטח המפה, עם כמה דרכי השוואה, ציר שנים, סימון ממצאים ושמירת תמונה.
 // שתי מפות זזות יחד: A מלמטה ו-B מעליה, וכל מצב קובע איזה חלק מ-B רואים.
 import { t, lang } from './i18n.js';
+import { SATELLITE as ESRI } from './aerial.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ESRI = 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const BORDER_ID = 'abbaafda33bc457998158d8bf818107f';
 const NAME = lang === 'he' ? 'LabelHeb' : 'LabelEng'; // שדה שם המקום בשכבת שמות המקומות
 const MODES = [
@@ -107,7 +107,7 @@ export function initCompare(ctx) {
     const lid = `p-${id}`;
     if (id === 'map') { if (!m.getLayer(lid)) await addBaseMap(m, lid); }
     else if (!m.getLayer(lid)) {
-      let spec = { type: 'raster', tileSize: 256, tiles: [ESRI], maxzoom: 19 };
+      let spec = { type: 'raster', tileSize: 256, tiles: [ESRI], maxzoom: 18 };
       if (s.cfg) {
         const L = await ctx.load(s.cfg);
         if (L.kind !== 'raster') throw new Error('not raster');

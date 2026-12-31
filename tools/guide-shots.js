@@ -65,6 +65,14 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
       const [x, y] = await aim(); await wait(p, 1500);
       await p.mouse.click(x, y); await p.waitForSelector('.ov-stage', { timeout: 20000 }); await shot(p, 'related', 1500);
     });
+    await step('layer-card', async (p) => { // כרטיס המידע של שכבה: מבט על
+      await p.evaluate(async (t) => {
+        const { showLayerInfo } = await import('./js/layer-info.js'), { ctx } = window.__rh;
+        showLayerInfo(ctx, ctx.allLayers.find((i) => i.title === t));
+      }, 'ניטור פנולוגי');
+      await p.waitForSelector('.li-dialog .ov-stage', { timeout: 30000 });
+      await p.locator('.li-dialog .ov-nav button').nth(4).click(); await shot(p, 'layer-card', 800);
+    });
     await step('3d', async (p) => {
       await p.getByRole('button', { name: UI[lang].gardens }).first().click(); // המבט של המפה המוכנה עצמה
       await shot(p, '3d', 20000);
