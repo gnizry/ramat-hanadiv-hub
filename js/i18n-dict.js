@@ -3664,4 +3664,5 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 אין רשומות קשורות לישות הזו.|This feature has no related records.|لا سجلات مرتبطة بهذا العنصر.
 שגיאה בטעינת רשומות קשורות|Could not load related records|تعذّر تحميل السجلات المرتبطة
 סך הכול|total|المجموع
+~השכבה לא נטענה, אפשר להדליק אותה שוב|The layer did not load, try turning it on again|لم تُحمَّل الطبقة، يمكن تشغيلها مرة أخرى
 `;

@@ -34,7 +34,7 @@ export function getRelations(ctx, L) {
   if (L.relations) return L.relations;
   const rels = (L.meta.relationships || []).filter((r) => !r.role || r.role === 'esriRelRoleOrigin');
   L.relations = Promise.all(rels.map(async (r) => {
-    const meta = await ctx.j(`${L.url}/${r.relatedTableId}?f=json`).catch(() => null);
+    const meta = await ctx.j(`${L.url}/${r.relatedTableId}?f=json`).catch(() => { L.relations = null; return null; }); // כישלון לא נשמר: בפתיחה הבאה מנסים שוב
     return meta ? { id: r.id, tableId: r.relatedTableId, name: meta.name || r.name || `טבלה ${r.relatedTableId}`, meta } : null;
   })).then((a) => a.filter(Boolean));
   return L.relations;

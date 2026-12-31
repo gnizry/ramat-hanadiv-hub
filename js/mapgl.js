@@ -258,8 +258,29 @@ const active = new Set(state.layers.length ? state.layers : allLayers.filter((l)
 const styleReady = () => (map.style?._loaded ? Promise.resolve() : new Promise((r) => map.once('style.load', r)));
 // קריאה ל-ArcGIS: קודם בלי אסימון (שכבות ציבוריות לא צריכות אותו, ואסימון של ארגון אחר עלול להידחות), ורק אם הוחזרה שגיאת הרשאה חוזרים עם אסימון המשתמש
 const AUTH_ERR = [498, 499, 403, 401];
+// תקלה רגעית (ניתוק רשת, שרת עמוס או תשובה קטועה): מנסים שוב לפני שמוותרים על השכבה
+const BUSY = [429, 500, 502, 503, 504], RETRY_WAITS = [600, 1800, 4000];
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const j = async (url) => {
-  const get = async (u) => { const r = await fetch(u); const t = await r.text(); try { const d = JSON.parse(t); if (r.ok || d?.error) return d; } catch (e) { /* לא JSON */ } return { error: { code: r.status, message: 'HTTP ' + r.status } }; };
+  const once = async (u, again) => {
+    let r;
+    try {
+      r = await fetch(u, again ? { cache: 'reload' } : undefined); // בניסיון חוזר לא מקבלים תשובה תקולה מהמטמון
+      const text = await r.text();
+      const d = JSON.parse(text);
+      if (r.ok || d?.error) return d;
+    } catch (e) { if (!r || r.ok) return { error: { code: 0, message: e.message, retry: true } }; /* שגיאת שרת בלי JSON */ }
+    return { error: { code: r.status, message: 'HTTP ' + r.status } };
+  };
+  const get = async (u) => {
+    let d = await once(u);
+    for (const ms of RETRY_WAITS) {
+      if (!d?.error || !(d.error.retry || BUSY.includes(+d.error.code))) break;
+      await pause(ms * (0.8 + Math.random() * 0.4)); // פיזור קל, כדי שכל השכבות לא יפנו שוב באותו רגע
+      d = await once(u, true);
+    }
+    return d;
+  };
   let d = await get(url);
   if (d?.error && (AUTH_ERR.includes(+d.error.code) || +d.error.code === 400) && withToken(url) !== url) d = await get(withToken(url));
   // שגיאת שירות של ArcGIS מגיעה לפעמים כ-200 עם error: מציגים אותה ולא מחזירים שכבה ריקה
@@ -290,7 +311,7 @@ function normRenderer(r) { // מוסיף color לכל סימול
   return o;
 }
 async function webMapLayer(cfg) {
-  if (!webMaps.has(cfg.webMapId)) webMaps.set(cfg.webMapId, j(`${PORTAL}/${cfg.webMapId}/data?f=json`));
+  if (!webMaps.has(cfg.webMapId)) webMaps.set(cfg.webMapId, j(`${PORTAL}/${cfg.webMapId}/data?f=json`).catch((e) => { webMaps.delete(cfg.webMapId); throw e; }));
   const d = await webMaps.get(cfg.webMapId);
   let found;
   const walk = (ls) => ls.forEach((l) => { if (l.layers) walk(l.layers); else if (!found && (l.title || '').trim() === cfg.webMapLayer.trim() && l.url) found = l; });
@@ -811,7 +832,7 @@ async function setLayerVisible(cfg, on) {
         let p = loading.get(key);
         if (!p) loading.set(key, (p = loadLayer(cfg).finally(() => loading.delete(key))));
         data = await p;
-      } catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `שגיאה בטעינה (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
+      } catch (e) { console.warn(cfg.title, e); sidebar.setStatus(key, `השכבה לא נטענה, אפשר להדליק אותה שוב (${String(e.message).replace(/https?:\/\/\S+/g, '').slice(0, 60)})`, true); sidebar.setChecked(key, false); active.delete(key); return; }
       if (!allLayers.includes(cfg)) return; // השכבה הוסרה בזמן הטעינה
       sidebar.setStatus(key, '');
       if (!cache.has(key)) {
@@ -828,7 +849,14 @@ async function setLayerVisible(cfg, on) {
     await styleReady();
     if (mounted.has(key) || mounting.has(key)) return;
     mounting.add(key);
-    try { await mount(cfg); mounted.add(key); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; } finally { mounting.delete(key); }
+    const draw = async () => {
+      const style = map.style;
+      try { await mount(cfg); } catch (e) { // הרקע הוחלף באמצע הציור: מציירים שוב על הרקע החדש
+        if (map.style === style && map.style._loaded) throw e;
+        await styleReady(); unmount(key); await mount(cfg);
+      }
+    };
+    try { await draw(); mounted.add(key); } catch (e) { console.error('mount', cfg.title, e); sidebar.setStatus(key, 'שגיאה בציור', true); sidebar.setChecked(key, false); active.delete(key); unmount(key); return; } finally { mounting.delete(key); }
     if (!active.has(key)) { unmount(key); mounted.delete(key); return; } // כובתה בזמן הציור
     await reapplyOptions(ctx, key);
     if (cache.get(key).kind === 'feature') addFilterTool(cfg);
@@ -1215,12 +1243,22 @@ $('#exag-range').addEventListener('input', (e) => {
 });
 
 // --- החלפת רקע: אחרי setStyle משחזרים את כל השכבות והשטח ---------------------------------------
+let remounting = []; // שכבות שעדיין לא חזרו אחרי החלפת רקע
 async function remountAll() {
   applyTerrain.pending = true;
-  const keys = [...mounted].sort((a, b) => rank(a) - rank(b));
+  const style = map.style, lost = [];
+  const keys = [...new Set([...mounted, ...remounting])].sort((a, b) => rank(a) - rank(b));
+  remounting = keys;
   mounted.clear();
   keys.forEach((k) => { cache.get(k).ids = null; });
-  for (const k of keys) { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); await reapplyOptions(ctx, k); }
+  for (const k of keys) {
+    if (map.style !== style) return; // הרקע הוחלף שוב בינתיים
+    if (!active.has(k) || mounted.has(k)) continue;
+    // שכבה אחת שנכשלת לא עוצרת את השכבות שאחריה
+    try { await mount(allLayers.find((l) => layerKey(l) === k)); mounted.add(k); await reapplyOptions(ctx, k); } catch (e) { if (map.style !== style) return; console.error('remount', k, e); unmount(k); mounted.delete(k); lost.push(k); }
+  }
+  remounting = [];
+  lost.forEach((k) => { active.delete(k); setLayerVisible(allLayers.find((l) => layerKey(l) === k), true); }); // ניסיון נוסף, עם הודעה אם נכשל
   applyTerrain();
   syncTrees();
 }
