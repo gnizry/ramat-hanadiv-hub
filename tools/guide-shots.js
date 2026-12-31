@@ -75,7 +75,7 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
       await p.locator('.li-dialog .ov-nav button').nth(4).click(); await shot(p, 'layer-card', 800);
     });
     await step('3d', async (p) => {
-      await p.getByRole('button', { name: UI[lang].gardens }).first().click(); // המבט של המפה המוכנה עצמה
+      await p.locator('[data-tab=maps]').click(); await p.locator('.map-tile[data-cat=gardens]').click(); // המבט של המפה המוכנה עצמה
       await shot(p, '3d', 20000);
     });
     await step('profile', async (p) => {
@@ -83,7 +83,7 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
       await p.mouse.click(300, 500); await p.mouse.click(420, 380); await p.mouse.dblclick(520, 330); await shot(p, 'profile', 7000);
     });
     await step('print', async (p) => { await p.getByRole('button', { name: UI[lang].print }).first().click(); await shot(p, 'print', 5000); });
-    if (!process.env.ONLY) try {
+    if (!process.env.ONLY || process.env.ONLY === 'phone') try {
       const m = await open({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       await shot(m, 'phone', 2000);
     } catch (e) { console.log(lang, 'FAIL phone', e.message.split('\n')[0]); }
