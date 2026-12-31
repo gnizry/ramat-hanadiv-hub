@@ -487,7 +487,7 @@ function clear() {
 // שכבות הדו-ממד של שכבה שמוצגת כדגמים מוסתרות (תוויות נשארות)
 function hide2d(key, on) {
   const L = ctx.cache.get(key);
-  (L?.ids || []).filter((id) => /-(pt|dot|cl|cn)$/.test(id)).forEach((id) => ctx.map.getLayer(id) && ctx.map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible'));
+  (L?.ids || []).filter((id) => /-(pt|dot|cl|cd|cn)$/.test(id)).forEach((id) => ctx.map.getLayer(id) && ctx.map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible'));
 }
 
 const wanted = () => (ctx.getMode() !== '3d' ? [] : [...ctx.mounted].map((key) => ({ key, L: ctx.cache.get(key), cfg: ctx.allLayers.find((l) => ctx.layerKey(l) === key) }))

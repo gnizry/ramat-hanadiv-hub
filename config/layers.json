@@ -1,5 +1,5 @@
 {
-  "_readme": "קטגוריות ושכבות של המפה. כל שכבה היא שורה אחת: title (שם בעברית) ו-itemId (מזהה הפריט ב-ArcGIS Online). אופציונלי: layerId (שכבה מסוימת בתוך השירות), visible (דלוקה בפתיחה), download (false כדי להסתיר כפתור הורדה). icon הוא שם אייקון מספריית Calcite: https://developers.arcgis.com/calcite-design-system/icons/ סימבולוגיה: לכל קטגוריה יש color (צבע בסיס). שכבה עם סימבולוגיה פשוטה נצבעת בצבע הקטגוריה; שכבה עם כמה סמלים (למשל לפי ערך) נשארת כמו שהיא. בשכבה אפשר לקבוע color משלה, או style: \"keep\" כדי לשמור את הסימבולוגיה המקורית. שכבה יכולה להילקח ממפת ווב קיימת (עם הסימבולוגיה והחלונות שלה): webMapId ו-webMapLayer (שם השכבה במפה). כך אפשר לעצב ב-Map Viewer והאתר יציג את אותו עיצוב. id הוא מזהה ייחודי (חובה כששתי שכבות חולקות פריט). colors: החלפת צבעי סימבולוגיה לפי ערך (למשל שבילים). lineWidth/casing:false: עובי קו וביטול המסגרת הלבנה. minScale: השכבה מוצגת רק מקנה מידה זה ומטה (למשל 12000). icon: אייקון לנקודות בסגנון גוגל מפות (tree, flower, paw, landmark, drop, camera, eye, info, hex, star, dot, ועוד, ראו js/icons.js). icons: אייקון לפי ערך בשכבה עם סימבולוגיה לפי ערך (למשל סוגי מתקנים). maxScale: השכבה נעלמת כשמקרבים מעבר לקנה מידה זה (כך מחליפים קווי גובה של 2 מ' בקווי 50 ס\"מ בזום קרוב). \"map\" בקטגוריה = שמות השכבות שנדלקות ב\"מפה המוכנה\" שלה (לא יותר משכבת שטח אחת, כדי ששכבות לא יסתירו זו את זו).",
+  "_readme": "קטגוריות ושכבות של המפה. כל שכבה היא שורה אחת: title (שם בעברית) ו-itemId (מזהה הפריט ב-ArcGIS Online). אופציונלי: layerId (שכבה מסוימת בתוך השירות), visible (דלוקה בפתיחה), download (false כדי להסתיר כפתור הורדה). icon הוא שם אייקון מספריית Calcite: https://developers.arcgis.com/calcite-design-system/icons/ סימבולוגיה: לכל קטגוריה יש color (צבע בסיס). שכבה עם סימבולוגיה פשוטה נצבעת בצבע הקטגוריה; שכבה עם כמה סמלים (למשל לפי ערך) נשארת כמו שהיא. בשכבה אפשר לקבוע color משלה, או style: \"keep\" כדי לשמור את הסימבולוגיה המקורית. שכבה יכולה להילקח ממפת ווב קיימת (עם הסימבולוגיה והחלונות שלה): webMapId ו-webMapLayer (שם השכבה במפה). כך אפשר לעצב ב-Map Viewer והאתר יציג את אותו עיצוב. id הוא מזהה ייחודי (חובה כששתי שכבות חולקות פריט). colors: החלפת צבעי סימבולוגיה לפי ערך (למשל שבילים). lineWidth/casing:false: עובי קו וביטול המסגרת הלבנה. minScale: השכבה מוצגת רק מקנה מידה זה ומטה (למשל 12000). icon: אייקון לנקודות בסגנון גוגל מפות (tree, flower, paw, landmark, drop, camera, eye, info, hex, star, dot, ועוד, ראו js/icons.js). icons: אייקון לפי ערך בשכבה עם סימבולוגיה לפי ערך (למשל סוגי מתקנים). maxScale: השכבה נעלמת כשמקרבים מעבר לקנה מידה זה (כך מחליפים קווי גובה של 2 מ' בקווי 50 ס\"מ בזום קרוב). \"map\" בקטגוריה = שמות השכבות שנדלקות ב\"מפה המוכנה\" שלה (לא יותר משכבת שטח אחת, כדי ששכבות לא יסתירו זו את זו). השפה הקרטוגרפית (js/carto.js): marker: צורת הסמל לפי נושא – pin אתר לביקור, square מתקן, diamond סכנה או טיפול, circle תצפית וניטור. valueNames: שם בעברית לכל ערך. single: צבע אחד גם כשבשירות יש סמל לכל ערך. sizeBy / widthBy: גודל הסמל או עובי הקו לפי שדה כמות. badge: מספר בתוך הסמל. lineStyle: trail, dash, pipe, stream, fence, road, israel. dashed: ערכים שמצוירים מקווקו. pattern: מרקם לשטח (hatch, cross, dots, tree, pine, grass, brick, sand, gravel, tuff, wave), אחד לכולם או לפי ערך. band: פס צבע פנימי לאורך הגבול.",
   "categories": [
     {
       "id": "visit",
@@ -27,11 +27,13 @@
         },
         {
           "title": "שביל ישראל",
+          "lineStyle": "israel",
           "itemId": "cd4c70fc9fc24c799cd8fd8cf7eb0e5d",
           "style": "keep"
         },
         {
           "title": "מסלולי אופניים",
+          "colors": {"משפחות": "#2b8a5f", "רוכבים מיומנים": "#c43d4f"}, "lineWidth": 3,
           "itemId": "f7a09509fdf0401686baf537323ac937"
         },
         {
@@ -40,11 +42,13 @@
         },
         {
           "title": "בשבילנפש – תחנות", "color": "#6a3d9a",
+          "marker": "pin",
           "itemId": "c684c7de64ae48128f6ee4a73623ac74",
           "icon": "info"
         },
         {
           "title": "עמודי סימון שבילים", "colors": {"ירוק": "#2e9e47", "כחול": "#1f6fd1", "אדום": "#d63a2f", "צהוב": "#e0a800", "שחור": "#2b2b2b", "משולב אדום ושביל ישראל": "#a8322a", "משולב כחול ושביל ישראל": "#175aa8", "שביל ישראל": "#e8590c", "אחר": "#7a868c"},
+          "marker": "square",
           "itemId": "2c16168aa8194a94a9fcbda9f597458e",
           "popupTitle": "עמוד סימון {MarkColor}",
           "icon": "post"
@@ -66,11 +70,13 @@
         },
         {
           "title": "שביל ישראל (מקטע הפארק)",
+          "lineStyle": "israel",
           "itemId": "260d3f4e7a1e45068a5137ae01821ddf",
           "layerId": 1
         },
         {
           "title": "שבילי אופניים – שותפות",
+          "colors": {"יוממות קיים": "#1f6fae", "יוממות בתכנון": "#1f6fae", "יוממות מומלץ": "#6fa8d6", "פנאי קיים": "#2b8a5f", "סינגל קיים": "#b0562b", "פנאי בתכנון": "#b0562b"}, "dashed": ["יוממות בתכנון", "יוממות מומלץ", "פנאי בתכנון"], "lineWidth": 3,
           "itemId": "9c916357093043d5bfbacd00211f6a0b"
         }
       ],
@@ -97,7 +103,7 @@
           "itemId": "9562973d62234416b77d45a25a46a821",
           "model3d": "auto",
           "heights": { "url": "https://services1.arcgis.com/8lB32dT1LAPsoSlg/arcgis/rest/services/RH_TREE_Aug21_ar1/FeatureServer/0", "field": "DSMH_M", "distance": 2 },
-          "icon": "flower"
+          "icon": "tree"
         },
         {
           "title": "אזורי הגנים",
@@ -106,6 +112,7 @@
         },
         {
           "title": "מתקנים למבקרים",
+          "iconsFirst": ["7", "4", "3", "6", "5"], "marker": "square", "colors": {"1": "#8a6a45", "2": "#5f7078", "3": "#a8743a", "4": "#d2577a", "5": "#2f6f9f", "6": "#7a5c99", "7": "#1f7f8c"}, "valueNames": {"1": "ספסל", "2": "פח אשפה", "3": "שולחן פיקניק", "4": "מתקן משחקים", "5": "שלט", "6": "סככה", "7": "שירותים"},
           "itemId": "c431bcbe0a764ed1b0adef30c0ce77b0",
           "icons": {
             "1": "bench",
@@ -125,12 +132,14 @@
         },
         {
           "title": "גני הזיכרון – קווי מים",
+          "lineStyle": "pipe", "lineWidth": 2.4,
           "itemId": "7b039ab9c45343bf83f0fb8703a76b0d",
           "layerId": 5,
           "color": "#1f78c8"
         },
         {
           "title": "גני הזיכרון – מתקני מים",
+          "marker": "square", "icons": {"Backflow preventer": "x-pipe-valve", "Main meter": "m-gauge", "Main valve": "x-pipe-valve", "Drinking fountain": "x-water-tap-drinkable", "Drinking water box": "drop", "Fire pipe roller": "x-fire-extinguisher", "Fountain": "x-fountain", "Garden tap": "tap", "Hydrant": "x-fire-hydrant", "Irrigation water box": "x-sprinkler-variant"}, "colors": {"Backflow preventer": "#5b6f9e", "Main meter": "#3d5f8f", "Main valve": "#2b4c7e", "Drinking fountain": "#1597b8", "Drinking water box": "#3fa7c9", "Fire pipe roller": "#d0482f", "Fountain": "#2f8fd0", "Garden tap": "#2a9d8f", "Hydrant": "#c62828", "Irrigation water box": "#5f9a4a"}, "valueNames": {"Backflow preventer": "מז\"ח", "Main meter": "מד מים ראשי", "Main valve": "מגוף ראשי", "Drinking fountain": "ברזייה", "Drinking water box": "ארגז מי שתייה", "Fire pipe roller": "גלגלון כיבוי", "Fountain": "מזרקה", "Garden tap": "ברז גן", "Hydrant": "הידרנט", "Irrigation water box": "ארגז השקיה"},
           "itemId": "75f32b9ac44f428e9804315e018bafd6",
           "icon": "tap"
         }
@@ -175,6 +184,7 @@
         },
         {
           "title": "תשתיות ניקוז בפארק",
+          "color": "#2b7f9e", "marker": "square", "icon": "m-pipe",
           "itemId": "f469e286c0714ddc86c2c3039ecb5eac"
         }
       ]
@@ -190,6 +200,7 @@
       "layers": [
         {
           "title": "אתרי טבע ונוף", "color": "#4d7c32",
+          "marker": "pin",
           "itemId": "0b44126297134442801948cc31a397ee",
           "icon": "scenery"
         },
@@ -204,18 +215,21 @@
         {
           "title": "עצים ייחודיים לשימור", "color": "#2f6b3a",
           "itemId": "4e8d7ade752f4670acb6c99b6479cde4",
-          "icon": "star"
+          "icon": "tree"
         },
         {
           "title": "מיני צומח ראווה", "color": "#c2569b",
+          "pattern": "grass",
           "itemId": "8ad5514d9a3b46beb7d5fd95263b294f"
         },
         {
           "title": "תבניות צומח (2019)",
+          "colors": {"Low open": "#e6dfa3", "Low open-agr": "#e9c983", "Medium sparse": "#c5cf84", "Medium dense": "#97b765", "Tall dense": "#5f9148", "Trees sparse": "#7fae6a", "Trees sparse-agr": "#b0b35c", "Trees dense": "#2f6f3f"}, "pattern": {"Trees sparse": "tree", "Trees sparse-agr": "tree", "Trees dense": "tree", "Low open": "grass"}, "fillAlpha": 0.6, "valueNames": {"Low open": "צומח נמוך פתוח", "Low open-agr": "צומח נמוך פתוח, חקלאי", "Medium sparse": "צומח בינוני דליל", "Medium dense": "צומח בינוני צפוף", "Tall dense": "צומח גבוה צפוף", "Trees sparse": "עצים דלילים", "Trees sparse-agr": "עצים דלילים, חקלאי", "Trees dense": "עצים צפופים"},
           "itemId": "23c1fb32c872434cb3232f638f7c4452"
         },
         {
           "title": "חורשות נטועות",
+          "colors": {"Cupressus semperivirens": "#2f6b4f", "Cupressus arizonica": "#5f9a8f", "Cupressus mixed": "#467f68", "Pinus pinea": "#5f8f3a", "Pinus canariensis": "#86a83f", "Pinus brutia": "#3f7f3a", "Mixed conifers": "#4d7a55", "mixed conifers": "#4d7a55", "Mixed conifers and wide leaves": "#94a35a", "mixed conifers and wide leaves": "#94a35a", "Mixed wide leaves": "#c0a24a", "mixed wide leaves": "#c0a24a", "Sparse planted grove": "#c9c98a"}, "valueNames": {"Cupressus semperivirens": "ברוש מצוי", "Cupressus arizonica": "ברוש אריזוני", "Cupressus mixed": "ברושים מעורבים", "Pinus pinea": "אורן הצנובר", "Pinus canariensis": "אורן קנרי", "Pinus brutia": "אורן קפריסאי", "Mixed conifers": "מחטניים מעורבים", "mixed conifers": "מחטניים מעורבים", "Mixed conifers and wide leaves": "מחטניים ורחבי עלים", "mixed conifers and wide leaves": "מחטניים ורחבי עלים", "Mixed wide leaves": "רחבי עלים מעורבים", "mixed wide leaves": "רחבי עלים מעורבים", "Sparse planted grove": "חורשה נטועה דלילה"}, "pattern": {"Cupressus semperivirens": "pine", "Cupressus arizonica": "pine", "Cupressus mixed": "pine", "Pinus pinea": "pine", "Pinus canariensis": "pine", "Pinus brutia": "pine", "Mixed conifers": "pine", "mixed conifers": "pine", "Mixed conifers and wide leaves": "tree", "mixed conifers and wide leaves": "tree", "Mixed wide leaves": "tree", "mixed wide leaves": "tree", "Sparse planted grove": "tree"}, "fillAlpha": 0.55,
           "itemId": "5fec1a4f55914ebeabcac9d5ff532113"
         },
         {
@@ -233,12 +247,14 @@
         },
         {
           "title": "התפשטות אורן ירושלים", "color": "#35633f",
+          "colors": {"Planted": "#1f5a3a", "Seedlings above 3m": "#4f9a4c", "Seedlings below 3m": "#a5bf3f"}, "valueNames": {"Planted": "נטוע", "Seedlings above 3m": "זריע מעל 3 מ'", "Seedlings below 3m": "זריע מתחת ל-3 מ'"},
           "itemId": "b2dd0d097d60465cb04230c4f0eca023",
           "layerId": 10,
           "icon": "pine"
         },
         {
           "title": "סקר צומח חורשת הברושים 2018", "color": "#2f7d5b",
+          "icon": "x-plant",
           "itemId": "01ca8141ccec4d7abdf390cebad4f8e9"
         }
       ],
@@ -294,6 +310,7 @@
         },
         {
           "title": "עשבוניים – חתכי ניטור",
+          "lineStyle": "dash",
           "itemId": "fbb36c239b864a7ea39d44c76eb25bc8",
           "layerId": 2, "color": "#d94f04"
         },
@@ -307,7 +324,7 @@
           "itemId": "8afeab90e29c44c08b854022a7177e24",
           "layerId": 0,
           "icon": "flower",
-          "labelField": "PhenologyPointID"
+          "popupTitle": "תחנה {PhenologyPointID}", "labelField": "PhenologyPointID"
         },
         {
           "title": "ניטור דבורים", "color": "#c99400",
@@ -317,6 +334,7 @@
         },
         {
           "title": "ניטור דבורים – חתכים", "color": "#c99400",
+          "lineStyle": "dash",
           "itemId": "cbf7c956236c400a86aa99d91f557627",
           "layerId": 1,
           "color": "#b8860b"
@@ -329,6 +347,7 @@
         },
         {
           "title": "דריסות בעלי חיים", "color": "#b3261e",
+          "iconField": "SpeciesNameEng", "icons": {"Jackal": "x-wolf-head", "Boar": "x-boar", "Gazelle": "deer", "Mongoose": "m-rodent", "Porcupine": "x-porcupine", "Badger": "paw", "Fox": "x-fox-head", "Hedgehog": "x-hedgehog", "Bird": "x-bird", "Reptile": "x-gecko", "Cat": "x-cat", "Dog": "x-dog-side"},
           "itemId": "3776e2feb61d4737b74874dcc0f29dce",
           "icon": "paw"
         },
@@ -344,6 +363,7 @@
         },
         {
           "title": "חתכי ניטור עופות", "color": "#e8590c", "lineWidth": 3.5,
+          "lineStyle": "dash",
           "itemId": "d8f5631f714b40a687e7cc65289fb4b7"
         },
         {
@@ -380,14 +400,16 @@
         },
         {
           "title": "תצפיות חוזרות בחיות בר משוחררות", "color": "#a5662f",
+          "colors": {"איסוף": "#c97b2a", "שחרור": "#3b8f4e", "תצפית חוזרת": "#2f6fb0"},
           "itemId": "7f1abf6bf0a74aaba2cbbfd3cc9439ee",
           "icon": "paw"
         },
         {
           "title": "מפגשים עם חיות בר ממלכודות מצלמה", "color": "#8a5f3f",
+          "sizeBy": "TotalObservations", "single": true,
           "itemId": "2a84ca9785624c1f9b9b752b5e30f192",
           "layerId": 3,
-          "icon": "star"
+          "icon": "camera"
         },
         {
           "title": "תצפיות סקר לילה", "color": "#34457e",
@@ -397,11 +419,13 @@
         },
         {
           "title": "חתך סקר לילה", "color": "#34457e",
+          "lineStyle": "dash",
           "itemId": "8c7c779e82084819a9c32981f79caa7e",
           "layerId": 13
         },
         {
           "title": "חתך ניטור פנולוגי", "color": "#2e9150",
+          "lineStyle": "dash",
           "itemId": "899565ccd46f41a08cccbdb6e71ee3e3",
           "layerId": 16
         },
@@ -416,6 +440,7 @@
         },
         {
           "title": "ניטור נמלת האש הקטנה בגן", "color": "#c0451f",
+          "colors": {"2": "#c1271b", "1": "#ef8f2f", "0": "#4d9a5a", "9": "#9aa5aa"},
           "itemId": "07385b1ab0a245ba9a6fea724aac7f28",
           "icon": "ant",
           "iconScale": 0.72,
@@ -424,6 +449,7 @@
         },
         {
           "title": "ניטור נמלת האש 2017–2021", "color": "#c0451f",
+          "colors": {"2": "#c1271b", "1": "#ef8f2f", "0": "#4d9a5a", "9": "#9aa5aa"},
           "itemId": "c79a99c5edfa448f88cba27f049d777d",
           "icon": "ant",
           "iconScale": 0.72,
@@ -432,6 +458,7 @@
         },
         {
           "title": "אזורי הדברת נמלת אש 2019", "color": "#c0451f",
+          "pattern": "cross",
           "itemId": "16ababd3ae324f2ca3890ce84392e656"
         },
         {
@@ -548,14 +575,17 @@
       "layers": [
         {
           "title": "שטחי רעייה",
+          "colors": {"Cattle": "#b9824a", "Cattle & Clearing": "#b9824a", "Goat": "#e0b04a", "Goat & Clearing": "#e0b04a", "Goat & Cattle": "#93a04a", "Goat & Cattle & Clearing": "#93a04a", "No Grazing": "#c9d2cc"}, "pattern": {"Cattle & Clearing": "hatch", "Goat & Clearing": "hatch", "Goat & Cattle & Clearing": "hatch"}, "valueNames": {"Cattle": "בקר", "Cattle & Clearing": "בקר ודילול", "Goat": "עזים", "Goat & Clearing": "עזים ודילול", "Goat & Cattle": "עזים ובקר", "Goat & Cattle & Clearing": "עזים, בקר ודילול", "No Grazing": "ללא רעייה"},
           "itemId": "bc3f7c6f589849b592b7ff3af4b7e0dc"
         },
         {
           "title": "שטחים מגודרים מרעייה", "color": "#7f9a2a",
+          "pattern": "cross",
           "itemId": "8dc04736af754a379c6d8d4b56644598"
         },
         {
           "title": "גדרות בפארק הטבע",
+          "lineStyle": "fence", "colors": {"fixed": "#5a4632", "temporary": "#c07a2c", "cancelled": "#a3a9ab"}, "dashed": ["temporary", "cancelled"], "valueNames": {"fixed": "קבועה", "temporary": "זמנית", "cancelled": "בוטלה"},
           "itemId": "6bc98a8708424728a7aca88aa0412d61"
         },
         {
@@ -564,14 +594,17 @@
         },
         {
           "title": "אזור חיץ אש",
+          "colors": {"Cattle & manual clearing": "#c8553d", "Goats & cattle": "#e8a14a", "Goats, cattle & clearing": "#dd7a3a", "Goats, cattle & thinning": "#d9b35a", "No treatment": "#b5bcbd"}, "pattern": "hatch", "valueNames": {"Cattle & manual clearing": "בקר בעצימות גבוהה וכריתה ידנית", "Goats & cattle": "עזים ובקר", "Goats, cattle & clearing": "עזים, בקר וכריתה", "Goats, cattle & thinning": "עזים, בקר ודילול", "No treatment": "ללא טיפול"},
           "itemId": "7f142d0fbbea4c3385b8240ed533962b"
         },
         {
           "title": "גבולות השריפה של שנות ה-80", "color": "#d0502a",
+          "pattern": "dots", "fillAlpha": 0.12,
           "itemId": "db45296a548042ae8e50250f0ca7ca67"
         },
         {
           "title": "יחידות טיפול במינים פולשים", "color": "#a94e2a",
+          "pattern": "hatch",
           "itemId": "7008b79626184e28b4bc36ecfc08dc4c"
         },
         {
@@ -580,21 +613,26 @@
         },
         {
           "title": "אתרי מינים פולשים",
+          "marker": "diamond", "color": "#c2452d", "single": true,
           "itemId": "835284bf200b47c79d2ccf614c1a73ce",
           "layerId": 14,
-          "icon": "warning"
+          "icon": "x-plant"
         },
         {
           "title": "מיני צומח מתפרץ", "color": "#b02a5b",
+          "pattern": "grass",
           "itemId": "fd069b86be2f4522b7b0a076b55e3188"
         },
         {
           "title": "אזורי ריסוס מרחפת באורנים",
+          "colors": {"High": "#c0392b", "Medium": "#e6923a", "Low": "#e9cf73"}, "pattern": "pine", "valueNames": {"High": "עדיפות גבוהה", "Medium": "עדיפות בינונית", "Low": "עדיפות נמוכה"},
           "itemId": "7967fa361a4242dc86c9ce71b97a9eff",
           "layerId": 4
         },
         {
           "title": "משימות צוות אחזקה", "color": "#c0662a",
+          "marker": "square",
+          "colors": {"0": "#9aa5aa", "1": "#4a7fb8", "2": "#e09a2b", "5": "#8a6bb0", "3": "#6aa84f", "4": "#2f7d4a"},
           "itemId": "27e10157b9aa4b1ba1b22cccd5ffbbb6",
           "icon": "wrench"
         }
@@ -614,6 +652,7 @@
       "layers": [
         {
           "title": "אתרים היסטוריים וארכיאולוגיים", "color": "#8d5a35",
+          "marker": "pin",
           "itemId": "576662b6911542649e98cc6d50c7257b",
           "icon": "column"
         },
@@ -682,6 +721,7 @@
         {
           "id": "rn-park-roads-pts",
           "title": "נגר מדרכי עפר – נקודות ריכוז",
+          "icon": "drop", "color": "#1f6fae", "sizeBy": "V_run_M3_1", "single": true,
           "itemId": "861a797721164c47a26f4e77ed95e4cc",
           "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
           "webMapLayer": "מיפוי נגר שנתי מדרכי עפר - נקודות ריכוז רמת הנדיב"
@@ -710,6 +750,7 @@
         {
           "id": "rn-gardens-lines",
           "title": "זרימה עילית וקווי ניקוז – אזור הגנים",
+          "lineStyle": "stream", "colors": {"צנרת ניקוז": "#5f6f86", "תוואי זרימה": "#2f8fd0"},
           "itemId": "f9adb16782e44d94af262682db3b33b5",
           "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
           "webMapLayer": "זרימה עילית וקווי ניקוז אזור הגנים רמת הנדיב"
@@ -717,6 +758,7 @@
         {
           "id": "rn-gardens-outlets",
           "title": "מוצאי ניקוז נגר – אזור הגנים",
+          "icon": "m-pipe", "color": "#1f6fae", "marker": "square", "single": true,
           "itemId": "ee9d0f5ed59b4f8791a1a88a9132e7dc",
           "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
           "webMapLayer": "מוצאי ניקוז נגר בגני רמת הנדיב"
@@ -738,6 +780,7 @@
         {
           "id": "rn-channels",
           "title": "ערוצי זרימה",
+          "lineStyle": "stream", "color": "#2f7fc4", "widthBy": "TOTCONAREA", "lineWidth": 2.4, "single": true,
           "itemId": "52ce2d272b0d4e06a3ff89a775550c0e",
           "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
           "webMapLayer": "ערוצים רמת הנדיב"
@@ -745,6 +788,7 @@
         {
           "id": "rn-pockets",
           "title": "כיסי אדמה",
+          "pattern": "sand",
           "itemId": "bc3a8b2753604111b845f73f057813af",
           "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
           "webMapLayer": "כיסי אדמה ברמת הנדיב"
@@ -752,6 +796,7 @@
         {
           "id": "rn-tuff",
           "title": "תשתית טוף וטוף חווארי",
+          "pattern": "tuff",
           "itemId": "0f4fe4de47334850b7e802aeea4ce838",
           "webMapId": "4adb5dbfa7c34ca7abc2e5ed192ce6b6",
           "webMapLayer": "תשתית טוף וטוף חווארי רמת הנדיב"
@@ -777,6 +822,7 @@
       "layers": [
         {
           "title": "גאולוגיה",
+          "pattern": {"גיר": "brick", "גיר / דולומיט": "brick", "טוף": "tuff", "אלוביום": "sand", "טאלוס": "gravel", "חלוקים": "gravel", "חרסית  וחלוקים": "gravel", "מחצבות  קדומות": "cross"},
           "itemId": "7bd4ef452d33483cb979b53ed82323a0",
           "unitField": "TXT",
           "colors": {
@@ -897,24 +943,29 @@
       "layers": [
         {
           "title": "גבול אגן נחל תנינים", "color": "#1d6f8c",
+          "fillAlpha": 0.05,
           "itemId": "6fbccde0304049c38d2774cd9cc1c52a"
         },
         {
           "title": "מעיינות",
+          "marker": "pin",
           "itemId": "f1380f5cf3634b77885f2879ccda5041",
           "icon": "drop"
         },
         {
           "title": "שמורות טבע",
+          "colors": {"שמורת טבע מוכרזת": "#3f8f4f", "שמורת טבע מוצעת": "#93bd6a", "שמורת נוף": "#c9a94a"}, "pattern": {"שמורת טבע מוצעת": "hatch"},
           "itemId": "2f1c3f4e008f41199e7bef909c8b5cb6"
         },
         {
           "title": "קישוריות הידרולוגית",
+          "lineStyle": "stream", "colors": {"זרימת בסיס יציבה כל השנה": "#1457a0", "זרימה עונתית קצרה": "#3f97d1", "זרימה שטפונית בלבד": "#8fbfe0"}, "dashed": ["זרימה שטפונית בלבד"], "lineWidth": 3,
           "itemId": "c868138399744621abe5976c4c53240d",
           "color": "#4aa3d8"
         },
         {
           "title": "איומים על האגן",
+          "colors": {"אזור תעשייה": "#7d6a94", "מאגר": "#4a8fc4", "מרעה בקר": "#b9824a", "משק חי": "#d2674a", "שטח מושקה קולחין": "#9aae4a"}, "pattern": {"מאגר": "wave", "מרעה בקר": "grass", "אזור תעשייה": "hatch", "שטח מושקה קולחין": "dots"},
           "itemId": "73e5040bc3a64139af4de0bdba4aeba9"
         },
         {
@@ -931,16 +982,19 @@
         },
         {
           "title": "סכרים באגן",
+          "marker": "square",
           "itemId": "c873fed3f18a45f88bd44e14af833fb4",
           "icon": "dam"
         },
         {
           "title": "תחנות סניקה",
+          "marker": "square",
           "itemId": "770019414e8d42e1ab84412733af25d8",
           "icon": "pump"
         },
         {
           "title": "תחנות דלק באגן",
+          "marker": "square",
           "itemId": "5f62c545a3ce44899ef752c445f4575d",
           "icon": "fuel"
         },
@@ -950,11 +1004,13 @@
         },
         {
           "title": "קווי קולחין",
+          "lineStyle": "pipe", "colors": {"קו קולחין ארצי": "#7a5a9a", "קו קולחין רימון": "#a0527a", "קו רימון בתכנון": "#a0527a"}, "dashed": ["קו רימון בתכנון"],
           "itemId": "65c83fea7f4d4bce9a6e0e59092eedf8",
           "color": "#5b7fb0"
         },
         {
           "title": "גבול השותפות", "color": "#3d6b6f",
+          "fillAlpha": 0.04, "lineStyle": "dash",
           "itemId": "edf7384c6db94da1a6109658901c924d"
         },
         {
@@ -1133,12 +1189,14 @@
       "layers": [
         {
           "title": "נקודות דיווח לחירום",
+          "popupTitle": "נקודת דיווח {EmergencyPointNumber}", "marker": "square", "icon": "none", "badge": "EmergencyPointNumber",
           "itemId": "648a43a91d6b4a38972a5340f1841e1b",
           "color": "#c4161c",
-          "labels": true
+          "labels": false
         },
         {
           "title": "דרכי רכב",
+          "lineStyle": "road",
           "itemId": "9f88291c83c94cf691497f1fa4dfd0ed",
           "layerId": 1,
           "unitField": "Access",
@@ -1151,6 +1209,7 @@
         },
         {
           "title": "שערים בדרכי רכב",
+          "marker": "square",
           "itemId": "547a77ae38e7460aaa339e5440e44b1e",
           "layerId": 49,
           "icon": "gate"

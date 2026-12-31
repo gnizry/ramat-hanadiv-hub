@@ -1,4 +1,4 @@
-// סמלי נקודה (בסגנון מפות גוגל): עיגול לבן עם מסגרת אפורה דקה וצל, ואייקון בצבע השכבה.
+// סמלי נקודה (בסגנון מפות גוגל): רקע לבן, מסגרת דקה, צל רך ואייקון בצבע השכבה. הצורה אומרת מה הנושא (marker ב-config).
 // הציורים: Material Design Icons (רישיון Apache 2.0) ו-Game-icons.net (צבי, נמלה, בלוט, מחצבה – CC BY 3.0).
 // ראו vendor/LICENSE-icons.txt. להוספת אייקון: שורה חדשה ב-GLYPHS – [גודל ה-viewBox, קוד SVG פנימי].
 import { EXTRA } from './icons-extra.js';
@@ -79,7 +79,7 @@ const cache = new Map();
 export const MARKERS = {
   circle: { he: 'עיגול', y: 15, k: 1, d: 'M15 2a13 13 0 1 1 0 26a13 13 0 1 1 0-26z' },
   square: { he: 'ריבוע', y: 15, k: 1, d: 'M8 3h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z' },
-  pin: { he: 'סיכת מפה', y: 11.5, k: 0.8, d: 'M15 29.2C11 23.6 4.6 18 4.6 11.6a10.4 10.4 0 0 1 20.8 0C25.4 18 19 23.6 15 29.2z' },
+  pin: { he: 'סיכת מפה', y: 11.6, k: 0.86, tip: true, d: 'M15 29.2C11 23.6 4.6 18 4.6 11.6a10.4 10.4 0 0 1 20.8 0C25.4 18 19 23.6 15 29.2z' },
   diamond: { he: 'מעוין', y: 15, k: 0.85, d: 'M15 1.6L28.4 15L15 28.4L1.6 15z' },
   hexagon: { he: 'משושה', y: 15, k: 0.95, d: 'M15 1.6L26.6 8.3v13.4L15 28.4L3.4 21.7V8.3z' },
   plain: { he: 'בלי רקע', y: 15, k: 1.45 },
@@ -92,26 +92,34 @@ function ink(color) {
   const lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
   return lum > 0.52 ? '#' + c.map((v) => Math.round((v * 0.52) / lum).toString(16).padStart(2, '0')).join('') : color;
 }
-const RIM = '#9aa0a6'; // המסגרת האפורה
+// צבע מעורבב: k=0 הצבע עצמו, k=1 הצבע השני
+const blend = (a, b, k) => { const n = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); if (!/^#[0-9a-f]{6}$/i.test(a)) return a; const x = n(a), y = n(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+let uid = 0; // מזהה ייחודי למעברי הצבע של כל סמל
+// סמל נקודה: רקע לבן עם גוון קל, מסגרת דקה בצבע השכבה, קו לבן חיצוני (להפרדה מתצלום אוויר), צל רך ואייקון בצבע השכבה
 function markerSvg(color, box, body, size, m) {
-  const g = 17 * m.k, at = `translate(${15 - g / 2} ${m.y - g / 2}) scale(${g / box})`;
+  const g = 17.4 * m.k, at = `translate(${15 - g / 2} ${m.y - g / 2}) scale(${g / box})`, c = ink(color), id = `m${uid++}`;
+  const defs = `<defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${blend(c, '#ffffff', 0.86)}"/></linearGradient>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${blend(c, '#ffffff', 0.08)}"/><stop offset="1" stop-color="${blend(c, '#000000', 0.22)}"/></linearGradient></defs>`;
+  // העובי בקו הלבן ובמסגרת קבוע; הצורה מוקטנת מעט כדי שהצל ייכנס לתמונה
   const art = m.d
-    ? `<path d="${m.d}" transform="translate(0 1.1)" fill="#000" opacity=".18"/><path d="${m.d}" fill="#fff" stroke="${RIM}" stroke-width="1.1" stroke-linejoin="round"/><g transform="${at}" fill="${ink(color)}">${body}</g>`
+    ? `<g transform="translate(15 ${m.tip ? 28.6 : 15}) scale(.88) translate(-15 ${m.tip ? -29.2 : -15})">
+      <path d="${m.d}" transform="translate(0 2)" fill="#0b1f28" opacity=".1" stroke="#0b1f28" stroke-width="3.4" stroke-linejoin="round"/><path d="${m.d}" transform="translate(0 1.3)" fill="#0b1f28" opacity=".22" stroke="#0b1f28" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="${m.d}" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="${m.d}" fill="url(#${id}a)" stroke="${blend(c, '#9aa0a6', 0.22)}" stroke-width="1.5" stroke-linejoin="round"/>
+      <g transform="${at}" fill="url(#${id}b)" stroke="${c}" stroke-width="${box / 60}" stroke-linejoin="round">${body}</g></g>`
     : `<g transform="${at}" fill="#fff" stroke="#fff" stroke-width="${box / 7}" stroke-linejoin="round">${body}</g><g transform="${at}" fill="${color}">${body}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">${art}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">${m.d ? defs : ''}${art}</svg>`;
 }
 // סמל נקודה (PictureMarkerSymbol) מ-SVG בצבע נתון
 export function pinSymbol(color, glyph = "dot", size = 26, marker = '') {
   const key = `${color}|${glyph}|${size}|${marker}`;
   if (cache.has(key)) return cache.get(key);
-  const [box, body] = GLYPHS[glyph] || GLYPHS.dot;
-  const k = 19 / box; // האייקון תופס 19 יחידות מתוך עיגול בקוטר 26
+  const [box, body] = glyph === 'none' ? [24, ''] : GLYPHS[glyph] || GLYPHS.dot; // none: רקע ריק, למספר שנכתב בתוכו
+  const k = 19 / box;
   // color='none': צללית לבנה בלבד, לתוויות של דגמי התלת־ממד
-  const flat = color === 'none';
-  const svg = MARKERS[marker] && marker !== 'circle' ? markerSvg(color, box, body, size, MARKERS[marker]) : glyph === 'hydrant' && !marker ? hydrantSvg(color, size) : `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
-    <circle cx="15" cy="16.1" r="13" fill="#000" opacity="${flat ? 0.22 : 0.18}"/>
-    <circle cx="15" cy="15" r="13" fill="${flat ? 'none' : '#fff'}" stroke="${flat ? '#fff' : RIM}" stroke-width="${flat ? 1.6 : 1.1}"/>
-    <g transform="translate(5.5 5.5) scale(${k})" fill="${flat ? '#fff' : ink(color)}" stroke="${flat ? 'none' : ink(color)}" stroke-width="${box / 34}" stroke-linejoin="round">${body}</g></svg>`;
+  const svg = color === 'none' ? `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 30 30">
+    <circle cx="15" cy="16.1" r="13" fill="#000" opacity=".22"/><circle cx="15" cy="15" r="13" fill="none" stroke="#fff" stroke-width="1.6"/>
+    <g transform="translate(5.5 5.5) scale(${k})" fill="#fff">${body}</g></svg>`
+    : glyph === 'hydrant' && !marker ? hydrantSvg(color, size) : markerSvg(color, box, body, size, MARKERS[marker] || MARKERS.circle);
   const symbol = { type: 'picture-marker', url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), width: size, height: size };
   cache.set(key, symbol);
   return symbol;

@@ -1,5 +1,8 @@
 // כלים נוספים באטלס: שיתוף (קישור + QR), קפיצה לקואורדינטות, מקרא, ייצוא שכבות, ציור והערות, ומידע בנקודה (קליק ימני / לחיצה ארוכה)
 import { BUTTERFLY_ITEM, BUTTERFLY_SOCIETY } from './partner-credit.js';
+import { t } from './i18n.js';
+import { patternOf, patternUrl, patternInk } from './carto.js';
+import { shade } from './style.js';
 import { pinSymbol } from './icons.js';
 import { initDraw } from './mapgl-draw.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -84,13 +87,34 @@ export function initTools(ctx) {
   area.append(lgBtn, lgPanel);
   let lgShown = '';
   // סמל במקרא לפי סוג הגאומטריה: קו, שטח (מילוי ומסגרת) או נקודה (כולל האייקון של השכבה)
-  function swatch(L, cfg, color) {
+  function swatch(L, cfg, color, value) {
     const c = esc(color), type = cfg.itemId === 'abbaafda33bc457998158d8bf818107f' ? 'esriGeometryPolyline' : L.meta?.geometryType; // גבול הפארק מצויר כקו
-    if (type === 'esriGeometryPolyline') return `<svg class="lg-sw" viewBox="0 0 26 18"><path d="M2 13 C8 3, 16 17, 24 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
-    if (type === 'esriGeometryPolygon') return `<svg class="lg-sw" viewBox="0 0 26 18"><path d="M3 5 L12 2 L23 6 L21 15 L6 16 Z" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-    const icon = L.opts?.icon || cfg.icon;
-    if ((icon || L.opts?.marker) && (L.opts?.icon || L.opts?.marker || !L.dense)) return `<img class="lg-sw lg-sw--pin" alt="" src="${pinSymbol(color, icon || 'dot', 30, L.opts?.marker).url}">`;
+    const own = L.opts?.mode; // המשתמש צבע מחדש: בלי מרקמים של הסימבולוגיה המקורית
+    if (type === 'esriGeometryPolyline') return lineSwatch(cfg, color, !own && cfg.dashed?.includes(value));
+    if (type === 'esriGeometryPolygon') {
+      const pat = L.cs && !own && patternOf(cfg, value);
+      const id = `lg${c.slice(1)}${pat || ''}`;
+      return `<svg class="lg-sw" viewBox="0 0 26 18">${pat ? `<defs><pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><image href="${patternUrl(pat, patternInk(color))}" width="16" height="16"/></pattern></defs>` : ''}<path d="M3 5 L12 2 L23 6 L21 15 L6 16 Z" fill="${c}" fill-opacity=".5"/>${pat ? `<path d="M3 5 L12 2 L23 6 L21 15 L6 16 Z" fill="url(#${id})"/>` : ''}<path d="M3 5 L12 2 L23 6 L21 15 L6 16 Z" fill="none" stroke="${/^#[0-9a-f]{6}$/i.test(color) ? shade(color, 0.3) : c}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+    }
+    if (cfg.iconField && !L.opts?.icon && !own) color = cfg.iconColors?.[cfg.icons?.[value] || cfg.icon] || color; // צבע לפי האייקון
+    const icon = L.opts?.icon || cfg.icons?.[value] || cfg.icon, marker = L.opts?.marker || cfg.marker;
+    if (icon || marker) return `<img class="lg-sw lg-sw--pin" alt="" src="${pinSymbol(color, icon || 'dot', 30, marker).url}">`;
     return `<svg class="lg-sw" viewBox="0 0 26 18"><circle cx="13" cy="9" r="6" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="9" r="7.2" fill="none" stroke="#000" stroke-opacity=".2"/></svg>`;
+  }
+  // קו במקרא לפי סוג הקו: מקווקו, גדר עם צלבים, זרימה עם חץ, צינור, דרך או סימון שביל ישראל
+  function lineSwatch(cfg, color, dashed) {
+    const c = esc(color), d = 'M2 13C8 3 16 17 24 5', kind = cfg.lineStyle, p = (stroke, w, more = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" ${more}/>`;
+    const dash = dashed || kind === 'dash' ? 'stroke-dasharray="4 2.6"' : 'stroke-linecap="round"';
+    const art = kind === 'israel' ? `<g transform="translate(0 -2.4)">${p('#c9d2d5', 2.6)}</g>${p('#1f5fae', 2.6)}<g transform="translate(0 2.4)">${p('#f07f1a', 2.6)}</g>`
+      : kind === 'road' ? p('#3c4a50', 5) + p(c, 3) : kind === 'pipe' ? p(c, 4.4, dash) + p('#fff', 1.2, 'opacity=".7"')
+        : p(c, kind === 'fence' ? 2 : 3, dash) + (kind === 'fence' ? `<path d="M5.5 6.5l4 4m0-4l-4 4M15.5 8.5l4 4m0-4l-4 4" stroke="${c}" stroke-width="1.6"/>` : kind === 'stream' ? `<path d="M11.5 6l4 4.2l-5 2.3" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : '');
+    return `<svg class="lg-sw" viewBox="0 0 26 18">${art}</svg>`;
+  }
+  ctx.legendSwatch = swatch; // גם ההדפסה מציירת את אותן דוגמיות
+  // הסבר לסמל שגודלו לפי כמות
+  function sizeNote(L, cfg) {
+    const f = L.meta?.fields?.find((x) => x.name === (cfg.sizeBy || cfg.widthBy)), name = f && ctx.fieldLabel({ name: f.name, alias: f.alias }, cfg);
+    return f ? `<small class="lg-note">${t(cfg.sizeBy ? 'עיגול גדול יותר: כמות גדולה יותר' : 'קו עבה יותר: כמות גדולה יותר')}${name ? ` (<span data-i18n-skip>${esc(name)}</span>)` : ''}</small>` : '';
   }
   function legend() {
     if (lgPanel.hidden) return;
@@ -98,8 +122,8 @@ export function initTools(ctx) {
     // שכבה של גוף אחר: שם הגוף מתחת לשם השכבה
     const owner = (cfg) => (cfg.itemId === BUTTERFLY_ITEM ? `<small class="data-owner">© ${esc(BUTTERFLY_SOCIETY)}</small>` : '');
     const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => (L.legend.length === 1
-      ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}${owner(cfg)}</b></div>`
-      : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${owner(cfg)}${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
+      ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}${owner(cfg)}${sizeNote(L, cfg)}</b></div>`
+      : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${owner(cfg)}${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color, r.value)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
     if (html !== lgShown) { lgShown = html; lgPanel.innerHTML = html; }
   }
   lgBtn.addEventListener('click', () => {

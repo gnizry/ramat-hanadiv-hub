@@ -7,8 +7,11 @@ import { stripPrivate } from './private-fields.js';
 import { osmFeatures } from './osm.js';
 import { autoStyle } from './auto-style.js';
 import { altQuery } from './keyboard.js';
-import { addRelated, addTableItems, fitGrids } from './mapgl-related.js';
+import { addEdge, saveEdge, edgeMenu } from './park-edge.js';
+import { addRelated, addTableItems, fitGrids, fitPopup } from './mapgl-related.js';
 import { loadConfig, layerKey, presetLayers } from './config.js';
+import { addIconPoints, addClusters, clusterProps, addLines, addPolygons, sizeFactor, colorOfFeature } from './carto.js';
+import { cardHtml, addPhotos, addActions, countPhotos } from './popup-card.js';
 import { surveyStyle, addSurveyLayers } from './survey-carto.js';
 import { t, lang } from './i18n.js';
 import { renderLayout } from './layout.js';
@@ -484,13 +487,20 @@ async function addHeights(features, h) {
 }
 
 // --- צבעים: אותו מנוע פלטה כמו בדף הראשי -----------------------------------------------
+// שמות קריאים לערכים (valueNames ב-config), למשל כשהערך בשירות באנגלית
 function colorSpec(L, cfg, base, n) {
+  const cs = rawColorSpec(L, cfg, base, n);
+  if (cfg.valueNames && cs.uv) cs.uvLabels = cs.uv.map((v, i) => cfg.valueNames[v] ?? cs.uvLabels[i]);
+  return cs;
+}
+function rawColorSpec(L, cfg, base, n) {
   // בסינון לכמה ערכים (למשל שני מינים) כל ערך בצבע משלו
   if (L.colorBy) {
     const { field, values, labels, colors } = L.colorBy, args = [];
     values.forEach((v, i) => args.push(v, colors[i]));
     return { color: ['match', ['to-string', ['get', field]], ...args, NEUTRAL], field, uv: values, uvLabels: labels, uvColors: colors };
   }
+  if (cfg.single) return { color: base }; // שכבה עם עשרות ערכים: צבע אחד ברור, והערך מופיע בחלון המידע
   if (cfg.style === 'garden') return gardenSpec(); // אזורי הגנים: צבע ומרקם לפי סוג השטח
   if (cfg.unitField) {
     // שכבת יחידות (קרקע/גאולוגיה/נוף): צבע לכל ערך של השדה, לפי cfg.colors (ערך→צבע), ואחרת מהפלטה
@@ -542,13 +552,14 @@ function colorSpec(L, cfg, base, n) {
 async function ensurePin(color, glyph, marker = '') {
   const id = `pin|${color}|${glyph}|${marker}`;
   if (map.hasImage(id)) return id;
-  const sym = pinSymbol(color, glyph, 28, marker);
-  const img = new Image(28, 28);
+  const S = 4, px = 30; // פי 4, כדי שהסמל יישאר חד גם במסכים צפופים
+  const sym = pinSymbol(color, glyph, px * S, marker);
+  const img = new Image(px * S, px * S);
   img.src = sym.url;
   await img.decode();
-  const c = document.createElement('canvas'); c.width = c.height = 56;
-  c.getContext('2d').drawImage(img, 0, 0, 56, 56);
-  map.addImage(id, c.getContext('2d').getImageData(0, 0, 56, 56), { pixelRatio: 2 });
+  const c = document.createElement('canvas'); c.width = c.height = px * S;
+  c.getContext('2d').drawImage(img, 0, 0, px * S, px * S);
+  if (!map.hasImage(id)) map.addImage(id, c.getContext('2d').getImageData(0, 0, px * S, px * S), { pixelRatio: S });
   return id;
 }
 
@@ -598,7 +609,7 @@ function clearIcons() {
 // קווי מסלול, קו מובלט וקו של חתך גובה מצוירים מתחת לנקודות
 function liftLines() {
   const first = [...cache].filter(([k, L]) => L?.ids?.length && rank(k) >= 2000).sort((a, b) => rank(a[0]) - rank(b[0]))[0]?.[1].ids.find((id) => map.getLayer(id));
-  if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l', 'prof-line-glow', 'prof-line-core', 'rh-hl-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
+  if (first) ['trip-case', 'trip-line', 'trip-free', 'fd-track-l', 'prof-line-glow', 'prof-line-core', 'rh-hl-g', 'rh-hl-l'].forEach((id) => map.getLayer(id) && map.moveLayer(id, first));
 }
 
 // שקיפות ברירת מחדל לשטחים: סוגים שונים לפי ערך בצבע מלא יותר; צבע אחד עדין, ועדין יותר כשיש הרבה יחידות
@@ -654,16 +665,18 @@ async function buildLayers(cfg) {
   const n = L.geojson.features.length;
   const dense = gt === 'esriGeometryPoint' && (n > 1500 || !!cfg.cluster); // cluster ב-config: איגוד גם לשכבה קטנה יותר אך צפופה
   const cs = colorSpec(L, cfg, base, n);
-  L.cfg = cfg; L.base = base; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל
-  L.legend = cs.legend ? cs.legend : cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
+  L.cfg = cfg; L.base = base; L.cs = cs; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל
+  L.legend = cs.legend ? cs.legend : cs.uv ? cs.uv.slice(0, 10).map((v, i) => ({ value: v, label: cs.uvLabels[i], color: cs.uvColors[i] })) : [{ label: '', color: typeof cs.color === 'string' ? cs.color : base }];
   // שבילים צבועים לפי צבע: במקרא בעברית מציגים את שם השביל (lineLabels) ולא את תווית הסמל באנגלית
   if (lang === 'he' && cfg.lineLabels && cs.uv && !cs.legend) {
     L.legend = cs.uv.slice(0, 10).map((v, i) => ({ label: L.geojson.features.find((f) => String(f.properties?.[cs.field]) === String(v) && f.properties?.[cfg.lineLabels])?.properties[cfg.lineLabels] || cs.uvLabels[i], color: cs.uvColors[i] }));
   }
   // בערבית: תוויות המקרא של השבילים מגיעות מהנתונים באנגלית
+  // ערכים שונים שמוצגים באותו שם ובאותו צבע (כתיב שונה בנתונים) מופיעים במקרא פעם אחת
+  L.legend = L.legend.filter((e, i, all) => all.findIndex((x) => x.color === e.color && x.label === e.label) === i);
   if (lang === 'ar') L.legend = L.legend.map((e) => ({ ...e, label: TRAILS_AR[e.label] || e.label }));
   const survey = surveyStyle(L.meta); // שכבות סקר 2025: עיצוב קרטוגרפי משלהן (js/survey-carto.js)
-  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(cfg.itemId === BUTTERFLY_ITEM ? { attribution: `${t('ספירת הפרפרים')}: ${t(BUTTERFLY_SOCIETY)}` } : {}), ...(dense && !survey ? { cluster: true, clusterRadius: 50, clusterMaxZoom: cfg.clusterMaxZoom || 15, ...(cfg.clusterMaxZoom ? { maxzoom: cfg.clusterMaxZoom + 2 } : {}) } : {}) });
+  map.addSource(sid, { type: 'geojson', data: L.geojson, ...(cfg.itemId === BUTTERFLY_ITEM ? { attribution: `${t('ספירת הפרפרים')}: ${t(BUTTERFLY_SOCIETY)}` } : {}), ...(dense && !survey ? { cluster: true, clusterRadius: 62, ...(clusterProps(cs) ? { clusterProperties: clusterProps(cs) } : {}), clusterMaxZoom: cfg.clusterMaxZoom || 15, ...(cfg.clusterMaxZoom ? { maxzoom: cfg.clusterMaxZoom + 2 } : {}) } : {}) });
   if (survey) { L.legend = addSurveyLayers(survey, { add, sid, gt, field: cs.field }); return; }
 
   if (cfg.style === 'contours') {
@@ -697,52 +710,42 @@ async function buildLayers(cfg) {
     return;
   }
   if (cfg.itemId === BORDER_ID && gt === 'esriGeometryPolygon') {
-    // מסכה כהה סביב הפארק (פוליגון עולמי עם "חור" בצורת הגבול), הילה רכה וקו עבה בצבע המותג
     const holes = [];
     L.geojson.features.forEach((f) => {
       const g = f.geometry; if (!g) return;
       (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).forEach((poly) => holes.push(poly[0]));
     });
-    const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
-    map.addSource(`${sid}-mask`, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [world, ...holes] } } });
-    map.addLayer({ id: `${sid}-mask`, type: 'fill', source: `${sid}-mask`, layout: { visibility: shadeOn() ? 'visible' : 'none' }, paint: maskPaint() }, before); ids.push(`${sid}-mask`);
+    // האזור שמחוץ לגבול: החשכה, הבהרה או עיצוב אחר לפי הבחירה (js/park-edge.js)
+    const edge = addEdge({ map, add, sid, holes, before, imagery: onImagery }); ids.push(...edge.ids); L.edge = edge.update;
     add({ id: `${sid}-glow`, type: 'line', paint: { 'line-color': '#3f8f92', 'line-opacity': 0.2, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 9], 'line-blur': 5 } });
     // קו נקודה-מקף (סימן גבול מקובל) על קו לבן דק, ותווית לאורך הגבול כשמתקרבים
     add({ id: `${sid}-case`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 3.4] } });
     add({ id: `${sid}-line`, type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#3d7f83', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.9, 16, 1.6] } });
     add({ id: `${sid}-lbl`, type: 'symbol', minzoom: 13.5, layout: { 'symbol-placement': 'line', 'text-field': t('גבול רמת הנדיב'), 'text-font': FONT_B, 'text-size': 12, 'symbol-spacing': 450, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#0b6572', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
+    edge.update();
     return;
   }
   if (gt === 'esriGeometryPolygon' && cfg.unitField) {
     // גבולות ברורים בכל רקע: קו כהה דק עם הילה לבנה דקה, ותווית של שם היחידה
-    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cfg.fillAlpha ?? 0.6 } });
-    add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.85, 'line-width': 2.6 } });
-    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b3a42', 'line-width': 0.9 } });
+    addPolygons({ add, map, sid, zr, cfg: { band: true, ...cfg }, cs, n, alpha: cfg.fillAlpha ?? 0.58, outlineWidth: 0.9 });
     add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 11.5), layout: { 'text-field': ['to-string', ['coalesce', ['get', cfg.labelField || cfg.unitField], '']], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 10, 16, 13], 'text-max-width': 7, 'text-optional': true }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.6 } });
   } else if (gt === 'esriGeometryPolygon' && cfg.style === 'garden') {
     add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-pattern': gardenPattern(map), 'fill-opacity': cfg.fillAlpha ?? 0.95 } });
     add({ id: `${sid}-line`, type: 'line', ...zr, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.3, 19, 1.4], 'line-opacity': 0.75 } });
   } else if (gt === 'esriGeometryPolygon') {
-    add({ id: `${sid}-fill`, type: 'fill', ...zr, paint: { 'fill-color': cs.color, 'fill-opacity': cs.fillAlpha ?? cfg.fillAlpha ?? polyAlpha(cs, cfg, n) } });
-    const ow = cfg.outlineWidth ?? cs.outlineWidth;
-    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-join': 'round' }, paint: { 'line-color': cs.outline ?? (Array.isArray(cs.color) ? cs.color : shade(cs.color, 0.32)), 'line-width': ow ?? ['interpolate', ['linear'], ['zoom'], 10, 0.8, 14, 1.2, 18, 2.2], 'line-opacity': 0.95 } });
+    addPolygons({ add, map, sid, zr, cfg, cs, n, alpha: cs.fillAlpha ?? cfg.fillAlpha ?? polyAlpha(cs, cfg, n), outlineWidth: cfg.outlineWidth ?? cs.outlineWidth });
   } else if (gt === 'esriGeometryPolyline') {
-    const bw = cfg.lineWidth || 2.5, edge = cfg.casingExtra ?? 3; // edge: כמה ההילה הלבנה רחבה מהקו
-    const width = ['interpolate', ['linear'], ['zoom'], 10, Math.max(1.2, bw * 0.55), 13, Math.max(1.8, bw * 0.75), 16, bw * 1.15, 19, bw * 1.8];
-    const dash = cfg.lineStyle === 'dash' ? { 'line-dasharray': [2, 1.5] } : {};
-    if (cfg.casing !== false) add({ id: `${sid}-case`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, bw * 0.5 + edge, 16, bw * 1.1 + edge, 19, bw * 1.8 + edge] } });
-    add({ id: `${sid}-line`, type: 'line', ...zr, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': cs.color, 'line-width': width, ...dash } });
+    addLines({ add, map, sid, zr, cfg, cs, features: L.geojson.features });
     // שם הקו (למשל שביל מסומן) לאורך הקו; שדה השם נקבע ב-config (lineLabels)
     if (cfg.lineLabels) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, minzoom: Math.max(zr.minzoom ?? 0, 12.5), layout: { 'symbol-placement': 'line', 'text-field': ['to-string', ['coalesce', ['get', cfg.lineLabels], '']], 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10.5, 17, 13], 'symbol-spacing': 380, 'text-offset': [0, 1.1], 'text-letter-spacing': 0.02, 'text-max-angle': 35 }, paint: { 'text-color': '#1c2b33', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 } });
   } else {
     // נקודות
     const own = L.opts?.icon; // אייקון שנבחר בהגדרות השכבה
     const glyph = (g) => own || g;
-    const shape = L.opts?.marker || ''; // צורת הסמל שנבחרה
+    const shape = L.opts?.marker || cfg.marker || ''; // צורת הסמל שנבחרה
     const makePin = (c, g) => ensurePin(c, g, shape);
     if (dense) {
-      add({ id: `${sid}-cl`, type: 'circle', ...zr, filter: ['has', 'point_count'], paint: { 'circle-color': base, 'circle-opacity': 0.92, 'circle-stroke-color': tint(base, 0.45), 'circle-stroke-opacity': 0.55, 'circle-stroke-width': 5, 'circle-radius': ['step', ['get', 'point_count'], 11, 100, 14, 1000, 18, 10000, 23] } });
-      add({ id: `${sid}-cn`, type: 'symbol', ...zr, filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT_B, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      addClusters({ add, map, sid, zr, base, cs, font: FONT_B });
     }
     const single = dense ? { filter: ['!', ['has', 'point_count']] } : {}; // באיגוד: רק הנקודות הבודדות
     if (dense && !own && !shape && !cfg.icon && !cfg.icons) {
@@ -764,15 +767,17 @@ async function buildLayers(cfg) {
         dotColor = cs.color;
       } else { dotColor = typeof cs.color === 'string' ? cs.color : base; imageExpr = await makePin(dotColor, glyph(cfg.icon || 'dot')); }
       // ככל שיש יותר נקודות, האייקונים מופיעים בזום קרוב יותר, כדי שלא ייווצרו גושים
-      const from = own || shape ? 0 : dense || n > 150 ? 17 : n > 60 ? 16 : n > 25 ? 15 : 0;
-      if (from) add({ id: `${sid}-dot`, type: 'circle', ...zr, ...single, maxzoom: Math.min(from, zr.maxzoom ?? 24), paint: { 'circle-color': dotColor, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 3.8, 17, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 15, 1.4] } });
-      add({ id: `${sid}-pt`, type: 'symbol', ...zr, ...(from ? { minzoom: Math.max(from, zr.minzoom ?? 0) } : {}), ...single, layout: { 'icon-image': imageExpr, 'icon-anchor': shape === 'pin' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75 * (cfg.iconScale || 1), 16, 0.95 * (cfg.iconScale || 1), 19, 1.25 * (cfg.iconScale || 1)] } });
+      const from = own || L.opts?.marker || cfg.badge ? 0 : dense || n > 150 ? 17 : n > 60 ? 16 : n > 25 ? 14.5 : 0;
+      const k = cfg.sizeBy ? sizeFactor(L.geojson.features, cfg.sizeBy) : 1;
+      // סמל פרופורציונלי: עיגול שקוף ששטחו לפי הכמות, והאייקון במרכזו
+      if (cfg.sizeBy) add({ id: `${sid}-bub`, type: 'circle', ...zr, paint: { 'circle-color': base, 'circle-opacity': 0.2, 'circle-stroke-color': base, 'circle-stroke-opacity': 0.7, 'circle-stroke-width': 1.2, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, ['*', k, 8], 15, ['*', k, 21], 18, ['*', k, 34]] } });
+      addIconPoints({ add, sid, zr, single, from, image: imageExpr, dotColor, scale: (cfg.iconScale || 1) * (shape === 'pin' ? 1.2 : 1), shape, first: cfg.iconsFirst && cs.field ? { field: cs.field, values: cfg.iconsFirst } : null, dotScale: n > 1200 ? 0.72 : 1, badge: cfg.badge && { field: cfg.badge, font: FONT_B, color: shade(base, 0.15) } });
     } else {
       add({ id: `${sid}-pt`, type: 'circle', ...zr, paint: { 'circle-color': cs.color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     }
   }
   // מספר תחנה מתחת לסמל (labelField בשכבת נקודות)
-  if (cfg.labelField && gt === 'esriGeometryPoint') add({ id: `${sid}-num`, type: 'symbol', ...zr, layout: { 'text-field': ['to-string', ['get', cfg.labelField]], 'text-font': FONT_B, 'text-size': 12, 'text-offset': [0, 1.15], 'text-anchor': 'top', 'text-allow-overlap': true }, paint: { 'text-color': '#14262e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  if (cfg.labelField && gt === 'esriGeometryPoint') add({ id: `${sid}-num`, type: 'symbol', ...zr, layout: { 'text-field': ['to-string', ['get', cfg.labelField]], 'text-font': FONT_B, 'text-size': 12, 'text-offset': [0, 1.15], 'text-anchor': 'top', 'text-allow-overlap': ['step', ['zoom'], false, 15, true] }, paint: { 'text-color': '#14262e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
   // תוויות: רק כשהוגדר ב-config (labels) ויש שדה שם
   const nf = nameField(L.meta);
   if (cfg.labels && nf) add({ id: `${sid}-lbl`, type: 'symbol', ...zr, layout: { 'text-field': ['get', nf.name], 'text-font': FONT, 'text-size': 12, 'text-offset': gt === 'esriGeometryPoint' ? [0, 1.2] : [0, 0], 'text-anchor': gt === 'esriGeometryPoint' ? 'top' : 'center' }, paint: { 'text-color': '#14262e', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
@@ -782,13 +787,13 @@ function unmount(key) {
   const L = cache.get(key);
   if (!L?.ids) return;
   L.ids.forEach((id) => map.getLayer(id) && map.removeLayer(id));
-  [`src-${key}`, `src-${key}-mask`].forEach((sid) => map.getSource(sid) && map.removeSource(sid));
+  [`src-${key}`, `src-${key}-mask`, `src-${key}-around`].forEach((sid) => map.getSource(sid) && map.removeSource(sid));
   L.ids = null;
 }
 
 function nameField(meta) {
   // שם של אדם (מדווח, סוקר, עורך) אינו שם של ישות: לא משמש ככותרת, כתווית או ברשימת "קרוב אליי"
-  const fields = (meta.fields || []).filter((f) => !/inspector|reporter|surveyor|observer|creator|editor|מדווח|סוקר|בודק/i.test(`${f.name} ${f.alias || ''}`));
+  const fields = (meta.fields || []).filter((f) => f.type !== 'esriFieldTypeOID' && f.type !== 'esriFieldTypeGlobalID' && !/inspector|reporter|surveyor|observer|creator|editor|מדווח|סוקר|בודק/i.test(`${f.name} ${f.alias || ''}`));
   return fields.find((f) => f.name === meta.displayField) || fields.find((f) => f.type === 'esriFieldTypeString' && /name|title|label|שם|heb/i.test(f.name + f.alias)) || fields.find((f) => f.type === 'esriFieldTypeString');
 }
 
@@ -867,45 +872,69 @@ function popupHtml(cfg, L, props) {
   // בחירת המשתמש בהגדרות השכבה גוברת: שדה לכותרת, ורשימת שדות לפי הסדר שנבחר
   const tf = o.popupTitle && fields.find((f) => f.name === o.popupTitle);
   const custom = tf ? String(tf.domain?.codedValues?.find((c) => c.code === props[tf.name])?.name ?? props[tf.name] ?? '')
-    : cfg.popupTitle?.replace(/\{([^}]+)\}/g, (_, name) => props[name] ?? '').trim();
-  const title = custom ? esc(custom) : nf && props[nf.name] ? esc(props[nf.name]) : esc(cfg.title);
+    : t(cfg.popupTitle || '').replace(/\{([^}]+)\}/g, (_, name) => props[name] ?? '').trim();
+  // הערך שלפיו הישות צבועה במפה (סוג, מצב): תגית בצבע שלו, והכותרת כשאין לישות שם
+  const cs = L.cs, kindAt = cs?.uv && cs.field ? cs.uv.indexOf(String(props[cs.field])) : -1;
+  const kindName = kindAt >= 0 ? t(String(cs.uvLabels[kindAt])) : '';
+  const title = custom ? esc(custom) : nf && nf.name !== cs?.field && props[nf.name] ? esc(props[nf.name]) : esc(kindName || cfg.title);
   const chosen = o.popupFields ? o.popupFields.map((n) => fields.find((f) => f.name === n)).filter(Boolean) : fields;
   const rows = [];
   chosen.forEach((f) => {
     if (HIDDEN.test(f.name) || (!o.popupFields && f === nf && !custom) || f === tf) return;
     let v = props[f.name];
-    if (v == null || v === '') return;
+    if (v == null || String(v).trim() === '' || esc(String(v).trim()) === title.trim()) return; // ריק, או חוזר על הכותרת
     const label = fieldLabel({ name: f.name, alias: f.alias }, cfg);
     if (!label) return;
     const dom = f.domain?.codedValues?.find((c) => c.code === v);
     if (dom) v = dom.name;
     else if (f.type === 'esriFieldTypeDate') v = new Date(v).toLocaleDateString('he-IL');
     else if (typeof v === 'number') v = Number.isInteger(v) ? String(v) : v.toLocaleString('he-IL', { maximumFractionDigits: 2 });
-    const s = esc(v);
-    // כתובת של תמונה מוצגת כתמונה קטנה, ולחיצה מגדילה אותה בדף
-    if (/^https:\/\//.test(String(v)) && IMAGE_URL.test(v)) { rows.push(`<dt>${esc(label)}</dt><dd><button type="button" class="rh-zoom" title="${t('הגדלת התמונה')}"><img class="rh-att" src="${s}" data-src="${s}" alt="${esc(label)}" loading="lazy"></button></dd>`); return; }
-    rows.push(`<dt>${esc(label)}</dt><dd>${/^https?:\/\//.test(String(v)) ? `<a href="${s}" target="_blank" rel="noopener">קישור</a>` : s}</dd>`);
+    const raw = props[f.name], url = /^https?:\/\//.test(String(v));
+    // שדה הסימול כבר מופיע כתגית או ככותרת
+    if (kindAt >= 0 && f.name === cs.field && !o.popupFields) { rows.push({ label, text: kindName, kind: 'status', color: cs.uvColors[kindAt] }); return; }
+    if (cfg.valueNames?.[raw] && f.name === cs?.field) v = t(cfg.valueNames[raw]);
+    const kind = /^https:\/\//.test(String(v)) && IMAGE_URL.test(v) ? 'image' : url ? 'link' : f.type === 'esriFieldTypeDate' ? 'date' : typeof raw === 'number' && !dom ? 'num' : 'text';
+    rows.push({ label, text: String(v).trim(), kind });
   });
-  return `<div class="rh-pop"><span class="rh-chip" style="background:${cfg.category.color || '#0e6b87'}">${esc(cfg.title)}</span><h3>${title}</h3>${rows.length ? `<dl class="rh-rows">${rows.join('')}</dl>` : ''}${cfg.itemId === BUTTERFLY_ITEM ? `<small class="pop-credit">${t('נתונים')}: ${t(BUTTERFLY_SOCIETY)}</small>` : ''}</div>`;
+  const geom = { esriGeometryPolygon: 'area', esriGeometryPolyline: 'line' }[L.meta.geometryType] || (L.kind === 'vt' && !/point/.test(L.vt.gt || '') && !L.vt.point ? 'area' : 'point');
+  return cardHtml({
+    title, layer: cfg.title, rows, geom, color: o.mode ? colorFor(L, props) || L.base : colorOfFeature(cs, props, L.base || cfg.category.color || '#0e6b87'),
+    glyph: o.icon || (cfg.iconField && cfg.icons?.[props[cfg.iconField]]) || (cs?.uv && cfg.icons?.[props[cs.field]]) || (cfg.icon === 'none' ? '' : cfg.icon), marker: o.marker || cfg.marker,
+    credit: cfg.itemId === BUTTERFLY_ITEM ? `${t('נתונים')}: ${t(BUTTERFLY_SOCIETY)}` : '',
+  });
 }
 // הדגשת הישות שמוצגת בפופאפ
-function highlight(geometry) {
-  const data = { type: 'FeatureCollection', features: geometry ? [{ type: 'Feature', properties: {}, geometry }] : [] };
+function highlight(geometry, color = '#0e6b87', pin = false) {
+  const data = { type: 'FeatureCollection', features: geometry ? [{ type: 'Feature', properties: { c: color }, geometry }] : [] };
   if (map.getSource('rh-hl')) map.getSource('rh-hl').setData(data);
   else {
     if (!geometry) return;
     map.addSource('rh-hl', { type: 'geojson', data });
-    map.addLayer({ id: 'rh-hl-l', type: 'line', source: 'rh-hl', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#00e5ff', 'line-width': 3.5 } });
-    map.addLayer({ id: 'rh-hl-p', type: 'circle', source: 'rh-hl', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 17, 'circle-color': 'rgba(0,229,255,.15)', 'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 3 } });
+    // הילה לבנה רחבה ומעליה קו בצבע השכבה: בולט גם על מפה וגם על תצלום אוויר
+    const line = (id, paint) => map.addLayer({ id, type: 'line', source: 'rh-hl', filter: ['!=', ['geometry-type'], 'Point'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint });
+    line('rh-hl-g', { 'line-color': '#fff', 'line-width': 11, 'line-opacity': 0.85, 'line-blur': 2 });
+    line('rh-hl-l', { 'line-color': ['get', 'c'], 'line-width': 4.5 });
+    const ring = (id, paint) => map.addLayer({ id, type: 'circle', source: 'rh-hl', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-opacity': 0, ...paint } });
+    ring('rh-hl-q', { 'circle-radius': 19, 'circle-stroke-color': '#fff', 'circle-stroke-width': 7, 'circle-stroke-opacity': 0.8 });
+    ring('rh-hl-p', { 'circle-radius': 20.5, 'circle-stroke-color': ['get', 'c'], 'circle-stroke-width': 3 });
   }
-  ['rh-hl-l', 'rh-hl-p'].forEach((id) => map.getLayer(id) && map.moveLayer(id));
+  ['rh-hl-g', 'rh-hl-l', 'rh-hl-q', 'rh-hl-p'].forEach((id) => map.getLayer(id) && map.moveLayer(id));
+  // בסיכה הטבעת מקיפה את ראש הסיכה, לא את החוד שלה
+  ['rh-hl-q', 'rh-hl-p'].forEach((id) => map.getLayer(id) && map.setPaintProperty(id, 'circle-translate', [0, pin ? -21 : 0]));
   liftLines(); // הקו המובלט לא מכסה נקודות
 }
 // פופאפ אחד לכל הישויות שנמצאות בנקודת הלחיצה, עם דפדוף ביניהן (כמו ב-Map Viewer)
 let infoPopup = null;
 function showPopup(lngLat, items, options) {
   infoPopup?.remove();
-  const popup = (infoPopup = new maplibregl.Popup({ maxWidth: '320px', ...options }).setLngLat(lngLat));
+  // נקודה: החלון נצמד לסמל עצמו ונפתח מעליו, בלי להסתיר אותו
+  const g0 = items[0].geometry, c0 = allLayers.find((l) => layerKey(l) === items[0].key);
+  if (g0?.type === 'Point' && !options) {
+    lngLat = g0.coordinates.slice(0, 2);
+    const up = (cache.get(items[0].key)?.opts?.marker || c0?.marker) === 'pin' ? 40 : 24;
+    options = { offset: { bottom: [0, -up], 'bottom-left': [10, -up + 6], 'bottom-right': [-10, -up + 6], top: [0, 24], 'top-left': [10, 20], 'top-right': [-10, 20], left: [24, 0], right: [-24, 0] } };
+  }
+  const popup = (infoPopup = new maplibregl.Popup({ maxWidth: '320px', className: 'rh-popup', ...options }).setLngLat(lngLat));
   let at = 0;
   const show = () => {
     const { key, props, geometry } = items[at], cfg = allLayers.find((l) => layerKey(l) === key), L = cache.get(key);
@@ -919,12 +948,15 @@ function showPopup(lngLat, items, options) {
       nav.querySelectorAll('button').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); at = (at + +b.dataset.d + items.length) % items.length; show(); }));
       popup.getElement()?.querySelector('.rh-pop')?.prepend(nav);
     }
-    highlight(geometry);
+    const host = popup.getElement()?.querySelector('.rh-pop');
+    highlight(geometry, host?.style.getPropertyValue('--c') || undefined, (L.opts?.marker || cfg.marker) === 'pin');
+    host?.querySelectorAll('.rc-photos:not([hidden])').forEach(countPhotos);
     const nf = nameField(L.meta);
     // שביל שמורכב מכמה ישויות עם אותו שם: אפשר לקבל חתך לכולו
     const name = nf && props[nf.name];
     if (L.kind === 'feature') featureTools(ctx, popup, popup.getElement()?.querySelector('.rh-pop'), geometry, String(name || ''), name ? L.geojson.features.filter((f) => f.properties?.[nf.name] === name && f.geometry).map((f) => f.geometry) : [],
       map.getLayer(`src-${key}-line`) ? { color: map.getPaintProperty(`src-${key}-line`, 'line-color'), properties: props } : undefined);
+    addActions(ctx, host, geometry, popup.getLngLat());
     addAttachments(popup, L, props);
     addRelated(ctx, popup, L, props, (nf && props[nf.name]) || cfg.title);
   };
@@ -932,11 +964,16 @@ function showPopup(lngLat, items, options) {
   popup.on('close', () => { if (infoPopup === popup) { infoPopup = null; highlight(null); } });
   show();
   addPopupResize(popup);
+  fitPopup(ctx, popup);
+  // בנייד החלון נפתח כגיליון בתחתית המסך, ולכן מזיזים את המפה כך שהישות תישאר גלויה מעליו
+  if (innerWidth <= 640) map.easeTo({ center: lngLat, offset: [0, -map.getContainer().clientHeight * 0.27], duration: 350 });
 }
+// שכבות עיצוב בלבד (צל, הילה, מסגרת, מרקם): לא נלחצות
+const DECOR = /-(case|lbl|cn|num|mask|around\d|glow|shadow|band|pattern|mark|shine|sideA|sideB|halo-dot|halo-cl|bub)$/;
 map.on('click', (e) => {
   if (window.__measuring || window.__drawing) return; // במצב מדידה לא פותחים חלון מידע
   const live = [...mounted].filter((k) => cache.get(k).kind !== 'raster' && cache.get(k).ids && cache.get(k).popup !== false);
-  const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !/-(case|lbl|cn|mask|glow)$/.test(id)));
+  const ids = live.flatMap((k) => cache.get(k).ids.filter((id) => !DECOR.test(id)));
   const pad = 6;
   const hits = map.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: ids });
   // נקודות לפני קווים לפני שטחים, ובתוך כל סוג שכבה שמצוירת מעל קודמת (כדי שגבול הפארק לא יחסום את שאר השכבות)
@@ -1030,7 +1067,9 @@ async function addAttachments(popup, L, props) {
         im.src = URL.createObjectURL(blob);
       } catch (e) { im.replaceWith(Object.assign(document.createElement('small'), { textContent: `התמונה לא נטענה (${e.message})`, className: 'rh-none' })); }
     });
-    host?.appendChild(box);
+    addPhotos(host, [...box.querySelectorAll('.rh-zoom')]);
+    fitPopup(ctx, popup); // החלון גבה: מזיזים את המפה כדי שכולו ייראה
+    if (box.children.length) host?.querySelector('.rc-body')?.appendChild(box);
   } catch { /* אין הרשאה או אין קבצים */ }
 }
 // בזמן גרירת המפה הסמן הוא יד אוחזת, גם כשכלי שרטוט פעיל
@@ -1039,9 +1078,27 @@ map.on('dragend', () => map.getContainer().classList.remove('is-panning'));
 map.on('mousemove', (e) => {
   // לא דורסים סמן של כלי פעיל (צלב, הזזת נקודה, טקסט)
   if (!['', 'pointer'].includes(map.getCanvas().style.cursor)) return;
-  const ids = [...mounted].flatMap((k) => (cache.get(k).ids || []).filter((id) => !/-(case|lbl)$/.test(id)));
-  map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? 'pointer' : '';
+  const ids = [...mounted].flatMap((k) => (cache.get(k).ids || []).filter((id) => !DECOR.test(id)));
+  const hit = ids.length ? map.queryRenderedFeatures(e.point, { layers: ids }) : [];
+  map.getCanvas().style.cursor = hit.length ? 'pointer' : '';
+  hoverTip(hit, e.point);
 });
+map.on('mouseout', () => hoverTip([]));
+map.on('movestart', () => hoverTip([]));
+// שם הישות ליד הסמן, במחשב בלבד. רק לנקודות ולקווים, כדי ששטחים גדולים לא יציפו את המפה בתוויות
+let tip = null;
+function hoverTip(hits, at) {
+  const h = matchMedia('(hover: hover)').matches && hits.find((x) => x.geometry.type !== 'Polygon' && x.geometry.type !== 'MultiPolygon');
+  if (!h) { if (tip) tip.hidden = true; return; }
+  if (!tip) { tip = document.createElement('div'); tip.className = 'map-tip'; map.getContainer().append(tip); }
+  const key = [...mounted].find((k) => cache.get(k).ids?.includes(h.layer.id)), L = cache.get(key), p = h.properties;
+  const cs = L?.cs, i = cs?.uv && cs.field ? cs.uv.indexOf(String(p[cs.field])) : -1, nf = L?.kind === 'feature' ? nameField(L.meta) : null;
+  const kind = i >= 0 ? t(String(cs.uvLabels[i])) : '';
+  const name = p.cluster ? `${p.point_count} ${t('נקודות')}` : (nf && nf.name !== cs?.field && p[nf.name]) || kind;
+  tip.innerHTML = `${name ? `<b>${esc(String(name).slice(0, 60))}</b>` : ''}<small>${esc(t(L?.cfg?.title || ''))}</small>`;
+  tip.hidden = false;
+  tip.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, calc(-100% - 16px))`;
+}
 
 // --- קווי גובה כלליים מתוך מודל הגובה (DEM), כמו במפה לעם: נוצרים בדפדפן עם maplibre-contour ---------
 let demContours = true;
@@ -1058,17 +1115,12 @@ const contourSteps = () => { const i = +contourStyle.interval || 10; return { 10
 const onImagery = () => !!BASEMAPS.find((b) => b.id === basemapId)?.raster || [...mounted].some((k) => rank(k) < -50000);
 // צבע תוויות שמות המקומות: בהיר עם הילה כהה על תצלום אוויר, כהה עם הילה בהירה על רקע בהיר
 const placePaint = (img) => ({ 'text-color': img ? '#fff8e6' : '#2b2118', 'text-halo-color': img ? 'rgba(10,18,22,.85)' : 'rgba(255,255,255,.95)', 'text-halo-width': 1.7, 'text-halo-blur': 0.4 });
-// אפשר לכבות את ההחשכה סביב הפארק ולהשאיר את קו הגבול (נשמר בדפדפן)
-const shadeOn = () => { try { return localStorage.getItem('rh.shade') !== '0'; } catch { return true; } };
-function setShade(on) {
-  try { localStorage.setItem('rh.shade', on ? '1' : '0'); } catch { /* אחסון חסום */ }
-  mounted.forEach((k) => (cache.get(k).ids || []).filter((id) => id.endsWith('-mask')).forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')));
-}
-// ההחשכה סביב הפארק: על תצלום אוויר (כהה מטבעו) צריך מסכה חזקה יותר כדי שתיראה כמו במפת ברירת המחדל
-const maskPaint = () => (['esri-sat', 'imagery'].includes(basemapId) || [...mounted].some((k) => rank(k) < -50000)
-  ? { 'fill-color': '#000d12', 'fill-opacity': 0.5 } : { 'fill-color': '#0a2a33', 'fill-opacity': 0.22 });
+// עיצוב האזור שמחוץ לפארק (נשמר בדפדפן)
+const updateEdges = () => mounted.forEach((k) => cache.get(k).edge?.());
+function setEdge(mode) { saveEdge(mode); updateEdges(); }
+edgeMenu($('#edge-opts'), setEdge);
 function restylePlaces() {
-  mounted.forEach((k) => (cache.get(k).ids || []).filter((id) => id.endsWith('-mask')).forEach((id) => { if (map.getLayer(id)) Object.entries(maskPaint()).forEach(([a, v]) => map.setPaintProperty(id, a, v)); }));
+  updateEdges();
   const p = placePaint(onImagery());
   mounted.forEach((k) => { const L = cache.get(k); if (L?.cfg?.style !== 'places') return; L.ids.forEach((id) => { if (map.getLayer(id)) Object.entries(p).forEach(([a, v]) => map.setPaintProperty(id, a, v)); }); });
 }
@@ -1222,7 +1274,7 @@ bindMenu($('#bm-btn'), $('#bm-menu'));
 bindMenu($('#settings-btn'), $('#settings-menu'));
 
 // הקשר משותף למודולים של אפשרויות שכבה והדפסה
-const ctx = { shadeOn, setShade, j, map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
+const ctx = { setEdge, j, map, cache, mounted, allLayers, layerKey, ensurePin, fieldLabel, nameField, getBasemap: () => BASEMAPS.find((b) => b.id === basemapId), getMode: () => mode, getBearing: () => map.getBearing() };
 // מצייר מחדש שכבה (למשל אחרי החלפת אייקון)
 ctx.remount = async (key) => {
   const cfg = allLayers.find((l) => layerKey(l) === key);

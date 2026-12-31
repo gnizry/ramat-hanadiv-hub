@@ -18,6 +18,7 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
     const open = async (opts) => {
       const p = await (await br.newContext(opts)).newPage();
       p.on('pageerror', (e) => console.log(lang, 'page error:', e.message));
+      await p.addInitScript(() => localStorage.setItem('rh.consent', 'no')); // בלי סרגל העוגיות בצילומים
       await p.goto(url);
       await p.waitForFunction(() => window.__rh?.ctx?.allLayers, null, { timeout: 60000 });
       await wait(p, 6000);
@@ -37,7 +38,7 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
     await step('popup', async (p) => {
       const title = 'אתרים היסטוריים וארכיאולוגיים';
       await turnOn(p, title); await wait(p, 4000);
-      const [x, y] = await p.evaluate((t) => {
+      const aim = () => p.evaluate((t) => {
         const { map, ctx } = window.__rh, l = ctx.allLayers.find((i) => i.title === t);
         const all = ctx.cache.get(ctx.layerKey(l)).geojson.features;
         const f = all.find((i) => /מצבת זכרון/.test(JSON.stringify(i.properties))) || all[0];
@@ -46,7 +47,9 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
         const q = map.project(c), r = map.getCanvas().getBoundingClientRect();
         return [r.x + q.x, r.y + q.y];
       }, title);
-      await wait(p, 5000); await p.mouse.click(x, y - 12); await shot(p, 'popup');
+      await aim(); await wait(p, 6000);
+      const [x, y] = await aim(); await wait(p, 1500); // פעם שנייה, אחרי שהגובה נטען
+      await p.mouse.click(x, y - 12); await shot(p, 'popup');
     });
     await step('3d', async (p) => {
       await p.getByRole('button', { name: UI[lang].gardens }).first().click(); // המבט של המפה המוכנה עצמה

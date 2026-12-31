@@ -3550,4 +3550,98 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לא תודה|No thanks|لا، شكرًا
 הכניסות מהדפדפן הזה לא ייספרו בסטטיסטיקה.|Visits from this browser will not be counted.|لن تُحصى الزيارات من هذا المتصفح.
 הכניסות מהדפדפן הזה ייספרו שוב.|Visits from this browser will be counted again.|ستُحصى الزيارات من هذا المتصفح مجددًا.
+אורן הצנובר|Stone pine|الصنوبر الثمري
+אורן קנרי|Canary Island pine|صنوبر الكناري
+אורן קפריסאי|Calabrian pine|الصنوبر البروتي
+אזור תעשייה|Industrial zone|منطقة صناعية
+איסוף|Collection|جمع
+אלוביום|Alluvium|طمي
+ארגז השקיה|Irrigation box|صندوق ري
+ארגז מי שתייה|Drinking water box|صندوق مياه شرب
+בוטלה|Removed|أُلغي
+בקר|Cattle|أبقار
+בקר בעצימות גבוהה וכריתה ידנית|High-intensity cattle grazing and manual clearing|رعي أبقار مكثف وقطع يدوي
+בקר ודילול|Cattle and thinning|أبقار وتخفيف
+ברוש אריזוני|Arizona cypress|سرو أريزونا
+ברוש מצוי|Italian cypress|السرو الشائع
+ברושים מעורבים|Mixed cypresses|سرو مختلط
+ברז גן|Garden tap|صنبور حديقة
+ברזייה|Drinking fountain|مشرب مياه
+גיר|Limestone|حجر جيري
+גיר / דולומיט|Limestone / dolomite|حجر جيري / دولوميت
+גלגלון כיבוי|Fire hose reel|بكرة خرطوم إطفاء
+הבהרה|Lighten|تفتيح
+ההעתקה נחסמה בדפדפן|The browser blocked copying|منع المتصفح النسخ
+החשכה|Darken|تعتيم
+הסביבה שמחוץ לגבול הפארק|Area outside the park boundary|المنطقة خارج حدود الحديقة
+הצללה עדינה בשוליים|Soft edge shadow|ظل خفيف عند الحدود
+התקרבות|Zoom in|تقريب
+זמנית|Temporary|مؤقت
+זרימה עונתית קצרה|Short seasonal flow|جريان موسمي قصير
+זרימה שטפונית בלבד|Flood flow only|جريان فيضاني فقط
+זרימת בסיס יציבה כל השנה|Stable year-round base flow|جريان أساسي ثابت طوال السنة
+זריע מעל 3 מ'|Seedling over 3 m|بادرة فوق 3 م
+זריע מתחת ל-3 מ'|Seedling under 3 m|بادرة تحت 3 م
+חורשה נטועה דלילה|Sparse planted grove|حرش مزروع متناثر
+חלוקים|Pebbles|حصى
+חרסית וחלוקים|Clay and pebbles|طين وحصى
+טאלוס|Talus|ركام سفحي
+טוף|Tuff|طف بركاني
+יוממות בתכנון|Commuter route, planned|مسار تنقل، مخطط
+יוממות מומלץ|Commuter route, recommended|مسار تنقل، موصى به
+יוממות קיים|Commuter route, existing|مسار تنقل، قائم
+ללא טיפול|No treatment|بلا معالجة
+ללא רעייה|No grazing|بلا رعي
+מאגר|Reservoir|خزان
+מגוף ראשי|Main valve|صمام رئيسي
+מד מים ראשי|Main water meter|عداد مياه رئيسي
+מחטניים ורחבי עלים|Conifers and broadleaves|صنوبريات وعريضة الأوراق
+מחטניים מעורבים|Mixed conifers|صنوبريات مختلطة
+מחצבות קדומות|Ancient quarries|محاجر قديمة
+מסגרת צבע|Coloured frame|إطار ملون
+מרעה בקר|Cattle pasture|مرعى أبقار
+משפחות|Families|عائلات
+משק חי|Livestock farm|مزرعة حيوانات
+מתקן משחקים|Play equipment|لعبة أطفال
+נטוע|Planted|مزروع
+נקודת דיווח {EmergencyPointNumber}|Reporting point {EmergencyPointNumber}|نقطة إبلاغ {EmergencyPointNumber}
+סינגל קיים|Single track, existing|مسار ضيق، قائم
+סככה|Shelter|سقيفة
+עדיפות בינונית|Medium priority|أولوية متوسطة
+עדיפות גבוהה|High priority|أولوية عالية
+עדיפות נמוכה|Low priority|أولوية منخفضة
+עזים|Goats|ماعز
+עזים ובקר|Goats and cattle|ماعز وأبقار
+עזים ודילול|Goats and thinning|ماعز وتخفيف
+עזים, בקר ודילול|Goats, cattle and thinning|ماعز وأبقار وتخفيف
+עזים, בקר וכריתה|Goats, cattle and clearing|ماعز وأبقار وقطع
+עיגול גדול יותר: כמות גדולה יותר|Larger circle: larger amount|دائرة أكبر: كمية أكبر
+עצים דלילים|Sparse trees|أشجار متناثرة
+עצים דלילים, חקלאי|Sparse trees, farmland|أشجار متناثرة، زراعي
+עצים צפופים|Dense trees|أشجار كثيفة
+פחות|Less|أقل
+פנאי בתכנון|Leisure route, planned|مسار ترفيهي، مخطط
+פנאי קיים|Leisure route, existing|مسار ترفيهي، قائم
+צומח בינוני דליל|Sparse medium vegetation|نباتات متوسطة متناثرة
+צומח בינוני צפוף|Dense medium vegetation|نباتات متوسطة كثيفة
+צומח גבוה צפוף|Dense tall vegetation|نباتات عالية كثيفة
+צומח נמוך פתוח|Open low vegetation|نباتات منخفضة مفتوحة
+צומח נמוך פתוח, חקלאי|Open low vegetation, farmland|نباتات منخفضة مفتوحة، زراعي
+צנרת ניקוז|Drainage pipe|أنبوب صرف
+קבועה|Permanent|دائم
+קו עבה יותר: כמות גדולה יותר|Thicker line: larger amount|خط أسمك: كمية أكبر
+קו קולחין ארצי|National effluent line|خط مياه معالجة قطري
+קו קולחין רימון|Rimon effluent line|خط مياه معالجة ريمون
+קו רימון בתכנון|Rimon line, planned|خط ريمون، مخطط
+רוכבים מיומנים|Skilled riders|راكبون متمرسون
+רחבי עלים מעורבים|Mixed broadleaves|عريضة الأوراق مختلطة
+שחרור|Release|إطلاق
+שטח מושקה קולחין|Effluent-irrigated area|منطقة مروية بمياه معالجة
+שמורת טבע מוכרזת|Declared nature reserve|محمية طبيعية معلنة
+שמורת טבע מוצעת|Proposed nature reserve|محمية طبيعية مقترحة
+שמורת נוף|Landscape reserve|محمية مناظر طبيعية
+תוואי זרימה|Flow path|مسار الجريان
+תחנה {PhenologyPointID}|Station {PhenologyPointID}|محطة {PhenologyPointID}
+תצפית חוזרת|Repeat sighting|مشاهدة متكررة
+עמוד סימון {MarkColor}|Trail marker post {MarkColor}|عمود علامة {MarkColor}
 `;

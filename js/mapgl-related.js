@@ -326,7 +326,7 @@ function drawBranch(ctx, row, node, key, popup, depth, title) {
 // הרוחב לפי התוכן: לפחות 460, ובטבלה עד 700, בלי לחרוג מהמפה
 function widenPopup(ctx, el) {
   const c = el.closest('.maplibregl-popup-content');
-  if (!c || (c.style.width && !c.dataset.auto)) return;
+  if (!c || innerWidth <= 640 || (c.style.width && !c.dataset.auto)) return; // בנייד החלון ברוחב מלא
   const grid = c.querySelector('.rh-grid');
   const want = Math.min(Math.max(460, grid ? grid.scrollWidth + 40 : 0), 700, ctx.map.getContainer().clientWidth - 24);
   if (c.offsetWidth >= want) return;
@@ -336,8 +336,8 @@ function widenPopup(ctx, el) {
 }
 
 // אחרי שהתוכן גדל: MapLibre בוחר מחדש את כיוון הפופאפ, ואם הוא עדיין חורג מהמפה מזיזים אותה
-function fitPopup(ctx, popup) {
-  if (!popup.isOpen() || !popup.getLngLat) return;
+export function fitPopup(ctx, popup) {
+  if (!popup.isOpen() || !popup.getLngLat || innerWidth <= 640) return;
   popup.setLngLat(popup.getLngLat());
   requestAnimationFrame(() => {
     const el = popup.getElement(); if (!el) return;

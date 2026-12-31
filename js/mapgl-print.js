@@ -137,12 +137,12 @@ export function initPrint(ctx) {
   function legendPlan(items, pos, L, size) {
     const rows = items.flatMap(({ l }) => {
       const labeled = l.legend.filter((e) => e.label);
-      const items = labeled.length ? [{ title: l.cfg.title }, ...labeled.map((e) => ({ l, color: e.color, label: String(e.label) }))] : [{ l, color: l.legend[0].color, single: l.cfg.title }];
+      const items = labeled.length ? [{ title: l.cfg.title }, ...labeled.map((e) => ({ l, color: e.color, value: e.value, label: String(e.label) }))] : [{ l, color: l.legend[0].color, single: l.cfg.title }];
       if (l.cfg.itemId === BUTTERFLY_ITEM) items.push({ title: `© ${t(BUTTERFLY_SOCIETY)}` }); // גם בהדפסה: של מי הנתונים
       return items;
     });
     for (let s = size; ; s *= 0.92) {
-      const lh = 4.4 * s, colW = 46 * s, pad = 2.5, head = 5 * s;
+      const lh = 4.8 * s, colW = 46 * s, pad = 2.5, head = 5 * s;
       const fit = (h) => Math.max(3, Math.floor((h - 2 * pad - head) / lh));
       let per;
       if (pos === 'below') per = Math.ceil((rows.length + 2) / Math.max(1, Math.floor((L.mapW - 2 * pad) / colW)));
@@ -368,6 +368,16 @@ export function initPrint(ctx) {
     g.textBaseline = 'alphabetic';
   }
 
+  // הדוגמיות מהמקרא שבמפה, כתמונות. נטענות לפני הרכבת העמוד
+  const swatches = new Map();
+  const swatchHtml = (r) => ctx.legendSwatch(r.l, r.l.cfg, r.color, r.value);
+  const loadSwatches = (L) => Promise.all((L.legend?.cols.flat() || []).filter((r) => !r.title).map(async (r) => {
+    const html = swatchHtml(r); if (swatches.has(html)) return;
+    const img = new Image(), src = html.match(/^<img[^>]* src="([^"]+)"/)?.[1];
+    // תמונת SVG לקנבס צריכה מידות מפורשות, גדולות כדי שתהיה חדה בהדפסה
+    img.src = src || `data:image/svg+xml,${encodeURIComponent(html.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="180" '))}`;
+    await img.decode().then(() => swatches.set(html, img), () => {});
+  }));
   function drawLegend(g, px, L) {
     const X = (mm) => mm * px;
     const { cols, w, h, s, lh, colW, pad, head, pos } = L.legend;
@@ -397,7 +407,11 @@ export function initPrint(ctx) {
         if (r.title) { g.fillStyle = '#14262e'; g.font = font(2.9, 600); text(t(r.title), 0, yy); return; }
         const geom = { esriGeometryPolygon: 'poly', esriGeometryPolyline: 'line' }[r.l.meta?.geometryType] || 'pt', sx = at(2.5 * s);
         g.fillStyle = r.color; g.strokeStyle = r.color;
-        if (geom === 'pt') { g.beginPath(); g.arc(X(sx), X(yy - 1.1 * s), X(1.5 * s), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = X(0.3); g.stroke(); }
+        const img = swatches.get(swatchHtml(r));
+        if (img) { // אותו סמל כמו במפה: גובה מלא לסמל נקודתי, מלבן לקו ולשטח
+          const ih = (geom === 'pt' && img.height !== 180 ? 4.6 : 3.6) * s, iw = ih * img.width / img.height;
+          g.drawImage(img, X(sx - iw / 2), X(yy - 1.1 * s - ih / 2), X(iw), X(ih));
+        } else if (geom === 'pt') { g.beginPath(); g.arc(X(sx), X(yy - 1.1 * s), X(1.5 * s), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = X(0.3); g.stroke(); }
         else if (geom === 'line') { g.lineWidth = X(0.9 * s); g.beginPath(); g.moveTo(X(sx - 2.5 * s), X(yy - 1.1 * s)); g.lineTo(X(sx + 2.5 * s), X(yy - 1.1 * s)); g.stroke(); }
         else { g.globalAlpha = 0.6; g.fillRect(X(sx - 2.2 * s), X(yy - 2.8 * s), X(4.4 * s), X(3.2 * s)); g.globalAlpha = 1; }
         g.fillStyle = r.single ? '#14262e' : '#3a4a50'; g.font = font(r.single ? 2.9 : 2.7, r.single ? 600 : 400);
@@ -438,6 +452,7 @@ export function initPrint(ctx) {
     const o = opts(), L = layout(o), f = updateFrame();
     frame.hidden = true; dlg.hidden = true;
     const mapC = await captureMap(f.w, f.h, L.mapW * (o.dpi / 25.4), o, L);
+    await loadSwatches(L);
     await logoImg.decode?.().catch(() => {});
     return { page: compose(mapC, o, L, f.w), o, L, mapC, fw: f.w };
   }

@@ -2,6 +2,8 @@
 // הצגת פופאפ, ותוויות לפי שדה לבחירה. ההגדרות נשמרות על השכבה ומוחלות מחדש אחרי החלפת מפת רקע.
 import { isPrivate } from './private-fields.js';
 import { PALETTES, tint, shade, mix } from './style.js';
+import { EDGES, edgeMode } from './park-edge.js';
+import { iconSize, dotRadius, clusterRadius, lineWidth } from './carto.js';
 import { GLYPH_NAMES, MARKERS, pinSymbol, glyphWords } from './icons.js';
 import { altQuery } from './keyboard.js';
 import { shapeThumbs, SHAPES_HE, PLANT_SHAPES, symbolOf } from './mapgl-trees.js';
@@ -77,23 +79,29 @@ async function applyStyle(ctx, key) {
   if (g === 'polygon') {
     if (own && has(`${sid}-fill`) && L.cfg?.style !== 'garden') map.setPaintProperty(`${sid}-fill`, 'fill-color', expr);
     if (own && has(`${sid}-line`)) map.setPaintProperty(`${sid}-line`, 'line-color', plan.kind === 'single' ? shade(plan.cols[0], 0.25) : expr);
+    if (own && has(`${sid}-band`)) map.setPaintProperty(`${sid}-band`, 'line-color', expr);
+    // דוגמת המילוי שייכת לסימבולוגיה המקורית, ולא מתאימה לצביעה לפי שדה אחר
+    if (own && has(`${sid}-pattern`)) map.setLayoutProperty(`${sid}-pattern`, 'visibility', plan.kind === 'single' && typeof L.cfg?.pattern === 'string' ? 'visible' : 'none');
     if (has(`${sid}-fill`) && o.fillAlpha != null) map.setPaintProperty(`${sid}-fill`, 'fill-opacity', o.fillAlpha * (o.opacity ?? 1));
     if (has(`${sid}-line`) && o.outlineWidth != null) map.setPaintProperty(`${sid}-line`, 'line-width', o.outlineWidth);
   } else if (g === 'line') {
     if (has(`${sid}-line`)) {
-      if (own) map.setPaintProperty(`${sid}-line`, 'line-color', expr);
+      if (own) {
+        [`${sid}-line`, `${sid}-line2`].filter(has).forEach((id) => map.setPaintProperty(id, 'line-color', expr));
+        if (has(`${sid}-mark`)) map.setPaintProperty(`${sid}-mark`, 'icon-color', expr);
+      }
       if (o.dash != null) map.setPaintProperty(`${sid}-line`, 'line-dasharray', o.dash ? [2, 1.5] : undefined);
       if (o.width) {
-        const w = (add) => ['interpolate', ['linear'], ['zoom'], 10, o.width * 0.5 + add, 16, o.width * 1.1 + add, 19, o.width * 1.8 + add];
-        map.setPaintProperty(`${sid}-line`, 'line-width', w(0));
-        if (has(`${sid}-case`)) map.setPaintProperty(`${sid}-case`, 'line-width', w(L.cfg?.casingExtra ?? 3));
+        [`${sid}-line`, `${sid}-line2`].filter(has).forEach((id) => map.setPaintProperty(id, 'line-width', lineWidth(o.width)));
+        if (has(`${sid}-case`)) map.setPaintProperty(`${sid}-case`, 'line-width', lineWidth(o.width, 1, L.cfg?.casingExtra ?? 2.6));
+        if (has(`${sid}-shadow`)) map.setPaintProperty(`${sid}-shadow`, 'line-width', lineWidth(o.width, 1, 5.6));
       }
     }
   } else if (has(`${sid}-pt`)) {
     const k = o.size;
     if (has(`${sid}-dot`)) {
       if (own) map.setPaintProperty(`${sid}-dot`, 'circle-color', expr);
-      if (k) map.setPaintProperty(`${sid}-dot`, 'circle-radius', ['interpolate', ['linear'], ['zoom'], 11, 2.6 * k, 14, 3.8 * k, 17, 6 * k]);
+      if (k) map.setPaintProperty(`${sid}-dot`, 'circle-radius', dotRadius(k));
     }
     if (map.getLayer(`${sid}-pt`).type === 'circle') {
       if (own) map.setPaintProperty(`${sid}-pt`, 'circle-color', expr);
@@ -102,20 +110,21 @@ async function applyStyle(ctx, key) {
       if (own) {
         // סיכות עם אייקון: תמונה לכל צבע
         const g0 = o.icon || L.cfg?.icon || 'dot';
-        const pin = (c) => ctx.ensurePin(c, g0, o.marker);
+        const pin = (c) => ctx.ensurePin(c, g0, o.marker || L.cfg?.marker);
         let img;
         if (plan.kind === 'single') img = await pin(plan.cols[0]);
         else if (plan.kind === 'cat') img = ['match', ['to-string', ['get', plan.field]], ...(await Promise.all(plan.values.map(async (v, i) => [v, await pin(plan.cols[i])]))).flat(), await pin(plan.other)];
         else { img = ['step', ['to-number', ['get', plan.field], 0], await pin(plan.cols[0])]; for (let i = 0; i < plan.breaks.length; i++) img.push(plan.breaks[i], await pin(plan.cols[i + 1])); }
         map.setLayoutProperty(`${sid}-pt`, 'icon-image', img);
       }
-      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', ['interpolate', ['linear'], ['zoom'], 11, 0.75 * k, 16, 0.95 * k, 19, 1.25 * k]);
+      if (k) map.setLayoutProperty(`${sid}-pt`, 'icon-size', iconSize(k * (L.cfg?.iconScale || 1)));
     }
     // שכבה צפופה: גם עיגולי האיגוד משתנים, כדי שהשינוי ייראה גם בזום רחוק
     if (k && has(`${sid}-cl`)) {
       const c = 0.6 + 0.4 * k;
-      map.setPaintProperty(`${sid}-cl`, 'circle-radius', ['step', ['get', 'point_count'], 12 * c, 100, 16 * c, 1000, 21 * c, 10000, 27 * c]);
-      if (own && plan.kind === 'single') map.setPaintProperty(`${sid}-cl`, 'circle-color', shade(plan.cols[0], 0.15));
+      map.setPaintProperty(`${sid}-cl`, 'circle-radius', clusterRadius(c));
+      if (has(`${sid}-cd`) && c !== 1) map.setLayoutProperty(`${sid}-cd`, 'visibility', 'none'); // טבעת ההרכב בגודל קבוע
+      if (own && plan.kind === 'single') map.setPaintProperty(`${sid}-cl`, 'circle-stroke-color', plan.cols[0]);
     }
   }
   applyOpacity(ctx, key);
@@ -150,8 +159,11 @@ function applyOpacity(ctx, key) {
     if (l.type === 'fill' && L.opts?.fillAlpha != null) return;
     // שקיפות הבסיס כפי שצוירה, כדי שלא תלך ותוכפל
     L.base0 ||= {};
-    const base = /-case$/.test(id) ? 0.9 : l.type === 'fill' ? (L.base0[id] ??= map.getPaintProperty(id, p) ?? (L.cfg?.fillAlpha ?? (L.kind === 'vt' ? 0.55 : 0.4))) : /-cl$/.test(id) ? 0.92 : 1;
-    if (l.type === 'line' && /-glow$/.test(id)) return;
+    const now = map.getPaintProperty(id, p);
+    const base = (L.base0[id] ??= now ?? (l.type === 'fill' ? (L.cfg?.fillAlpha ?? (L.kind === 'vt' ? 0.55 : 0.4)) : 1));
+    if (typeof base !== 'number') { if (l.type === 'fill') map.setPaintProperty(id, p, base.map((v, i) => (i > 3 && i % 2 === 0 ? v * op : v))); return; } // דוגמת מילוי: שקיפות לפי זום
+    if (l.type === 'line' && /-(glow|band|around\d)$/.test(id)) return;
+    if (l.type === 'circle') { const sp = 'circle-stroke-opacity'; map.setPaintProperty(id, sp, (L.base0[id + sp] ??= map.getPaintProperty(id, sp) ?? 1) * op); }
     map.setPaintProperty(id, p, base * op);
   });
 }
@@ -395,7 +407,7 @@ export function buildOptions(ctx, cfg, root) {
       return row;
     };
     if (cfg.itemId === 'abbaafda33bc457998158d8bf818107f') {
-      card('החשכה סביב הפארק').append(seg('so-seg', [['1', 'מוצגת'], ['', 'ללא (קו הגבול בלבד)']], ctx.shadeOn() ? '1' : '', (v) => { ctx.setShade(!!v); build(); }));
+      card('הסביבה שמחוץ לגבול הפארק').append(seg('so-seg', EDGES, edgeMode(), (v) => { ctx.setEdge(v); build(); }));
     }
     if (L.kind !== 'feature') { otherOptions(L, o, card, opacity); return; }
 

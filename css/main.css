@@ -564,7 +564,7 @@ button.btn-dl:disabled { opacity: .75; cursor: progress; }
 .toolbar:has(#settings-menu:not([hidden])) { z-index: 9; overflow: visible; }
 
 /* ההגדרות בתחתית הסרגל: במסך רחב התפריט נפתח כלפי מעלה */
-@media (min-width: 761px) and (min-height: 521px) { .toolbar .settings-menu { top: auto; bottom: 0; max-height: 70vh; overflow-y: auto; } }
+@media (min-width: 761px) and (min-height: 521px) { .toolbar .settings-menu { top: auto; bottom: 0; max-height: 70vh; overflow-y: auto; } .toolbar .settings-menu:has(details[open]) { top: -240px; bottom: auto; max-height: calc(100vh - 100px); } }
 .maplibregl-ctrl-group button.home-btn { display: grid; place-items: center; color: #333; }
 
 /* כפתור "הוספת שכבות" בראש רשימת השכבות */
