@@ -177,8 +177,8 @@ const acts = (html) => `<div class="gd-actions">${html}<button type="button" cla
 
 // מסלול המים כשרשרת קצרה: תחנה, קו, מגופים ראשיים, ראש ומגוף
 function route(h, valve) {
-  const w = WAY.get(h.code), dot = (c, s, skip) => `<li><i style="background:${c}"></i><span${skip ? ' data-i18n-skip' : ''}>${esc(s)}</span></li>`;
-  return `<ol class="ir-way" aria-label="${t('הדרך של המים')}">${w ? dot('#1677c8', t('תחנת המים')) : ''}${dot(LINE_COLOR[branchOf(h)], t(LINE_NAME[branchOf(h)]))}${(w?.valves || []).map((v) => dot('#1d7a46', mainName(v))).join('')}${dot(h.color, h.code, 1)}${valve !== undefined ? dot(valveColor(h, valve), valve || t('מגוף לא רשום'), 1) : ''}</ol>`;
+  const w = WAY.get(h.code), dot = (c, s, skip, at) => `<li${at ? ` data-at="${at}"` : ''}><i style="background:${c}"></i><span${skip ? ' data-i18n-skip' : ''}>${esc(s)}</span></li>`;
+  return `<ol class="ir-way" aria-label="${t('הדרך של המים')}">${w ? dot('#1677c8', t('תחנת המים'), 0, station) : ''}${dot(LINE_COLOR[branchOf(h)], t(LINE_NAME[branchOf(h)]))}${(w?.valves || []).map((v) => dot('#1d7a46', mainName(v), 0, mains.find((m) => m.id === v).at)).join('')}${dot(h.color, h.code, 1, h.spots[0]?.at)}${valve !== undefined ? dot(valveColor(h, valve), valve || t('מגוף לא רשום'), 1) : ''}</ol>`;
 }
 function areaCard(a) {
   const more = a.feeds.map((f) => { const v = heads.get(f.head).valves.get(f.valve); return `<div class="ir-feed">${route(heads.get(f.head), f.valve)}<p>${v.areas.length > 1 ? `${t('אותו מגוף משקה יחד')} <b>${nAreas(v.areas.length)}</b>, ${size(v.m2)}. ` : t('המגוף הזה משקה רק את השטח הזה.')}</p><div class="ir-go">${chip(f.head)}<button type="button" class="gd-btn" data-head="${esc(f.head)}" data-valve="${esc(f.valve)}">${t('כל השטחים של המגוף')}</button></div></div>`; }).join('');
@@ -342,19 +342,33 @@ function paint() {
     mark(station, 'is-station', '💧', t('תחנת המים'));
     const at = S.fault?.head ? heads.get(S.fault.head).spots[0]?.at : S.fault?.at; if (at) mark(at, 'is-fault', '!', t('מקום התקלה'));
   }
-  drawKey(); hot(areaById.get(S.area));
+  drawKey(); rest();
 }
 // הדגשה של שטח: הוא עצמו, שאר השטחים של אותם מגופים, וקו מקווקו אל כל ראש שמשקה אותו
+let aim = null; // מה שמצביעים עליו עכשיו בתרשים
+// מה שנשאר מודגש במפה כשלא מצביעים על כלום: הבחירה. לצד התרשים רואים גם את הראש שלה
+function rest() {
+  const d = S.view !== 'chart' ? null : S.area ? { area: S.area } : S.tab === 'heads' && S.head && S.valve !== null ? { valve: S.valve } : null;
+  const mark = d && aimed({ dataset: d });
+  if (mark?.[0]?.length) glow(...mark); else hot(areaById.get(S.area));
+}
 function hot(a) {
   if (!ready) return;
   const mates = a ? new Set([a, ...a.feeds.flatMap((f) => heads.get(f.head).valves.get(f.valve).areas)]) : [];
   map.getSource('hot').setData(fc([...[...mates].map((x) => ft(x.geometry, { me: x === a ? 1 : 0 })), ...(a ? a.feeds.flatMap((f) => { const s = heads.get(f.head).spots.map((p) => p.at).sort((p, q) => meters(p, a.at) - meters(q, a.at))[0]; return s ? [ft({ type: 'LineString', coordinates: [a.at, s] }, {})] : []; }) : [])]));
 }
-// --- תצוגת התרשים: במקום המפה, לפי מה שנבחר בלוח ---
+// הבהרה זמנית במפה של מה שמצביעים עליו בתרשים. הנקודות מסמנות גם שטחים קטנים מאוד
+// rays: קווים מקווקווים מהשטחים אל ראש המערכת
+function glow(l, dots = [], rays = []) {
+  if (!ready) return;
+  if (!l.length && !dots.length) { rest(); return; } // אין על מה להצביע: חוזרים לבחירה
+  map.getSource('hot').setData(fc([...l.map((x) => ft(x.geometry, { me: 0, g: 1 })), ...rays.map((r) => ft({ type: 'LineString', coordinates: r }, {})), ...[...dots, ...(l.length < 4 ? l.map((x) => x.at) : [])].map((p) => ft(pt(p), {}))]));
+}
+// --- תצוגת התרשים: לצד המפה, לפי מה שנבחר בלוח ---
 const pane = document.createElement('div'); pane.className = 'ir-chart'; pane.hidden = true;
 const flip = document.createElement('div'); flip.className = 'ir-flip'; flip.setAttribute('role', 'group');
 flip.innerHTML = `<button type="button" data-view="map">${t('מפה')}</button><button type="button" data-view="chart">${t('תרשים')}</button>`;
-root.querySelector('.gd-map').append(pane, flip);
+const stage = root.querySelector('.ir-stage'); stage.prepend(pane); stage.append(flip); // התרשים עומד לצד המפה, והמפה מוקטנת
 const rtl = lang !== 'en', plain = (m2) => (m2 >= 1000 ? `${num(m2 / 1000, 1)} ${t('דונם')}` : `${num(m2)} ${t('מ"ר')}`);
 const ringOf = (a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.reduce((x, y) => (y[0].length > x[0].length ? y : x))[0]);
 const colorOf = (k) => TYPE_COLOR[k] || '#8a9a93';
@@ -372,7 +386,8 @@ function networkSvg(W, H, r) {
   return network({ W, H, rtl, label: t('רשת ההשקיה הראשית'), root: { kind: 'root', label: t('תחנת המים'), kids: lines.map((l) => ({ kind: 'line', label: t({ west: 'מערב', east: 'מזרח', parking: 'חניה צפונית' }[l.line] || ''), pipe: l.pipe, broken: l.broken, pipeAct: l.pipeAct, pipeTip: l.pipeTip, kids: [fix(l)] })) } });
 }
 function chart() {
-  const on = S.view === 'chart'; pane.hidden = !on; root.classList.toggle('is-chart', on);
+  const on = S.view === 'chart', was = root.classList.contains('is-chart'); pane.hidden = !on; root.classList.toggle('is-chart', on);
+  if (on !== was && map) { map.resize(); if (ready) refit(); }
   flip.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
   if (!on) return;
   const W = Math.max(540, pane.clientWidth - 28), H = Math.max(300, pane.clientHeight - 120); let title, note, svg, legend = '';
@@ -383,7 +398,7 @@ function chart() {
     title = t('רשת ההשקיה הראשית'); note = t('לחיצה על קו מסמנת פיצוץ. לחיצה על מעוין סוגרת או פותחת מגוף ראשי. המרחקים אינם לפי קנה מידה.'); svg = networkSvg(W, H, impact());
     legend = `<ul class="ir-legend"><li><i style="background:${WET}"></i>${t('מקבל מים')}</li><li><i style="background:${DRY}"></i>${t('בלי מים')}</li><li><i class="is-valve"></i>${t('מגוף ראשי')}</li></ul>`;
   } else if (h) {
-    title = `${t('ראש מערכת')} ${h.code}`; note = t('כל צורה היא שטח אחד, בצורתו האמיתית ובצבע של סוג השטח. הגדלים מקורבים. לחיצה על מגוף או על שטח מבליטה אותו.');
+    title = `${t('ראש מערכת')} ${h.code}`; note = t('כל צורה היא שטח אחד, בצורתו האמיתית ובצבע של סוג השטח. הגדלים מקורבים. הצבעה על מגוף או על שטח מראה במפה איפה הוא, ולחיצה משאירה אותו מודגש.');
     svg = headTree({ W, rtl, code: h.code, color: h.color, sub: plain(h.m2), label: title, valves: valvesOf(h).map((v) => ({ name: v.name, label: v.name || t('מגוף לא רשום'), sub: `${nAreas(v.areas.length)} · ${plain(v.m2)}`, color: valveColor(h, v.name), off: S.valve !== null && S.valve !== v.name, areas: v.areas.map((a) => ({ id: a.id, m2: a.m2, ring: ringOf(a), color: colorOf(a.type), tip: `${t(a.type || 'לא צוין')} · ${plain(a.m2)}`, on: a.id === S.area, off: S.kind !== null && a.type !== S.kind })) })) });
     legend = route(h) + types(h.areas);
   } else {
@@ -404,14 +419,32 @@ function chart() {
   pane.innerHTML = `<header><h2>${esc(title)}</h2><button type="button" class="gd-btn" data-print-chart>${t('הדפסת התרשים')}</button><p>${note}</p>${legend}</header><div class="ir-svg">${svg}</div>`;
   pane.scrollTop = keep;
 }
+// אילו שטחים ואיזו נקודה שייכים למה שמצביעים עליו בתרשים
+function aimed({ dataset: d }) {
+  const shown = S.tab === 'areas' ? found() : garden;
+  // המגופים עצמם נמצאים בארון של הראש, ולכן לכל שטח או מגוף מסומן גם הראש שלו
+  const toHead = (l, code) => { const spots = heads.get(code)?.spots.map((s) => s.at) || []; return [l, spots, spots.length ? l.slice(0, 40).map((a) => [a.at, [...spots].sort((p, q) => meters(p, a.at) - meters(q, a.at))[0]]) : []]; };
+  if (d.at) return [[], [d.at.split(',').map(Number)]];
+  if (d.area) { const a = areaById.get(Number(d.area)); return a ? toHead([a], S.head || a.feeds[0]?.head) : [[]]; }
+  if (d.main) return [[], [mains.find((m) => m.id === Number(d.main)).at]];
+  if (d.burst) return [[], [d.burst.split(',').map(Number)]];
+  if ('type' in d) return [shown.filter((a) => a.type === d.type)];
+  const h = heads.get(d.head || S.head);
+  if (h && ('valve' in d || d.head)) { const l = ('valve' in d ? h.valves.get(d.valve)?.areas : h.areas) || []; const some = S.tab === 'areas' ? l.filter((a) => shown.includes(a)) : l; return 'valve' in d ? toHead(some, h.code) : [some, h.spots.map((s) => s.at)]; }
+  if (d.n?.startsWith('l:')) return [garden.filter((a) => a.feeds.some((f) => `l:${branchOf(heads.get(f.head))}` === d.n))];
+  return [[]];
+}
 // ריחוף על צומת בתרשים הזרימה משאיר מודגש רק את מה שמחובר אליו
 pane.addEventListener('pointerover', (e) => {
+  const spot = e.target.closest('.ic [data-area], .ic [data-valve], .ic [data-head], .ic [data-type], .ic [data-main], .ic [data-burst], .ic [data-n], .ir-way [data-at]');
+  if (spot !== aim) { aim = spot; glow(...(spot ? aimed(spot) : [[]])); }
   const n = e.target.closest('.ic-node[data-n]'), svg = pane.querySelector('svg.ic'); if (!svg) return;
   svg.classList.toggle('is-focus', !!n); if (!n) return;
   const id = n.dataset.n, near = new Set([id]);
   svg.querySelectorAll('.ic-link').forEach((l) => { const yes = l.dataset.a === id || l.dataset.b === id; l.classList.toggle('is-hot', yes); if (yes) near.add(l.dataset.a).add(l.dataset.b); });
   svg.querySelectorAll('.ic-node').forEach((x) => x.classList.toggle('is-hot', near.has(x.dataset.n)));
 });
+pane.addEventListener('pointerleave', () => { aim = null; glow([]); });
 pane.addEventListener('pointerleave', () => pane.querySelector('svg.ic')?.classList.remove('is-focus'));
 const press = (e) => {
   const b = e.target.closest('[data-print-chart], [data-main], [data-burst], [data-type], [data-area], [data-head], [data-valve]'); if (!b) return;
@@ -420,13 +453,13 @@ const press = (e) => {
   else if (d.main) { const id = Number(d.main); S.closed[S.closed.has(id) ? 'delete' : 'add'](id); draw(); }
   else if (d.burst) setFault(net.edgeAt(d.burst.split(',').map(Number), 60));
   else if ('type' in d) { S.tab = 'areas'; S.types = new Set([d.type]); S.find = ''; S.area = 0; draw(); body.scrollTop = 0; }
-  else if (d.area) { S.area = S.area === Number(d.area) ? 0 : Number(d.area); draw(); body.scrollTop = 0; }
+  else if (d.area) { S.area = S.area === Number(d.area) ? 0 : Number(d.area); draw(); body.scrollTop = 0; const a = areaById.get(S.area); if (a && map && !map.getBounds().contains(a.at)) fit([a]); }
   else if (d.head) { if (S.tab === 'fault') setFault({ head: d.head }); else { S.area = 0; pickHead(d.head, 'valve' in d ? d.valve : null); } }
   else if ('valve' in d) pickHead(S.head, S.valve === d.valve ? null : d.valve);
 };
 pane.addEventListener('click', press);
 pane.addEventListener('keydown', (e) => { if (['Enter', ' '].includes(e.key) && e.target.closest('g')) { e.preventDefault(); press(e); } });
-flip.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; writeHash(); chart(); if (S.view === 'map') map?.resize(); });
+flip.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; writeHash(); chart(); });
 let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(chart, 200); });
 
 const key = document.createElement('ul'); key.className = 'ir-key'; root.querySelector('.gd-map').append(key);
@@ -434,10 +467,12 @@ function drawKey() {
   const rows = S.tab === 'fault' ? [[DRY, 'בלי מים'], ['#f0a020', 'יש ראש נוסף'], ['#5aa9e6', 'מקבל מים'], [WET, 'קו השקיה ראשי', 1], ['#0a9396', 'קו מי שתייה', 1]] : S.tab === 'edit' ? [['#ff7a00', 'נבחר לעדכון'], ['#d6336c', 'להשלמה']] : S.tab === 'gaps' ? [['#d6336c', 'להשלמה'], ['#6fae86', 'רשום ראש מערכת']] : S.tab === 'areas' ? (S.paint === 'type' ? typesAll.filter((k) => TYPE_COLOR[k]).map((k) => [TYPE_COLOR[k], k]) : [[WET, 'קו השקיה ראשי', 1]]) : S.head ? [[REST, 'שטחים של ראשים אחרים']] : [[WET, 'קו השקיה ראשי', 1]];
   key.innerHTML = `${(S.tab === 'heads' && !S.head) || (S.tab === 'areas' && S.paint === 'head') ? `<li>${t('צבע לכל ראש מערכת')}</li>` : S.tab === 'heads' ? `<li>${t('צבע לכל מגוף')}</li>` : ''}${rows.map(([c, l, line]) => `<li><i class="${line ? 'is-line' : ''}" style="background:${c}"></i>${t(l)}</li>`).join('')}`;
 }
+// מה שמוצג עכשיו, כשגודל המפה משתנה
+function refit() { const h = S.tab === 'heads' && heads.get(S.head), r = S.tab === 'fault' && impact(), a = S.tab !== 'fault' && areaById.get(S.area); fit(h ? h.valves.get(S.valve)?.areas || h.areas : r?.lost?.length ? r.lost : S.tab === 'areas' && searching() ? found() : a ? [a] : core()); }
 function fit(list2, at) {
   if (!map || !list2.length) { if (map && at) map.easeTo({ center: at, zoom: 18 }); return; }
   const b = new maplibregl.LngLatBounds(); list2.forEach((a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.flatMap((p) => p[0])).forEach((p) => b.extend(p)));
-  map.fitBounds(b, { padding: 50, maxZoom: 19, duration: 700 });
+  map.fitBounds(b, { padding: S.view === 'chart' ? { top: innerWidth < 760 ? 54 : 24, bottom: 24, left: 20, right: 20 } : 50, maxZoom: 19, duration: 700 });
 }
 const fitFound = () => { const l = found(); if (l.length && searching()) fit(l); };
 // השטח שמתחת לרגליים: מי שמכיל את המיקום, ואם אין כזה, הקרוב ביותר עד 30 מטר
@@ -469,7 +504,8 @@ function makeMap() {
     map.addLayer({ id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['get', 'o'] } });
     map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 15, paint: { 'line-color': ['case', ['==', ['get', 'on'], 1], '#111', '#fff'], 'line-width': ['case', ['==', ['get', 'on'], 1], 3.5, 0.6] } });
     map.addSource('hot', { type: 'geojson', data: fc([]) });
-    map.addLayer({ id: 'hot', type: 'fill', source: 'hot', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#fff', 'fill-opacity': 0.28 } });
+    map.addLayer({ id: 'hot', type: 'fill', source: 'hot', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['case', ['==', ['get', 'g'], 1], '#ff7a00', '#fff'], 'fill-opacity': ['case', ['==', ['get', 'g'], 1], 0.85, 0.28] } });
+    map.addLayer({ id: 'hot-dot', type: 'circle', source: 'hot', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 15, 'circle-color': 'rgba(255,122,0,.18)', 'circle-stroke-color': '#ff7a00', 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'hot-line', type: 'line', source: 'hot', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#12323c', 'line-width': ['case', ['==', ['get', 'me'], 1], 3.5, 1.6] } });
     map.addSource('drink', { type: 'geojson', data: fc(pipes.filter((p) => /^Drinking/.test(p.name)).map((p) => ft({ type: 'LineString', coordinates: p.path }, {}))) });
     map.addLayer({ id: 'drink', type: 'line', source: 'drink', paint: { 'line-color': '#0a9396', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
@@ -490,14 +526,15 @@ function makeMap() {
   // ריחוף: כרטיסון קצר, וכל השטחים של אותו מגוף מודגשים עם קו אל הראש
   const tip = document.createElement('div'); tip.className = 'ir-tip'; tip.hidden = true; root.querySelector('.gd-map').append(tip);
   let last = 0;
-  const leave = () => { tip.hidden = true; if (last) { last = 0; hot(areaById.get(S.area)); } };
+  const echo = (id) => pane.querySelectorAll('.ic-area').forEach((g) => g.classList.toggle('is-echo', Number(g.dataset.area) === id)); // אותו שטח בתרשים
+  const leave = () => { tip.hidden = true; echo(0); if (last) { last = 0; rest(); } };
   map.on('mouseout', leave); map.on('movestart', leave);
   if (matchMedia('(hover: hover)').matches) map.on('mousemove', (e) => {
     if (!ready || S.tab === 'fault' || map.isMoving()) return;
     const head = at(e, ['heads'], 3), f = !head && at(e, ['areas']), a = f && areaById.get(Number(f.id));
     if (!head && !(a && (a.feeds.length || PLANTED.includes(a.type)))) { leave(); return; }
     if (head) { const h = heads.get(head.properties.code); tip.innerHTML = `<b>${t('ראש מערכת')} <bdi>${esc(h.code)}</bdi></b><span>${size(h.m2)} · ${nAreas(h.areas.length)} · ${nValves(h.valves.size)}</span>`; if (last) { last = 0; hot(null); } }
-    else if (last !== a.id) { last = a.id; hot(a); tip.innerHTML = `<b>${esc(t(a.type || 'לא צוין'))} · ${size(a.m2)}</b>${a.feeds.map((x) => `<span><i style="background:${heads.get(x.head).color}"></i><bdi>${esc(x.head)}</bdi> · <span data-i18n-skip>${esc(x.valve || t('מגוף לא רשום'))}</span></span>`).join('') || `<span>${t('לא רשום ראש מערכת')}</span>`}`; }
+    else if (last !== a.id) { last = a.id; hot(a); echo(a.id); tip.innerHTML = `<b>${esc(t(a.type || 'לא צוין'))} · ${size(a.m2)}</b>${a.feeds.map((x) => `<span><i style="background:${heads.get(x.head).color}"></i><bdi>${esc(x.head)}</bdi> · <span data-i18n-skip>${esc(x.valve || t('מגוף לא רשום'))}</span></span>`).join('') || `<span>${t('לא רשום ראש מערכת')}</span>`}`; }
     tip.hidden = false; const w = map.getContainer().clientWidth; tip.style.transform = `translate(${Math.min(Math.max(8, e.point.x + 14), w - tip.offsetWidth - 8)}px, ${Math.max(8, e.point.y - tip.offsetHeight - 12)}px)`;
   });
   map.on('mousemove', (e) => { if (ready) map.getCanvas().style.cursor = at(e, S.tab === 'fault' ? ['heads', 'pipes'] : ['heads', 'areas'], 3) ? 'pointer' : ''; });

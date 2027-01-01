@@ -3959,7 +3959,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כל השטחים מהסוג הזה|All areas of this type|كل المساحات من هذا النوع
 כל השטחים של המגוף|All areas of this valve|كل مساحات المحبس
 כל צבע הוא ראש מערכת אחד. הקווים הכחולים הם קווי ההשקיה הראשיים.|Each colour is one system head. The blue lines are the main irrigation pipes.|كل لون هو رأس نظام واحد. الخطوط الزرقاء هي خطوط الري الرئيسية.
-כל צורה היא שטח אחד, בצורתו האמיתית ובצבע של סוג השטח. הגדלים מקורבים. לחיצה על מגוף או על שטח מבליטה אותו.|Each shape is one area, in its real outline and the colour of its type. Sizes are approximate. Click a valve or an area to highlight it.|كل شكل هو مساحة واحدة بشكلها الحقيقي ولون نوعها. الأحجام تقريبية. الضغط على محبس أو مساحة يبرزها.
+כל צורה היא שטח אחד, בצורתו האמיתית ובצבע של סוג השטח. הגדלים מקורבים. הצבעה על מגוף או על שטח מראה במפה איפה הוא, ולחיצה משאירה אותו מודגש.|Each shape is one area, in its real outline and the colour of its type. Sizes are approximate. Point at a valve or an area to see where it is on the map; click to keep it highlighted.|كل شكل هو مساحة واحدة بشكلها الحقيقي ولون نوعها. الأحجام تقريبية. الإشارة إلى محبس أو مساحة تبيّن موقعها في الخريطة، والضغط يبقيها بارزة.
 לא ניתן לקבל את המיקום. בודקים שיש הרשאת מיקום לדפדפן.|Could not get the location. Check that the browser has location permission.|تعذر الحصول على الموقع. تحققوا من إذن الموقع في المتصفح.
 לא נמצאו שטחים. נסו מילה אחרת או פחות מסננים.|No areas found. Try another word or fewer filters.|لم يتم العثور على مساحات. جربوا كلمة أخرى أو عوامل تصفية أقل.
 לא רשום ראש מערכת|No system head recorded|لا رأس نظام مسجل
