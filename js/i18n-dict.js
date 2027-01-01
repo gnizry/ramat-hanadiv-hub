@@ -4072,4 +4072,19 @@ ArcGIS לא אישר את השמירה. ייתכן שאין הרשאה או שה
 מגרש חניה|Car park|موقف سيارات
 הכלי טוב כמו הנתונים שמאחוריו. כאן רואים איפה חסר ראש מערכת, מגוף או סוג שטח. אפשר להוריד את הרשימה, או להיכנס עם משתמש שיש לו הרשאת עריכה ולהשלים כאן.|The tool is only as good as the data behind it. Here you see where a system head, valve or area type is missing. Download the list, or sign in with a user who can edit and complete it here.|الأداة جيدة بقدر البيانات التي وراءها. هنا نرى أين ينقص رأس نظام أو محبس أو نوع مساحة. يمكن تنزيل القائمة أو الدخول بمستخدم لديه صلاحية تحرير والاستكمال هنا.
 העדכון נשמר ישירות בשכבת אזורי הגנים ב-ArcGIS Online, בשם המשתמש המחובר. לפני השמירה רואים בדיוק מה ישתנה. אם מישהו אחר שינה את אותו שטח בינתיים, הכלי לא דורס אותו אלא מציג את הערך החדש. אפשר להחזיר כל עדכון למצב הקודם מהרשימה שבתחתית. המפה והטבלאות באתר מתעדכנות בתוך דקה בערך.|The update is saved directly in the garden areas layer in ArcGIS Online, under the signed-in user. Before saving you see exactly what will change. If someone else changed the same area in the meantime, the tool does not overwrite it and shows the new value. Any update can be undone from the list at the bottom. The map and tables on the site refresh within about a minute.|يُحفظ التحديث مباشرة في طبقة مناطق الحدائق في ArcGIS Online باسم المستخدم المسجل. قبل الحفظ نرى بالضبط ما سيتغير. إذا غيّر شخص آخر المساحة نفسها في هذه الأثناء فلا تستبدله الأداة بل تعرض القيمة الجديدة. يمكن إعادة كل تحديث إلى حالته السابقة من القائمة في الأسفل. تتحدث الخريطة والجداول في الموقع خلال دقيقة تقريبًا.
+הגעתם לסוף הרשימה. שטחים שדילגתם עליהם נשארו להשלמה.|You reached the end of the list. Skipped areas still need completing.|وصلتم إلى نهاية القائمة. المساحات التي تخطيتموها ما زالت بحاجة إلى استكمال.
+הרשימה הושלמה.|The list is complete.|اكتملت القائمة.
+הצעה לפי השטחים הסמוכים|Suggestion from nearby areas|اقتراح حسب المساحات المجاورة
+צמוד|adjacent|ملاصق
+זו השערה. לחיצה ממלאת את הטופס, ובודקים לפני ששומרים.|This is a guess. Clicking fills in the form; check before saving.|هذا تخمين. الضغط يملأ النموذج، ونفحص قبل الحفظ.
+לא חסר מידע באף שטח.|No area is missing data.|لا تنقص بيانات في أي مساحة.
+מתחילים ממה שחסר|Start with what is missing|نبدأ بما ينقص
+בוחרים רשימה, והכלי עובר אתכם שטח אחר שטח, מהגדול לקטן. השטחים החסרים מסומנים בוורוד במפה.|Choose a list and the tool takes you through it area by area, largest first. Areas with missing data are pink on the map.|نختار قائمة وتنتقل الأداة معكم مساحة تلو الأخرى من الأكبر إلى الأصغر. المساحات الناقصة ملوّنة بالوردي في الخريطة.
+נשמר, אבל עדיין חסר מידע בשטח הזה.|Saved, but this area is still missing data.|حُفظ، لكن ما زالت تنقص بيانات في هذه المساحة.
+נשארו|Left:|المتبقي:
+דילוג לשטח הבא|Skip to the next area|تخطٍّ إلى المساحة التالية
+יציאה מהרשימה|Leave the list|الخروج من القائمة
+או בוחרים שטחים במפה|Or choose areas on the map|أو نختار مساحات في الخريطة
+השטח באמת לא מושקה: למחוק את הראש והמגוף|The area really is not irrigated: clear the head and valve|المساحة غير مروية فعلًا: مسح الرأس والمحبس
+השטח הזה לא מושקה|This area is not irrigated|هذه المساحة غير مروية
 `;

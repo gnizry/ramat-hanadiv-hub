@@ -60,7 +60,7 @@ const WHY = {
 
 // c: הגישה לנתונים ולציור של הכלי הראשי (js/irrigation.js)
 export function createEditor(c) {
-  const E = { src: { state: 'wait' }, ids: new Set(), rename: null, set: {}, second: false, busy: false, note: '' };
+  const E = { src: { state: 'wait' }, ids: new Set(), rename: null, set: {}, second: false, busy: false, note: '', queue: '', skip: new Set() };
   const picked = () => [...E.ids].map((id) => c.areaById.get(id)).filter(Boolean);
   const log = () => { try { return JSON.parse(localStorage.getItem(LOG) || '[]'); } catch { return []; } };
   const keep = (l) => { try { localStorage.setItem(LOG, JSON.stringify(l.slice(0, 20))); } catch { /* אין מקום: היומן לא נשמר */ } };
@@ -71,6 +71,44 @@ export function createEditor(c) {
     try { E.src = await findSource(c.editUrl, c.areas[0].gid); } catch (e) { console.warn(e); E.src = { state: 'fail' }; }
     c.redraw();
   }
+
+  // --- מתחילים ממה שחסר: תור של שטחים מהגדול לקטן, ואחרי שמירה או דילוג עוברים לבא ---
+  const missing = () => c.gaps().filter((g) => g.list);
+  const left = () => (missing().find((g) => g.id === E.queue)?.list || []).filter((a) => !E.skip.has(a.id)).sort((a, b) => b.m2 - a.m2);
+  function next() {
+    reset(); E.ids.clear(); const a = left()[0];
+    if (a) { E.ids.add(a.id); c.show(a); return; }
+    E.note += `<p class="ie-ok" role="status">${t(E.skip.size ? 'הגעתם לסוף הרשימה. שטחים שדילגתם עליהם נשארו להשלמה.' : 'הרשימה הושלמה.')}</p>`; E.queue = ''; E.skip.clear();
+  }
+
+  // הצעות לפי השטחים הסמוכים, עד 20 מטר. זו השערה בלבד, ולכן היא רק ממלאת את הטופס
+  const edge = (a) => { a.edge = a.edge || (a.geometry.type === 'Polygon' ? a.geometry.coordinates : a.geometry.coordinates.flat()).map((r) => r.map((p) => [p[0] * 93900, p[1] * 110900])); a.box = a.box || [0, 1].flatMap((i) => { const v = a.edge.flat().map((p) => p[i]); return [Math.min(...v), Math.max(...v)]; }); return a; };
+  const toLine = (p, u, v) => { const dx = v[0] - u[0], dy = v[1] - u[1], k = Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - u[0] - k * dx, p[1] - u[1] - k * dy); };
+  const gap = (a, b) => { let d = Infinity; [[a, b], [b, a]].forEach(([p, q]) => p.edge.forEach((r) => r.forEach((pt) => q.edge.forEach((s) => { for (let i = 1; i < s.length; i++) d = Math.min(d, toLine(pt, s[i - 1], s[i])); })))); return d; };
+  function near(a) {
+    edge(a);
+    return c.areas.filter((b) => { if (b === a || !b.feeds.length) return false; edge(b); return b.box[0] < a.box[1] + 20 && b.box[1] > a.box[0] - 20 && b.box[2] < a.box[3] + 20 && b.box[3] > a.box[2] - 20; }).map((b) => ({ b, d: gap(a, b) })).filter((x) => x.d <= 20).sort((x, y) => x.d - y.d);
+  }
+  function ideas(a) {
+    const out = new Map(), put = (key, x) => { if (!out.has(key)) out.set(key, x); }, slot = text(a.raw[H1]) && !text(a.raw[V1]) ? 1 : text(a.raw[H2]) && !text(a.raw[V2]) ? 2 : 0;
+    if (!a.type) near(a).forEach(({ b, d }) => b.type && put(b.type, { set: { [TYPE]: b.type }, label: t(b.type), d }));
+    else if (!text(a.raw[H1]) || slot) near(a).sort((x, y) => (y.b.type === a.type) - (x.b.type === a.type) || x.d - y.d).forEach(({ b, d }) => b.feeds.forEach((f) => {
+      if (!f.valve || (slot && f.head !== c.codeOf(a.raw[slot === 2 ? H2 : H1]))) return;
+      put(`${f.head}|${f.valve}`, { set: slot ? { [slot === 2 ? V2 : V1]: f.valve } : { [H1]: f.head, [V1]: f.valve }, label: `${f.head} · ${f.valve}`, d });
+    }));
+    return [...out.values()].slice(0, 4);
+  }
+  function hints(a) {
+    const l = ideas(a), dry = ['לא מושקה', 'ללא צמחיה'].includes(a.type) && a.feeds.length, quick = (set, label) => `<button type="button" data-ie="idea" data-set="${esc(JSON.stringify(set))}"><span>${t(label)}</span></button>`;
+    // תשובות מהירות: אין לשטח ראש כי הוא באמת לא מושקה, או להפך
+    const fast = dry ? quick({ [H1]: '', [V1]: '', [H2]: '', [V2]: '' }, 'השטח באמת לא מושקה: למחוק את הראש והמגוף') : a.type && !a.feeds.length && a.type !== 'לא מושקה' && E.src.types.includes('לא מושקה') ? quick({ [TYPE]: 'לא מושקה' }, 'השטח הזה לא מושקה') : '';
+    if (!l.length) return fast && `<div class="ie-hints">${fast}</div>`;
+    return `<div class="ie-hints"><b>${t('הצעה לפי השטחים הסמוכים')}</b>${l.map((x) => `<button type="button" data-ie="idea" data-set="${esc(JSON.stringify(x.set))}"><span data-i18n-skip>${esc(x.label)}</span><small>${x.d < 1 ? t('צמוד') : `<bdi>${Math.round(x.d)}</bdi> ${t('מ׳')}`}</small></button>`).join('')}<small>${t('זו השערה. לחיצה ממלאת את הטופס, ובודקים לפני ששומרים.')}</small>${fast}</div>`;
+  }
+  const starters = () => {
+    const l = missing(); if (!l.length) return `<p class="ie-ok">${t('לא חסר מידע באף שטח.')}</p>`;
+    return `<section class="ie-start"><h3>${t('מתחילים ממה שחסר')}</h3><p class="gd-note">${t('בוחרים רשימה, והכלי עובר אתכם שטח אחר שטח, מהגדול לקטן. השטחים החסרים מסומנים בוורוד במפה.')}</p><ul class="ir-gaps">${l.map((g) => `<li><button type="button" data-ie="queue" data-id="${g.id}"><span>${t(g.title)}</span><b>${g.list.length}</b></button></li>`).join('')}</ul></section>`;
+  };
 
   // --- מה ישתנה ---
   // אותו ראש כתוב בשכבה גם IE8 וגם IE08. שומרים בצורה שכבר קיימת בשכבה
@@ -132,11 +170,11 @@ export function createEditor(c) {
   const FAIL = (e) => (e.code === 403 || e.code === 499 || e.code === 498 ? 'ArcGIS לא אישר את השמירה. ייתכן שאין הרשאה או שהחיבור פג.' : e.message);
   async function run(changes, done, after) {
     E.busy = true; E.note = ''; c.redraw();
-    try { await write(changes); after(); E.note = `<p class="ie-ok" role="status">${t(done)} ${c.nAreas(changes.length)}.</p>`; }
+    try { await write(changes); after(); E.note = `<p class="ie-ok" role="status">${t(done)} ${c.nAreas(changes.length)}.</p>`; if (E.step) { E.step = false; if (!left().some((a) => E.ids.has(a.id))) next(); else { reset(); E.note += `<p class="ir-tag">${t('נשמר, אבל עדיין חסר מידע בשטח הזה.')}</p>`; } } }
     catch (e) { console.warn(e); E.note = `<p class="ie-bad" role="alert">${esc(t(FAIL(e)))}</p>`; }
     E.busy = false; c.redraw();
   }
-  const save = () => { const { bad, changes } = plan(); if (bad.length || !changes.length || E.busy) return; run(changes, 'נשמר ב-ArcGIS Online:', () => { keep([{ when: Date.now(), changes }, ...log()]); reset(); E.ids.clear(); }); };
+  const save = () => { const { bad, changes } = plan(); if (bad.length || !changes.length || E.busy) return; run(changes, 'נשמר ב-ArcGIS Online:', () => { keep([{ when: Date.now(), changes }, ...log()]); if (E.queue) { E.step = true; } else { reset(); E.ids.clear(); } }); };
   const undo = (when) => { const l = log(), x = l.find((y) => y.when === when); if (!x || E.busy) return; run(x.changes.map((y) => ({ gid: y.gid, before: y.after, after: y.before })), 'העדכון בוטל:', () => keep(l.filter((y) => y !== x))); };
 
   // --- תצוגה ---
@@ -166,8 +204,9 @@ export function createEditor(c) {
     if (E.src.state !== 'ok') { const [a, b] = WHY[E.src.state]; return `<div class="ir-start"><b>${t(a)}</b>${b ? `<p>${t(b)}</p>` : ''}${E.src.state === 'out' ? `<button type="button" class="gd-btn is-main" data-ie="signin">${t('התחברות')}</button>` : ''}</div>`; }
     const l = picked();
     return `<p class="ir-lead">${t('לוחצים במפה על השטחים שרוצים לעדכן, ממלאים את הפרטים ושומרים. השינוי נשמר בשכבה ומופיע לכולם.')} ${info('irEdit')}</p>${E.note}
-      ${l.length ? `<section class="ir-area ie-box"><h3>${E.rename ? `${t('שינוי שם של מגוף בראש')} <bdi>${esc(E.rename.head)}</bdi>` : l.length > 1 ? t('עדכון כמה שטחים יחד') : t('עדכון שטח')}</h3><p>${c.nAreas(l.length)} · ${c.size(l.reduce((s, a) => s + a.m2, 0))}${E.rename ? '' : ` · ${t('לחיצה נוספת על שטח במפה מוסיפה או מסירה אותו.')}`}</p>${form()}<div class="ie-sum">${summary()}</div></section>`
-        : `<div class="ir-start"><b>${t('עוד לא נבחרו שטחים')}</b><p>${t('אפשר לבחור כמה שטחים יחד. כדי לשנות שם של מגוף, פותחים את הראש שלו ולוחצים על המגוף.')}</p></div>`}${history()}`;
+      ${E.queue ? `<div class="ie-queue"><span><b>${t(missing().find((g) => g.id === E.queue)?.title || '')}</b><small>${t('נשארו')} ${left().length}</small></span><button type="button" class="gd-btn" data-ie="skip">${t('דילוג לשטח הבא')}</button><button type="button" class="ir-link" data-ie="leave">${t('יציאה מהרשימה')}</button></div>` : ''}
+      ${l.length ? `<section class="ir-area ie-box"><h3>${E.rename ? `${t('שינוי שם של מגוף בראש')} <bdi>${esc(E.rename.head)}</bdi>` : l.length > 1 ? t('עדכון כמה שטחים יחד') : t('עדכון שטח')}</h3><p>${c.nAreas(l.length)} · ${c.size(l.reduce((s, a) => s + a.m2, 0))}${E.rename ? '' : ` · ${t('לחיצה נוספת על שטח במפה מוסיפה או מסירה אותו.')}`}</p>${!E.rename && l.length === 1 ? hints(l[0]) : ''}${form()}<div class="ie-sum">${summary()}</div></section>`
+        : `${starters()}<div class="ir-start"><b>${t('או בוחרים שטחים במפה')}</b><p>${t('אפשר לבחור כמה שטחים יחד. כדי לשנות שם של מגוף, פותחים את הראש שלו ולוחצים על המגוף.')}</p></div>`}${history()}`;
   }
   const root = c.body, sum = () => { const s = root.querySelector('.ie-sum'); if (s) s.innerHTML = summary(); };
   root.addEventListener('input', (e) => {
@@ -179,15 +218,19 @@ export function createEditor(c) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ie]'); if (!b) return; const k = b.dataset.ie;
     if (k === 'save') save(); else if (k === 'undo') undo(Number(b.dataset.when));
-    else if (k === 'clear') { reset(); E.ids.clear(); E.note = ''; c.redraw(); } else if (k === 'second') { E.second = true; c.redraw(); }
+    else if (k === 'queue') { E.queue = b.dataset.id; E.skip.clear(); E.note = ''; next(); c.redraw(); root.scrollTop = 0; }
+    else if (k === 'skip') { E.note = ''; (E.ids.size ? [...E.ids] : left().slice(0, 1).map((a) => a.id)).forEach((id) => E.skip.add(id)); next(); c.redraw(); }
+    else if (k === 'idea') { Object.assign(E.set, JSON.parse(b.dataset.set)); E.note = ''; c.redraw(); }
+    else if (k === 'clear' || k === 'leave') { E.queue = ''; E.skip.clear(); reset(); E.ids.clear(); E.note = ''; c.redraw(); } else if (k === 'second') { E.second = true; c.redraw(); }
     else if (k === 'signin') setTimeout(() => dispatchEvent(new CustomEvent('rh-signin-open')));
   });
-  addEventListener('rh-auth', () => { reset(); E.ids.clear(); E.note = ''; check(); });
+  addEventListener('rh-auth', () => { reset(); E.queue = ''; E.ids.clear(); E.note = ''; check(); });
   return {
     check, html, can: () => E.src.state === 'ok', has: (id) => E.ids.has(id),
     toggle(id) { if (E.rename || E.busy) { if (E.busy) return; reset(); E.ids.clear(); } E.ids[E.ids.has(id) ? 'delete' : 'add'](id); if (!E.ids.size) reset(); E.note = ''; },
-    pick(ids) { reset(); E.ids = new Set(ids); E.note = ''; },
-    renameValve(head, valve) { reset(); E.ids = new Set(c.heads.get(head).valves.get(valve).areas.map((a) => a.id)); E.rename = { head, valve }; E.note = ''; },
+    lacks: () => new Set((E.queue ? left() : missing().flatMap((g) => g.list))),
+    pick(ids) { reset(); E.queue = ''; E.ids = new Set(ids); E.note = ''; },
+    renameValve(head, valve) { reset(); E.queue = ''; E.ids = new Set(c.heads.get(head).valves.get(valve).areas.map((a) => a.id)); E.rename = { head, valve }; E.note = ''; },
   };
 }
 export const norm = (g) => String(g || '').replace(/[{}]/g, '').toLowerCase();
