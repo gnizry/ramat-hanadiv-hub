@@ -46,9 +46,10 @@ function mini(c) {
   return `<span class="ov-md" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 8))}</span>`;
 }
 
+// deep: נתון שמגיע מרמה עמוקה (למשל תצפיות שבתוך מועדים) מוביל לרשומות של אותה רמה.
 // always: הכפתור מופיע גם כשהנתון כולל את כל הרשומות.
 // sum: תוצאת החישוב. onPick: מעבר לרשומות שמאחורי נתון שנבחר
-export function drawOverview(panel, sum, onPick, { goLabel = t('הצגת הרשומות'), idle = t('לחיצה על נתון מציגה את הרשומות שלו'), always = false } = {}) {
+export function drawOverview(panel, sum, onPick, { goLabel = t('הצגת הרשומות'), idle = t('לחיצה על נתון מציגה את הרשומות שלו'), always = false, deep = false } = {}) {
   const { kpis, span, charts, total, spanUnit = t('שנות ניטור') } = sum;
   const chevron = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
   panel.innerHTML = `<div class="ov">
@@ -67,8 +68,9 @@ export function drawOverview(panel, sum, onPick, { goLabel = t('הצגת הרש�
   const read = (key) => {
     const c = charts[cur], i = at(c, key) || c.all;
     note.innerHTML = i ? `<b><bdi>${esc(i.label)}</bdi></b> ${esc(i.tip)}` : c.more > 0 ? esc(`+ ${num(c.more)} ${t('נוספים')}`) : c.kind === 'stats' ? '' : esc(idle);
-    const n = i?.roots?.size || 0;
-    go.hidden = !(n && (always || n < total) && key === fixed);
+    const inner = deep && i?.recs?.[0]?.path?.includes('/');
+    const n = inner ? i.recs.length : i?.roots?.size || 0;
+    go.hidden = !(n && (always || inner || n < total) && key === fixed);
     go.querySelector('i').textContent = num(n);
     plot.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('is-on', b.dataset.k === fixed));
   };

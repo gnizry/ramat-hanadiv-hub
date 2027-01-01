@@ -70,7 +70,7 @@ export function infographics(ctx) {
         }
       });
       const x0 = Math.min(...placed.map((c) => c.x - c.r)), x1 = Math.max(...placed.map((c) => c.x + c.r)), y0 = Math.min(...placed.map((c) => c.y - c.r)), y1 = Math.max(...placed.map((c) => c.y + c.r));
-      return `<svg viewBox="${x0 - 4} ${y0 - 4} ${x1 - x0 + 8} ${y1 - y0 + 8}" class="ig-svg ig-bubbles" direction="ltr" role="img">${placed.map((c, i) => `<g${tip(`${c.name}: ${num(c.v)}`)}${pick(spAt, c.k)} style="--d:${i * 25}ms"><circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${c.color}"/>${c.r > 24 ? `<text x="${c.x}" y="${c.y}" text-anchor="middle" fill="${textOn(c.color)}" font-size="${Math.max(9, c.r / 5)}" data-i18n-skip>${esc(short(c.name, Math.round(c.r / 3.6)))}<tspan x="${c.x}" dy="1.25em" font-weight="800">${num(c.v)}</tspan></text>` : ''}</g>`).join('')}</svg>`;
+      return `<svg viewBox="${x0 - 4} ${y0 - 4} ${x1 - x0 + 8} ${y1 - y0 + 8}" class="ig-svg ig-bubbles" direction="ltr" role="img">${placed.map((c, i) => `<g${tip(`${c.name}: ${num(c.v)}`)}${pick(spAt, c.k)} style="--d:${i * 25}ms"><circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${c.color}"/>${c.r > 24 ? `<text x="${c.x}" y="${c.y}" text-anchor="middle" fill="${textOn(c.color)}" font-size="${Math.max(9, c.r / 5)}" data-i18n-skip>${esc(short(c.name, Math.round(c.r / 3.6)))}<tspan x="${c.x}" dy="1.25em" font-weight="700">${num(c.v)}</tspan></text>` : ''}</g>`).join('')}</svg>`;
     })();
 
     // --- כוורת: משושים, מהמרכז החוצה לפי הדירוג ---
@@ -82,7 +82,7 @@ export function infographics(ctx) {
       const hex = (x, y) => Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 3) * i + Math.PI / 6; return `${x + (R - 1.5) * Math.cos(a)},${y + (R - 1.5) * Math.sin(a)}`; }).join(' ');
       const used = items.map((x, i) => ({ ...x, ...cells[i] }));
       const bx = Math.max(...used.map((c) => Math.abs(c.x))) + R, by = Math.max(...used.map((c) => Math.abs(c.y))) + R;
-      return `<svg viewBox="${-bx} ${-by} ${2 * bx} ${2 * by}" class="ig-svg ig-hive" direction="ltr" role="img">${used.map((c) => { const op = 0.28 + 0.72 * Math.sqrt(c.v / max); return `<g${tip(`${c.name}: ${num(c.v)}`)}${pick(spAt, c.k)}><polygon points="${hex(c.x, c.y)}" fill="${c.color}" fill-opacity="${op.toFixed(2)}"/><text x="${c.x}" y="${c.y - 2}" text-anchor="middle" fill="${op > 0.65 ? textOn(c.color) : '#14262e'}" data-i18n-skip>${esc(short(c.name, 11))}</text><text x="${c.x}" y="${c.y + 11}" text-anchor="middle" font-weight="800" fill="${op > 0.65 ? textOn(c.color) : '#14262e'}">${num(c.v)}</text></g>`; }).join('')}</svg>`;
+      return `<svg viewBox="${-bx} ${-by} ${2 * bx} ${2 * by}" class="ig-svg ig-hive" direction="ltr" role="img">${used.map((c) => { const op = 0.28 + 0.72 * Math.sqrt(c.v / max); return `<g${tip(`${c.name}: ${num(c.v)}`)}${pick(spAt, c.k)}><polygon points="${hex(c.x, c.y)}" fill="${c.color}" fill-opacity="${op.toFixed(2)}"/><text x="${c.x}" y="${c.y - 2}" text-anchor="middle" fill="${op > 0.65 ? textOn(c.color) : '#14262e'}" data-i18n-skip>${esc(short(c.name, 11))}</text><text x="${c.x}" y="${c.y + 11}" text-anchor="middle" font-weight="700" fill="${op > 0.65 ? textOn(c.color) : '#14262e'}">${num(c.v)}</text></g>`; }).join('')}</svg>`;
     })();
 
     // --- זרימה (Sankey): מהקטגוריה הראשית אל הפריטים ---
@@ -131,7 +131,7 @@ export function infographics(ctx) {
       const lines = items.map((item, k) => {
         const pts = ys.map((_, i) => { const n = ranks[i].findIndex((r) => r[0] === item.k); return n < 0 ? null : [x(i), y(Math.min(n, rows - 1)), n + 1, ranks[i][n][1]]; });
         const known = pts.filter(Boolean), last = pts.at(-1);
-        return `<g class="ig-line"${pick(spAt, item.k)}>${known.length > 1 ? `<path d="M${known[0][0]} ${known[0][1]}${smooth(known)}" fill="none" stroke="${PALETTE[k]}" stroke-width="5" stroke-linecap="round"/>` : ''}${pts.map((p, i) => (p ? `<g${tip(`${item.name} · ${yearName(ys[i])}: ${t('מקום')} ${p[2]} · ${num(p[3])}`)}><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="${PALETTE[k]}" stroke-width="3"/><text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-weight="800">${p[2]}</text></g>` : '')).join('')}${last && last[2] <= rows ? `<text x="${last[0] + 18}" y="${last[1] + 4}" data-i18n-skip>${esc(short(item.name, 22))}</text>` : ''}</g>`;
+        return `<g class="ig-line"${pick(spAt, item.k)}>${known.length > 1 ? `<path d="M${known[0][0]} ${known[0][1]}${smooth(known)}" fill="none" stroke="${PALETTE[k]}" stroke-width="5" stroke-linecap="round"/>` : ''}${pts.map((p, i) => (p ? `<g${tip(`${item.name} · ${yearName(ys[i])}: ${t('מקום')} ${p[2]} · ${num(p[3])}`)}><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="#fff" stroke="${PALETTE[k]}" stroke-width="3"/><text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-weight="700">${p[2]}</text></g>` : '')).join('')}${last && last[2] <= rows ? `<text x="${last[0] + 18}" y="${last[1] + 4}" data-i18n-skip>${esc(short(item.name, 22))}</text>` : ''}</g>`;
       }).join('');
       return svg(W, H, lines + ys.map((yy, i) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="ch-axis">${yearName(yy)}</text>`).join(''), 'ig-bump')
         + `<ul class="ch-legend">${items.map((i, k) => `<li><i style="background:${PALETTE[k]}"></i><span data-i18n-skip>${esc(i.name)}</span></li>`).join('')}</ul>`;
@@ -149,7 +149,7 @@ export function infographics(ctx) {
       const spread = (side) => { let prev = -99; return new Map([...items].sort((p, q) => q[side] - p[side]).map((x) => { prev = Math.max(y(x[side]), prev + 16); return [x.k, prev]; })); };
       const la = spread('a'), lb = spread('b');
       const span = (p) => (p.length > 1 ? `${yearName(p[0])}–${yearName(p.at(-1))}` : yearName(p[0]));
-      return svg(800, Math.max(H, ...la.values(), ...lb.values()) + 12, `<text x="250" y="18" text-anchor="middle" font-weight="800">${span(a)}</text><text x="550" y="18" text-anchor="middle" font-weight="800">${span(b)}</text>${items.map((x) => {
+      return svg(800, Math.max(H, ...la.values(), ...lb.values()) + 12, `<text x="250" y="18" text-anchor="middle" font-weight="700">${span(a)}</text><text x="550" y="18" text-anchor="middle" font-weight="700">${span(b)}</text>${items.map((x) => {
         const up = x.b >= x.a, c = up ? '#008a5a' : '#c0392b', f = (v) => `${num(v, 1)}${yearOnly ? '%' : ''}`;
         return `<g class="ig-line"${pick(spAt, x.k)}${tip(`${x.name}: ${f(x.a)} → ${f(x.b)}`)}><line x1="250" y1="${y(x.a)}" x2="550" y2="${y(x.b)}" stroke="${c}" stroke-width="2.5"/><circle cx="250" cy="${y(x.a)}" r="5" fill="${c}"/><circle cx="550" cy="${y(x.b)}" r="5" fill="${c}"/><text x="240" y="${la.get(x.k) + 4}" text-anchor="end" data-i18n-skip>${esc(short(x.name, 24))} ${f(x.a)}</text><text x="560" y="${lb.get(x.k) + 4}" data-i18n-skip>${f(x.b)} ${esc(short(x.name, 24))}</text></g>`;
       }).join('')}`, 'ig-slope');
@@ -216,7 +216,7 @@ export function infographics(ctx) {
         const at = (r, a) => `${C + r * Math.sin(a)} ${C - r * Math.cos(a)}`;
         const deg = (mid * 180) / Math.PI - 90, flip = mid > Math.PI;
         return `<g${pick(spAt, x.k)}${tip(`${x.name}: ${num(x.v)}`)}><path d="M${at(r0, a0)}L${at(r1, a0)}A${r1} ${r1} 0 0 1 ${at(r1, a1)}L${at(r0, a1)}A${r0} ${r0} 0 0 0 ${at(r0, a0)}Z" fill="${x.color}"/><text transform="translate(${at(r1 + 6, mid)}) rotate(${flip ? deg + 180 : deg})" text-anchor="${flip ? 'end' : 'start'}" dy="4" data-i18n-skip>${esc(short(x.name, 15))}</text></g>`;
-      }).join('') + `<text x="${C}" y="${C}" text-anchor="middle" font-size="26" font-weight="800">${num(total)}</text><text x="${C}" y="${C + 18}" text-anchor="middle">${esc(measure)}</text>`, 'ig-radial');
+      }).join('') + `<text x="${C}" y="${C}" text-anchor="middle" font-size="26" font-weight="700">${num(total)}</text><text x="${C}" y="${C + 18}" text-anchor="middle">${esc(measure)}</text>`, 'ig-radial');
     })();
 
     // --- עלייה וירידה משנה לשנה ---
@@ -226,14 +226,14 @@ export function infographics(ctx) {
       const max = Math.max(...diff.map((x) => Math.abs(x.d)), 1), W = 800, H = 260, step = (W - 20) / diff.length, mid = H / 2 - 8, k = (H / 2 - 40) / max;
       return svg(W, H, `<line x1="10" x2="${W - 10}" y1="${mid}" y2="${mid}" class="ch-grid"/>` + diff.map((x, i) => {
         const h = Math.abs(x.d) * k, up = x.d >= 0, cx = 10 + (i + 0.5) * step, w = Math.min(46, step * 0.7);
-        return `<g${tip(`${yearName(x.y)}: ${up ? '+' : ''}${num(x.d)}%`)}><rect x="${cx - w / 2}" y="${up ? mid - h : mid}" width="${w}" height="${Math.max(1, h)}" rx="4" fill="${up ? '#008a5a' : '#c0392b'}"/><text x="${cx}" y="${up ? mid - h - 6 : mid + h + 14}" text-anchor="middle" font-weight="800" class="ig-tiny">${up ? '+' : ''}${num(x.d)}%</text><text x="${cx}" y="${H - 4}" text-anchor="middle" class="ch-axis">${yearName(x.y)}</text></g>`;
+        return `<g${tip(`${yearName(x.y)}: ${up ? '+' : ''}${num(x.d)}%`)}><rect x="${cx - w / 2}" y="${up ? mid - h : mid}" width="${w}" height="${Math.max(1, h)}" rx="4" fill="${up ? '#008a5a' : '#c0392b'}"/><text x="${cx}" y="${up ? mid - h - 6 : mid + h + 14}" text-anchor="middle" font-weight="700" class="ig-tiny">${up ? '+' : ''}${num(x.d)}%</text><text x="${cx}" y="${H - 4}" text-anchor="middle" class="ch-axis">${yearName(x.y)}</text></g>`;
       }).join(''));
     })();
 
     // --- כמה סוגים שונים נרשמו בכל שנה ---
     const variety = ys.length < 3 || byItem.length < 3 || spAt < 0 ? '' : (() => {
       const vals = ys.map((y) => new Set(byYear.get(y).map((r) => r.v[spAt])).size), max = Math.max(...vals), W = 800, H = 240, step = (W - 20) / ys.length;
-      return svg(W, H, ys.map((y, i) => { const cx = 10 + (i + 0.5) * step, top = H - 30 - (vals[i] / max) * (H - 60); return `<g${tip(`${yearName(y)}: ${num(vals[i])}`)}><line x1="${cx}" x2="${cx}" y1="${H - 24}" y2="${top}" stroke="#0e6b87" stroke-width="4"/><circle cx="${cx}" cy="${top}" r="14" fill="#0e6b87"/><text x="${cx}" y="${top + 4}" text-anchor="middle" fill="#fff" font-weight="800">${num(vals[i])}</text><text x="${cx}" y="${H - 6}" text-anchor="middle" class="ch-axis">${yearName(y)}</text></g>`; }).join(''));
+      return svg(W, H, ys.map((y, i) => { const cx = 10 + (i + 0.5) * step, top = H - 30 - (vals[i] / max) * (H - 60); return `<g${tip(`${yearName(y)}: ${num(vals[i])}`)}><line x1="${cx}" x2="${cx}" y1="${H - 24}" y2="${top}" stroke="#0e6b87" stroke-width="4"/><circle cx="${cx}" cy="${top}" r="14" fill="#0e6b87"/><text x="${cx}" y="${top + 4}" text-anchor="middle" fill="#fff" font-weight="700">${num(vals[i])}</text><text x="${cx}" y="${H - 6}" text-anchor="middle" class="ch-axis">${yearName(y)}</text></g>`; }).join(''));
     })();
 
     // --- כל יום סקר כנקודה: פיזור הימים בכל שנה ---

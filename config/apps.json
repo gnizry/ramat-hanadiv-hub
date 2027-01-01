@@ -131,6 +131,17 @@
       "new": true
     },
     {
+      "id": "own-irrigation",
+      "title": "השקיה בגנים",
+      "description": "איזה ראש מערכת ומגוף משקים כל שטח, ומה נפגע ומה החלופות כשיש תקלה בקו.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "irrigation.html",
+      "cover": "assets/apps/irrigation.jpg",
+      "new": true
+    },
+    {
       "id": "own-tour",
       "title": "סיור וירטואלי בגנים",
       "description": "הסיור בגני הזיכרון, עם מפה שעוקבת אחרי התחנות.",

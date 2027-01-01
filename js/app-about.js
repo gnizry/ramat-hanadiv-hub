@@ -71,6 +71,13 @@ const ABOUT = {
     see: L('כמה נספרו ואילו מינים, איך זה משתנה בין שנים, ומפה עם בתי הגידול ברקע.', 'How many and which species, how this changes between years, and a map with habitats behind.', 'كم عُدّ وأي الأنواع، وكيف يتغير بين السنين، وخريطة مع الموائل في الخلفية.'),
     tips: [L('מספר המדווחים משתנה משנה לשנה, ולכן השוו גם לפי ממוצע לדיווח.', 'The number of reporters varies, so compare the average per report too.', 'يتغير عدد المبلّغين، لذا قارنوا أيضًا المعدل لكل بلاغ.'), FILTER_TIP],
   },
+  irrigation: {
+    link: `${RH}${encodeURIComponent('לגלות-את-המקום')}/${encodeURIComponent('גני-זכרון')}/`,
+    about: L('בגני הזיכרון מושקים יותר מאלף שטחים קטנים, מכשלושים וחמישה ראשי מערכת. הכלי ממשיך את חוברת ההשקיה שליאור הרשקוביץ הכין לגנים, כמפה שאפשר לשאול אותה שאלות.', 'More than a thousand small areas are irrigated in the Memorial Gardens, from about thirty-five system heads. This tool continues the irrigation booklet Lior Hershkovitz prepared for the gardens, as a map you can ask questions.', 'تُروى في حدائق الذكرى أكثر من ألف مساحة صغيرة من نحو خمسة وثلاثين رأس نظام. هذه الأداة تكمل كتيّب الري الذي أعدّه ليئور هرشكوفيتس للحدائق، كخريطة يمكن سؤالها.'),
+    method: L('הקשר בין שטח, ראש מערכת ומגוף רשום בשכבת אזורי הגנים. המיקום של הראשים, המגופים הראשיים והקווים מגיע משכבות המים של הגנים. המצב של מגופים בשטח אינו נמדד.', 'The link between an area, a head and a valve is recorded in the garden areas layer. Locations of heads, main valves and pipes come from the garden water layers. The real state of valves is not measured.', 'العلاقة بين المساحة ورأس النظام والمحبس مسجلة في طبقة مناطق الحدائق. مواقع الرؤوس والمحابس الرئيسية والخطوط من طبقات المياه. حالة المحابس الفعلية غير مقاسة.'),
+    see: L('מה משקה כל ראש ומגוף, מה נפגע בתקלה ומה החלופות, ומה חסר בנתונים.', 'What each head and valve irrigates, what a fault affects and the alternatives, and what data is missing.', 'ما يرويه كل رأس ومحبس، وما يتضرر عند العطل والبدائل، وما ينقص في البيانات.'),
+    tips: [L('בתקלה, התחילו מהלשונית "תקלה" ולחצו על הקו.', 'For a fault, start in the "Fault" tab and click the pipe.', 'عند العطل ابدأوا من تبويب "عطل" واضغطوا على الخط.'), SHARE_TIP],
+  },
   garden: {
     link: `${RH}${encodeURIComponent('לגלות-את-המקום')}/${encodeURIComponent('גני-זכרון')}/`,
     about: L('גני הזיכרון ברמת הנדיב משתרעים על כ-70 דונם, ובהם גן הוורדים, גן הדקלים, גן הריחות, גן המפלים וגן האיריסים. כאן מכירים את הצמחים שבהם ומוצאים אותם בגן.', 'The Memorial Gardens cover about 70 dunams and include the rose, palm, fragrance, cascade and iris gardens. Here you can get to know their plants and find them.', 'تمتد حدائق الذكرى على نحو 70 دونمًا وتشمل حدائق الورد والنخيل والروائح والشلالات والسوسن. هنا تتعرفون على نباتاتها وتجدونها.'),

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>השקיה בגנים – רמת הנדיב</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="css/garden.css">
+  <link rel="stylesheet" href="css/irrigation.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="irrigation" class="gd-full">
+    <div class="gd-map" id="gd-map"></div>
+    <section class="gd-panel" aria-label="ראשי מערכת ותקלות">
+      <button type="button" class="gd-grip" aria-label="הגדלה או הקטנה של הרשימה"></button>
+      <nav class="gd-tabs" role="tablist"></nav>
+      <div class="gd-body"><p class="gd-empty">טוען…</p></div>
+    </section>
+  </main>
+  <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+  <script type="module" src="js/map-guard.js"></script>
+  <script type="module" src="js/irrigation.js"></script>
+</body>
+</html>

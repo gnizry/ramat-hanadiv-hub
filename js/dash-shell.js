@@ -3,6 +3,9 @@ import { t } from './i18n.js';
 import { arrange } from './arrange.js';
 import { tabHint } from './app-help.js';
 import { groupOf } from './app-pages.js';
+import { pageGuide } from './app-guide.js';
+import { helpCards } from './chart-help.js';
+import { info } from './explain.js';
 
 // האייקונים של התפריט (אותה ספרייה כמו באטלס). אם היא לא נטענת, התפריט עובד גם בלעדיהם
 if (!customElements.get('calcite-icon')) import('https://js.arcgis.com/calcite-components/3.3.3/calcite.esm.js').catch(() => {});
@@ -20,7 +23,7 @@ export function shell(host, pages, { bar = null, about = true, onNav }) {
   wrap.innerHTML = `<aside class="dsh-side"><div class="dsh-app"><a class="dsh-back" href="apps.html">${t('כל האפליקציות')}</a></div>
     <div class="dsh-navbox"><button type="button" class="dsh-pick" aria-expanded="false"><small></small><b></b></button>
       <nav class="dsh-nav" aria-label="עמודי הניתוח">${groups.map((list, i) => (list.length ? `<p>${t(i ? 'חקר ונתונים' : 'ממצאים')}</p>${list.map(item).join('')}` : '')).join('')}</nav></div>
-    <div class="dsh-help"></div></aside><div class="dsh-main"><header class="dsh-top"><h2></h2><p></p></header></div>`;
+    <div class="dsh-help"></div></aside><div class="dsh-main"><header class="dsh-top"><h2></h2><p></p><details class="dsh-ask" data-i18n-skip><summary><i>i</i>${t('מה אפשר לגלות כאן, ואיך?')}</summary><div></div></details></header></div>`;
   const main = wrap.querySelector('.dsh-main'), side = wrap.querySelector('.dsh-side');
 
   // הכותרת הגדולה של הדף עוברת לראש תפריט הצד, וכפתורי ההסבר לתחתית שלו
@@ -48,6 +51,9 @@ export function shell(host, pages, { bar = null, about = true, onNav }) {
     }
   });
   host.append(wrap);
+  helpCards(main);
+  const inner = bar?.matches('.mn-bar') ? bar : bar?.querySelector('.mn-bar');
+  if (inner) inner.insertAdjacentHTML('beforeend', `<span class="mn-help">${info('bar')}</span>`);
   if (about) aboutTeaser(main.querySelector('[data-page-body="overview"]'));
 
   // שורת הסינון נשארת קפואה למעלה בזמן גלילה, כדי לראות מה מסונן ולהמשיך לסנן
@@ -70,8 +76,11 @@ export function shell(host, pages, { bar = null, about = true, onNav }) {
     if (!page) return;
     wrap.querySelector('.dsh-top h2').innerHTML = page.title;
     const p = wrap.querySelector('.dsh-top p'); p.textContent = hint ? t(hint) : ''; p.hidden = !hint;
+    // השאלות של העמוד הזה, עם הצעדים לתשובה. נשאר סגור עד שמבקשים
+    const ask = wrap.querySelector('.dsh-ask'), body = pageGuide(id);
+    if (ask.dataset.of !== id) { ask.dataset.of = id; ask.open = false; ask.lastElementChild.innerHTML = body; ask.hidden = !body; }
     pick.querySelector('b').innerHTML = page.title;
-    pick.querySelector('small').innerHTML = `${t('עמוד')} <bdi dir="ltr">${at + 1}/${order.length}</bdi>`;
+    pick.querySelector('small').innerHTML = `${t('עמוד בתפריט')} <bdi dir="ltr">${at + 1}/${order.length}</bdi>`;
   };
 }
 

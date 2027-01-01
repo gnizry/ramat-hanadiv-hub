@@ -16,6 +16,7 @@ import { info, kpiHelp } from './explain.js';
 import { dataPanel } from './data-panel.js';
 import { MONITORS } from './monitor-config.js';
 import { infographics } from './infographics.js';
+import { placeCard } from './place-card.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site);
@@ -200,7 +201,7 @@ try {
   const box = () => { const e = document.createElement('div'); e.className = 'hb-over'; return e; };
   const PAGES = [['overview', 'מה המצב?', 'dashboard'], ...(cfg.links ? [['links', 'דבורים, צמחים ובתי גידול', 'organization']] : []), ['info', 'גלריית תרשימים', 'pie-chart'], ...(cfg.yearOnly || cfg.pesach ? [] : [['season', 'מתי?', 'clock']]), ['breakdown', 'חקר לפי חתכים', 'sliders-horizontal'], ['map', 'איפה?', 'map'], ...(cfg.weather ? [['weather', 'מזג אוויר', 'partly-cloudy']] : []), ['data', 'כל הנתונים', 'table'], ['quality', 'כמה לסמוך?', 'check-shield']];
   const nodes = Object.fromEntries(PAGES.map(([k]) => [k, box()]));
-  nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="db-map"></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.')}</p></section>`;
+  nodes.map.innerHTML = `<section class="db-card"><header><h2 data-map-title></h2></header><div data-map-legend></div><div class="pc-host"><div class="db-map"></div></div><p class="db-note">${t('כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. לחיצה על מקום פותחת כרטיס עם כל מה שנרשם בו בכל השנים.')}</p></section>`;
 
   const bar = document.createElement('div');
   bar.className = 'mn-bar';
@@ -237,14 +238,38 @@ try {
   let map = null, popup = null, marks = [];
   // תחנות דיגום (פנולוגיה): מספר התחנה נלקח מהשם "נקודה N"
   const stationAt = cfg.station ? F.indexOf(cfg.station.field) : -1;
-  const stationsOf = () => [...groupBy(filtered().filter((r) => r.at), (r) => r.v[stationAt])].map(([k, l]) => ({ at: l[0].at, icon: cfg.station.icon, number: D.dicts[stationAt][k].replace(/\D/g, ''), text: `${t(D.dicts[stationAt][k])}: ${measureName()} ${num(value(l))}` }));
-  const drawStations = () => { if (stationAt < 0) return; marks.forEach((m) => m.remove()); marks = stationMarkers(map, stationsOf()); map.setLayoutProperty('obs', 'visibility', 'none'); };
+  // כרטיס מקום: כל מה שנרשם בתחנה או בנקודה אחת. כרטיס אחד לכל מפה, נבנה בלחיצה הראשונה
+  const cards = new Map();
+  let openMark = null;
+  function openPlace({ place, station, at }, host, onMap, mark) {
+    if (!cards.has(host)) {
+      cards.set(host, placeCard(host, {
+        F, label, num, yearName, years, yearOf, rows, mainAt, spAt, binName,
+        bins: cfg.yearOnly ? [] : bins.filter((b) => D.surveys.some((d) => binOf(d) === b)),
+        dayName: (d) => (cfg.yearOnly ? d.slice(0, 4) : new Date(`${d}T12:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'numeric', year: 'numeric' })),
+        inFilter: (r) => match(r), filterOn: () => state.month !== null || state.from !== years[0] || state.to !== years.at(-1) || Object.keys(state.pick).length > 0,
+        filterTo: (i, k) => { setPick(i, k); draw(); },
+      }));
+    }
+    openMark?.classList.remove('is-open'); openMark = mark || null; openMark?.classList.add('is-open');
+    // בחתכים ובריבועים שם המקום ידוע מהנתונים; בנקודה חופשית הכותרת היא מספר התצפיות והתאריך
+    const first = rows.find((r) => r.at?.join() === place), named = F.map((f, i) => i).filter((i) => ['חלקה', 'חתך', 'ריבוע'].includes(F[i]));
+    const title = station != null ? label(stationAt, station) : named.length && first ? named.map((i) => `${t(F[i])} ${label(i, first.v[i])}`).join(' · ') : first ? label(mainAt, first.v[mainAt]) : t('מקום');
+    cards.get(host).open({
+      map: onMap, at,
+      title, fieldAt: station != null ? stationAt : -1, pick: station != null ? [stationAt, station] : null,
+      same: station != null ? (r) => r.v[stationAt] === station : (r) => r.at?.join() === place,
+      onClose: () => { openMark?.classList.remove('is-open'); openMark = null; },
+    });
+  }
+  const stationsOf = () => [...groupBy(filtered().filter((r) => r.at), (r) => r.v[stationAt])].map(([k, l]) => ({ at: l[0].at, station: k, icon: cfg.station.icon, number: D.dicts[stationAt][k].replace(/\D/g, ''), text: `${t(D.dicts[stationAt][k])}: ${measureName()} ${num(value(l))}` }));
+  const drawStations = () => { if (stationAt < 0) return; marks.forEach((m) => m.remove()); marks = stationMarkers(map, stationsOf(), (p, e) => openPlace(p, nodes.map.querySelector('.pc-host'), map, e)); map.setLayoutProperty('obs', 'visibility', 'none'); };
   const geo = () => ({
     type: 'FeatureCollection',
     features: [...groupBy(filtered().filter((r) => r.at), (r) => r.at.join())].map(([, l]) => {
       const main = [...groupBy(l, (r) => r.v[mainAt])].sort((a, b) => value(b[1]) - value(a[1]));
       const v = value(l);
-      return { type: 'Feature', geometry: { type: 'Point', coordinates: l[0].at }, properties: { v, color: colorOf(main[0][0]), text: `${main.slice(0, 4).map(([k, x]) => `${label(mainAt, k)}: ${num(value(x))}`).join(' · ')}${l.length === 1 ? ` · ${dayName(l[0].d)}` : ''}` } };
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: l[0].at }, properties: { v, place: l[0].at.join(), color: colorOf(main[0][0]), text: `${main.slice(0, 4).map(([k, x]) => `${label(mainAt, k)}: ${num(value(x))}`).join(' · ')}${l.length === 1 ? ` · ${dayName(l[0].d)}` : ''}` } };
     }),
   });
   // לשונית מזג האוויר: ממוצע ליום סקר בכל שנה (כדי להשוות בין שנים), וכל יום סקר בנפרד
@@ -292,7 +317,7 @@ try {
         const pts = [...d.features.map((f) => f.geometry.coordinates), ...(D.lines || []).flat()];
         if (pts.length) map.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: 40, maxZoom: 16, duration: 0 });
         const open = (e) => { popup?.remove(); popup = new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat).setText(e.features[0].properties.text).addTo(map); };
-        map.on('click', 'obs', open);
+        map.on('click', 'obs', (e) => { popup?.remove(); openPlace({ place: e.features[0].properties.place, at: e.features[0].geometry.coordinates }, nodes.map.querySelector('.pc-host'), map); });
         map.on('mouseenter', 'obs', (e) => { map.getCanvas().style.cursor = 'pointer'; open(e); });
         map.on('mouseleave', 'obs', () => { map.getCanvas().style.cursor = ''; popup?.remove(); });
       });
@@ -305,18 +330,18 @@ try {
 
   // --- מפת מקומות הסקר בתוך העמודים ---
   const pickPlace = (pick) => { const [i, k] = pick.split(':').map(Number); setPick(i, state.pick[i] === k ? null : k); draw(); };
-  const places = { overview: placeMap(pickPlace), links: placeMap(pickPlace) };
+  const places = { overview: placeMap(pickPlace, openPlace), links: placeMap(pickPlace, openPlace) };
   let mapBy = 'group';
   const shade = (a) => `rgb(${[[213, 233, 239], [7, 66, 86]].reduce((lo, hi) => lo.map((c, k) => Math.round(c + (hi[k] - c) * a)))})`;
   function placeData() {
     if (stationAt >= 0) {
-      return { title: t('תחנות הניטור והחתך'), note: t('כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. ריחוף מציג את הנתונים של התחנה.'), lines: D.lines.map((path) => ({ path, color: '#a900e6', width: 3 })), points: stationsOf(), key: [] };
+      return { title: t('תחנות הניטור והחתך'), note: t('כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. לחיצה על תחנה פותחת את כל התצפיות שלה, בכל השנים.'), lines: D.lines.map((path) => ({ path, color: '#a900e6', width: 3 })), points: stationsOf(), key: [] };
     }
     if (!D.transects) {
       return {
         title: t('איפה זה נרשם'), note: t('עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום.'),
         lines: (D.lines || []).map((path) => ({ path, width: 2.5 })),
-        points: geo().features.map((f) => ({ at: f.geometry.coordinates, color: f.properties.color, text: f.properties.text, r: 4 + 12 * Math.sqrt(f.properties.v / Math.max(1, placeMax)) })),
+        points: geo().features.map((f) => ({ at: f.geometry.coordinates, color: f.properties.color, text: f.properties.text, place: f.properties.place, r: 4 + 12 * Math.sqrt(f.properties.v / Math.max(1, placeMax)) })),
         key: leaders.map((k) => ({ label: label(mainAt, k), color: colorOf(k) })),
       };
     }

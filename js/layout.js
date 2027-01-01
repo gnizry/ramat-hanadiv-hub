@@ -2,6 +2,7 @@
 import { initStats } from './stats.js';
 import { APP_HELP, appKey } from './app-help.js';
 import { languageSwitcher, t } from './i18n.js';
+import { guideBody, goPage } from './app-guide.js';
 import { aboutPanel } from './app-about.js';
 import { signinControl } from './signin.js';
 import { accessibility } from './a11y.js';
@@ -21,13 +22,17 @@ function howTo(nav) {
   if (!help) return;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'how-btn'; b.textContent = t('איך משתמשים');
   const d = document.createElement('dialog'); d.className = 'how-dialog';
-  d.innerHTML = `<header><h2>${t('איך משתמשים')}</h2><button type="button" data-close aria-label="${t('סגירה')}">×</button></header><p>${t(help.what)}</p><ul>${help.how.map((x) => `<li>${t(x)}</li>`).join('')}</ul>`;
+  d.innerHTML = `<header><h2>${t('איך משתמשים')}</h2><button type="button" data-close aria-label="${t('סגירה')}">×</button></header><p>${t(help.what)}</p><div data-i18n-skip>${guideBody()}</div><h3>${t('כדאי לדעת')}</h3><ul>${help.how.map((x) => `<li>${t(x)}</li>`).join('')}</ul>`;
   b.addEventListener('click', () => d.showModal());
-  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go-page]');
+    if (go) goPage(go.dataset.goPage);
+    if (go || e.target === d || e.target.closest('[data-close]')) d.close();
+  });
   nav.append(b); document.body.append(d);
 }
 // בסייר הגן ובניתוחי הנתונים ההסבר נפתח מכפתור, כדי שהתוכן יתחיל מיד
-const FULL_SCREEN = ['garden'], DASH = ['monitor', 'birds', 'herb', 'oaks', 'olives', 'dashboard'];
+const FULL_SCREEN = ['garden', 'irrigation'], DASH = ['monitor', 'birds', 'herb', 'oaks', 'olives', 'dashboard'];
 const isDash = () => DASH.includes(location.pathname.split('/').pop().replace('.html', ''));
 function aboutButton(nav, panel) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'about-btn'; b.setAttribute('data-i18n-skip', '');

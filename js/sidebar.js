@@ -3,21 +3,21 @@ import { layerKey } from './config.js';
 import { altQuery } from './keyboard.js';
 
 // פאנל השכבות. שלוש לשוניות, וכל אחת מציגה דבר אחד:
-//   "כל השכבות" – קטגוריות מתקפלות וחיפוש. "על המפה" – רק מה שדולק. "מפות מוכנות" – סטים לבחירה.
+//   "מפות מוכנות" – סטים לבחירה. ראשונה ונפתחת בביקור הראשון. "כל השכבות" – קטגוריות מתקפלות וחיפוש. "על המפה" – רק מה שדולק.
 // השורה של כל שכבה שקטה (סימון, דוגמית, שם, מידע). הכלים שלה נפתחים בלחיצה על ⋯, ורק לשכבה אחת בכל פעם.
 // onToggle(layerConfig, isOn) נקרא בכל שינוי מתג.
 export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, onInfo, onRemove, onReorder, onPreset, onAction, initialOn = new Set() }) {
   root.innerHTML = `
     <div class="sb-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="maps">מפות מוכנות</button>
       <button type="button" role="tab" data-tab="all">כל השכבות</button>
       <button type="button" role="tab" data-tab="on"><span>על המפה</span><b data-i18n-skip hidden></b></button>
-      <button type="button" role="tab" data-tab="maps">מפות מוכנות</button>
     </div>
     <div class="sb-search">
       <input type="search" id="layer-search" placeholder="חיפוש שכבות…" aria-label="חיפוש שכבות" autocomplete="off">
     </div>
     <div class="sb-onbar"><p hidden><small>מפה מוכנה</small> <b data-preset-name></b></p></div>
-    <div class="sb-maps"><p class="sb-lead">בחירה במפה מוכנה מחליפה את השכבות הדולקות ומעבירה את המבט למקום המתאים.</p></div>
+    <div class="sb-maps"><p class="sb-lead"><b>מה תרצו לראות?</b> <span>בוחרים נושא, והשכבות המתאימות נדלקות לבד.</span></p></div>
     <div class="sb-list" id="sb-list"></div>
     <p class="sb-empty" id="sb-empty" hidden></p>`;
   const list = root.querySelector('#sb-list'), empty = root.querySelector('#sb-empty'), search = root.querySelector('#layer-search');
@@ -27,7 +27,10 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
 
   // --- לשוניות ---
   let presetCat = ''; // הקטגוריה של המפה המוכנה שנבחרה: ראשונה ב"על המפה"
-  let tab = 'all', openCat = ''; // הקטגוריה הפתוחה ב"כל השכבות": אחת בכל פעם, כדי שהרשימה תישאר קצרה
+  // מי שמגיע בפעם הראשונה רואה את המפות המוכנות. אחר כך נשמרת הלשונית האחרונה שנבחרה
+  const LAST = 'rh.layers-tab';
+  let tab = 'maps'; try { if (localStorage.getItem(LAST) === 'all') tab = 'all'; } catch {}
+  let openCat = ''; // הקטגוריה הפתוחה ב"כל השכבות": אחת בכל פעם, כדי שהרשימה תישאר קצרה
   const cats = () => [...list.querySelectorAll('details.cat')];
   const scroller = () => (getComputedStyle(list).overflowY === 'visible' ? root : list);
   function layout() {
@@ -46,7 +49,7 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     if (tab !== next) { list.querySelectorAll('.was-on').forEach((li) => li.classList.remove('was-on')); closeTools(); }
     tab = next; layout(); scroller().scrollTop = 0;
   }
-  root.querySelectorAll('.sb-tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  root.querySelectorAll('.sb-tabs button').forEach((b) => b.addEventListener('click', () => { setTab(b.dataset.tab); if (b.dataset.tab !== 'on') try { localStorage.setItem(LAST, b.dataset.tab); } catch {} }));
   // פתיחת קטגוריה סוגרת את הקודמת. הכותרת שנלחצה נשארת מתחת לסמן, כדי לא לאבד את המקום
   function toggleCat(d) {
     const box = scroller(), before = d.getBoundingClientRect().top;
@@ -65,7 +68,8 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'map-tile'; b.dataset.cat = cat.id; if (sub) b.dataset.sub = sub.title;
     b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `${sub ? '' : `<calcite-icon icon="${cat.icon}" scale="s" aria-hidden="true"></calcite-icon>`}<span></span>`;
+    if (sub) b.innerHTML = '<span></span>';
+    else { b.classList.add('has-img'); b.innerHTML = `<img src="assets/maps/${cat.id}.webp" alt="" width="320" height="179" loading="lazy"><span></span><small></small>`; b.querySelector('small').textContent = cat.mapText || cat.description || ''; }
     b.querySelector('span').textContent = (sub || cat).title;
     b.addEventListener('click', () => onPreset?.(cat, sub));
     return b;
@@ -281,6 +285,7 @@ export function buildSidebar(root, categories, { onToggle, onGroup, onOptions, o
 
   // חיפוש: מסתיר שכבות שלא תואמות ופותח קטגוריות עם תוצאות
   search.addEventListener('input', () => {
+    if (tab === 'maps' && search.value.trim()) setTab('all'); // החיפוש זמין גם מהמפות המוכנות
     let q = search.value.trim().toLowerCase();
     // אם אין שום התאמה, מחפשים לפי אותן הקשות בפריסת המקלדת השנייה
     const has = (x) => [...list.querySelectorAll('li')].some((li) => li.dataset.title.toLowerCase().includes(x));

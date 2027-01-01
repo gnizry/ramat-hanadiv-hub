@@ -8,7 +8,7 @@
 .sb-tabs b[hidden] { display: none; }
 
 /* כל לשונית מציגה דבר אחד */
-#sidebar-body:not([data-tab="all"]) .sb-search, #sidebar-body:not([data-tab="on"]) .sb-onbar, #sidebar-body:not([data-tab="maps"]) .sb-maps,
+#sidebar-body[data-tab="on"] .sb-search, #sidebar-body:not([data-tab="on"]) .sb-onbar, #sidebar-body:not([data-tab="maps"]) .sb-maps,
 #sidebar-body[data-tab="maps"] .sb-list, #sidebar-body[data-tab="on"] .preset { display: none; }
 
 .sb-search { display: flex; gap: 8px; padding: 0 14px 10px; flex: none; }
@@ -32,6 +32,15 @@
 .preset { padding: 6px 14px 2px; }
 .preset__maps { border: 0; background: none; padding: 2px 0; font: inherit; font-size: .84rem; font-weight: 600; color: #0e6b87; cursor: pointer; }
 .preset__maps:hover { text-decoration: underline; }
+
+/* אריח של מפה מוכנה: צילום של המפה, שם ומה רואים בה */
+.sb-lead b { display: block; color: #12323c; font-size: 1rem; }
+.map-tile.has-img { display: grid; grid-template-rows: auto auto 1fr; gap: 0; padding: 0 0 7px; overflow: hidden; align-content: start; }
+.map-tile.has-img img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #dfe9ec; }
+.map-tile.has-img span { padding: 6px 10px 0; font-size: .9rem; font-weight: 700; }
+.map-tile.has-img small { padding: 1px 10px 0; color: #52666e; font-size: .75rem; font-weight: 400; line-height: 1.35; }
+.map-tile.has-img[aria-pressed="true"] small { color: #d9ebf0; }
+.map-tile.has-img { position: relative; } .map-tile.has-img[aria-pressed="true"]::after { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; width: 24px; height: 24px; border-radius: 50%; background: #0e6b87; text-align: center; line-height: 24px; }
 
 /* שורת שכבה */
 .cat__layers li:not(.tbl-item) { border-radius: 10px; }

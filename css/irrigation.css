@@ -1,0 +1,48 @@
+/* השקיה בגנים (irrigation.html). המבנה הכללי, מפה עם לוח, מגיע מ-garden.css */
+.ir-lead { margin: 0 0 10px; line-height: 1.55; color: #33505b; font-size: .9rem; }
+.i-btn { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1.5px solid #1d5c39; border-radius: 50%; background: #fff; color: #1d5c39; font: italic 700 12px/1 Georgia, serif; cursor: pointer; }
+.i-btn[aria-expanded="true"] { background: #1d5c39; color: #fff; }
+.i-text { display: block; margin: 8px 0; padding: 10px 12px; border-inline-start: 3px solid #1d5c39; border-radius: 10px; background: #eff6ef; font-size: .88rem; font-weight: 400; line-height: 1.55; } .i-text[hidden] { display: none; }
+.ir-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 12px; }
+.ir-facts div { display: grid; padding: 8px 10px; border-radius: 4px 14px 4px 14px; background: #eff6ef; } .ir-facts b { font-size: 1.15rem; } .ir-facts span { color: #51665b; font-size: .78rem; }
+.ir-list, .ir-valves, .ir-gaps, .ir-types, .ir-steps, .ir-mains ul, .ir-area ul { list-style: none; margin: 0; padding: 0; }
+.ir-list button { display: grid; grid-template-columns: auto auto 1fr auto; gap: 2px 8px; align-items: center; width: 100%; padding: 8px 6px; border: 0; border-bottom: 1px solid #e3eae1; background: none; font: inherit; text-align: start; cursor: pointer; }
+.ir-list button:hover, .ir-valves button:hover { background: #f3f8f2; }
+.ir-list i, .ir-valves i, .ir-chip i, .ir-h i { width: 13px; height: 13px; border-radius: 4px; flex: none; } .ir-list small { color: #60746a; } .ir-list em { font-style: normal; font-weight: 700; }
+.ir-list u { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: #edf2ec; text-decoration: none; } .ir-list s { display: block; height: 100%; border-radius: 3px; text-decoration: none; }
+.ir-h { display: flex; align-items: center; gap: 8px; } .gd-body h3 { margin: 16px 0 6px; font-size: 1rem; }
+.ir-valves button { display: grid; grid-template-columns: auto 1fr auto; gap: 0 9px; align-items: center; width: 100%; padding: 8px 6px; border: 0; border-bottom: 1px solid #e3eae1; background: none; font: inherit; text-align: start; cursor: pointer; }
+.ir-valves small { grid-column: 2; color: #60746a; font-size: .78rem; } .ir-valves em { grid-area: 1 / 3 / 3; font-style: normal; font-weight: 700; font-size: .88rem; } .ir-valves [aria-pressed="true"] { background: #e2efe3; border-radius: 10px; } .ir-valves [aria-pressed="true"] span { font-weight: 700; }
+.ir-types li { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: center; padding: 3px 0; font-size: .88rem; } .ir-types i { height: 10px; border-radius: 5px; background: #edf2ec; overflow: hidden; } .ir-types b { display: block; height: 100%; } .ir-types em { font-style: normal; font-weight: 700; }
+.ir-chip { display: inline-flex; align-items: center; gap: 5px; margin: 2px 0; padding: 2px 9px; border: 1px solid #c8d5c8; border-radius: 999px; background: #fff; font: inherit; font-weight: 700; font-size: .84rem; cursor: pointer; } .ir-chip:hover { border-color: #1d5c39; }
+.ir-link { border: 0; background: none; padding: 2px; color: #1d5c39; font: inherit; text-decoration: underline; cursor: pointer; text-align: start; }
+.ir-tag { padding: 8px 10px; border-radius: 10px; background: #fff4dc; font-size: .88rem; }
+.ir-area { margin-bottom: 14px; padding: 10px 12px; border: 2px solid #12323c; border-radius: 6px 18px 6px 18px; } .ir-area header { display: flex; justify-content: space-between; color: #60746a; } .ir-area h3 { margin: 0 0 6px; } .ir-area li { display: flex; align-items: center; gap: 8px; }
+.ir-x { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #eef2ea; font-size: 1.1rem; cursor: pointer; }
+.ir-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; font-size: .9rem; } .ir-pick select, .gd-row select { padding: 5px 8px; border: 1px solid #c8d5c8; border-radius: 8px; background: #fff; font: inherit; }
+.ir-mains li { display: flex; justify-content: space-between; padding: 4px 12px; font-size: .9rem; } .ir-mains .gd-note { padding: 0 12px; }
+.ir-start { margin-top: 14px; padding: 16px; border: 2px dashed #b9cdbb; border-radius: 14px; text-align: center; color: #51665b; }
+.ir-result { margin-top: 12px; } .ir-result h2 { margin: 0; font-size: 1.15rem; color: #a51d1d; } .ir-result .ir-facts div { background: #fdecea; }
+.ir-result h3 em { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-inline-end: 7px; border-radius: 50%; background: #12323c; color: #fff; font-size: .8rem; font-style: normal; } .ir-steps li { padding: 4px 0; line-height: 1.5; }
+.ir-temp { width: 100%; border-collapse: collapse; font-size: .84rem; } .ir-temp th, .ir-temp td { padding: 5px; border-bottom: 1px solid #e3eae1; text-align: start; } .gd-body details .gd-note { padding: 0 10px; }
+.ir-dist { white-space: nowrap; }
+.ir-meter { padding: 12px 14px; border-radius: 6px 18px 6px 18px; background: #eff6ef; } .ir-meter b { margin-inline-end: 8px; font-size: 1.5rem; } .ir-meter i { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: #d5e0d3; overflow: hidden; } .ir-meter u { display: block; height: 100%; background: #1d7a46; }
+.ir-gaps { margin-top: 10px; } .ir-gaps li > button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 8px; border: 0; border-bottom: 1px solid #e3eae1; background: none; font: inherit; text-align: start; cursor: pointer; } .ir-gaps li > button[aria-pressed="true"] { background: #fbe3ec; border-radius: 10px; } .ir-gaps div { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; padding: 8px; font-size: .84rem; }
+.ir-export { display: flex; gap: 8px; } .ir-export .tbl-btn { border: 1px solid #1d5c39; border-radius: 999px; background: #fff; color: #1d5c39; padding: 5px 16px; font: inherit; font-size: .88rem; cursor: pointer; }
+.ir-key { position: absolute; z-index: 1; inset-block-end: 30px; inset-inline-start: 10px; list-style: none; margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.94); box-shadow: 0 2px 10px rgba(0,0,0,.16); font-size: .8rem; line-height: 1.7; }
+.ir-key i { display: inline-block; width: 13px; height: 13px; margin-inline-end: 6px; border-radius: 3px; vertical-align: -2px; } .ir-key i.is-line { height: 4px; vertical-align: 3px; }
+.ir-mark { display: grid; place-items: center; padding: 0; border: 0; background: none; font: 700 15px/1 sans-serif; } button.ir-mark { cursor: pointer; }
+.ir-mark.is-main { width: 28px; height: 28px; } .ir-mark.is-main i { width: 15px; height: 15px; border: 3px solid #fff; background: #1d7a46; transform: rotate(45deg); box-shadow: 0 1px 5px rgba(0,0,0,.5); } .ir-mark.is-shut i { background: #d62828; }
+.ir-mark.is-station { width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.4); pointer-events: none; }
+.ir-mark.is-fault { width: 30px; height: 30px; border: 3px solid #fff; border-radius: 50%; background: #d62828; color: #fff; font-size: 18px; box-shadow: 0 0 0 4px rgba(214,40,40,.35); pointer-events: none; }
+@media (max-width: 760px) { .ir-key { inset: 10px 8px auto auto; padding: 5px 9px; font-size: .72rem; max-width: 42%; line-height: 1.5; } #irrigation .gd-sat { inset: 10px auto auto 52px; width: auto; } }
+
+/* הדפסה: רק דפי החוברת */
+.ir-print { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.is-printing > *:not(.ir-print) { display: none !important; } body.is-printing { background: #fff; } body.is-printing .ir-print { display: block; }
+  .ip-page { break-after: page; font-size: 10pt; } .ip-page:last-child { break-after: auto; } .ip-page h1 { margin: 0; font-size: 18pt; } .ip-page > p { margin: 2mm 0; }
+  .ip-page svg { display: block; width: 100%; max-height: 135mm; border: 1px solid #c9d1cc; } .ip-page table { width: 100%; margin-top: 3mm; border-collapse: collapse; } .ip-page th, .ip-page td { padding: 1mm 2mm; border-bottom: 1px solid #ccd; text-align: start; } .ip-page tr { break-inside: avoid; }
+  .ip-page td i { display: inline-block; width: 4mm; height: 4mm; } .ip-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

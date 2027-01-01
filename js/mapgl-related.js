@@ -4,7 +4,7 @@
 import { exportButtons } from './table-export.js';
 import { openTab } from './mapgl-table.js';
 import { HEB_NAMES } from './table-names.js';
-import { addOverview } from './related-overview.js';
+import { addOverview, children } from './related-overview.js';
 import { t, lang } from './i18n.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HIDDEN = /^(objectid|fid|globalid|shape|shape__|created_|last_edited|creationdate|editdate|creator|editor)/i;
@@ -82,7 +82,8 @@ const fmt = (f, v) => {
 };
 
 // טבלת הרשומות הקשורות של ישות אחת (או כל רשומות הטבלה כש-oid ריק). מוצגת מעל הקודמות: טבלה בתוך טבלה נפתחת מעל הטבלה שממנה הגיעו
-export async function showRelatedTable(ctx, L, rel, oid, label) {
+// given: רשומות שכבר נטענו (טבלה של רמה עמוקה), ו-above: לאיזו רשומת אב כל אחת שייכת
+export async function showRelatedTable(ctx, L, rel, oid, label, given = null, above = null) {
   const T = tableSource(L, rel);
   const gv = getView(L, rel).grid;
   const fields = visFields(rel).filter((f) => gv.includes(f.name));
@@ -91,17 +92,17 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
   openTab(`rel:${nameKey(L, rel)}:${oid ?? 'all'}`, `${relName(L, rel)}${oid != null && label ? ` · ${label}` : ''}`, dock);
   const cnt = dock.querySelector('.tbl-count');
   try {
-    const fetched = await fetchRecords(ctx, L, rel, oid);
+    const fetched = given || await fetchRecords(ctx, L, rel, oid);
     const recs = sortedIndexes(fetched, newestFirst(visFields(rel))).map((i) => fetched[i]);
     const rels = await getRelations(ctx, T).catch(() => []); // קשרים של הטבלה עצמה
     const oids = recs.map((x) => x[T.meta.objectIdField || 'OBJECTID']).filter((x) => x != null);
     const counts = rels.map(() => new Map());
     const paint = () => {
-      dock.querySelector('thead').innerHTML = '<tr>' + fields.map((f) => `<th>${esc(f.alias || f.name)}</th>`).join('') + rels.map((r) => `<th><span data-nk="${esc(nameKey(T, r))}">${esc(relName(T, r))}</span> (רשומות)</th>`).join('') + '</tr>';
+      dock.querySelector('thead').innerHTML = '<tr>' + (above ? `<th>${esc(above.title)}</th>` : '') + fields.map((f) => `<th>${esc(f.alias || f.name)}</th>`).join('') + rels.map((r) => `<th><span data-nk="${esc(nameKey(T, r))}">${esc(relName(T, r))}</span> (רשומות)</th>`).join('') + '</tr>';
       const tb = dock.querySelector('tbody'); tb.innerHTML = '';
       recs.forEach((x) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = fields.map((f) => `<td>${esc(fmt(f, x[f.name]))}</td>`).join('') + rels.map((r, k) => { const n = counts[k].get(x[T.meta.objectIdField || 'OBJECTID']); return `<td><a href="#" class="rel-n" data-k="${k}">${n ?? '…'}</a></td>`; }).join('');
+        tr.innerHTML = (above ? `<td>${esc(above.of(x)?.text || '')}</td>` : '') + fields.map((f) => `<td>${esc(fmt(f, x[f.name]))}</td>`).join('') + rels.map((r, k) => { const n = counts[k].get(x[T.meta.objectIdField || 'OBJECTID']); return `<td><a href="#" class="rel-n" data-k="${k}">${n ?? '…'}</a></td>`; }).join('');
         tr.querySelectorAll('.rel-n').forEach((a) => a.addEventListener('click', (e) => {
           e.preventDefault(); if (Number(a.textContent) > 0) showRelatedTable(ctx, T, rels[+a.dataset.k], x[T.meta.objectIdField || 'OBJECTID'], `${label || ''} › ${relName(L, rel)}`);
         }));
@@ -112,8 +113,8 @@ export async function showRelatedTable(ctx, L, rel, oid, label) {
     paint();
     exportButtons(dock.querySelector('.tbl-exp'), () => ({
       name: `${relName(L, rel)}${label ? ` ${label}` : ''}`,
-      header: fields.map((f) => f.alias || f.name),
-      rows: recs.map((x) => fields.map((f) => (typeof x[f.name] === 'number' && f.type !== 'esriFieldTypeDate' && !f.domain ? x[f.name] : String(fmt(f, x[f.name]) ?? '')))),
+      header: [...(above ? [above.title] : []), ...fields.map((f) => f.alias || f.name)],
+      rows: recs.map((x) => [...(above ? [above.of(x)?.text || ''] : []), ...fields.map((f) => (typeof x[f.name] === 'number' && f.type !== 'esriFieldTypeDate' && !f.domain ? x[f.name] : String(fmt(f, x[f.name]) ?? '')))]),
     }));
     rels.forEach(async (r, k) => { counts[k] = await countRelated(ctx, T, r, oids).catch(() => null); if (!counts[k]) { counts[k] = new Map(oids.map((o) => [o, '?'])); } oids.forEach((o) => { if (!counts[k].has(o)) counts[k].set(o, 0); }); if (dock.isConnected) paint(); });
   } catch (e) { cnt.textContent = 'שגיאה בטעינת רשומות קשורות'; }
@@ -168,6 +169,35 @@ function loadCounts(ctx, node) {
   return node.counts;
 }
 
+// השם של רשומה כפי שהוא מופיע בכותרת שלה (תאריך, מספר ריבוע, שם מין)
+const titleOf = (L, r, x) => { const fs = visFields(r); return getView(L, r).title.map((n) => { const f = fs.find((k) => k.name === n); return f?.type === 'esriFieldTypeDate' && x[n] != null ? new Date(x[n]).toLocaleDateString('he-IL') : f ? fmt(f, x[n]) : ''; }).filter(Boolean).join(' · '); };
+
+// רמות עמוקות (נכד ומטה): כל הרשומות של הטבלה מכל רשומות האב יחד, עם כל השדות. tables מגיע מהסיכום (js/related-overview.js)
+// לכל רשומה נשמרת השרשרת שמעליה, למשל "מועדי ניטור 12.3.2024"
+function deepLevel(ctx, tables, x, roots) {
+  if (x.deep) return x.deep;
+  const parentPath = x.path.slice(0, x.path.lastIndexOf('/')), parent = tables.find((p) => p.path === parentPath), key = x.rel.meta.objectIdField || 'OBJECTID';
+  x.deep = (async () => {
+    // הרשומות המלאות של הרמה שמעל: הרמה הראשונה כבר נטענה, ורמה עמוקה יותר נטענת באותה דרך
+    const up = parent.depth === 1 ? { recs: roots.find((n) => n.r.id === parent.rel.id).recs, of: () => null } : await deepLevel(ctx, tables, parent, roots);
+    const pKey = parent.rel.meta.objectIdField || 'OBJECTID', byOid = new Map(up.recs.map((r) => [r[pKey] ?? r.OBJECTID, r]));
+    const ids = [...new Set(x.rows.map((r) => r.up))], parts = [], got = [];
+    for (let i = 0; i < ids.length; i += 60) parts.push(ids.slice(i, i + 60));
+    for (let i = 0; i < parts.length; i += 4) got.push(...(await Promise.all(parts.slice(i, i + 4).map((b) => children(ctx, x.parentL, x.rel, b, '*')))).flat());
+    const dates = new Map(x.rows.map((r) => [r.oid, r.date])), chain = new Map();
+    got.forEach(({ parent: p, a }) => {
+      const rec = byOid.get(p), text = rec ? titleOf(parent.parentL, parent.rel, rec) : '', over = rec && up.of(rec);
+      const own = `${relName(parent.parentL, parent.rel)}: ${text}`;
+      chain.set(a[key] ?? a.OBJECTID, { oid: p, text: over ? `${over.text} › ${text}` : text, path: over ? `${over.path} › ${own}` : own, date: dates.get(a[key] ?? a.OBJECTID) });
+    });
+    const recs = got.map((g) => g.a), of = (r) => chain.get(r[key] ?? r.OBJECTID);
+    recs.sort((a, b) => (of(b)?.date ?? 0) - (of(a)?.date ?? 0)); // בלי מיון אחר: מהחדש לישן
+    return { recs, of, title: relName(parent.parentL, parent.rel), parentPath };
+  })();
+  x.deep.catch(() => { x.deep = null; });
+  return x.deep;
+}
+
 // מצב התצוגה (רשומות/גריד) אחד לכל העץ, נבחר רק ברמה העליונה ונשמר בדפדפן
 const MODE = 'rh.relmode';
 const getMode = () => { try { return localStorage.getItem(MODE) === 'grid' ? 'grid' : 'acc'; } catch { return 'acc'; } };
@@ -197,15 +227,16 @@ function renderNode(ctx, box, node, popup, depth = 0) {
   const val = (x, n) => { const f = field(n); return f ? String(fmt(f, x[n])) : ''; };
   const wrap = box.querySelector(':scope > .rh-recs') || box.appendChild(Object.assign(document.createElement('div'), { className: 'rh-recs' }));
   // המינים שבתוך כל רשומה (מהסיכום), לתצוגה מקדימה ולחיפוש
-  const inside = (i) => (depth ? null : popup.rhSum?.get(`${r.id}:${recs[i][r.meta.objectIdField || 'OBJECTID'] ?? recs[i].OBJECTID}`));
+  const inside = (i) => (depth || node.above ? null : popup.rhSum?.get(`${r.id}:${recs[i][r.meta.objectIdField || 'OBJECTID'] ?? recs[i].OBJECTID}`));
   const dateField = fs.find((f) => f.type === 'esriFieldTypeDate')?.name;
-  const yearAt = (x) => (dateField && x[dateField] != null ? new Date(x[dateField]).getFullYear() : null);
+  const above = (x) => node.above?.of(x); // ברמה עמוקה: הרשומה שמעל (למשל המועד שבו נרשמה התצפית)
+  const yearAt = (x) => { const d = (dateField && x[dateField]) ?? above(x)?.date; return d != null ? new Date(d).getFullYear() : null; };
   const years = depth ? [] : [...new Set(recs.map(yearAt).filter(Boolean))].sort((a, b) => b - a);
   // רמה עליונה: חיפוש, שנה, מצב תצוגה, הגדרות וטבלה מלאה. ברמות שמתחת: רק הגדרות של אותה טבלה
   const find = recs.length > 8 ? `<input type="search" class="rh-find" placeholder="חיפוש…" aria-label="חיפוש ברשומות" value="${esc(node.q || '')}">` : '';
   const bar = depth === 0
     ? `<div class="rh-vbar">${find || '<span class="rl-gap"></span>'}${years.length > 1 ? `<select data-year aria-label="שנה"><option value="">כל השנים</option>${years.map((y) => `<option ${node.year === y ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}<span class="rh-seg">${btn('data-m="acc"', 'acc', 'רשומות', v.mode === 'acc')}${btn('data-m="grid"', 'grid', 'טבלה', v.mode === 'grid')}</span>${hasKids ? btn('data-fold', 'fold', 'סגירת כל הרמות הפתוחות') : ''}${btn('data-cfg', 'cfg', 'הגדרות הטבלה')}${node.openFull ? btn('data-full', 'full', 'פתיחה בטבלה') : ''}</div>`
-    : `<div class="rh-vbar rh-vbar--sub">${btn('data-cfg', 'cfg', 'הגדרות הטבלה')}</div>${find}`;
+    : `<div class="rh-vbar rh-vbar--sub">${btn('data-cfg', 'cfg', 'הגדרות הטבלה')}${node.openFull ? btn('data-full', 'full', 'פתיחה בטבלה') : ''}</div>${find}`;
   // הגדרות: שם הטבלה, מיון, ולכל שדה מיקום (כותרת/פרטים/מוסתר) או הצגה בטבלה, וסדר
   const names = v.order, grid = v.mode === 'grid';
   const where = (n) => (v.title.includes(n) ? 't' : v.details.includes(n) ? 'd' : 'h');
@@ -242,13 +273,15 @@ function renderNode(ctx, box, node, popup, depth = 0) {
     // רמז לתוכן של רשומה סגורה בלי רמות מתחתיה: שם לטיני וקטגוריות
     const hint = hasKids ? [] : v.details.filter((n) => !repeats(x, n) && val(x, n) && (/latin|לטיני/i.test(`${n} ${lab(n)}`) || field(n).domain) && !/שם (?!לטיני)/.test(lab(n))).slice(0, 3).map((n) => val(x, n));
     const name = head || (dated ? '' : `רשומה ${i + 1}`);
-    if (!hasKids && det.length <= 6 && det.every((d) => d[1].length <= 40)) return `<div class="rh-card rr-flat" data-i="${i}">${block}<div class="rr-main">${name ? `<b data-i18n-skip>${esc(name)}</b>` : ''}${[...sub.map((s) => ['', s]), ...det].map(([k, s]) => `<span>${k ? `<em>${esc(k)}</em> ` : ''}<bdi data-i18n-skip>${esc(s)}</bdi></span>`).join('')}</div></div>`;
-    return `<div class="rh-card" data-i="${i}"><details class="rh-acc" ${node.det.has(i) ? 'open' : ''}><summary>${block}<span class="rh-ttl">${name ? `<b data-i18n-skip>${esc(name)}</b>` : ''}<span class="rr-cnt${name ? '' : ' is-main'}"></span>${sub.map((s) => `<small data-i18n-skip>${esc(s)}</small>`).join('')}${species.length ? `<small class="rr-sp" data-i18n-skip>${esc(species.join(', '))}</small>` : ''}${hint.length ? `<small class="rr-sp" data-i18n-skip>${esc(hint.join(' · '))}</small>` : ''}</span></summary><div class="rr-in">${det.length ? `<dl class="rh-rec">${det.map(([k, s]) => `<div${s.length > 40 ? ' class="is-wide"' : ''}><dt>${esc(k)}</dt><dd data-i18n-skip><bdi>${esc(s)}</bdi></dd></div>`).join('')}</dl>` : hasKids ? '' : '<p class="rh-none">אין פרטים נוספים</p>'}</div></details></div>`;
+    // השורה שמעל הפרטים: לאיזו רשומת אב התצפית שייכת. לחיצה עוברת אליה
+    const up = above(x), crumb = up ? `<button type="button" class="rr-up" data-up="${i}" data-i18n-skip>${FORWARD}<bdi>${esc(up.path)}</bdi></button>` : '';
+    if (!hasKids && !node.above && det.length <= 6 && det.every((d) => d[1].length <= 40)) return `<div class="rh-card rr-flat" data-i="${i}">${block}<div class="rr-main">${name ? `<b data-i18n-skip>${esc(name)}</b>` : ''}${[...sub.map((s) => ['', s]), ...det].map(([k, s]) => `<span>${k ? `<em>${esc(k)}</em> ` : ''}<bdi data-i18n-skip>${esc(s)}</bdi></span>`).join('')}</div></div>`;
+    return `<div class="rh-card" data-i="${i}"><details class="rh-acc" ${node.det.has(i) ? 'open' : ''}><summary>${block}<span class="rh-ttl">${name ? `<b data-i18n-skip>${esc(name)}</b>` : ''}<span class="rr-cnt${name ? '' : ' is-main'}"></span>${sub.map((s) => `<small data-i18n-skip>${esc(s)}</small>`).join('')}${species.length ? `<small class="rr-sp" data-i18n-skip>${esc(species.join(', '))}</small>` : ''}${hint.length ? `<small class="rr-sp" data-i18n-skip>${esc(hint.join(' · '))}</small>` : ''}${up ? `<small class="rr-of" data-i18n-skip>${esc(up.text)}</small>` : ''}</span></summary><div class="rr-in">${crumb}${det.length ? `<dl class="rh-rec">${det.map(([k, s]) => `<div${s.length > 40 ? ' class="is-wide"' : ''}><dt>${esc(k)}</dt><dd data-i18n-skip><bdi>${esc(s)}</bdi></dd></div>`).join('')}</dl>` : hasKids ? '' : '<p class="rh-none">אין פרטים נוספים</p>'}</div></details></div>`;
   };
   const gridHtml = (ix) => {
     const cols = v.grid, isNum = (n) => /Integer|Double|Single/.test(field(n)?.type) && !field(n).domain;
     const arrow = (n) => (v.sort?.f === n ? (v.sort.dir > 0 ? ' ▲' : ' ▼') : '');
-    return `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${cols.map((n) => `<th><button type="button" data-sort="${esc(n)}" title="מיון לפי העמודה">${esc(lab(n))}${arrow(n)}</button></th>`).join('')}</tr></thead><tbody>${ix.map((i) => `<tr data-i="${i}">${hasKids ? `<td><div class="rh-kids" data-i="${i}"></div></td>` : ''}${cols.map((n) => `<td${isNum(n) ? ' class="is-num"' : ''}>${esc(val(recs[i], n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<div class="rh-gridw"><table class="rh-grid"><thead><tr>${hasKids ? '<th></th>' : ''}${node.above ? `<th data-i18n-skip>${esc(node.above.title)}</th>` : ''}${cols.map((n) => `<th><button type="button" data-sort="${esc(n)}" title="מיון לפי העמודה">${esc(lab(n))}${arrow(n)}</button></th>`).join('')}</tr></thead><tbody>${ix.map((i) => `<tr data-i="${i}">${hasKids ? `<td><div class="rh-kids" data-i="${i}"></div></td>` : ''}${node.above ? `<td data-i18n-skip>${esc(above(recs[i])?.text || '')}</td>` : ''}${cols.map((n) => `<td${isNum(n) ? ' class="is-num"' : ''}>${esc(val(recs[i], n))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   };
   // הרשימה עצמה: סינון (חיפוש, שנה, בחירה בתרשים), ואז מנה ראשונה וכפתור להמשך
   const shown = v.mode === 'grid' ? v.grid : [...v.title, ...v.details];
@@ -256,13 +289,14 @@ function renderNode(ctx, box, node, popup, depth = 0) {
     const q = (node.q || '').trim().toLowerCase();
     const ix = sortedIndexes(recs, v.sort).filter((i) => (!node.year || yearAt(recs[i]) === node.year)
       && (!node.only || node.only.oids.has(recs[i][r.meta.objectIdField || 'OBJECTID'] ?? recs[i].OBJECTID))
-      && (!q || shown.some((n) => val(recs[i], n).toLowerCase().includes(q)) || [...(inside(i) || [])].some((s) => s.toLowerCase().includes(q))));
+      && (!q || above(recs[i])?.path.toLowerCase().includes(q) || shown.some((n) => val(recs[i], n).toLowerCase().includes(q)) || [...(inside(i) || [])].some((s) => s.toLowerCase().includes(q))));
     const limit = node.limit || PAGE[v.mode], part = ix.slice(0, limit), filtered = ix.length < recs.length;
     list.innerHTML = (filtered || node.only ? `<p class="rl-info">${node.only ? `<button type="button" data-clear title="ביטול הסינון"><bdi data-i18n-skip>${esc(node.only.label)}</bdi> ✕</button>` : ''}<span dir="ltr" data-i18n-skip>${ix.length} / ${recs.length}</span></p>` : '')
       + (!ix.length ? '<p class="rh-none">לא נמצאו רשומות</p>' : v.mode === 'grid' ? gridHtml(part) : part.map(card).join(''))
       + (ix.length > limit ? `<button type="button" class="rl-more" data-more><span>הצגת עוד רשומות</span> <i data-i18n-skip>${ix.length - limit}</i></button>` : '');
     list.querySelector(':scope > .rl-info [data-clear]')?.addEventListener('click', () => { node.only = null; paint(); });
     list.querySelector(':scope > [data-more]')?.addEventListener('click', () => { node.limit = limit + PAGE[v.mode] * 2; const y = content?.scrollTop; paint(); if (content) content.scrollTop = y; });
+    list.querySelectorAll(':scope > .rh-card .rr-up').forEach((b) => b.addEventListener('click', () => above(recs[+b.dataset.up]).go()));
     list.querySelectorAll(':scope > .rh-gridw > .rh-grid > thead [data-sort]').forEach((b) => b.addEventListener('click', () => save({ sort: { f: b.dataset.sort, dir: v.sort?.f === b.dataset.sort ? -v.sort.dir : 1 } })));
     // רק הרשומות של הצומת הזה (לא של ענפים מקוננים)
     const rows = [...list.querySelectorAll(v.mode === 'grid' ? ':scope > .rh-gridw > .rh-grid > tbody > tr' : ':scope > .rh-card')];
@@ -326,6 +360,7 @@ async function addKids(ctx, rows, node, popup, depth) {
       if (!node.kids.has(key)) {
         const child = newNode(T, c, await fetchRecords(ctx, T, c, oids[i]));
         child.up = new Set([...(node.up || []), ...Object.values(node.recs[i])]);
+        child.openFull = () => showRelatedTable(ctx, T, c, oids[i], titleOf(node.L, node.r, node.recs[i]));
         node.kids.set(key, child);
       }
       drawBranch(ctx, row, node, key, popup, depth);
@@ -435,6 +470,7 @@ export async function addRelated(ctx, popup, L, props, title) {
     const content = box.closest('.maplibregl-popup-content');
     let chosen = false; // המשתמש כבר בחר לשונית
     const show = (id) => {
+      panel(id).open?.();
       const tall = box.querySelector('.rl-panel:not([hidden])')?.offsetHeight || 0;
       tabs.querySelectorAll('button').forEach((b) => { const on = b.dataset.t === String(id); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       box.querySelectorAll('.rl-panel').forEach((p) => { p.hidden = p.dataset.p !== String(id); });
@@ -452,9 +488,11 @@ export async function addRelated(ctx, popup, L, props, title) {
     });
     show('sum');
     // בחירה בתרשים: עוברים ללשונית הרשומות, מסוננת לרשומות שמאחורי הנתון
-    const pick = ({ label, roots }) => {
+    const pick = async ({ label, roots, recs }) => {
+      const inner = recs?.[0]?.path, deep = inner && panel(inner);
+      if (deep) { chosen = true; show(inner); (await deep.open())?.setOnly({ label, oids: new Set(recs.map((r) => r.oid)) }); return; }
       const [id] = [...roots][0].split(':');
-      const root = popup.rhRoots.find((x) => String(x.node.r.id) === id); if (!root) return;
+      const root = popup.rhRoots.find((x) => !x.node.above && String(x.node.r.id) === id); if (!root) return;
       chosen = true; show(id);
       root.node.setOnly({ label, oids: new Set([...roots].filter((x) => x.startsWith(`${id}:`)).map((x) => +x.slice(id.length + 1))) });
     };
@@ -484,6 +522,35 @@ export async function addRelated(ctx, popup, L, props, title) {
       }
       popup.rhSum = sum; // תצוגה מקדימה של המינים בתוך כל רשומה
       if (sum.size) popup.rhRoots.forEach((x) => renderNode(ctx, x.box, x.node, popup));
+      // לשונית לכל רמה עמוקה: כל הרשומות שלה, עם אותם כלים כמו ברמה הראשונה. נטענת כשפותחים אותה
+      const roots = popup.rhRoots.map((x) => x.node);
+      sum.tables.filter((x) => x.depth > 1 && x.rows.length).forEach((x) => {
+        const before = tabs.querySelector('[data-t="own"]'), sec = document.createElement('section');
+        const html = tab(x.path, `<bdi data-nk="${esc(nameKey(x.parentL, x.rel))}">${esc(relName(x.parentL, x.rel))}</bdi><i>${x.rows.length}</i>`);
+        if (before) before.insertAdjacentHTML('beforebegin', html); else tabs.insertAdjacentHTML('beforeend', html);
+        sec.className = 'rl-panel rh-relitem'; sec.setAttribute('role', 'tabpanel'); sec.dataset.p = x.path; sec.hidden = true;
+        box.append(sec);
+        let ready = null;
+        sec.open = () => (ready ||= (async () => {
+          sec.innerHTML = '<p class="rh-none" role="status">טוען…</p>';
+          try {
+            const { recs, of, title: upTitle, parentPath } = await deepLevel(ctx, sum.tables, x, roots);
+            const go = (r) => async () => {
+              const first = !parentPath.includes('/'), to = first ? popup.rhRoots.find((k) => k.node.r.tableId === +parentPath && !k.node.above)?.node : await panel(parentPath).open();
+              if (!to) return;
+              show(first ? to.r.id : parentPath); to.det.add(to.recs.findIndex((k) => (k[oidField(tableSource(to.L, to.r))] ?? k.OBJECTID) === of(r).oid));
+              to.setOnly({ label: of(r).text, oids: new Set([of(r).oid]) });
+            };
+            const node = newNode(x.parentL, x.rel, recs);
+            node.above = { title: upTitle, of: (r) => { const c = of(r); return c && { ...c, go: go(r) }; } };
+            node.openFull = () => showRelatedTable(ctx, x.parentL, x.rel, null, title, recs, node.above);
+            sec.innerHTML = `<p class="rl-hint">${t('כל הרשומות, מכל התאריכים. לחיצה על רשומה פותחת את כל הפרטים שלה, ואפשר לחפש, לבחור שנה או לעבור לטבלה.')}</p>`;
+            popup.rhRoots.push({ box: sec, node });
+            renderNode(ctx, sec, node, popup); widenPopup(ctx, box); fitPopup(ctx, popup);
+            return node;
+          } catch { sec.innerHTML = '<p class="rh-none">שגיאה בטעינת רשומות קשורות</p>'; ready = null; return null; }
+        })());
+      });
     } else {
       tabOf('sum').remove(); panel('sum').remove();
       if (!chosen || !box.querySelector('.rl-panel:not([hidden])')) show(rels[counts.findIndex(Boolean)].id);

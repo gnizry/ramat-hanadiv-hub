@@ -30,7 +30,7 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
     const step = async (name, fn) => { if (process.env.ONLY && process.env.ONLY !== name) return; let p; try { p = await desktop(); await fn(p); } catch (e) { console.log(lang, 'FAIL', name, e.message.split('\n')[0]); } await p?.context().close(); };
 
     await step('layers', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await wait(p, 5000); await p.locator('[data-tab=on]').click(); await p.locator('.more-btn:visible').first().click(); await shot(p, 'layers', 3000); });
-    await step('tools', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await p.locator('#tools-btn').click(); await shot(p, 'tools', 2000); });
+    await step('tools', async (p) => { await turnOn(p, 'שבילי טיול מסומנים'); await p.locator('#tools-btn').click(); await shot(p, 'tools', 10000); });
     await step('options', async (p) => {
       await turnOn(p, 'שבילי טיול מסומנים'); await wait(p, 2000);
       await p.locator('[data-tab=on]').click(); await p.locator('.more-btn:visible').first().click();
@@ -75,8 +75,17 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
       await p.locator('.li-dialog .ov-nav button').nth(4).click(); await shot(p, 'layer-card', 800);
     });
     await step('3d', async (p) => {
-      await p.locator('[data-tab=maps]').click(); await p.locator('.map-tile[data-cat=gardens]').click(); // המבט של המפה המוכנה עצמה
+      await p.locator('button[data-tab=maps]').click(); await p.locator('.map-tile[data-cat=gardens]').click(); // המבט של המפה המוכנה עצמה
       await shot(p, '3d', 20000);
+    });
+    await step('maps', async (p) => { await shot(p, 'maps', 12000); }); // הפאנל כמו בביקור הראשון
+    await step('place', async (p) => { // כרטיס תחנה בניטור פנולוגי
+      await p.goto(`http://localhost:8766/monitor.html?m=phenology&lang=${lang}#view=map`);
+      await p.locator('.pm-station').nth(3).click({ timeout: 30000 }); await p.waitForSelector('.pc:not([hidden])'); await p.locator('.pc').scrollIntoViewIfNeeded(); await shot(p, 'place', 3000);
+    });
+    await step('irrigation', async (p) => {
+      await p.goto(`http://localhost:8766/irrigation.html?lang=${lang}#tab=fault&closed=10071`); await p.reload();
+      await p.waitForFunction(() => window.__ir?.map?.loaded(), null, { timeout: 60000 }); await shot(p, 'irrigation', 3000);
     });
     await step('profile', async (p) => {
       await p.locator('#tools-btn').click(); await p.locator('[data-ms="profile"]').click(); await wait(p, 1000);

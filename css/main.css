@@ -17,6 +17,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* הדגשה בתוך הדגשה נשארת 700. משקל 800 ומעלה הוא Segoe UI Black, שאין בו עברית, ו-Windows מחליף אותו בגופן דוד */
+b, strong { font-weight: 700; }
 body {
   font-family: "Heebo", "Segoe UI", Arial, sans-serif;
   color: var(--ink);
@@ -278,7 +280,7 @@ arcgis-scene { position: absolute; inset: 0; }
 /* חלונית מידע (popup) ופקדי ArcGIS בעיצוב אחיד */
 arcgis-map, arcgis-scene {
   --calcite-color-brand: #0e6b87; --calcite-color-brand-hover: #0b566f; --calcite-color-brand-press: #0a3a4c;
-  --calcite-corner-radius: 12px; --calcite-font-family: "Heebo", "Segoe UI", sans-serif;
+  --calcite-corner-radius: 12px; --calcite-font-family: "Heebo", "Segoe UI", Arial, sans-serif;
 }
 arcgis-search { --calcite-corner-radius: 999px; }
 @media (max-width: 760px), (max-height: 520px) {
@@ -716,3 +718,10 @@ main:focus { outline: none; }
 .gl-off ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 .gl-off code { background: #eef5f7; border-radius: 6px; padding: 1px 6px; user-select: all; }
 :is(.map-area, #gd-map) > .gl-off { position: absolute; z-index: 6; inset-inline: 16px; top: 50%; transform: translateY(-50%); margin: 0 auto; }
+/* חלונית "איך משתמשים": צעדים ושאלות */
+.how-dialog { max-height: 88dvh; overflow-y: auto; }
+.how-dialog > header { position: sticky; top: 0; z-index: 1; background: #fff; }
+.how-dialog h3 { margin: 14px 0 4px; font-size: 1rem; } .how-dialog ol { margin: 0; padding-inline-start: 22px; }
+.gq-lead { margin: 0 0 6px; color: #5b6b73; font-size: .88rem; } .gq { margin-bottom: 6px; } .gq .db-btn { margin: 4px 0 8px; }
+.how-dialog [data-go-page] { margin: 8px 0 2px; padding: 5px 16px; border: 1px solid #0b5069; border-radius: 999px; background: #fff; color: #0b5069; font: inherit; font-size: .88rem; cursor: pointer; }
+.how-dialog [data-go-page]:hover { background: #0b5069; color: #fff; }

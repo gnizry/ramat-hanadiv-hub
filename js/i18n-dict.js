@@ -1546,6 +1546,7 @@ NDVI ממוצע בפארק|Mean NDVI in the park|متوسط NDVI في المنت
 סיווג: הופך את התצלום לקבוצות. מכל תוצאה אפשר להפיק שכבה וקטורית או להוריד GeoJSON.|Classification: turns the image into classes. From every result you can create a vector layer or download GeoJSON.|التصنيف: يحوّل الصورة إلى فئات. من كل نتيجة يمكن إنشاء طبقة متجهية أو تنزيل GeoJSON.
 תובנות: סריקה של הפארק שמצביעה על מקומות שכדאי לבדוק.|Insights: a scan of the park that points to places worth checking.|الرؤى: مسح للمنتزه يشير إلى أماكن تستحق الفحص.
 פרטים שנספרו|Individuals counted|أفراد أُحصوا
+כל הרשומות, מכל התאריכים. לחיצה על רשומה פותחת את כל הפרטים שלה, ואפשר לחפש, לבחור שנה או לעבור לטבלה.|All records, from all dates. Click a record to open all its details. You can also search, choose a year or switch to a table.|كل السجلات من كل التواريخ. انقروا على سجل لفتح كل تفاصيله، ويمكن البحث أو اختيار سنة أو الانتقال إلى جدول.
 המדדים בקצרה|The indices in short|المؤشرات باختصار
 NDVI, EVI, SAVI: כמות הצמחייה הירוקה.|NDVI, EVI, SAVI: the amount of green vegetation.|NDVI وEVI وSAVI: كمية النبات الأخضر.
 NDMI: מים בעלווה. NDWI: מים פתוחים.|NDMI: water in the foliage. NDWI: open water.|NDMI: الماء في الأوراق. NDWI: المياه المكشوفة.
@@ -2052,7 +2053,29 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 מעט|Few|قليل
 הרבה|Many|كثير
 תחנות הניטור והחתך|Monitoring stations and transect|محطات الرصد والمقطع
-כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. ריחוף מציג את הנתונים של התחנה.|Each flower is a numbered sampling station, and the line is the transect walked. Hover for the station data.|كل زهرة محطة عيّنة مرقمة، والخط هو المقطع. مرروا المؤشر لرؤية بيانات المحطة.
+כל פרח הוא תחנת דיגום ומספרה, והקו הוא החתך שלאורכו הולכים. לחיצה על תחנה פותחת את כל התצפיות שלה, בכל השנים.|Each flower is a numbered sampling station, and the line is the transect walked. Click a station to open all its observations, in every year.|كل زهرة محطة أخذ عينات ورقمها، والخط هو المقطع الذي يُسار عليه. الضغط على محطة يفتح كل مشاهداتها في كل السنين.
+כל מה שנרשם כאן, בכל השנים|Everything recorded here, in all years|كل ما سُجّل هنا، في كل السنين
+סיכום|Summary|ملخص
+מה תרצו לראות?|What would you like to see?|ماذا تودّون أن تروا؟
+בוחרים נושא, והשכבות המתאימות נדלקות לבד.|Choose a theme and the right layers turn on by themselves.|نختار موضوعًا فتُفعَّل الطبقات المناسبة تلقائيًا.
+לאן זורמים מי הגשם, ואיפה הם מחלחלים|Where rainwater flows and where it soaks in|إلى أين تجري مياه المطر وأين تتسرّب
+שערים, דרכי רכב, הידרנטים ונקודות דיווח|Gates, vehicle roads, hydrants and report points|بوابات وطرق مركبات وحنفيات حريق ونقاط إبلاغ
+איך השטח נראה בשנים קודמות|How the land looked in earlier years|كيف بدت الأرض في سنوات سابقة
+תצפית אחת|1 record|مشاهدة واحدة
+יום סקר אחד|1 survey day|يوم مسح واحد
+עמוד בתפריט|Page|صفحة
+חיפוש|Search|بحث
+רק לפי הסינון של הדף|Only what matches the page filters|فقط حسب تصفية الصفحة
+מתי בשנה|When in the year|متى في السنة
+הנפוצים כאן|Most common here|الأكثر شيوعًا هنا
+לרשימה המלאה|Full list|القائمة الكاملة
+לכל ימי הסקר|All survey days|كل أيام المسح
+סינון כל העמודים למקום הזה|Filter all pages to this place|تصفية كل الصفحات لهذا المكان
+לחיצה על עמודה מציגה רק את אותה שנה.|Click a bar to show only that year.|الضغط على عمود يعرض تلك السنة فقط.
+כל משבצת היא שנה. לחיצה על שורה מציגה את כל התצפיות שלה.|Each square is a year. Click a row to see all its observations.|كل مربع سنة. الضغط على صف يعرض كل مشاهداته.
+חיפוש בתצפיות|Search the observations|البحث في المشاهدات
+לחיצה על יום פותחת את כל מה שנרשם בו.|Click a day to open everything recorded on it.|الضغط على يوم يفتح كل ما سُجّل فيه.
+הכרטיס מציג את כל מה שנרשם במקום הזה מאז תחילת הסקר, גם אם הדף מסונן. מתחילים בסיכום. לחיצה על שנה, או על שם ברשימה, מצמצמת את הכרטיס. בלשונית 'ימי סקר' פותחים יום ורואים כל תצפית עם כל הפרטים. לחיצה על × שליד הסינון מבטלת אותו.|The card shows everything recorded at this place since the survey began, even when the page is filtered. Start with the summary. Click a year, or a name in the list, to narrow the card. In the 'Survey days' tab, open a day to see every observation with all its details. The × next to a filter clears it.|تعرض البطاقة كل ما سُجّل في هذا المكان منذ بداية المسح، حتى لو كانت الصفحة مُصفّاة. نبدأ بالملخص. الضغط على سنة أو على اسم في القائمة يضيّق البطاقة. في تبويب 'أيام المسح' نفتح يومًا ونرى كل مشاهدة بكل تفاصيلها. الضغط على × بجانب التصفية يلغيها.
 איפה נצפו העופות|Where the birds were seen|أين شوهدت الطيور
 הקווים הם חתכי הסקר. עיגול גדול יותר: יותר תצפיות בסביבה. למפה לפי מין ושנה עוברים לעמוד "איפה?".|Lines are survey transects. Bigger circle: more sightings nearby. For a map by species and year open the "where" page.|الخطوط مقاطع المسح. دائرة أكبر: مشاهدات أكثر. للخريطة حسب النوع والسنة افتحوا صفحة "أين؟".
 איפה החלקות והעצים|Where the plots and trees are|أين القطع والأشجار
@@ -2707,7 +2730,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 לא מופיעות במפה, ונכללות בתרשימים.|Not shown on the map, but included in the charts.|لا تظهر على الخريطة لكنها محسوبة في الرسوم.
 רשומות בלי תאריך|Records without a date|سجلات بلا تاريخ
 לא נכללות בניתוח, כי אי אפשר לשייך אותן לשנה.|Not included in the data analysis, since they cannot be assigned to a year.|غير مشمولة في التحليل لتعذر نسبتها إلى سنة.
-כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. ריחוף או לחיצה מציגים פרטים.|Each circle is a place. Bigger circle: more. The colour is the largest category at that place. Hover or tap for details.|كل دائرة هي موقع. دائرة أكبر: أكثر. اللون حسب الفئة الأكبر في ذلك الموقع. مرّروا المؤشر أو انقروا للتفاصيل.
+כל עיגול הוא מקום. עיגול גדול יותר: יותר. הצבע לפי הקטגוריה הגדולה ביותר באותו מקום. לחיצה על מקום פותחת כרטיס עם כל מה שנרשם בו בכל השנים.|Each circle is a place. Bigger circle: more. The colour is the largest category at that place. Click a place to open a card with everything recorded there in all years.|كل دائرة مكان. دائرة أكبر: أكثر. اللون حسب الفئة الأكبر في ذلك المكان. الضغط على مكان يفتح بطاقة فيها كل ما سُجّل فيه في كل السنين.
 משנה|From year|من سنة
 עד שנה|To year|حتى سنة
 מעונה|From season|من موسم
@@ -3739,4 +3762,160 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 פחות מסננים|Fewer filters|عوامل تصفية أقل
 ניתוחי נתונים|Data analysis|تحليل البيانات
 עמודי הניתוח|Analysis pages|صفحات التحليل
+השקיה בגנים|Garden irrigation|ري الحدائق
+ראשי מערכת ותקלות|System heads and faults|رؤوس الأنظمة والأعطال
+איזה ראש מערכת ומגוף משקים כל שטח, ומה נפגע ומה החלופות כשיש תקלה בקו.|Which system head and valve irrigate each area, what a pipe fault affects and what the alternatives are.|أي رأس نظام ومحبس يروي كل مساحة، وما يتضرر وما البدائل عند عطل في الخط.
+כאן רואים איזה ראש מערכת ואיזה מגוף משקים כל שטח בגנים, ומה קורה כשיש תקלה.|See which system head and valve irrigate each garden area, and what happens when there is a fault.|هنا نرى أي رأس نظام وأي محبس يروي كل مساحة في الحدائق، وماذا يحدث عند العطل.
+הנתונים נקראים ישירות מהשכבות ב-ArcGIS, ולכן כל תיקון שם מופיע כאן ברענון.|The data is read directly from the ArcGIS layers, so any correction there appears here on refresh.|تُقرأ البيانات مباشرة من طبقات ArcGIS، لذلك يظهر كل تصحيح هناك هنا بعد التحديث.
+בתקלה, הכלי מציע ולא מחליט. לפני סגירה או פתיחה בודקים בשטח.|In a fault, the tool suggests and does not decide. Check on site before closing or opening anything.|عند العطل، الأداة تقترح ولا تقرر. قبل الإغلاق أو الفتح نفحص ميدانيًا.
+"חוברת השקיה להדפסה" מפיקה עמוד לכל ראש מערכת, עם מפה וטבלת מגופים.|"Printable irrigation booklet" makes a page for each system head, with a map and a valve table.|"كتيّب الري للطباعة" ينتج صفحة لكل رأس نظام مع خريطة وجدول محابس.
+או בוחרים ראש מושבת|Or choose a head that is down|أو نختار رأسًا متوقفًا
+איך ממשיכים להשקות|How to keep irrigating|كيف نواصل الري
+אין לו מיקום במפה|No location on the map|لا موقع له على الخريطة
+אם אחד מושבת, השני עדיין משקה.|If one is down, the other still irrigates.|إذا توقف أحدهما فالآخر ما زال يروي.
+ארון מי שתייה|Drinking-water box|صندوق مياه شرب
+בחירה…|Choose…|اختيار…
+בלי מים|No water|بلا ماء
+ברז גינה|Garden tap|حنفية حديقة
+ברז קרוב|Nearest tap|أقرب حنفية
+בתחנת המים|At the water station|في محطة المياه
+ההשלמה נעשית בשכבת אזורי הגנים ב-ArcGIS, בשדות "ראש מערכת" ו"שם מגוף". הכלי קורא משם ישירות.|Fill the gaps in the garden areas layer in ArcGIS, in the "system head" and "valve name" fields. The tool reads straight from there.|يتم الاستكمال في طبقة مناطق الحدائق في ArcGIS، في حقلي "رأس النظام" و"اسم المحبس". تقرأ الأداة منها مباشرة.
+הופק בתאריך|Produced on|أُنتج بتاريخ
+הורדת הרשימה|Download the list|تنزيل القائمة
+החישוב מבוסס על המיפוי של הקווים והמגופים. לפני סגירה או פתיחה בודקים בשטח.|The calculation is based on the mapped pipes and valves. Check on site before closing or opening anything.|يعتمد الحساب على خرائط الخطوط والمحابس. قبل الإغلاق أو الفتح نفحص ميدانيًا.
+הכלי טוב כמו הנתונים שמאחוריו. כאן רואים איפה חסר ראש מערכת, מגוף או סוג שטח. אפשר להוריד את הרשימה, להשלים ב-ArcGIS, ולרענן את הדף.|The tool is as good as the data behind it. Here you see where a system head, valve or area type is missing. Download the list, complete it in ArcGIS, and refresh the page.|الأداة جيدة بقدر البيانات التي وراءها. هنا نرى أين ينقص رأس نظام أو محبس أو نوع مساحة. يمكن تنزيل القائمة والاستكمال في ArcGIS وتحديث الصفحة.
+המפה לא זמינה בדפדפן הזה. הרשימות והחישובים עובדים גם בלעדיה.|The map is not available in this browser. The lists and calculations work without it.|الخريطة غير متاحة في هذا المتصفح. القوائم والحسابات تعمل بدونها.
+המרחק הוא בקו ישר. לפני חיבור בודקים לחץ, ספיקה וקוטר. כשמשתמשים במי שתייה, מנתקים קודם את הקו ממי ההשקיה, כדי ששני המקורות לא יתערבבו.|Distances are in a straight line. Check pressure, flow and diameter before connecting. When using drinking water, first disconnect the line from irrigation water so the two sources never mix.|المسافة بخط مستقيم. قبل التوصيل نفحص الضغط والتدفق والقطر. عند استخدام مياه الشرب نفصل الخط أولًا عن مياه الري كي لا يختلط المصدران.
+הקווים הכחולים במפה הם קווי ההשקיה הראשיים. לחיצה על אחד מהם מסמנת פיצוץ.|The blue lines on the map are the main irrigation pipes. Clicking one marks a burst.|الخطوط الزرقاء على الخريطة هي خطوط الري الرئيسية. الضغط على أحدها يحدد انفجارًا.
+הקווים והמגופים הראשיים מחוברים כאן לרשת אחת. כשמסמנים תקלה, הכלי הולך מהמקום שלה לכל כיוון עד המגוף הראשי הקרוב, ואלה המגופים שצריך לסגור. אחר כך הוא בודק לאילו ראשים מים עדיין מגיעים מתחנת המים. ראש שלא מגיעים אליו מים מסומן באדום, עם כל השטחים שלו.|The pipes and main valves are joined here into one network. When you mark a fault, the tool follows the pipe in every direction to the nearest main valve, and those are the valves to close. It then checks which heads still get water from the water station. A head without water is marked in red, with all its areas.|الخطوط والمحابس الرئيسية متصلة هنا كشبكة واحدة. عند تحديد عطل، تتبع الأداة الخط في كل اتجاه حتى أقرب محبس رئيسي، وهذه هي المحابس التي يجب إغلاقها. ثم تفحص أي رؤوس ما زال الماء يصلها من محطة المياه. الرأس الذي لا يصله ماء يظهر بالأحمر مع كل مساحاته.
+השטח שנבחר|Selected area|المساحة المختارة
+חוברת השקיה להדפסה|Printable irrigation booklet|كتيّب الري للطباعة
+חוברת השקיה: גני הזיכרון, רמת הנדיב|Irrigation booklet: Memorial Gardens, Ramat Hanadiv|كتيّب الري: حدائق الذكرى، رمات هنديف
+חורשה מושקת|Irrigated grove|حرش مروي
+חיבור זמני: מקורות המים הקרובים|Temporary connection: nearest water sources|توصيل مؤقت: أقرب مصادر المياه
+יש ראש מערכת, אבל לא רשום מגוף|Has a system head but no valve recorded|له رأس نظام لكن لا محبس مسجل
+יש ראש נוסף|Has another head|له رأس آخر
+כל ראשי המערכת|All system heads|كل رؤوس الأنظمة
+כל ראשי המערכת ממשיכים לקבל מים.|All system heads keep receiving water.|كل رؤوس الأنظمة تواصل تلقي الماء.
+לא מושקה|Not irrigated|غير مروي
+לא ממופה בשכבת מתקני המים|Not mapped in the water facilities layer|غير مرسوم في طبقة مرافق المياه
+לא נמצא ראש מתאים|No matching head|لا يوجد رأس مطابق
+לא רשום איזה ראש מערכת משקה את השטח הזה.|No system head is recorded for this area.|لا يوجد رأس نظام مسجل لهذه المساحة.
+לא רשום סוג שטח|No area type recorded|لا نوع مساحة مسجل
+לאף אחד מהשטחים האלה לא רשום ראש נוסף.|None of these areas has another head recorded.|لا رأس آخر مسجل لأي من هذه المساحات.
+להשלמה|To complete|للاستكمال
+לוחצים על המקום של התקלה בקו, או על ראש מערכת. הכלי מראה מה סוגרים, אילו שטחים נשארים בלי מים ומאיפה אפשר להשקות בינתיים.|Click the spot of the fault on the pipe, or a system head. The tool shows what to close, which areas are left without water, and where you can irrigate from in the meantime.|نضغط على مكان العطل في الخط أو على رأس نظام. تبيّن الأداة ماذا نغلق، وأي مساحات تبقى بلا ماء، ومن أين يمكن الري مؤقتًا.
+לוחצים על ראש מערכת כדי לראות מה הוא משקה, או על שטח במפה כדי לראות מי משקה אותו.|Click a system head to see what it irrigates, or an area on the map to see what irrigates it.|نضغط على رأس نظام لنرى ما يرويه، أو على مساحة في الخريطة لنرى من يرويها.
+לכל מגוף צבע משלו במפה. לחיצה על מגוף מבליטה רק את השטחים שלו, ולחיצה נוספת מחזירה את כולם. שטח שרשומים לו שני ראשים נספר אצל שניהם.|Each valve has its own colour on the map. Clicking a valve highlights only its areas, and clicking again brings them all back. An area with two recorded heads is counted under both.|لكل محبس لونه على الخريطة. الضغط على محبس يبرز مساحاته فقط، والضغط مرة أخرى يعيد الجميع. المساحة المسجل لها رأسان تُحسب عند كليهما.
+ללא צמחיה|No vegetation|بلا نباتات
+לפי מספר|By number|حسب الرقم
+לפי שטח|By area|حسب المساحة
+לשטחים האלה רשום ראש נוסף שעובד:|These areas have another working head recorded:|لهذه المساحات رأس آخر عامل مسجل:
+מגוף|Valve|محبس
+מגוף לא רשום|Valve not recorded|محبس غير مسجل
+מגוף ראשי ליד|Main valve near|محبس رئيسي قرب
+מגופים סגורים|Closed valves|محابس مغلقة
+מגופים ראשיים: סגירה ופתיחה לניסיון|Main valves: try closing and opening|محابس رئيسية: تجربة الإغلاق والفتح
+מדשאות|Lawns|مروج
+מה הוא משקה|What it irrigates|ماذا يروي
+מה חסר|What is missing|ما الناقص
+מה נפגע|What is affected|ما المتضرر
+מה צריך להשלים כדי שהכלי יהיה מדויק. לחיצה על שורה מסמנת את השטחים במפה.|What needs completing for the tool to be accurate. Clicking a row marks the areas on the map.|ما يجب استكماله لتكون الأداة دقيقة. الضغط على سطر يحدد المساحات على الخريطة.
+מה קורה אם הוא מושבת?|What if it is down?|ماذا لو توقف؟
+מהשטחים הנטועים רשומים עם ראש ומגוף|of planted areas have a head and valve recorded|من المساحات المزروعة مسجلة مع رأس ومحبس
+מהשטחים מקבלים מים גם מראש נוסף|of the areas also get water from another head|من المساحات تتلقى الماء أيضًا من رأس آخر
+מזהה שטח|Area ID|معرّف المساحة
+מי ההשקיה מגיעים מהבאר. ליד תחנת המים ממופה מונה בשם "מילוי השקיה מזכרון", ולפי שמו אפשר למלא ממנו את מערכת ההשקיה. במקרה כזה הראשים ממשיכים לקבל מים.|Irrigation water comes from the well. A meter named "irrigation filling from Zichron" is mapped beside the water station, and by its name the irrigation system can be filled from it. In that case the heads keep receiving water.|تأتي مياه الري من البئر. قرب محطة المياه عدّاد مرسوم باسم "تعبئة الري من زخرون"، ووفق اسمه يمكن تعبئة نظام الري منه. في هذه الحالة تواصل الرؤوس تلقي الماء.
+מי השקיה|Irrigation water|مياه ري
+מי שתייה|Drinking water|مياه شرب
+מסודר לפי דחיפות: עונתיים ומדשאות ראשונים.|Ordered by urgency: seasonal beds and lawns first.|مرتب حسب الأولوية: الموسميات والمروج أولًا.
+מסומן "לא מושקה", אבל רשום לו ראש|Marked "not irrigated" but has a head recorded|معلّم "غير مروي" لكن له رأس مسجل
+מספר ראש או שם מגוף|Head number or valve name|رقم الرأس أو اسم المحبس
+מקבל מים|Receives water|يتلقى الماء
+מקום התקלה|Fault location|مكان العطل
+ניקוי התקלה|Clear the fault|مسح العطل
+נתוני השקיה להשלמה|Irrigation data to complete|بيانات ري للاستكمال
+סגור בהדמיה|closed in the simulation|مغلق في المحاكاة
+סדר|Order|الترتيب
+סוג שטח|Area type|نوع المساحة
+סוגי השטח במגוף|Area types under valve|أنواع المساحات في المحبس
+סוגרים|Close|نغلق
+סוגרים את ברז הכניסה של ראש המערכת|Close the inlet of system head|نغلق محبس الدخول لرأس النظام
+סוגרים את קו ההזנה מבאר גרף.|Close the feed line from the Graff well.|نغلق خط التغذية من بئر غراف.
+סוגרים מגוף כאן, או בלחיצה עליו במפה, ורואים מי נשאר בלי מים. זו הדמיה בלבד, שום דבר לא נסגר בשטח.|Close a valve here, or by clicking it on the map, and see who is left without water. This is only a simulation; nothing is closed on site.|نغلق محبسًا هنا أو بالضغط عليه في الخريطة ونرى من يبقى بلا ماء. هذه محاكاة فقط ولا يُغلق شيء ميدانيًا.
+עוד לא סומנה תקלה|No fault marked yet|لم يُحدد عطل بعد
+עונתיים|Seasonal beds|موسميات
+עמוד לכל ראש מערכת: מפת השטחים שלו וטבלת המגופים, לפי הנתונים של היום.|A page per system head: a map of its areas and a valve table, from today's data.|صفحة لكل رأس نظام: خريطة مساحاته وجدول المحابس حسب بيانات اليوم.
+פותחים את המגופים|open the valves|نفتح المحابس
+פתוח|open|مفتوح
+צבע לכל מגוף|A colour per valve|لون لكل محبس
+צבע לכל ראש מערכת|A colour per system head|لون لكل رأس نظام
+צריך לסגור|should be closed|يجب إغلاقه
+קו ההזנה מבאר גרף|Feed line from the Graff well|خط التغذية من بئر غراف
+קו השקיה חניה צפונית|North parking irrigation line|خط ري الموقف الشمالي
+קו השקיה מזרח|East irrigation line|خط الري الشرقي
+קו השקיה מערב|West irrigation line|خط الري الغربي
+קו השקיה ראשי|Main irrigation pipe|خط ري رئيسي
+קו מי שתייה|Drinking-water pipe|خط مياه شرب
+ראש|Head|رأس
+ראש מערכת|System head|رأس نظام
+ראש מערכת בלי מיקום במפה|System head with no location|رأس نظام بلا موقع
+ראש מערכת בלי שטחים|System head with no areas|رأس نظام بلا مساحات
+ראש מערכת הוא ארון שממנו יוצאים כמה מגופים, וכל מגוף משקה קבוצה של שטחים. הרשימה נבנית משדות "ראש מערכת" ו"שם מגוף" של כל שטח בשכבת אזורי הגנים. הפס מתחת לשם מראה כמה שטח הראש משקה ביחס לגדול ביותר.|A system head is a box with several valves, and each valve irrigates a group of areas. The list is built from the "system head" and "valve name" fields of every area in the garden areas layer. The bar under the name shows how much the head irrigates relative to the largest.|رأس النظام صندوق تخرج منه عدة محابس، وكل محبس يروي مجموعة مساحات. تُبنى القائمة من حقلي "رأس النظام" و"اسم المحبس" لكل مساحة. الشريط تحت الاسم يبيّن كم يروي الرأس نسبة إلى الأكبر.
+ראש מערכת מושבת|System head down|رأس نظام متوقف
+ראש פעיל קרוב|Nearest working head|أقرب رأس عامل
+ראשי מערכת|System heads|رؤوس الأنظمة
+ראשים בלי מים|heads without water|رؤوس بلا ماء
+רשום ראש מערכת|Head recorded|رأس مسجل
+שטח בלי השקיה|area without irrigation|مساحة بلا ري
+שטח במ"ר|Area (m²)|المساحة (م²)
+שטח מושקה|Irrigated area|مساحة مروية
+שטח נטוע בלי ראש מערכת|Planted area with no system head|مساحة مزروعة بلا رأس نظام
+שטח שאינו מושקה.|An area that is not irrigated.|مساحة غير مروية.
+שטחים נפגעים|affected areas|مساحات متضررة
+שטחים של ראשים אחרים|Areas of other heads|مساحات رؤوس أخرى
+שיחים חסכנים|Low-water shrubs|شجيرات قليلة الماء
+שני ראשים|Two heads|رأسان
+תחנת המים|Water station|محطة المياه
+תקלה|Fault|عطل
+תקלה בקו ההזנה מהבאר|Fault in the well feed line|عطل في خط التغذية من البئر
+תקלה בקו השקיה ראשי|Fault in a main irrigation pipe|عطل في خط ري رئيسي
+איך משתמשים?|How to use|كيفية الاستخدام
+אפשר למיין בלחיצה על כותרת, אם היא לחיצה, ולגלול לצדדים. המספרים הם לפי הסינון הנוכחי.|Sort by clicking a heading where it is clickable, and scroll sideways. The numbers follow the current filter.|يمكن الفرز بالضغط على عنوان إن كان قابلًا للضغط، والتمرير جانبيًا. الأرقام حسب التصفية الحالية.
+בוחרים שאלה ורואים את הדרך לתשובה.|Choose a question and see the way to the answer.|نختار سؤالًا ونرى الطريق إلى الإجابة.
+בוחרים שורה ועוברים עליה עם העין. משבצת כהה יותר: יותר. משבצת ריקה: לא נרשם דבר. השוואה בין שורות מראה מי דומה למי, והשוואה בין עמודות מראה מה השתנה.|Pick a row and follow it across. A darker square means more. An empty square means nothing was recorded. Comparing rows shows what is similar, and comparing columns shows what changed.|نختار سطرًا ونتابعه بالعين. المربع الأغمق يعني أكثر. المربع الفارغ يعني لم يُسجل شيء. مقارنة الأسطر تبيّن المتشابه، ومقارنة الأعمدة تبيّن ما تغيّر.
+גובה העמודה הוא הכמות. ריחוף או נגיעה מציגים את המספר המדויק. לפני שמסיקים על עלייה או ירידה, בודקים בעמוד "כמה לסמוך?" אם מספר ימי הסקר היה דומה.|The bar height is the amount. Hover or tap for the exact number. Before concluding there was a rise or fall, check on the "How reliable?" page whether the number of survey days was similar.|ارتفاع العمود هو الكمية. التمرير أو اللمس يعرض الرقم الدقيق. قبل استنتاج ارتفاع أو انخفاض، نفحص في صفحة الموثوقية إن كان عدد أيام المسح متشابهًا.
+הטבעת כולה היא 100%. כל פלח הוא חלקה של קטגוריה אחת. המספר ליד השם הוא האחוז המדויק.|The whole ring is 100%. Each slice is one category's share. The number beside the name is the exact percentage.|الحلقة كلها 100%. كل شريحة هي حصة فئة واحدة. الرقم بجانب الاسم هو النسبة الدقيقة.
+הסינון משפיע על כל העמודים ונשאר גם כשעוברים ביניהם. מסנן פעיל נצבע. "ניקוי הסינון" מחזיר הכול, ו"העתקת קישור לתצוגה" שומר את הבחירה בקישור שאפשר לשלוח.|The filter affects all pages and stays as you move between them. An active filter is coloured. Clearing the filter brings everything back, and copying the view link saves your choice in a link you can send.|تؤثر التصفية في كل الصفحات وتبقى عند التنقل بينها. المرشّح النشط يتلوّن. مسح التصفية يعيد كل شيء، ونسخ رابط العرض يحفظ الاختيار في رابط يمكن إرساله.
+הרבה תרשימים קטנים באותו מבנה. מחפשים את זה שנראה שונה מהאחרים. לכל תרשים יכול להיות קנה מידה משלו, ולכן משווים צורה ולא גובה.|Many small charts with the same structure. Look for the one that differs from the rest. Each may have its own scale, so compare shape and not height.|رسوم صغيرة كثيرة بالبنية نفسها. نبحث عن المختلف عن الباقي. قد يكون لكل رسم مقياسه، لذلك نقارن الشكل لا الارتفاع.
+השורות מסודרות מהגדול לקטן. אורך הפס הוא הכמות ביחס לשורה הראשונה. לחיצה על שורה מסננת את כל העמודים לפיה, ולחיצה נוספת מבטלת.|Rows are ordered from largest to smallest. The bar length is the amount relative to the first row. Clicking a row filters all pages by it, and clicking again cancels.|الأسطر مرتبة من الأكبر إلى الأصغر. طول الشريط هو الكمية نسبة إلى السطر الأول. الضغط على سطر يصفّي كل الصفحات حسبه، والضغط مرة أخرى يلغي.
+התרשים מראה דירוג ולא כמות. קו שעולה: הקטגוריה עברה למקום גבוה יותר ברשימה. קווים שמצטלבים: אחת עקפה את השנייה.|The chart shows rank, not amount. A rising line means the category moved up the list. Crossing lines mean one overtook the other.|يعرض الرسم الترتيب لا الكمية. الخط الصاعد يعني أن الفئة تقدمت في القائمة. الخطوط المتقاطعة تعني أن إحداها تجاوزت الأخرى.
+כדאי לדעת|Good to know|من المفيد معرفته
+כל נקודה היא מדידה אחת, למשל יום או שנה. אם הנקודות מסתדרות לאורך קו, יש קשר בין שני הצירים. אם הן מפוזרות, אין. ריחוף על נקודה מציג את פרטיה.|Each dot is one measurement, such as a day or a year. If the dots line up, the two axes are related. If they are scattered, they are not. Hover over a dot for its details.|كل نقطة قياس واحد، مثل يوم أو سنة. إذا اصطفت النقاط على خط فهناك علاقة بين المحورين. إذا كانت مبعثرة فلا علاقة. التمرير فوق نقطة يعرض تفاصيلها.
+כל סימן במפה הוא מקום שבו נרשמו נתונים. מקרבים בגלגלת העכבר, בשתי אצבעות או בכפתורי + ו-. לוחצים על סימן כדי לראות מה נרשם בו. המפה מציגה רק את מה שעבר את הסינון.|Each mark is a place where data was recorded. Zoom with the mouse wheel, two fingers or the + and - buttons. Click a mark to see what was recorded there. The map shows only what passed the filter.|كل علامة هي مكان سُجلت فيه بيانات. نقرّب بعجلة الفأرة أو بإصبعين أو بأزرار + و-. نضغط على علامة لنرى ما سُجل فيها. تعرض الخريطة فقط ما اجتاز التصفية.
+כל עמודה היא 100%, ולכן רואים הרכב ולא כמות. צבע שגדל מעמודה לעמודה תופס חלק גדול יותר. כדי לדעת אם יש יותר ממנו בפועל, בודקים גם את הכמויות.|Each bar is 100%, so you see composition and not amount. A colour that grows from bar to bar takes a larger share. To know whether there is actually more of it, check the amounts too.|كل عمود هو 100%، لذلك نرى التركيب لا الكمية. اللون الذي يكبر من عمود إلى آخر يأخذ حصة أكبر. لمعرفة إن كان هناك فعلًا أكثر منه نفحص الكميات أيضًا.
+כל עמודה היא יום סקר אחד, והצבעים הם הקטגוריות. גוללים לצדדים. ימים גבוהים סמוכים מראים על תקופה פעילה. עמודה גבוהה בודדת יכולה להיות יום חריג.|Each bar is one survey day and the colours are the categories. Scroll sideways. Tall bars close together point to an active period. A single tall bar may be an unusual day.|كل عمود هو يوم مسح واحد والألوان هي الفئات. نمرر جانبيًا. الأيام المرتفعة المتجاورة تدل على فترة نشطة. عمود مرتفع وحيد قد يكون يومًا استثنائيًا.
+כל קו הוא קטגוריה או שנה. מסתכלים על הכיוון לאורך זמן ולא על קפיצה אחת. הפסקה בקו פירושה שלא היה סקר.|Each line is a category or a year. Look at the direction over time and not at a single jump. A gap in the line means there was no survey.|كل خط هو فئة أو سنة. ننظر إلى الاتجاه عبر الزمن لا إلى قفزة واحدة. الانقطاع في الخط يعني أنه لم يُجرَ مسح.
+כל שורה היא בדיקה אחת של הנתונים: מה נבדק, כמה נמצא, ומה המשמעות לקריאת התרשימים.|Each row is one check of the data: what was checked, what was found, and what it means for reading the charts.|كل سطر هو فحص واحد للبيانات: ما فُحص، وما وُجد، ومعنى ذلك لقراءة الرسوم.
+לוחצים על הפעלה ורואים איך הדירוג משתנה משנה לשנה. אפשר גם לגרור את הסרגל לשנה מסוימת.|Press play and watch the ranking change from year to year. You can also drag the slider to a specific year.|نضغط على التشغيل ونرى كيف يتغير الترتيب من سنة إلى أخرى. يمكن أيضًا سحب الشريط إلى سنة معينة.
+לעמוד הזה|To this page|إلى هذه الصفحة
+מדמיינים שהכול חולק למאה משבצות. מספר המשבצות בכל צבע הוא האחוז של אותה קטגוריה.|Imagine everything divided into a hundred squares. The number of squares in each colour is that category's percentage.|نتخيل أن الكل مقسم إلى مئة مربع. عدد المربعات بكل لون هو نسبة تلك الفئة.
+מה אפשר לגלות כאן, ואיך?|What can I find here, and how?|ماذا يمكن اكتشافه هنا، وكيف؟
+מה רוצים לגלות?|What do you want to find out?|ماذا تريدون أن تكتشفوا؟
+מה שמעל הקו נוסף, ומה שמתחתיו ירד או נעלם. אם שני הצדדים גבוהים, היה הרבה שינוי גם אם הסך נשאר דומה.|What is above the line was added, and what is below it fell or disappeared. If both sides are tall, there was a lot of change even if the total stayed similar.|ما فوق الخط أُضيف، وما تحته انخفض أو اختفى. إذا كان الجانبان مرتفعين فقد حدث تغيّر كبير حتى لو بقي المجموع متشابهًا.
+עיגול או משושה גדול או כהה יותר: יותר. המיקום עצמו אינו מקום בשטח, אלא סידור שנוח לעין. לחיצה בוחרת.|A larger or darker circle or hexagon means more. The position is not a place on the ground, only a convenient arrangement. Click to select.|الدائرة أو المسدس الأكبر أو الأغمق يعني أكثر. الموضع ليس مكانًا ميدانيًا بل ترتيب مريح للعين. الضغط يختار.
+צעד אחר צעד|Step by step|خطوة بخطوة
+שטח גדול יותר: כמות גדולה יותר. לחיצה על מלבן מתמקדת בו.|A larger area means a larger amount. Clicking a rectangle focuses on it.|المساحة الأكبر تعني كمية أكبر. الضغط على مستطيل يركّز عليه.
+אוסף הזיתים, שבילים, דרכים, גדרות ורעייה|Olive collection, trails, roads, fences and grazing|مجموعة الزيتون والمسارات والطرق والأسوار والرعي
+שטח אחד|one area|مساحة واحدة
+מגוף אחד|one valve|محبس واحد
+לכל מחקר יש כמה שכבות וטבלאות שקשורות זו לזו. כאן רואים את כולן ואת הקשר ביניהן. פותחים שורה, רואים את הרשומות, ומורידים ל-Excel או ל-CSV.|Each study has several layers and tables linked to one another. Here you see all of them and how they connect. Open a row, view the records, and download to Excel or CSV.|لكل بحث عدة طبقات وجداول مترابطة. هنا نراها كلها والعلاقة بينها. نفتح سطرًا ونرى السجلات وننزّل إلى Excel أو CSV.
+אותם נתונים נמצאים גם במפה הראשית. הקישור הראשון פותח את השכבה במפה, והשני פותח את דף ההורדה שלה.|The same data is also on the main map. The first link opens the layer on the map, and the second opens its download page.|البيانات نفسها موجودة أيضًا في الخريطة الرئيسية. الرابط الأول يفتح الطبقة في الخريطة والثاني يفتح صفحة تنزيلها.
+כל שורה היא עונה. הצבעים מראים כמה מינים הקדימו, איחרו או לא נצפו ביחס לרגיל אצלם. העונות מסודרות מהיבשה לגשומה, ולכן מחפשים אם צבע אחד גדל לאורך הרשימה.|Each row is a season. The colours show how many species were early, late or not seen compared with what is usual for them. Seasons run from driest to wettest, so look for a colour that grows along the list.|كل سطر هو موسم. تبيّن الألوان كم نوعًا بكّر أو تأخر أو لم يُشاهد مقارنة بالمعتاد لديه. المواسم مرتبة من الأجف إلى الأكثر مطرًا، لذلك نبحث عن لون يكبر على طول القائمة.
+למעלה מה שנמדד בסקר, ולמטה הגשם באותה שנה. משווים עמודות שנמצאות זו מעל זו. שנה אחת אינה הוכחה, ולכן מחפשים דפוס שחוזר בכמה שנים.|The survey result is above and the rain of the same year is below. Compare the bars that sit above one another. One year is not proof, so look for a pattern that repeats over several years.|في الأعلى ما قيس في المسح وفي الأسفل مطر السنة نفسها. نقارن الأعمدة المتقابلة. سنة واحدة ليست دليلًا، لذلك نبحث عن نمط يتكرر في عدة سنوات.
+כל עמודה היא חורף אחד, וגובהה הוא הגשם שירד. הצבע מבדיל בין חורף יבש לחורף גשום מהרגיל. בודקים מה היה מצב העצים אחרי כמה חורפים יבשים ברצף.|Each bar is one winter and its height is the rainfall. The colour separates winters drier and wetter than usual. Check how the trees were doing after several dry winters in a row.|كل عمود هو شتاء واحد وارتفاعه كمية المطر. يميّز اللون بين شتاء أجف وأمطر من المعتاد. نفحص حالة الأشجار بعد عدة أشتية جافة متتالية.
+כאן יורדים לפרטים של מקום אחד או עץ אחד. בוחרים מהרשימה או מהמפה, ורואים את כל מה שנרשם בו, עם תמונות אם יש.|Here you go into the details of one place or one tree. Choose from the list or the map, and see everything recorded there, with photos if there are any.|هنا ننزل إلى تفاصيل مكان واحد أو شجرة واحدة. نختار من القائمة أو الخريطة ونرى كل ما سُجل فيها مع صور إن وُجدت.
+כל עיגול הוא שנה אחת. עיגול גדול יותר: יותר בלוטים על העץ. משווים בין השנים כדי לראות שנות שפע ושנות מיעוט.|Each circle is one year. A larger circle means more acorns on the tree. Compare years to see good years and poor years.|كل دائرة هي سنة واحدة. الدائرة الأكبر تعني بلوطًا أكثر على الشجرة. نقارن السنوات لنرى سنوات الوفرة وسنوات القلة.
+הרשימה בנויה בשלבים, מקבוצה גדולה לקבוצות שבתוכה. אורך הפס הוא מספר הדבורים. לחיצה על שורה מסננת את כל העמודים לפי הקבוצה.|The list is built in levels, from a large group to the groups inside it. The bar length is the number of bees. Clicking a row filters all pages by that group.|القائمة مبنية على مراحل، من مجموعة كبيرة إلى المجموعات داخلها. طول الشريط هو عدد النحل. الضغط على سطر يصفّي كل الصفحات حسب المجموعة.
+איפה אני?|Where am I?|أين أنا؟
 `;

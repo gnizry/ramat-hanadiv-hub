@@ -24,7 +24,7 @@ export function pick(meta) {
 export const decode = (f, v) => f.domain?.codedValues?.find((c) => c.code === v)?.name ?? v;
 
 // רשומות הבן של קבוצת רשומות אב. אם השירות חותך את התשובה, מפצלים את הקבוצה
-async function children(ctx, L, rel, oids, fields) {
+export async function children(ctx, L, rel, oids, fields) {
   const r = await ctx.j(`${L.url}/${L.lid}/queryRelatedRecords?objectIds=${oids.join(',')}&relationshipId=${rel.id}&outFields=${fields}&returnGeometry=false&f=json`);
   if (r.exceededTransferLimit && oids.length > 1) {
     const h = oids.length >> 1;
@@ -54,7 +54,7 @@ async function walk(ctx, L, getRelations, rel, parents, depth, out, seen, path =
       const own = f.date ? a[f.date.name] : null, date = own ?? p.date, id = a[oid] ?? a.OBJECTID;
       const visit = p.date != null && (own == null || day(own) === day(p.date)) ? p.visit : own == null ? null : depth === 1 ? `${rel.tableId}:${id}` : `${p.oid}@${day(own)}`;
       // root: הרשומה ברמה הראשונה שממנה הגיעו, כדי לעבור מתרשים לרשומות שמאחוריו
-      rows.push({ oid: id, a, date, visit, root: p.root ?? `${rel.id}:${id}` });
+      rows.push({ oid: id, up: p.oid, path, a, date, visit, root: p.root ?? `${rel.id}:${id}` });
     });
   }
   out.push({ rel, parentL, f, rows, depth, path });
@@ -100,7 +100,7 @@ export function build(tables, tableName, extra = {}) {
   const timeCharts = (rows, value, unit, title) => {
     const withDate = rows.filter((r) => r.date != null), ys = years(withDate);
     const visits = (list) => { const n = new Set(list.map((r) => r.visit).filter((x) => x != null)).size; return n ? ` · ${num(n)} ${t('ביקורים')}` : ''; };
-    const item = (k, list, label) => ({ k, v: value(list), label, roots: rootsOf(list), tip: `${num(value(list))} ${low(unit)}${visits(list)}` });
+    const item = (k, list, label) => ({ k, v: value(list), label, roots: rootsOf(list), recs: list, tip: `${num(value(list))} ${low(unit)}${visits(list)}` });
     // רשומה אחת בכל מועד: אין מה להשוות, והתאריכים ממילא ברשימה
     if (Math.max(0, ...ys.map((y) => value(withDate.filter((r) => yearOf(r) === y)))) === 1) return;
     if (ys.length) {
@@ -115,7 +115,7 @@ export function build(tables, tableName, extra = {}) {
     }
   };
   const barChart = (title, hint, groups, unit, opts = {}) => {
-    const items = groups.map(([k, v, rows]) => ({ k, v, label: k, roots: rootsOf(rows), tip: `${num(v)} ${low(unit)}` })).sort((a, b) => b.v - a.v);
+    const items = groups.map(([k, v, rows]) => ({ k, v, label: k, roots: rootsOf(rows), recs: rows, tip: `${num(v)} ${low(unit)}` })).sort((a, b) => b.v - a.v);
     if (items.length > 1) charts.push({ kind: 'bars', title, hint, head: items[0].k, items: items.slice(0, TOP), more: items.length - TOP, headData: true, ...opts });
   };
   const groupBy = (rows, key) => rows.reduce((m, r) => { const k = key(r); if (k != null && k !== '') (m.get(k) || m.set(k, []).get(k)).push(r); return m; }, new Map());
@@ -159,7 +159,7 @@ export function build(tables, tableName, extra = {}) {
     const last = x.rows.reduce((m, r) => Math.max(m, r.date ?? -Infinity), -Infinity);
     if (!summed && Number.isFinite(last) && x.rows.some((r) => r.date != null && day(r.date) !== day(last))) {
       const rows = x.rows.filter((r) => r.date != null && day(r.date) === day(last)), here = [...groupBy(rows, name).keys()];
-      charts.push({ kind: 'chips', title: t('ביקור אחרון עם תצפיות'), hint: t('ביקור אחרון'), head: new Date(last).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }), items: here.map((k) => ({ k })), all: { label: day(last), tip: `${num(here.length)} ${low(t('מינים'))}`, roots: rootsOf(rows) } });
+      charts.push({ kind: 'chips', title: t('ביקור אחרון עם תצפיות'), hint: t('ביקור אחרון'), head: new Date(last).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }), items: here.map((k) => ({ k })), all: { label: day(last), tip: `${num(here.length)} ${low(t('מינים'))}`, roots: rootsOf(rows), recs: rows } });
     }
   }
   // כמה פעמים ניטרו בכל מקום
@@ -180,7 +180,7 @@ export function build(tables, tableName, extra = {}) {
       const agg = (list) => list.reduce((s, r) => s + Number(r.a[f.name]), 0) / (sum ? 1 : list.length || 1);
       const ys = years(rows);
       if (!ys.length) { stats.push({ k: title, v: num(agg(rows)), how }); continue; }
-      const items = ys.map((y) => { const l = rows.filter((r) => r.date != null && yearOf(r) === y), v = Math.round(agg(l) * 10) / 10; return { k: ys.length > 8 ? `'${String(y).slice(2)}` : String(y), v, label: String(y), roots: rootsOf(l), tip: `${how} ${num(v)} · ${num(l.length)} ${t('מדידות')}` }; });
+      const items = ys.map((y) => { const l = rows.filter((r) => r.date != null && yearOf(r) === y), v = Math.round(agg(l) * 10) / 10; return { k: ys.length > 8 ? `'${String(y).slice(2)}` : String(y), v, label: String(y), roots: rootsOf(l), recs: l, tip: `${how} ${num(v)} · ${num(l.length)} ${t('מדידות')}` }; });
       charts.push({ kind: 'cols', title: `${title} (${how})`, hint: title, head: num(agg(rows)), items, data: true });
     }
   }
@@ -199,8 +199,9 @@ export async function addOverview(ctx, panel, L, rels, oid, { getRelations, relN
     // מעט רשומות ברמה אחת: הרשימה עצמה מספיקה
     if (seen.n < 3) return null;
     const sum = build(out, (x) => relName(x.parentL || L, x.rel));
-    drawOverview(panel, sum, onPick);
+    drawOverview(panel, sum, onPick, { deep: true });
     if (seen.n >= LIMIT) panel.insertAdjacentHTML('beforeend', `<p class="ov-wait">${t('הסיכום חלקי בגלל כמות הנתונים.')}</p>`);
+    sum.byRoot.tables = out; // כל הטבלאות שמתחת לישות, ללשוניות של הרמות העמוקות
     return sum.byRoot;
   } catch (e) { console.warn('overview', e); return null; }
 }

@@ -2,13 +2,20 @@
 import { esc, miniMap } from './own-common.js';
 import { pinSymbol } from './icons.js';
 
-// תחנות: סמל (למשל פרח) עם תווית של מספר התחנה. מחזיר את הסמנים כדי שאפשר יהיה להסיר אותם
-export function stationMarkers(map, list) {
+// תחנות: סמל (למשל פרח) עם תווית של מספר התחנה. מחזיר את הסמנים כדי שאפשר יהיה להסיר אותם.
+// onOpen(תחנה, אלמנט): לחיצה או Enter על תחנה
+export function stationMarkers(map, list, onOpen) {
   return list.map((p) => {
     const e = document.createElement('div');
     e.className = 'pm-station';
     e.innerHTML = `<img src="${pinSymbol(p.color || '#2e9150', p.icon, 30).url}" width="30" height="30" alt=""><b>${esc(p.number)}</b>`;
     e.title = p.text || '';
+    if (onOpen) {
+      e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', p.text || '');
+      e.classList.toggle('is-open', Boolean(p.open));
+      e.addEventListener('click', (x) => { x.stopPropagation(); onOpen(p, e); });
+      e.addEventListener('keydown', (x) => { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); onOpen(p, e); } });
+    }
     return new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat(p.at).addTo(map);
   });
 }
@@ -16,16 +23,17 @@ export function stationMarkers(map, list) {
 const fc = (features) => ({ type: 'FeatureCollection', features });
 const feature = (type, coordinates, properties) => ({ type: 'Feature', geometry: { type, coordinates }, properties });
 
-export function placeMap(onPick) {
+// onPlace(תחנה, תיבת המפה): לחיצה על תחנה או על נקודה בלי סינון פותחת כרטיס מקום
+export function placeMap(onPick, onPlace) {
   const el = document.createElement('section');
   el.className = 'db-card pm';
-  el.innerHTML = '<header><h2></h2><div class="pm-tools"></div></header><p class="db-note"></p><div class="db-map pm-map"></div><ul class="pm-key"></ul>';
+  el.innerHTML = '<header><h2></h2><div class="pm-tools"></div></header><p class="db-note"></p><div class="pm-box pc-host"><div class="db-map pm-map"></div></div><ul class="pm-key"></ul>';
   let map = null, data = {}, ready = false, fitted = false, marks = [];
-  const stations = () => { marks.forEach((m) => m.remove()); marks = stationMarkers(map, (data.points || []).filter((p) => p.icon)); };
+  const stations = () => { marks.forEach((m) => m.remove()); marks = stationMarkers(map, (data.points || []).filter((p) => p.icon), onPlace && ((p, e) => onPlace(p, el.querySelector('.pm-box'), map, e))); };
   const geo = () => ({
     areas: fc((data.areas || []).map((a) => feature(a.geometry?.type || 'Polygon', a.geometry?.coordinates || a.rings, { color: a.color || '#8a9a5b', text: a.text || '', pick: a.pick || '', label: a.label || '' }))),
     lines: fc((data.lines || []).map((l) => feature('LineString', l.path, { color: l.color || '#c2500a', width: l.width || 3, text: l.text || '', pick: l.pick || '', label: l.label || '' }))),
-    points: fc((data.points || []).filter((p) => !p.icon).map((p) => feature('Point', p.at, { color: p.color || '#0e6b87', r: p.r || 5, text: p.text || '', pick: p.pick || '' }))),
+    points: fc((data.points || []).filter((p) => !p.icon).map((p) => feature('Point', p.at, { color: p.color || '#0e6b87', r: p.r || 5, text: p.text || '', pick: p.pick || '', place: p.place || '' }))),
   });
   function fit() {
     const pts = [...(data.fit === 'points' ? [] : (data.areas || []).flatMap((a) => a.rings?.flat() || [])), ...(data.lines || []).flatMap((l) => l.path), ...(data.fit === 'areas' ? [] : (data.points || []).map((p) => p.at))];
@@ -48,8 +56,8 @@ export function placeMap(onPick) {
       }
       const popup = new maplibregl.Popup({ closeButton: false });
       const hit = (e) => map.queryRenderedFeatures([[e.point.x - 5, e.point.y - 5], [e.point.x + 5, e.point.y + 5]], { layers: ['points', 'lines', 'areas-fill'] })[0];
-      map.on('mousemove', (e) => { const f = hit(e); map.getCanvas().style.cursor = f?.properties.pick ? 'pointer' : ''; if (f?.properties.text) popup.setLngLat(e.lngLat).setHTML(esc(f.properties.text)).addTo(map); else popup.remove(); });
-      map.on('click', (e) => { const f = hit(e); if (!f) return; if (f.properties.pick) { popup.remove(); onPick?.(f.properties.pick); } else if (f.properties.text) popup.setLngLat(e.lngLat).setHTML(esc(f.properties.text)).addTo(map); });
+      map.on('mousemove', (e) => { const f = hit(e); map.getCanvas().style.cursor = f?.properties.pick || f?.properties.place ? 'pointer' : ''; if (f?.properties.text) popup.setLngLat(e.lngLat).setHTML(esc(f.properties.text)).addTo(map); else popup.remove(); });
+      map.on('click', (e) => { const f = hit(e); if (!f) return; if (f.properties.pick) { popup.remove(); onPick?.(f.properties.pick); } else if (f.properties.place && onPlace) { popup.remove(); onPlace({ place: f.properties.place, at: f.geometry.coordinates }, el.querySelector('.pm-box'), map); } else if (f.properties.text) popup.setLngLat(e.lngLat).setHTML(esc(f.properties.text)).addTo(map); });
       ready = true;
       stations();
       fit();

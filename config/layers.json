@@ -680,7 +680,7 @@
       ]
     },
     {
-      "id": "runoff",
+      "id": "runoff", "mapText": "לאן זורמים מי הגשם, ואיפה הם מחלחלים",
       "title": "מי נגר",
       "icon": "water-drop",
       "color": "#2f6fb0",
@@ -1064,7 +1064,7 @@
       ]
     },
     {
-      "id": "imagery",
+      "id": "imagery", "mapText": "איך השטח נראה בשנים קודמות",
       "title": "צילומי אוויר",
       "icon": "satellite-2",
       "description": "צילומי אוויר לאורך השנים",
@@ -1178,7 +1178,7 @@
       ]
     },
     {
-      "id": "emergency",
+      "id": "emergency", "mapText": "שערים, דרכי רכב, הידרנטים ונקודות דיווח",
       "title": "חירום וביטחון",
       "icon": "exclamation-mark-triangle",
       "description": "דרכי רכב, שערים, הידרנטים ונקודות דיווח לכוחות ההצלה",
