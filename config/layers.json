@@ -296,7 +296,8 @@
         {
           "title": "סקר עופות מקננים", "color": "#2f74b5",
           "itemId": "02f6248c65b64b16bf63a103b30716eb",
-          "icon": "bird"
+          "icon": "bird",
+          "valueNames": {"Single": "בודד", "Couple": "זוג", "Family": "משפחה", "Flock 1-5": "להקה 1-5", "Flock 6-10": "להקה 6-10", "Flock 11-20": "להקה 11-20", "Flock 21-50": "להקה 21-50", "Flock >50": "להקה מעל 50", "Territorial Behaviour": "התנהגות טריטוריאלית", "High Flight": "מעוף גבוה", "Breeding": "רבייה", "Nestbuild": "בניית קן", "Adult": "בוגר", "Nestling": "גוזל בקן", "Fledgling": "פרחון", "Juvenile": "צעיר", "Mixed": "מעורב", "Male": "זכר", "Female": "נקבה", "In grass": "בעשב", "In Shrub": "בשיח", "In Tree": "בעץ", "On Ground": "על הקרקע", "On top": "למעלה", "On wire\\antenn": "על חוט או אנטנה", "Heard & Seen": "נשמע ונראה", "Heard only": "נשמע בלבד", "Seen only": "נראה בלבד", "Citation": "ציטוט", "> 30 m": "מעל 30 מ׳", "0-10 m": "עד 10 מ׳", "10-30 m": "10 עד 30 מ׳"}
         },
         {
           "title": "ספירת הפרפרים הגדולה", "color": "#e0801b",

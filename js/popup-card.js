@@ -11,6 +11,8 @@ const ICONS = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
   line: '<path d="M4 17l5-6 4 3 7-9"/>',
 };
+// ערכים שאומרים רק "אין נתון": לא תופסים אריח, ומסוכמים בשורה אחת בסוף
+const NIL = /^(undefined|unknown|unspecified|not defined|no data|null|<null>|n\/a|-+|\?+|לא מוגדר|לא ידוע)$/i;
 const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // סמל השכבה לכותרת: אייקון לנקודות, קו או שטח לשאר
@@ -26,9 +28,10 @@ export function cardHtml({ title, layer, color, geom, glyph, marker, rows, credi
   const status = rows.filter((r) => r.kind === 'status' && !title.includes(esc(r.text)));
   const images = rows.filter((r) => r.kind === 'image');
   const links = rows.filter((r) => r.kind === 'link');
-  const plain = rows.filter((r) => ['num', 'date', 'text'].includes(r.kind));
+  const nil = rows.filter((r) => r.kind === 'text' && NIL.test(r.text));
+  const plain = rows.filter((r) => ['num', 'date', 'text'].includes(r.kind) && !nil.includes(r));
   const texts = plain.filter((r) => r.text.length > LONG);
-  const person = /מדווח|סוקר|שם ה|name/i; // שמות אנשים לא מובלטים כאריח
+  const person = /מדווח|סוקר|שם ה|name|לטיני|מדעי/i; // שמות אנשים ושמות מדעיים נשארים שורות
   const tiles = plain.filter((r) => !person.test(r.label)).filter((r) => r.kind !== 'text' || (r.text.length <= SHORT && r.label.length <= 22)).slice(0, 6);
   // אריח בודד נראה תלוש: אז הוא שורה רגילה
   const facts = tiles.length > 1 ? tiles : [];
@@ -42,10 +45,31 @@ export function cardHtml({ title, layer, color, geom, glyph, marker, rows, credi
     ${texts.map((r, i) => text(r, !i)).join('')}
     ${facts.length ? `<div class="rc-facts" data-n="${facts.length}">${facts.map((r) => `<div><b data-i18n-skip><bdi>${esc(r.text)}</bdi></b><small>${esc(r.label)}</small></div>`).join('')}</div>` : ''}
     ${rest.length ? `<dl class="rh-rows">${rest.map((r) => `<dt>${esc(r.label)}</dt><dd>${esc(r.text)}</dd>`).join('')}</dl>` : ''}
+    ${nil.length ? `<p class="rc-nil"><b>${t('לא צוין')}:</b> ${nil.map((r) => `<span>${esc(r.label)}</span>`).join(', ')}</p>` : ''}
     ${links.length ? `<div class="rc-links">${links.map((r) => `<a class="ext" href="${esc(r.text)}" target="_blank" rel="noopener">${esc(r.label)}</a>`).join('')}</div>` : ''}
     ${credit ? `<small class="pop-credit">${credit}</small>` : ''}</div></div>`;
 }
 const photo = (src, alt) => `<button type="button" class="rh-zoom" title="${t('הגדלת התמונה')}"><img class="rh-att" src="${esc(src)}" data-src="${esc(src)}" alt="${esc(alt)}" loading="lazy"></button>`;
+
+// אריחים בלי מילים שבורות. מודדים את המילה הארוכה ביותר ובוחרים את הצעד הקטן ביותר שמספיק:
+// שלושה בשורה, חלון רחב מעט יותר (במחשב), ואם גם זה לא מספיק שניים בשורה. אריח שעדיין צר מדי מתרחב לבדו (ב-CSS).
+export function fitFacts(content) {
+  const box = content?.querySelector('.rc-facts');
+  content?.classList.remove('is-wide');
+  if (!box) return;
+  const GAP = 6, n = +box.dataset.n, best = n === 2 || n === 4 ? 2 : 3;
+  box.classList.add('is-measure');
+  const need = Math.max(...[...box.children].map((d) => Math.max(...[...d.children].map((x) => x.getBoundingClientRect().width)))) + 19; // 18 ריפוד, 1 עיגול
+  box.classList.remove('is-measure');
+  const fits = (k) => need <= (box.clientWidth - GAP * (k - 1)) / k;
+  const choose = () => box.style.setProperty('--k', fits(best) ? best : 2);
+  if (!fits(best) && innerWidth > 640 && !content.style.width) {
+    content.classList.add('is-wide');
+    if (!fits(best)) content.classList.remove('is-wide'); // ההרחבה לא עזרה: נשארים ברוחב הרגיל
+  }
+  choose();
+  new ResizeObserver(choose).observe(box); // גרירת פינה או סיבוב הטלפון
+}
 
 // תמונות מצורפות מצטרפות לרצועת התמונות: הראשונה גדולה, והשאר ממוזערות לצידה
 export function addPhotos(host, buttons) {

@@ -12,7 +12,7 @@ import { addEdge, saveEdge, edgeMenu } from './park-edge.js';
 import { addRelated, addTableItems, fitGrids, fitPopup } from './mapgl-related.js';
 import { loadConfig, layerKey, presetLayers } from './config.js';
 import { addIconPoints, addClusters, clusterProps, addLines, addPolygons, sizeFactor, colorOfFeature } from './carto.js';
-import { cardHtml, addPhotos, addActions, countPhotos } from './popup-card.js';
+import { cardHtml, addPhotos, addActions, countPhotos, fitFacts } from './popup-card.js';
 import { surveyStyle, addSurveyLayers } from './survey-carto.js';
 import { t, lang } from './i18n.js';
 import { renderLayout } from './layout.js';
@@ -930,7 +930,8 @@ function popupHtml(cfg, L, props) {
     const raw = props[f.name], url = /^https?:\/\//.test(String(v));
     // שדה הסימול כבר מופיע כתגית או ככותרת
     if (kindAt >= 0 && f.name === cs.field && !o.popupFields) { rows.push({ label, text: kindName, kind: 'status', color: cs.uvColors[kindAt] }); return; }
-    if (cfg.valueNames?.[raw] && f.name === cs?.field) v = t(cfg.valueNames[raw]);
+    // שם קריא לערך: בשדה הסימול, ובשאר השדות רק כשהערך הוא מילה (קוד מספרי חוזר בשדות שונים)
+    if (cfg.valueNames?.[raw] && (f.name === cs?.field || /[a-z]/i.test(raw))) v = t(cfg.valueNames[raw]);
     const kind = /^https:\/\//.test(String(v)) && IMAGE_URL.test(v) ? 'image' : url ? 'link' : f.type === 'esriFieldTypeDate' ? 'date' : typeof raw === 'number' && !dom ? 'num' : 'text';
     rows.push({ label, text: String(v).trim(), kind });
   });
@@ -983,6 +984,7 @@ function showPopup(lngLat, items, options) {
     const c = popup.getElement()?.querySelector('.maplibregl-popup-content'); // רוחב שנקבע אוטומטית לישות הקודמת
     if (c?.dataset.auto) { delete c.dataset.auto; c.style.width = ''; c.style.maxWidth = ''; }
     popup.setHTML(popupHtml(cfg, L, props));
+    fitFacts(popup.getElement()?.querySelector('.maplibregl-popup-content'));
     if (items.length > 1) {
       const nav = document.createElement('div'); nav.className = 'rh-pager';
       nav.innerHTML = `<button type="button" data-d="1" aria-label="הבא">‹</button><span>${at + 1} / ${items.length}</span><button type="button" data-d="-1" aria-label="הקודם">›</button>`;
