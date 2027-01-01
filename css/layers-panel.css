@@ -105,3 +105,32 @@ li:not(.is-on) > .flt-state { display: none; }
 #sidebar-body[data-tab="on"] .sb-list { display: flex; flex-direction: column; }
 #sidebar-body[data-tab="on"] .cat { flex: none; }
 #sidebar-body[data-tab="on"] .cat[hidden] { display: none; }
+
+/* למחובר יש ארבע לשוניות: קטנות מעט, כדי שיישארו בשורה אחת */
+#sidebar .src-tabs:has(:nth-child(4)) button { font-size: .76rem; padding-inline: 2px; }
+/* הוספת שכבות: מחליפה את רשימת השכבות באותה חלונית (js/mapgl-account.js) */
+#sidebar.is-adding > :not(.add-pane) { display: none; }
+.add-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.add-pane[hidden] { display: none; }
+.add-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; flex: none; }
+.add-head h2 { margin: 0; font-size: 1.25rem; }
+.add-back { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #e7f0f3; color: #0c566e; cursor: pointer; flex: none; }
+.add-back:hover { background: #0e6b87; color: #fff; }
+.add-back i { width: 9px; height: 9px; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateX(2px) rotate(-45deg); }
+[dir="rtl"] .add-back i { transform: translateX(-2px) rotate(135deg); }
+.add-scope { display: flex; flex-wrap: wrap; gap: 6px; }
+.add-scope button { border: 1px solid #c9dade; border-radius: 999px; background: #fff; color: #0c566e; padding: 4px 12px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.add-scope button:hover { border-color: #0e6b87; }
+.add-scope button[aria-pressed="true"] { background: #0e6b87; border-color: #0e6b87; color: #fff; }
+.add-pane select[hidden] { display: none; }
+.add-pane .src-tabs { flex: none; gap: 2px; margin: 0 14px 10px; padding: 3px; border-radius: 12px; background: #e9f0f2; }
+.add-pane .src-tabs button { flex: 1 1 auto; border: 0; border-radius: 9px; background: none; padding: 7px 6px; font-size: .84rem; font-weight: 600; color: #3d5661; }
+.add-pane .src-tabs button[aria-selected="true"] { background: #fff; color: #0c4a5e; font-weight: 700; box-shadow: 0 1px 4px rgba(10,40,50,.18); }
+.add-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 16px 14px; }
+.add-body > div:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.add-body .acct-user { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.add-body .acct-list strong { font-size: .92rem; line-height: 1.35; display: block; }
+.add-body .acct-list li > button:not(.wm-info), .add-body .acct-user button { font-size: .84rem; flex: none; }
+.add-done { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 14px 12px; border: 0; border-radius: 999px; background: #0e6b87; color: #fff; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; flex: none; }
+.add-done[hidden] { display: none; }
+.add-done b { min-width: 22px; border-radius: 999px; background: #fff; color: #0c4a5e; font-size: .8rem; line-height: 22px; }

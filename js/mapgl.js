@@ -1544,6 +1544,7 @@ ctx.addUserLayer = async (catId, item, turnOn) => {
   cfg.spec = { cat: catId, item }; // ל"המפה שלי": איך להוסיף את השכבה מחדש
   cat.layers.push(cfg); allLayers.push(cfg); order.set(layerKey(cfg), cfg.rank ?? 1000 + allLayers.length);
   sidebar.addLayer(catId, cfg);
+  document.dispatchEvent(new Event('rh:layer-added'));
   if (!turnOn && active.has(layerKey(cfg))) await setLayerVisible(cfg, true); // נשמר בכתובת מקודם: טוענים גם בפועל
   if (turnOn) {
     const key = layerKey(cfg);

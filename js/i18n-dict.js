@@ -2912,6 +2912,14 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 למידע נוסף:|More information:|لمزيد من المعلومات:
 כמה בגן|How many in the garden|العدد في الحديقة
 הקרוב אליכם|Nearest to you|الأقرب إليكم
+חיפוש בכל ArcGIS Online…|Search all of ArcGIS Online…|ابحثوا في كل ArcGIS Online…
+חיפוש בשכבות רמת הנדיב…|Search Ramat Hanadiv layers…|ابحثوا في طبقات رمات هنديف…
+כל האונליין|All ArcGIS Online|كل أونلاين
+הקבוצות שלי|My groups|مجموعاتي
+הארגון שלי|My organization|مؤسستي
+כתבו מילה כדי לחפש בכל ArcGIS Online. בינתיים, השכבות החדשות של רמת הנדיב:|Type a word to search all of ArcGIS Online. Meanwhile, the newest Ramat Hanadiv layers:|اكتبوا كلمة للبحث في كل ArcGIS Online. في هذه الأثناء، أحدث طبقات رمات هنديف:
+חזרה לשכבות|Back to layers|العودة إلى الطبقات
+הצגה ברשימת השכבות|Show in the layer list|عرض في قائمة الطبقات
 חזרה לרשימה|Back to the list|العودة إلى القائمة
 תמונות. החליקו לצד.|photos. Swipe sideways.|صور. مرروا جانبًا.
 שם נוסף:|Also known as:|اسم آخر:
