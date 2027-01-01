@@ -426,7 +426,29 @@ function glow(l, dots = [], rays = []) {
 const pane = document.createElement('div'); pane.className = 'ir-chart'; pane.hidden = true;
 const flip = document.createElement('div'); flip.className = 'ir-flip'; flip.setAttribute('role', 'group');
 flip.innerHTML = `<button type="button" data-view="map">${t('מפה')}</button><button type="button" data-view="chart">${t('תרשים')}</button>`;
-const stage = root.querySelector('.ir-stage'); stage.prepend(pane); stage.append(flip); // התרשים עומד לצד המפה, והמפה מוקטנת
+const stage = root.querySelector('.ir-stage'); stage.prepend(pane); stage.append(flip);
+// הקו המפריד: גרירה או חצים משנים את החלוקה, לחיצה כפולה מחזירה. נשמר בדפדפן, בנפרד לרוחב ולגובה (טלפון)
+const bar = document.createElement('div'); bar.className = 'ir-split'; bar.tabIndex = 0; bar.setAttribute('role', 'separator'); bar.title = t('גוררים כדי להרחיב את התרשים או את המפה. לחיצה כפולה מחזירה לגודל הרגיל.'); bar.setAttribute('aria-label', bar.title); pane.after(bar);
+const SPLIT = 'rh.irSplit', tall = () => innerWidth <= 760, part = () => (tall() ? '--map-h' : '--map-w');
+let share = {}; try { share = JSON.parse(localStorage.getItem(SPLIT)) || {}; } catch { /* אין אחסון: נשאר הגודל הרגיל */ }
+function divide(v) { // v: החלק של המפה באחוזים. בלי ערך חוזרים לרגיל
+  if (v) share[part()] = Math.round(Math.min(78, Math.max(18, v)) * 10) / 10; else delete share[part()];
+  setShare(); map?.resize();
+}
+function setShare() { ['--map-w', '--map-h'].forEach((k) => (share[k] ? stage.style.setProperty(k, `${share[k]}%`) : stage.style.removeProperty(k))); bar.setAttribute('aria-orientation', tall() ? 'horizontal' : 'vertical'); bar.setAttribute('aria-valuenow', Math.round(share[part()] || (tall() ? 48 : 36))); }
+function divided() { try { localStorage.setItem(SPLIT, JSON.stringify(share)); } catch { /* לא נשמר */ } chart(); if (ready) refit(); }
+setShare();
+bar.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.classList.add('is-on'); let moved = false, wait = 0;
+  const go = (x) => { moved = true; cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { const r = stage.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl'; divide(100 * (tall() ? (x.clientY - r.top) / r.height : rtl ? (x.clientX - r.left) / r.width : (r.right - x.clientX) / r.width)); chart(); }); };
+  const end = () => { bar.removeEventListener('pointermove', go); ['pointerup', 'pointercancel'].forEach((k) => bar.removeEventListener(k, end)); bar.classList.remove('is-on'); if (moved) setTimeout(divided, 30); };
+  bar.addEventListener('pointermove', go); ['pointerup', 'pointercancel'].forEach((k) => bar.addEventListener(k, end));
+});
+bar.addEventListener('dblclick', () => { divide(); divided(); });
+bar.addEventListener('keydown', (e) => {
+  const rtl = document.documentElement.dir === 'rtl', step = { ArrowLeft: rtl ? -4 : 4, ArrowRight: rtl ? 4 : -4, ArrowUp: -4, ArrowDown: 4 }[e.key]; if (!step || tall() !== /Up|Down/.test(e.key)) return;
+  e.preventDefault(); divide((share[part()] || (tall() ? 48 : 36)) + step); divided();
+});  // התרשים עומד לצד המפה, והמפה מוקטנת
 const rtl = lang !== 'en', plain = (m2) => (m2 >= 1000 ? `${num(m2 / 1000, 1)} ${t('דונם')}` : `${num(m2)} ${t('מ"ר')}`);
 const ringOf = (a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.reduce((x, y) => (y[0].length > x[0].length ? y : x))[0]);
 const colorOf = (k) => TYPE_COLOR[k] || '#8a9a93';
@@ -493,25 +515,34 @@ function aimed({ dataset: d }) {
   return [[]];
 }
 // ריחוף על צומת בתרשים הזרימה משאיר מודגש רק את מה שמחובר אליו
+// הצבעה על משהו שלא נראה כולו במפה: אחרי רגע המפה זזה כך שרואים גם את השטחים וגם את הראש. אם הכול כבר נראה, היא לא זזה
+let soon;
+function reveal(spot, [l, dots = []]) {
+  if (spot !== aim || !map) return;
+  if (map.isMoving()) { soon = setTimeout(reveal, 300, spot, [l, dots]); return; }
+  const code = spot.dataset.head || S.head || (spot.dataset.area && areaById.get(Number(spot.dataset.area))?.feeds[0]?.head), pts = l.length ? spotsFor(l, code) : dots, b = map.getBounds();
+  if (![...corners(l), ...pts].every((p) => b.contains(p))) fit(l, pts);
+}
 pane.addEventListener('pointerover', (e) => {
   const spot = e.target.closest('.ic [data-area], .ic [data-valve], .ic [data-head], .ic [data-type], .ic [data-main], .ic [data-burst], .ic [data-n], .ir-way [data-at]');
-  if (spot !== aim) { aim = spot; glow(...(spot ? aimed(spot) : [[]])); }
+  if (spot !== aim) { aim = spot; const mark = spot ? aimed(spot) : [[]]; glow(...mark); clearTimeout(soon); if (spot && !('type' in spot.dataset) && (mark[0].length || mark[1]?.length)) soon = setTimeout(reveal, 350, spot, mark); }
   const n = e.target.closest('.ic-node[data-n]'), svg = pane.querySelector('svg.ic'); if (!svg) return;
   svg.classList.toggle('is-focus', !!n); if (!n) return;
   const id = n.dataset.n, near = new Set([id]);
   svg.querySelectorAll('.ic-link').forEach((l) => { const yes = l.dataset.a === id || l.dataset.b === id; l.classList.toggle('is-hot', yes); if (yes) near.add(l.dataset.a).add(l.dataset.b); });
   svg.querySelectorAll('.ic-node').forEach((x) => x.classList.toggle('is-hot', near.has(x.dataset.n)));
 });
-pane.addEventListener('pointerleave', () => { aim = null; glow([]); });
+pane.addEventListener('pointerleave', () => { aim = null; clearTimeout(soon); glow([]); });
 pane.addEventListener('pointerleave', () => pane.querySelector('svg.ic')?.classList.remove('is-focus'));
 const press = (e) => {
+  clearTimeout(soon);
   const b = e.target.closest('[data-print-chart], [data-main], [data-burst], [data-type], [data-area], [data-head], [data-valve]'); if (!b) return;
   const d = b.dataset;
   if ('printChart' in d) printSheet(`<section class="ip-page is-chart">${pane.innerHTML}</section>`);
   else if (d.main) { const id = Number(d.main); S.closed[S.closed.has(id) ? 'delete' : 'add'](id); draw(); }
   else if (d.burst) setFault(net.edgeAt(d.burst.split(',').map(Number), 60));
   else if ('type' in d) { S.tab = 'areas'; S.types = new Set([d.type]); S.find = ''; S.area = 0; draw(); body.scrollTop = 0; }
-  else if (d.area) { S.area = S.area === Number(d.area) ? 0 : Number(d.area); draw(); body.scrollTop = 0; const a = areaById.get(S.area); if (a && map && !map.getBounds().contains(a.at)) fit([a]); }
+  else if (d.area) { S.area = S.area === Number(d.area) ? 0 : Number(d.area); draw(); body.scrollTop = 0; refit(); }
   else if (d.head) { if (S.tab === 'fault') setFault({ head: d.head }); else { S.area = 0; pickHead(d.head, 'valve' in d ? d.valve : null); } }
   else if ('valve' in d) pickHead(S.head, S.valve === d.valve ? null : d.valve);
 };
@@ -544,11 +575,24 @@ function drawKey() {
   key.innerHTML = `${rows.map(([c, l, line]) => `<li><i class="${line ? 'is-line' : ''}" style="background:${c}"></i>${t(l)}</li>`).join('')}`;
 }
 // מה שמוצג עכשיו, כשגודל המפה משתנה
-function refit() { const h = S.tab === 'heads' && heads.get(S.head), r = S.tab === 'fault' && impact(), a = S.tab !== 'fault' && areaById.get(S.area); fit(h ? h.valves.get(S.valve)?.areas || h.areas : r?.lost?.length ? r.lost : S.tab === 'areas' && searching() ? found() : a ? [a] : core()); }
-function fit(list2, at) {
-  if (!map || !list2.length) { if (map && at) map.easeTo({ center: at, zoom: 18 }); return; }
-  const b = new maplibregl.LngLatBounds(); list2.forEach((a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.flatMap((p) => p[0])).forEach((p) => b.extend(p)));
-  map.fitBounds(b, { padding: S.view === 'chart' ? { top: innerWidth < 760 ? 54 : 24, bottom: 24, left: 20, right: 20 } : 50, maxZoom: 19, duration: 700 });
+function refit() {
+  const h = S.tab === 'heads' && heads.get(S.head), r = S.tab === 'fault' && impact(), a = S.tab !== 'fault' && areaById.get(S.area), code = h ? h.code : a?.feeds[0]?.head;
+  const l = a ? [a] : h ? h.valves.get(S.valve)?.areas || h.areas : r?.lost?.length ? r.lost : S.tab === 'areas' && searching() ? found() : core();
+  fit(l, h || a ? spotsFor(l, code) : []);
+}
+// pts: נקודות שחייבות להיכנס לתמונה יחד עם השטחים, למשל ראש המערכת
+const corners = (l) => l.flatMap((a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.flatMap((p) => p[0])));
+function fit(list2, pts = []) {
+  if (!map) return;
+  if (!list2.length) { if (pts.length) map.easeTo({ center: pts[0], zoom: Math.max(map.getZoom(), 17) }); return; }
+  const high = map.getContainer().clientHeight; // מפה נמוכה בטלפון: שוליים קטנים יותר
+  const b = new maplibregl.LngLatBounds(); [...corners(list2), ...pts].forEach((p) => b.extend(p));
+  map.fitBounds(b, { padding: S.view === 'chart' ? { top: Math.min(innerWidth <= 760 ? 60 : 40, high * 0.34), bottom: Math.min(40, high * 0.15), left: 36, right: 36 } : 50, maxZoom: 19, duration: 700 });
+}
+// המיקום של הראש, לכל שטח הנקודה הקרובה אליו (לכמה ראשים יש יותר מנקודה אחת)
+function spotsFor(l, code) {
+  const s = heads.get(code)?.spots.map((x) => x.at) || []; if (s.length < 2 || !l.length) return s.slice(0, 1);
+  return [...new Set(l.map((a) => [...s].sort((p, q) => meters(p, a.at) - meters(q, a.at))[0]))];
 }
 const fitFound = () => { const l = found(); if (l.length && searching()) fit(l); };
 // השטח שמתחת לרגליים: מי שמכיל את המיקום, ואם אין כזה, הקרוב ביותר עד 30 מטר
@@ -566,7 +610,7 @@ function here() {
 // רוב השטחים קרובים זה לזה, ויש כמה רחוקים (כרם, משתלה). המבט הראשון הוא על הגנים עצמם
 const core = () => { const s = (k) => garden.map((a) => a.at[k]).sort((x, y) => x - y), q = (l, f) => l[Math.floor(l.length * f)], x = s(0), y = s(1); return garden.filter((a) => a.at[0] >= q(x, 0.02) && a.at[0] <= q(x, 0.98) && a.at[1] >= q(y, 0.02) && a.at[1] <= q(y, 0.98)); };
 function setFault(f) { S.tab = 'fault'; S.fault = f; S.area = 0; draw(); const r = impact(); if (r?.lost.length) fit([...r.lost, ...r.saved]); panel.querySelector('.ir-result')?.scrollIntoView({ block: 'start' }); }
-function pickHead(code, valve = null) { S.tab = 'heads'; S.kind = null; S.head = code; S.valve = valve; draw(); body.scrollTop = 0; const h = heads.get(code); fit((valve !== null && h.valves.get(valve)?.areas) || h.areas, h.spots[0]?.at); }
+function pickHead(code, valve = null) { S.tab = 'heads'; S.kind = null; S.head = code; S.valve = valve; draw(); body.scrollTop = 0; const h = heads.get(code), l = (valve !== null && h.valves.get(valve)?.areas) || h.areas; fit(l, spotsFor(l, code)); }
 
 function makeMap() {
   map = new maplibregl.Map({ container: 'gd-map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [34.9458, 32.5533], zoom: 16, maxZoom: 21, attributionControl: { compact: true }, preserveDrawingBuffer: true, locale: { 'GeolocateControl.FindMyLocation': t('איפה אני?') } });
@@ -596,8 +640,7 @@ function makeMap() {
     map.addLayer({ id: 'heads', type: 'circle', source: 'heads', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 5, 17, ['case', ['==', ['get', 'big'], 1], 17, 13]], 'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5, 'circle-opacity': ['get', 'o'], 'circle-stroke-opacity': ['get', 'o'] } });
     map.addLayer({ id: 'heads-t', type: 'symbol', source: 'heads', minzoom: 15.6, layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.45)', 'text-halo-width': 1, 'text-opacity': ['get', 'o'] } });
     ready = true; paint();
-    const h = heads.get(S.head), r = S.tab === 'fault' && impact(), a = areaById.get(S.area);
-    if (a && !h) fit([a]); else fit(h ? (h.valves.get(S.valve)?.areas || h.areas) : r?.lost?.length ? r.lost : core());
+    refit();
   });
   const at = (e, layers, pad = 0) => map.queryRenderedFeatures(pad ? [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]] : e.point, { layers })[0];
   // ריחוף: כרטיסון קצר, וכל השטחים של אותו מגוף מודגשים עם קו אל הראש
