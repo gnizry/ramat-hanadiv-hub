@@ -366,7 +366,14 @@ async function inatFeatures(url, group) {
 const TRAILS_AR = { 'The vultures trail': 'مسار النسور', 'The manor trail': 'مسار القصر', 'The spring trail': 'مسار النبع', 'Connecting trail': 'درب واصل' };
 const envelope = (box) => ({ geometry: box.join(), geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' });
 const BIG = 8000, BIG_ZOOM = 13;
-// שכבה כבדה: טוענים את הישויות שבתצוגה הנוכחית, מקרוב בלבד, ומרעננים בכל הזזה
+// התחום לטעינה: מה שבתצוגה. בתלת-ממד מוטה רואים עד האופק, ושם מוגבלים לסביבה הקרובה כדי לא להעמיס על כרטיס המסך
+function loadView() {
+  const b = map.getBounds(), c = map.getCenter(), el = map.getContainer();
+  const px = 360 / (512 * 2 ** map.getZoom()), rx = el.clientWidth * px * 0.75, ry = el.clientHeight * px * 1.1;
+  return [Math.max(b.getWest(), c.lng - rx), Math.max(b.getSouth(), c.lat - ry), Math.min(b.getEast(), c.lng + rx), Math.min(b.getNorth(), c.lat + ry)].map((v) => +v.toFixed(5));
+}
+const inside = (a, b) => a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3];
+// שכבה כבדה: טוענים את הישויות שבתצוגה הנוכחית, מקרוב בלבד, ומרעננים כשיוצאים מהאזור שכבר נטען
 async function refreshBig(key) {
   const L = cache.get(key);
   if (!L?.big || !active.has(key)) return;
@@ -375,8 +382,9 @@ async function refreshBig(key) {
   const all = L.where && L.shown <= BIG;
   if (all && L.loaded === L.where) return;
   if (!all && map.getZoom() < BIG_ZOOM) return sidebar.setStatus(key, 'התקרבו כדי לראות');
-  const b = map.getBounds(), cfg = allLayers.find((l) => layerKey(l) === key);
-  const view = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => +v.toFixed(5));
+  const cfg = allLayers.find((l) => layerKey(l) === key), view = loadView();
+  // התקרבות בתוך אזור שנטען במלואו: הכול כבר כאן
+  if (!all && L.area && L.area.where === L.where && inside(view, L.area.view)) return sidebar.setStatus(key, '');
   sidebar.setStatus(key, 'טוען…');
   const features = [];
   let more = false;
@@ -392,6 +400,7 @@ async function refreshBig(key) {
   if (!USER_CATS[cfg.category?.id]) stripPrivate(L.meta, features);
   L.geojson = { type: 'FeatureCollection', features };
   L.loaded = all ? L.where : null;
+  L.area = all || more ? null : { view, where: L.where };
   map.getSource(`src-${key}`)?.setData(L.geojson);
   sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
 }
@@ -682,7 +691,7 @@ async function buildLayers(cfg) {
     return;
   }
   const gt = L.meta.geometryType;
-  const n = L.geojson.features.length;
+  const n = L.big ? L.total : L.geojson.features.length;
   const dense = gt === 'esriGeometryPoint' && (n > 1500 || !!cfg.cluster); // cluster ב-config: איגוד גם לשכבה קטנה יותר אך צפופה
   const cs = colorSpec(L, cfg, base, n);
   L.cfg = cfg; L.base = base; L.cs = cs; L.popup = L.popup !== false; // מקרא ברירת מחדל (לייצוא): ערכי הסמל לפי הצבעים בפועל

@@ -147,7 +147,7 @@ export function applyFilter(ctx, cfg) {
     if (L.big) {
       const on = isFiltered(L), where = on ? whereOf(cfg, L, facetsOf(ctx, cfg, L)) : null;
       L.shown = on ? await countOf(ctx, cfg, L, where) : null;
-      L.where = where; L.loaded = null; L.geojson = { type: 'FeatureCollection', features: [] };
+      L.where = where; L.loaded = null; L.area = null; L.geojson = { type: 'FeatureCollection', features: [] };
     }
     filterGeojson(ctx, cfg, L);
     L.colorBy = colorChoice(ctx, cfg, L);
