@@ -1,5 +1,5 @@
 {
-  "_readme": "הפניות לאפליקציות, מפות סיפור, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית. new: true מציג ראשון עם תג \"חדש\". cover: תמונה מותאמת, credit: שם הצלם.",
+  "_readme": "הפניות לאפליקציות, מפות סיפור, דשבורדים ומפות. type: story / app / dashboard / map / hub. כדי להוסיף: שורה אחת עם title, description, type, url ו-image (אופציונלי). featured: true מציג בדף הבית. new: true מציג ראשון עם תג \"חדש\". cover: תמונה מותאמת, credit: שם הצלם. הסדר בדף האפליקציות ובדף הבית הוא סדר השורות כאן.",
   "types": {
     "story": "מפות סיפור",
     "app": "אפליקציה",
@@ -7,73 +7,6 @@
     "map": "מפה"
   },
   "apps": [
-    {
-      "id": "own-olives",
-      "title": "עצי הזית",
-      "description": "אוסף הזיתים ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ ומה ידוע על ההורים שלו.",
-      "type": "app",
-      "lang": "he",
-      "featured": true,
-      "url": "olives.html",
-      "cover": "assets/apps/olives.jpg",
-      "new": true
-    },
-    {
-      "id": "own-oaks",
-      "title": "ניטור אלונים",
-      "description": "אלון אחר אלון משנת 2009: צפיפות עלווה, בלוטים, מטפסים, מפה לאורך השנים ותמונות.",
-      "type": "analysis",
-      "lang": "he",
-      "featured": true,
-      "url": "oaks.html",
-      "cover": "assets/apps/oaks.jpg",
-      "new": true
-    },
-    {
-      "id": "own-challenges",
-      "title": "אטלס האתגרים",
-      "description": "האתגרים הסביבתיים של רמת הנדיב: מדדים, מגמות, מפות ומה עוד חסר.",
-      "type": "analysis",
-      "lang": "he",
-      "featured": true,
-      "url": "challenges.html",
-      "cover": "assets/apps/challenges.jpg",
-      "new": true
-    },
-    {
-      "id": "own-garden",
-      "title": "סייר הגן",
-      "description": "כל צמחי גני הזיכרון על מפה: תמונות, סיפורים, מה לידי, סיור אישי וחידון.",
-      "type": "app",
-      "lang": "he",
-      "featured": true,
-      "url": "garden.html",
-      "cover": "assets/apps/tour.jpg",
-      "new": true
-    },
-    {
-      "id": "own-tour",
-      "title": "סיור וירטואלי בגנים",
-      "description": "הסיור בגני הזיכרון, עם מפה שעוקבת אחרי התחנות.",
-      "type": "story",
-      "lang": "he",
-      "featured": true,
-      "url": "story.html?s=tour",
-      "cover": "assets/apps/tour.jpg",
-      "new": true
-    },
-    {
-      "id": "own-butterflies",
-      "title": "ספירת הפרפרים הגדולה",
-      "description": "של אגודת חובבי הפרפרים בישראל, ורמת הנדיב שותפה. מדדים, גרפים ומפה.",
-      "type": "analysis",
-      "lang": "he",
-      "featured": true,
-      "url": "dashboard.html?d=butterflies",
-      "cover": "assets/apps/butterflies.jpg",
-      "new": true,
-      "credit": "רחלי שוורץ-צחור"
-    },
     {
       "id": "own-herb",
       "title": "סקר עשבוניים",
@@ -83,6 +16,17 @@
       "featured": true,
       "url": "herb.html",
       "cover": "assets/apps/herb.jpg",
+      "new": true
+    },
+    {
+      "id": "own-phenology",
+      "title": "ניטור פנולוגי",
+      "description": "מתי פורח כל מין, בכל עונה, עם לוח פריחה ומפה.",
+      "type": "analysis",
+      "lang": "he",
+      "featured": true,
+      "url": "monitor.html?m=phenology",
+      "cover": "assets/apps/phenology.jpg",
       "new": true
     },
     {
@@ -98,14 +42,14 @@
       "credit": "Eyal Bartov"
     },
     {
-      "id": "own-phenology",
-      "title": "ניטור פנולוגי",
-      "description": "מתי פורח כל מין, בכל עונה, עם לוח פריחה ומפה.",
+      "id": "own-bees",
+      "title": "ניטור דבורים",
+      "description": "נחיתות דבורים על פרחים לפי גודל דבורה, צמח וחלקה.",
       "type": "analysis",
       "lang": "he",
       "featured": true,
-      "url": "monitor.html?m=phenology",
-      "cover": "assets/apps/phenology.jpg",
+      "url": "monitor.html?m=bees",
+      "cover": "assets/apps/bees.jpg",
       "new": true
     },
     {
@@ -131,14 +75,70 @@
       "new": true
     },
     {
-      "id": "own-bees",
-      "title": "ניטור דבורים",
-      "description": "נחיתות דבורים על פרחים לפי גודל דבורה, צמח וחלקה.",
+      "id": "own-oaks",
+      "title": "ניטור אלונים",
+      "description": "אלון אחר אלון משנת 2009: צפיפות עלווה, בלוטים, מטפסים, מפה לאורך השנים ותמונות.",
       "type": "analysis",
       "lang": "he",
       "featured": true,
-      "url": "monitor.html?m=bees",
-      "cover": "assets/apps/bees.jpg",
+      "url": "oaks.html",
+      "cover": "assets/apps/oaks.jpg",
+      "new": true
+    },
+    {
+      "id": "own-challenges",
+      "title": "אטלס האתגרים",
+      "description": "האתגרים הסביבתיים של רמת הנדיב: מדדים, מגמות, מפות ומה עוד חסר.",
+      "type": "analysis",
+      "lang": "he",
+      "featured": true,
+      "url": "challenges.html",
+      "cover": "assets/apps/challenges.jpg",
+      "new": true
+    },
+    {
+      "id": "own-butterflies",
+      "title": "ספירת הפרפרים הגדולה",
+      "description": "של אגודת חובבי הפרפרים בישראל, ורמת הנדיב שותפה. מדדים, גרפים ומפה.",
+      "type": "analysis",
+      "lang": "he",
+      "featured": true,
+      "url": "dashboard.html?d=butterflies",
+      "cover": "assets/apps/butterflies.jpg",
+      "new": true,
+      "credit": "רחלי שוורץ-צחור"
+    },
+    {
+      "id": "own-olives",
+      "title": "עצי הזית",
+      "description": "אוסף הזיתים ועצי האם העתיקים מכל הארץ: מאיפה הגיע כל עץ ומה ידוע על ההורים שלו.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "olives.html",
+      "cover": "assets/apps/olives.jpg",
+      "new": true
+    },
+    {
+      "id": "own-garden",
+      "title": "סייר הגן",
+      "description": "כל צמחי גני הזיכרון על מפה: תמונות, סיפורים, מה לידי, סיור אישי וחידון.",
+      "type": "app",
+      "lang": "he",
+      "featured": true,
+      "url": "garden.html",
+      "cover": "assets/apps/tour.jpg",
+      "new": true
+    },
+    {
+      "id": "own-tour",
+      "title": "סיור וירטואלי בגנים",
+      "description": "הסיור בגני הזיכרון, עם מפה שעוקבת אחרי התחנות.",
+      "type": "story",
+      "lang": "he",
+      "featured": true,
+      "url": "story.html?s=tour",
+      "cover": "assets/apps/tour.jpg",
       "new": true
     },
     {
