@@ -3861,7 +3861,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ראש מערכת|System head|رأس نظام
 ראש מערכת בלי מיקום במפה|System head with no location|رأس نظام بلا موقع
 ראש מערכת בלי שטחים|System head with no areas|رأس نظام بلا مساحات
-ראש מערכת הוא ארון שממנו יוצאים כמה מגופים, וכל מגוף משקה קבוצה של שטחים. הרשימה נבנית משדות "ראש מערכת" ו"שם מגוף" של כל שטח בשכבת אזורי הגנים. הפס מתחת לשם מראה כמה שטח הראש משקה ביחס לגדול ביותר.|A system head is a box with several valves, and each valve irrigates a group of areas. The list is built from the "system head" and "valve name" fields of every area in the garden areas layer. The bar under the name shows how much the head irrigates relative to the largest.|رأس النظام صندوق تخرج منه عدة محابس، وكل محبس يروي مجموعة مساحات. تُبنى القائمة من حقلي "رأس النظام" و"اسم المحبس" لكل مساحة. الشريط تحت الاسم يبيّن كم يروي الرأس نسبة إلى الأكبر.
+ראש מערכת הוא ארון שממנו יוצאים כמה מגופים, וכל מגוף משקה קבוצה של שטחים. הרשימה נבנית משדות "ראש מערכת" ו"שם מגוף" של כל שטח בשכבת אזורי הגנים. הפס מתחת לשם מראה כמה שטח הראש משקה ביחס לגדול ביותר. מעל המקרא שבמפה בוחרים לפי מה לצבוע: ראש, סוג שטח או מספר מגופים. לחיצה על שורה במקרא מציגה רק אותה.|A system head is a box with several valves, and each valve irrigates a group of areas. The list is built from the "system head" and "valve name" fields of every area in the garden areas layer. The bar under the name shows how much the head irrigates relative to the largest. Above the map legend you choose what the colours show: head, area type or number of valves. Click a legend row to show only that one.|رأس النظام صندوق تخرج منه عدة محابس، وكل محبس يروي مجموعة مساحات. تُبنى القائمة من حقلي "رأس النظام" و"اسم المحبس" لكل مساحة. الشريط تحت الاسم يبيّن كم يروي الرأس نسبة إلى الأكبر. فوق مفتاح الخريطة نختار ما تمثله الألوان: الرأس أو نوع المساحة أو عدد المحابس. الضغط على سطر في المفتاح يعرضه وحده.
 ראש מערכת מושבת|System head down|رأس نظام متوقف
 ראש פעיל קרוב|Nearest working head|أقرب رأس عامل
 ראשי מערכת|System heads|رؤوس الأنظمة
@@ -4015,7 +4015,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 שם|Name|الاسم
 תוכן העניינים|Contents|المحتويات
 חורשה|Grove|حرش
-כאן מחפשים בכיוון ההפוך: מתחילים מהשטח ומגיעים לראש. אפשר לבחור סוג שטח, לכתוב שם של מקום או צמח, או לבחור גודל. המילים המוצעות נלקחו משמות המגופים. התוצאה מראה כמה מהשטח שנמצא משקה כל ראש, ובתוכו המגופים והשטחים עצמם. ב"תרשים" רואים את אותו דבר כזרימה.|Here you search the other way round: start from the area and reach the head. Choose an area type, type the name of a place or plant, or choose a size. The suggested words come from the valve names. The result shows how much of the area found each head irrigates, with its valves and the areas themselves. "Chart" shows the same thing as a flow.|هنا نبحث بالاتجاه المعاكس: نبدأ من المساحة ونصل إلى الرأس. نختار نوع مساحة أو نكتب اسم مكان أو نبات أو نختار حجمًا. الكلمات المقترحة من أسماء المحابس. تبيّن النتيجة كم يروي كل رأس من المساحة التي وُجدت، وبداخله المحابس والمساحات. "رسم" يعرض الشيء نفسه كتدفق.
+כאן מחפשים בכיוון ההפוך: מתחילים מהשטח ומגיעים לראש. אפשר לבחור סוג שטח, לכתוב שם של מקום או צמח, או לבחור גודל. המילים המוצעות נלקחו משמות המגופים. התוצאה מראה כמה מהשטח שנמצא משקה כל ראש, ובתוכו המגופים והשטחים עצמם. ב"תרשים" רואים את אותו דבר כזרימה. הכפתור "מושקים משני מגופים" מראה רק שטחים שרשומים להם שני מגופים, ואילו מגופים משקים יחד.|Here you search the other way round: start from the area and reach the head. Choose an area type, type the name of a place or plant, or choose a size. The suggested words come from the valve names. The result shows how much of the area found each head irrigates, with its valves and the areas themselves. "Chart" shows the same thing as a flow. The "Watered by two valves" button shows only areas with two recorded valves, and which valves water together.|هنا نبحث بالاتجاه المعاكس: نبدأ من المساحة ونصل إلى الرأس. نختار نوع مساحة أو نكتب اسم مكان أو نبات أو نختار حجمًا. الكلمات المقترحة من أسماء المحابس. تبيّن النتيجة كم يروي كل رأس من المساحة التي وُجدت، وبداخله المحابس والمساحات. "رسم" يعرض الشيء نفسه كتدفق. زر "تُروى من محبسين" يعرض فقط المساحات التي سُجل لها محبسان، وأي محابس تروي معًا.
 הכפתור "תרשים" מעל המפה מציג את מה שבחרתם כתרשים: כל המערכת, ראש אחד, תוצאות חיפוש או הרשת הראשית.|The "Chart" button above the map shows your choice as a chart: the whole system, one head, search results or the main network.|زر "رسم" فوق الخريطة يعرض اختياركم كرسم: النظام كله أو رأس واحد أو نتائج البحث أو الشبكة الرئيسية.
 "חוברת השקיה להדפסה" מפיקה חוברת A4 מלאה, עם מפות, עמוד לכל ראש מערכת ומפתח מגופים.|"Printable irrigation booklet" makes a full A4 booklet, with maps, a page per system head and a valve index.|"كتيّب الري للطباعة" ينتج كتيّب A4 كاملًا مع خرائط وصفحة لكل رأس نظام وفهرس محابس.
 כל הרשומות בטבלה, והמפה שלהן מעליה: אפשר לחפש, למיין, להוריד ולעבור למפה.|All records in a table, with their map above it: search, sort, download and open the map.|كل السجلات في جدول وخريطتها فوقه: يمكن البحث والفرز والتنزيل والانتقال إلى الخريطة.
@@ -4071,7 +4071,7 @@ ArcGIS לא אישר את השמירה. ייתכן שאין הרשאה או שה
 שמירה ב-ArcGIS Online|Save in ArcGIS Online|حفظ في ArcGIS Online
 מגרש חניה|Car park|موقف سيارات
 הכלי טוב כמו הנתונים שמאחוריו. כאן רואים איפה חסר ראש מערכת, מגוף או סוג שטח. אפשר להוריד את הרשימה, או להיכנס עם משתמש שיש לו הרשאת עריכה ולהשלים כאן.|The tool is only as good as the data behind it. Here you see where a system head, valve or area type is missing. Download the list, or sign in with a user who can edit and complete it here.|الأداة جيدة بقدر البيانات التي وراءها. هنا نرى أين ينقص رأس نظام أو محبس أو نوع مساحة. يمكن تنزيل القائمة أو الدخول بمستخدم لديه صلاحية تحرير والاستكمال هنا.
-העדכון נשמר ישירות בשכבת אזורי הגנים ב-ArcGIS Online, בשם המשתמש המחובר. לפני השמירה רואים בדיוק מה ישתנה. אם מישהו אחר שינה את אותו שטח בינתיים, הכלי לא דורס אותו אלא מציג את הערך החדש. אפשר להחזיר כל עדכון למצב הקודם מהרשימה שבתחתית. המפה והטבלאות באתר מתעדכנות בתוך דקה בערך.|The update is saved directly in the garden areas layer in ArcGIS Online, under the signed-in user. Before saving you see exactly what will change. If someone else changed the same area in the meantime, the tool does not overwrite it and shows the new value. Any update can be undone from the list at the bottom. The map and tables on the site refresh within about a minute.|يُحفظ التحديث مباشرة في طبقة مناطق الحدائق في ArcGIS Online باسم المستخدم المسجل. قبل الحفظ نرى بالضبط ما سيتغير. إذا غيّر شخص آخر المساحة نفسها في هذه الأثناء فلا تستبدله الأداة بل تعرض القيمة الجديدة. يمكن إعادة كل تحديث إلى حالته السابقة من القائمة في الأسفل. تتحدث الخريطة والجداول في الموقع خلال دقيقة تقريبًا.
+העדכון נשמר ישירות בשכבת אזורי הגנים ב-ArcGIS Online, בשם המשתמש המחובר. לפני השמירה רואים בדיוק מה ישתנה. אם מישהו אחר שינה את אותו שטח בינתיים, הכלי לא דורס אותו אלא מציג את הערך החדש. אפשר להחזיר כל עדכון למצב הקודם מהרשימה שבתחתית. המפה והטבלאות באתר מתעדכנות בתוך דקה בערך. בארגז הכלים אפשר להוסיף שטח, לפצל או לאחד שטחים, ולהוסיף ראש מערכת, מתקן או קו מים. אחרי כל שמירה הכלי קורא שוב את הצורה מהשכבה, ואם היא שונה ממה שצויר הוא מבטל את השמירה.|The update is saved directly in the garden areas layer in ArcGIS Online, under the signed-in user. Before saving you see exactly what will change. If someone else changed the same area in the meantime, the tool does not overwrite it and shows the new value. Any update can be undone from the list at the bottom. The map and tables on the site refresh within about a minute. The toolbox adds an area, splits or merges areas, and adds a head, a facility or a water line. After each save the tool reads the shape back from the layer, and undoes the save if it differs from what was drawn.|يُحفظ التحديث مباشرة في طبقة مناطق الحدائق في ArcGIS Online باسم المستخدم المسجل. قبل الحفظ نرى بالضبط ما سيتغير. إذا غيّر شخص آخر المساحة نفسها في هذه الأثناء فلا تستبدله الأداة بل تعرض القيمة الجديدة. يمكن إعادة كل تحديث إلى حالته السابقة من القائمة في الأسفل. تتحدث الخريطة والجداول في الموقع خلال دقيقة تقريبًا. يتيح صندوق الأدوات إضافة مساحة وتقسيم المساحات أو دمجها وإضافة رأس أو مرفق أو خط مياه. بعد كل حفظ تقرأ الأداة الشكل من الطبقة مجددًا، وتلغي الحفظ إذا اختلف عما رُسم.
 הגעתם לסוף הרשימה. שטחים שדילגתם עליהם נשארו להשלמה.|You reached the end of the list. Skipped areas still need completing.|وصلتم إلى نهاية القائمة. المساحات التي تخطيتموها ما زالت بحاجة إلى استكمال.
 הרשימה הושלמה.|The list is complete.|اكتملت القائمة.
 הצעה לפי השטחים הסמוכים|Suggestion from nearby areas|اقتراح حسب المساحات المجاورة
@@ -4087,4 +4087,90 @@ ArcGIS לא אישר את השמירה. ייתכן שאין הרשאה או שה
 או בוחרים שטחים במפה|Or choose areas on the map|أو نختار مساحات في الخريطة
 השטח באמת לא מושקה: למחוק את הראש והמגוף|The area really is not irrigated: clear the head and valve|المساحة غير مروية فعلًا: مسح الرأس والمحبس
 השטח הזה לא מושקה|This area is not irrigated|هذه المساحة غير مروية
+שטח כולל|Total area|المساحة الكلية
+צילום|Photo|تصوير
+מספר מגופים|Number of valves|عدد المحابس
+שני מגופים מאותו ראש|Two valves, same head|محبسان من الرأس نفسه
+מגופים משני ראשים|Valves from two heads|محابس من رأسين
+מושקים משני מגופים|Watered by two valves|تُروى من محبسين
+פסים: מושקה משני מגופים|Stripes: watered by two valves|خطوط: تُروى من محبسين
+אילו מגופים משקים יחד|Which valves water together|أي محابس تروي معًا
+לפי השמות, מגוף אחד מיועד לעצים והשני לשאר הצמחים, ולכן השני אינו בהכרח גיבוי.|By their names, one valve is for the trees and the other for the remaining plants, so the second is not necessarily a backup.|حسب الأسماء أحد المحبسين للأشجار والآخر لبقية النباتات، لذلك ليس الثاني بالضرورة احتياطيًا.
+לפי השמות, בחלק מהשטחים מגוף אחד מיועד לעצים והשני לשאר הצמחים. בודקים בשטח שהמגוף שנשאר באמת מגיע לצמחים שצריכים מים.|By their names, in some areas one valve is for the trees and the other for the remaining plants. Check on site that the remaining valve really reaches the plants that need water.|حسب الأسماء، في بعض المساحات أحد المحبسين للأشجار والآخر لبقية النباتات. نتحقق في الميدان من أن المحبس المتبقي يصل فعلًا إلى النباتات التي تحتاج الماء.
+אם הראש מושבת, שניהם נסגרים.|If the head is off, both are shut.|إذا توقف الرأس يُغلق كلاهما.
+אם ראש אחד מושבת, השני עדיין משקה.|If one head is off, the other still waters it.|إذا توقف أحد الرأسين يواصل الآخر الري.
+ArcGIS לא אישר את הפעולה, כי השכבה סגורה לסוג העריכה הזה. מנהל המערכת יכול לפתוח אותו בהגדרות השכבה.|ArcGIS refused this action because the layer is closed to this type of edit. The administrator can open it in the layer settings.|رفض ArcGIS هذا الإجراء لأن الطبقة مغلقة أمام هذا النوع من التحرير. يمكن لمدير النظام فتحه في إعدادات الطبقة.
+איחוד לשטח אחד|Merge into one area|دمج في مساحة واحدة
+איחוד מוחק שטחים, ולכן הוא פתוח רק לבעל השכבה או למנהל המערכת.|Merging deletes areas, so it is open only to the layer owner or the administrator.|الدمج يحذف مساحات، لذلك هو متاح فقط لمالك الطبقة أو لمدير النظام.
+איחוד שטחים|Merge areas|دمج مساحات
+אין הרשאה להוסיף שטחים לשכבה.|No permission to add areas to the layer.|لا توجد صلاحية لإضافة مساحات إلى الطبقة.
+ארגז הכלים|Toolbox|صندوق الأدوات
+בוחרים לאיזה קו שייך הצינור.|Choose which line the pipe belongs to.|نختار الخط الذي ينتمي إليه الأنبوب.
+בוחרים סוג שטח.|Choose an area type.|نختار نوع المساحة.
+בוחרים שטחים צמודים|Choose adjoining areas|نختار مساحات متلاصقة
+גם מגוף ראשי, ברז ומונה|Also a main valve, tap or meter|أيضًا محبس رئيسي وحنفية وعداد
+החלק שחפף לשטחים קיימים הורד|The part that overlapped existing areas was removed|أزيل الجزء المتداخل مع مساحات قائمة
+הכלי הזה צריך מפה, והיא לא זמינה בדפדפן הזה.|This tool needs a map, which is not available in this browser.|تحتاج هذه الأداة إلى خريطة وهي غير متاحة في هذا المتصفح.
+המקום הזה כבר ממופה כולו כשטח קיים.|This place is already fully mapped as existing areas.|هذا المكان مرسوم بالكامل ضمن مساحات قائمة.
+הנקודה רחוקה יותר מ-3 מטר מכל צינור ממופה, ולכן היא לא תיכלל בחישוב התקלות.|The point is more than 3 m from any mapped pipe, so it will not be part of the fault calculation.|النقطة أبعد من 3 أمتار عن أي أنبوب مرسوم، لذلك لن تدخل في حساب الأعطال.
+הנקודות נצמדות לגבולות ולצינורות קרובים. מקש Alt מבטל את ההצמדה.|Points snap to nearby borders and pipes. Hold Alt to turn snapping off.|تلتصق النقاط بالحدود والأنابيب القريبة. مفتاح Alt يلغي الالتصاق.
+הפיצול יצא שונה מהתצוגה המקדימה. מציירים את הקו שוב.|The split came out different from the preview. Draw the line again.|جاء التقسيم مختلفًا عن المعاينة. نرسم الخط مرة أخرى.
+הפרטים של השטחים שונים זה מזה. יישמרו הפרטים של השטח הגדול|The areas have different details. The details of the largest area will be kept|تفاصيل المساحات مختلفة. ستُحفظ تفاصيل المساحة الأكبر
+הצורה שנשמרה שונה ממה שצויר, והביטול נכשל. בודקים את השטח ב-ArcGIS Online.|The saved shape differs from what was drawn, and undoing it failed. Check the area in ArcGIS Online.|الشكل المحفوظ يختلف عما رُسم وفشل التراجع. نفحص المساحة في ArcGIS Online.
+הצורה שנשמרה שונה ממה שצויר, ולכן השמירה בוטלה.|The saved shape differs from what was drawn, so the save was undone.|الشكل المحفوظ يختلف عما رُسم، لذلك أُلغي الحفظ.
+הקו לא נוגע באף צינור קיים, ולכן הוא לא יחובר לרשת בחישוב התקלות.|The line does not touch any existing pipe, so it will not be connected to the network in the fault calculation.|لا يلامس الخط أي أنبوب قائم، لذلك لن يتصل بالشبكة في حساب الأعطال.
+הקו נוסף למפה.|The line was added to the map.|أضيف الخط إلى الخريطة.
+הקו צריך לחצות שטח אחד מצד לצד. אפשר להוסיף נקודה או למחוק.|The line must cross one area from side to side. You can add a point or delete one.|يجب أن يعبر الخط مساحة واحدة من جانب إلى آخر. يمكن إضافة نقطة أو حذفها.
+הקווים של השטח חוצים זה את זה. מוחקים נקודה ומתקנים.|The sides of the area cross each other. Delete a point and correct it.|أضلاع المساحة تتقاطع. نحذف نقطة ونصحح.
+הראש הזה כבר מופיע במפה. שמירה תוסיף לו נקודה נוספת.|This head is already on the map. Saving will add another point to it.|هذا الرأس موجود في الخريطة. الحفظ سيضيف له نقطة أخرى.
+השטח הזה עודכן שוב אחר כך. מבטלים קודם את העדכון המאוחר יותר.|This area was updated again later. Undo the later update first.|حُدّثت هذه المساحة مرة أخرى لاحقًا. نلغي التحديث الأحدث أولًا.
+השטח החדש נשמר.|The new area was saved.|حُفظت المساحة الجديدة.
+השטח המאוחד|The merged area|المساحة المدمجة
+השטח פוצל. החלק החדש נבחר, ואפשר לעדכן את הפרטים שלו.|The area was split. The new part is selected, and you can update its details.|قُسّمت المساحة. الجزء الجديد محدد ويمكن تحديث تفاصيله.
+השטחים אוחדו לשטח אחד.|The areas were merged into one.|دُمجت المساحات في مساحة واحدة.
+השטחים שנבחרו לא צמודים זה לזה, ולכן אי אפשר לאחד אותם.|The chosen areas do not adjoin, so they cannot be merged.|المساحات المختارة غير متلاصقة، لذلك لا يمكن دمجها.
+השכבה לא תומכת בשינוי צורה מכאן.|The layer does not support changing shapes from here.|لا تدعم الطبقة تغيير الشكل من هنا.
+חומר|Material|المادة
+חלק|Part|جزء
+כותבים את הקוד של ראש המערכת.|Type the code of the irrigation head.|نكتب رمز رأس النظام.
+כל החלקים מקבלים את אותם פרטים. אחרי השמירה אפשר לשנות לכל חלק את הסוג, הראש והמגוף.|All parts get the same details. After saving you can change the type, head and valve of each part.|تحصل كل الأجزاء على التفاصيل نفسها. بعد الحفظ يمكن تغيير النوع والرأس والمحبس لكل جزء.
+לא הצלחנו לטעון את כלי הציור. בודקים את החיבור לאינטרנט ומנסים שוב.|The drawing tools could not be loaded. Check the internet connection and try again.|تعذر تحميل أدوات الرسم. نتحقق من الاتصال بالإنترنت ونحاول مجددًا.
+לאיזה קו הוא שייך|Which line it belongs to|إلى أي خط ينتمي
+לוחצים במפה על השטחים שרוצים לאחד. לחיצה נוספת מסירה שטח.|Click the areas to merge on the map. Click again to remove one.|نضغط في الخريطة على المساحات المراد دمجها. ضغطة أخرى تزيل مساحة.
+לוחצים בצד אחד של השטח ואז בצד השני, כך שהקו חוצה אותו.|Click on one side of the area and then on the other, so that the line crosses it.|نضغط على جانب من المساحة ثم على الجانب الآخر بحيث يعبرها الخط.
+לוחצים לאורך התוואי של הצינור. לחיצה כפולה מסיימת.|Click along the route of the pipe. Double-click to finish.|نضغط على امتداد مسار الأنبوب. ضغطة مزدوجة تنهي الرسم.
+לוחצים על המקום המדויק במפה. לחיצה נוספת מזיזה את הנקודה.|Click the exact place on the map. Click again to move the point.|نضغط على المكان الدقيق في الخريطة. ضغطة أخرى تنقل النقطة.
+לוחצים על הפינות של השטח לפי הסדר. לסיום לוחצים שוב על הנקודה הראשונה.|Click the corners of the area in order. To finish, click the first point again.|نضغط على زوايا المساحة بالترتيب. للإنهاء نضغط مجددًا على النقطة الأولى.
+למשתמש הזה אין הרשאה להוסיף לשכבה הזו.|This user has no permission to add to this layer.|ليس لهذا المستخدم صلاحية الإضافة إلى هذه الطبقة.
+מה מוסיפים|What to add|ماذا نضيف
+מונה ראשי|Main meter|عداد رئيسي
+מותחים קו שחוצה שטח קיים|Draw a line across an existing area|نمد خطًا يعبر مساحة قائمة
+מחיקת הנקודה האחרונה|Delete last point|حذف النقطة الأخيرة
+מישהו עדכן את השטח בינתיים. מרעננים את הדף ומנסים שוב.|Someone updated the area in the meantime. Refresh the page and try again.|حدّث شخص آخر المساحة في هذه الأثناء. نحدّث الصفحة ونحاول مجددًا.
+מציירים שטח שעוד לא ממופה|Draw an area that is not mapped yet|نرسم مساحة لم تُرسم بعد
+מציירים תוואי של צינור|Draw the route of a pipe|نرسم مسار أنبوب
+נוסף למפה.|Added to the map.|أضيف إلى الخريطة.
+פיצול השטח|Split the area|تقسيم المساحة
+פיצול שטח|Split an area|تقسيم مساحة
+ציור מחדש|Draw again|إعادة الرسم
+קו הזנת מי שתייה מזכרון|Drinking water supply from Zichron|خط تزويد مياه الشرب من زخرون
+קו חלוקה|Distribution line|خط توزيع
+קו כיבוי אש לפיקניק|Picnic area fire line|خط إطفاء لمنطقة النزهات
+קו מי קולחין|Treated wastewater line|خط مياه معالجة
+קו מי שתייה מזרח|Drinking water, east|مياه الشرب شرق
+קו מי שתייה מערב|Drinking water, west|مياه الشرب غرب
+קו מים|Water line|خط مياه
+קו ממטרות|Sprinkler line|خط رشاشات
+קוד הראש|Head code|رمز الرأس
+קוטר|Diameter|القطر
+ראש מערכת או מתקן|Irrigation head or facility|رأس نظام أو مرفق
+ראש מערכת, מי השקיה|Head, irrigation water|رأس نظام، مياه ري
+ראש מערכת, מי שתייה|Head, drinking water|رأس نظام، مياه شرب
+ראשים שרשומים בשטחים, ועדיין אין להם מקום במפה|Heads recorded in the areas that have no place on the map yet|رؤوس مسجلة في المساحات وليس لها موقع في الخريطة بعد
+שטח חדש|New area|مساحة جديدة
+שם או תיאור|Name or description|الاسم أو الوصف
+שמירת האיחוד|Save the merge|حفظ الدمج
+שמירת הפיצול|Save the split|حفظ التقسيم
+שרוול|Duct|غلاف أنبوب
+ביטול הפעולה|Cancel|إلغاء العملية
 `;

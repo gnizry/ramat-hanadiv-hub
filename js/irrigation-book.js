@@ -43,7 +43,7 @@ export function bookHtml(c) {
   const watered = areas.filter((a) => a.feeds.length);
 
   // 1. שער
-  add(`<div class="bk-photo"><img src="assets/hero.jpg" alt=""></div><div class="bk-cover"><img class="bk-logo" src="assets/logo-ramat-hanadiv.png" alt="${L('רמת הנדיב')}"><h1>${L('חוברת השקיה')}</h1><h2>${L('גני הזיכרון, רמת הנדיב')}</h2><p>${L('איזה ראש מערכת ואיזה מגוף משקים כל שטח, ומה סוגרים כשיש תקלה.')}</p>
+  add(`<div class="bk-photo"><img src="assets/book-cover.jpg" alt=""><small>${L('צילום')}: Yadid Levy</small></div><div class="bk-cover"><img class="bk-logo" src="assets/logo-ramat-hanadiv.png" alt="${L('רמת הנדיב')}"><h1>${L('חוברת השקיה')}</h1><h2>${L('גני הזיכרון, רמת הנדיב')}</h2><p>${L('איזה ראש מערכת ואיזה מגוף משקים כל שטח, ומה סוגרים כשיש תקלה.')}</p>
     <div class="bk-facts">${fact(num(heads.length), 'ראשי מערכת')}${fact(num(new Set(watered.flatMap((a) => a.feeds.map((f) => f.valve)).filter(Boolean)).size), 'מגופים')}${fact(num(watered.length), 'שטחים מושקים')}${fact(size(sum(watered)), 'שטח מושקה')}</div>
     <p class="bk-date">${L('מעודכן לתאריך')} ${esc(c.today)}</p></div>`, '', 'is-cover');
   // 2. איך משתמשים
