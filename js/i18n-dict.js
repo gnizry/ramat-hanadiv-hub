@@ -2779,6 +2779,13 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 (ריק)|(empty)|(فارغ)
 עוד ערכים: כתבו בחיפוש|More values: type to search|قيم إضافية: اكتبوا للبحث
 לא נמצאו ערכים|No values found|لم يُعثر على قيم
+הצגת עוד ערכים|Show more values|عرض قيم إضافية
+טוען ערכים…|Loading values…|جارٍ تحميل القيم…
+אין ערכים בשדה הזה|No values in this field|لا توجد قيم في هذا الحقل
+טעינת הערכים נכשלה|Loading the values failed|فشل تحميل القيم
+ערך מינימלי|Minimum|الحد الأدنى
+ערך מקסימלי|Maximum|الحد الأقصى
+הטווח בשכבה|Range in the layer|النطاق في الطبقة
 חיפוש ערך…|Search value…|البحث عن قيمة…
 חיפוש ערך|Search value|البحث عن قيمة
 עוד שדות לסינון|More filter fields|حقول تصفية إضافية

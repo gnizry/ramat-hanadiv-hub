@@ -51,7 +51,7 @@ import { initTools } from './mapgl-tools.js';
 import { initCompare } from './mapgl-compare.js';
 import { initStreetView } from './mapgl-street.js';
 import { withToken } from './auth.js';
-import { filterPanel, filterGeojson, isFiltered, totalCount, clearFilter } from './layer-filter.js';
+import { filterPanel, isFiltered, totalCount, shownCount, clearFilter } from './layer-filter.js';
 
 // קטגוריות של שכבות המשתמש (מוגדרות כאן כי טעינת שכבה כבר בודקת אותן)
 const USER_CATS = { added: { id: 'added', title: 'שכבות שהוספתי', icon: 'plus-circle', color: '#b5473a', layers: [] }, 'org-private': { id: 'org-private', title: 'שכבות הארגון (למחוברים)', icon: 'lock', color: '#6b4fa0', layers: [] }, 'my-content': { id: 'my-content', title: 'השכבות שלי ב-ArcGIS Online', icon: 'lock', color: '#2f6fb0', layers: [] }, webmap: { id: 'webmap', title: 'מפה מהאונליין', icon: 'map', color: '#0e6b87', layers: [] } };
@@ -371,14 +371,17 @@ async function refreshBig(key) {
   const L = cache.get(key);
   if (!L?.big || !active.has(key)) return;
   const run = (L.run = (L.run || 0) + 1);
-  if (map.getZoom() < BIG_ZOOM) return sidebar.setStatus(key, 'התקרבו כדי לראות');
+  // סינון שהשאיר מעט ישויות: טוענים את כולן פעם אחת, בלי קשר לתצוגה
+  const all = L.where && L.shown <= BIG;
+  if (all && L.loaded === L.where) return;
+  if (!all && map.getZoom() < BIG_ZOOM) return sidebar.setStatus(key, 'התקרבו כדי לראות');
   const b = map.getBounds(), cfg = allLayers.find((l) => layerKey(l) === key);
   const view = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => +v.toFixed(5));
   sidebar.setStatus(key, 'טוען…');
   const features = [];
   let more = false;
   for (let off = 0; off < BIG;) {
-    const q = new URLSearchParams({ where: cfg.where || '1=1', ...envelope(view), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6 });
+    const q = new URLSearchParams({ where: L.where || cfg.where || '1=1', ...(all ? (cfg.clip ? envelope(cfg.clip) : {}) : envelope(view)), outFields: '*', outSR: '4326', f: 'geojson', resultOffset: off, resultRecordCount: 2000, geometryPrecision: 6 });
     const g = await j(`${L.url}/${L.lid}/query?${q}`);
     if (run !== L.run) return; // המפה זזה בינתיים
     features.push(...(g.features || []));
@@ -388,8 +391,7 @@ async function refreshBig(key) {
   }
   if (!USER_CATS[cfg.category?.id]) stripPrivate(L.meta, features);
   L.geojson = { type: 'FeatureCollection', features };
-  delete L.full;
-  if (isFiltered(L)) filterGeojson(ctx, cfg, L);
+  L.loaded = all ? L.where : null;
   map.getSource(`src-${key}`)?.setData(L.geojson);
   sidebar.setStatus(key, more ? 'מוצג חלק, התקרבו' : '');
 }
@@ -449,7 +451,7 @@ async function loadLayer(cfg) {
   if (cfg.user) {
     const q = new URLSearchParams({ where: cfg.where || '1=1', ...(cfg.clip ? envelope(cfg.clip) : {}), returnCountOnly: true, f: 'json' });
     const { count } = await j(`${url}/${lid}/query?${q}`).catch(() => ({}));
-    if (count > BIG) return { kind: 'feature', url, lid, meta, siblings, big: true, geojson: { type: 'FeatureCollection', features: [] } };
+    if (count > BIG) return { kind: 'feature', url, lid, meta, siblings, big: true, total: count, geojson: { type: 'FeatureCollection', features: [] } };
   }
   // שליפה בדפים (עד 2000 ישויות בכל בקשה)
   const features = [];
@@ -1334,6 +1336,9 @@ ctx.remount = async (key) => {
 ctx.syncTrees = syncTrees;
 // לטבלה ולסינון: פופאפ והדגשה של ישות שנבחרה
 Object.assign(ctx, { showPopup, highlight, closePopup: () => infoPopup?.remove() });
+ctx.refreshBig = refreshBig;
+// שאילתה לשכבה כפי שהיא מוצגת באטלס (כולל חיתוך לאזור)
+ctx.queryLayer = (cfg, L, params) => j(`${L.url}/${L.lid}/query?${new URLSearchParams({ ...(cfg.clip ? envelope(cfg.clip) : {}), ...params, f: 'json' })}`);
 ctx.getMode = () => mode;
 ctx.setMode = (m) => { if (m !== mode) setMode(m); };
 ctx.restack = restack;
@@ -1376,7 +1381,7 @@ function addFilterTool(cfg) {
 }
 document.addEventListener('rh-filter', ({ detail: { key } }) => {
   const L = cache.get(key);
-  if (L) sidebar.setFiltered(key, isFiltered(L) ? [L.geojson.features.length, totalCount(L)] : null);
+  if (L) sidebar.setFiltered(key, isFiltered(L) ? [shownCount(L), totalCount(L)] : null);
 });
 
 // --- סרגל צד ------------------------------------------------------------------------------
@@ -1562,7 +1567,7 @@ function zoomToLayer(key, cfg) {
   // שכבה ארצית או בלי גבולות ידועים: נשארים באזור הפארק, בזום שבו היא נראית
   if (L.kind === 'raster' && (!L.bounds || (cfg.ext && !cfg.clip && cfg.ext.minzoom))) { map.easeTo({ center: [34.945, 32.553], zoom: Math.max((cfg.ext?.minzoom || 12) + 2, 14) }); return; }
   if (L.kind === 'raster') { if (L.bounds) map.fitBounds([[L.bounds[0], L.bounds[1]], [L.bounds[2], L.bounds[3]]], { padding: 40, maxZoom: 17 }); return; }
-  if (L.big) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
+  if (L.big && !L.loaded) { if (map.getZoom() < 14) map.easeTo({ center: [34.945, 32.553], zoom: 14 }); return; } // שכבה כבדה: מתקרבים לפארק
   const b = new maplibregl.LngLatBounds();
   const walk = (c) => (typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk));
   L.geojson.features.forEach((f) => f.geometry && walk(f.geometry.coordinates));
