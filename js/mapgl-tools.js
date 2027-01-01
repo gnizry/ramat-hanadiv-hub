@@ -81,10 +81,13 @@ export function initTools(ctx) {
 
   // --- מקרא: כפתור קבוע על המפה, עם חלונית שמתעדכנת כשמדליקים ומכבים שכבות -------------
   const lgBtn = document.createElement('button');
-  lgBtn.type = 'button'; lgBtn.className = 'lg-btn'; lgBtn.setAttribute('aria-expanded', 'false');
-  lgBtn.innerHTML = '<calcite-icon icon="legend" scale="s"></calcite-icon>מקרא';
+  lgBtn.type = 'button'; lgBtn.className = 'bm__more lg-btn'; lgBtn.setAttribute('aria-expanded', 'false');
+  lgBtn.innerHTML = '<calcite-icon icon="legend" scale="s" aria-hidden="true"></calcite-icon><span>מקרא</span>';
   const lgPanel = document.createElement('div'); lgPanel.className = 'lg-panel'; lgPanel.hidden = true;
-  area.append(lgBtn, lgPanel);
+  lgPanel.innerHTML = '<div class="lg-top"><b>מקרא</b><button type="button" class="tbl-x" aria-label="סגירה">×</button></div><div class="lg-body"></div>';
+  lgPanel.querySelector('.tbl-x').addEventListener('click', () => { lgBtn.click(); lgBtn.focus(); });
+  // הכפתור יושב בכרטיס של מפות הרקע, והחלונית נפתחת לצידו כדי ששום דבר לא יסתיר אותה
+  area.querySelector('.bm').append(lgBtn); area.append(lgPanel);
   let lgShown = '';
   // סמל במקרא לפי סוג הגאומטריה: קו, שטח (מילוי ומסגרת) או נקודה (כולל האייקון של השכבה)
   function swatch(L, cfg, color, value) {
@@ -124,7 +127,7 @@ export function initTools(ctx) {
     const html = items.length ? `<div class="legend-list">${items.map(({ L, cfg }) => (L.legend.length === 1
       ? `<div class="lg-row lg-single">${swatch(L, cfg, L.legend[0].color)}<b>${esc(cfg.title)}${owner(cfg)}${sizeNote(L, cfg)}</b></div>`
       : `<div class="lg-layer"><b>${esc(cfg.title)}</b>${owner(cfg)}${L.legend.map((r) => `<div class="lg-row">${swatch(L, cfg, r.color, r.value)}<span>${esc(r.label || '')}</span></div>`).join('')}</div>`)).join('')}</div>` : '<p class="acct-msg">אין שכבות דולקות. הפעילו שכבות ברשימת השכבות.</p>';
-    if (html !== lgShown) { lgShown = html; lgPanel.innerHTML = html; }
+    if (html !== lgShown) { lgShown = html; lgPanel.querySelector('.lg-body').innerHTML = html; }
   }
   lgBtn.addEventListener('click', () => {
     lgPanel.hidden = !lgPanel.hidden;

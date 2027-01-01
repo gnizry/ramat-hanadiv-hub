@@ -74,7 +74,7 @@
   .toolbar .menu { position: fixed; bottom: 84px; right: 8px; left: 8px; top: auto; max-height: 55vh; overflow: auto; }
   .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom: 78px; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { max-width: 60vw; }
-  .gl-search { left: 72px; right: 8px; width: auto; }
+  .gl-search { left: 76px; right: 8px; width: auto; }
   .tbl-dock { inset-inline: 8px 8px; bottom: 84px; height: 45%; }
   .ms-box { bottom: 92px; }
   .maplibregl-popup-content { max-width: 80vw; }
@@ -91,7 +91,7 @@
 .prof-marker { width: 14px; height: 14px; border-radius: 50%; background: #e8590c; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
 
 /* חלוניות הכלים, והרשימות של "הוספת שכבות" */
-.acct-panel { position: absolute; z-index: 7; top: 70px; inset-inline-end: 84px; width: min(420px, calc(100% - 100px)); max-height: calc(100% - 100px); overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.28); padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.acct-panel { position: absolute; z-index: 7; top: 70px; inset-inline-end: 92px; width: min(420px, calc(100% - 108px)); max-height: calc(100% - 100px); overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.28); padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .acct-panel[hidden] { display: none; }
 .acct-head { display: flex; justify-content: space-between; align-items: center; }
 .acct-user { font-size: 13px; color: #3a4a50; }
@@ -208,15 +208,21 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .rh-kid[aria-expanded="true"] .rh-fwd { transform: rotate(-90deg); }
 
 /* כפתור החלפת רקע על המפה (תמונה קטנה של הרקע שאליו עוברים) */
-.bm { position: absolute; z-index: 9; top: 12px; left: 12px; }
-.bm__btn { width: 68px; height: 60px; border: 3px solid #fff; border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: 0 3px 12px rgba(0,0,0,.3); cursor: pointer; padding: 0; overflow: hidden; display: flex; align-items: flex-end; font: inherit; background: #dfe7e2 center / cover; }
+/* כרטיס אחד: תמונה שמחליפה רקע, ומתחתיה שתי שורות שוות: רקעים ומקרא. החלוניות שלהן נפתחות לצד הכרטיס */
+.bm { position: absolute; z-index: 9; top: 12px; left: 12px; width: 72px; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 14px; background: #fff; box-shadow: 0 3px 12px rgba(0,0,0,.28); }
+.bm__btn { margin: 3px 3px 0; height: 58px; border: 0; border-radius: 11px; cursor: pointer; padding: 0; overflow: hidden; display: flex; align-items: flex-end; font: inherit; background: #dfe7e2 center / cover; }
 .bm__btn span { width: 100%; display: flex; align-items: center; justify-content: center; gap: 3px; background: rgba(10,30,38,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 1px 0; }
 .bm__btn:hover { filter: brightness(1.08); }
-.bm__more { display: flex; align-items: center; justify-content: center; gap: 3px; width: 68px; height: 26px; border: 0; border-radius: 0 0 14px 14px; background: #fff; color: #33525c; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 5px 10px -2px rgba(0,0,0,.28); padding: 0; position: relative; }
-.bm__more::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); }
-.bm__more:hover, .bm__more[aria-expanded="true"] { background: #e7f2f5; color: #0c566e; }
+.bm__more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 32px; margin: 0 3px; border: 0; border-radius: 9px; background: none; color: #24404a; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
+.bm__more calcite-icon { flex: none; color: inherit; }
+#bm-btn { margin-top: 3px; }
+[dir="ltr"] .bm__more { font-size: 11px; gap: 4px; }
+.lg-btn { margin-bottom: 3px; position: relative; }
+.lg-btn::before { content: ""; position: absolute; inset: 0 8px auto; border-top: 1px solid #e1eaed; }
+.bm__more:hover { background: #e7f2f5; color: #0c566e; }
+.bm__more[aria-expanded="true"] { background: #0e6b87; color: #fff; }
 .bm__btn:focus-visible, .bm__more:focus-visible { outline: 3px solid #f0a020; outline-offset: 1px; z-index: 1; }
-.bm .bm__menu { position: absolute; top: calc(100% + 8px); bottom: auto; left: 0; right: auto; width: 270px; max-height: 65vh; overflow: auto; padding: 10px; }
+.bm .bm__menu { position: absolute; top: 56px; bottom: auto; left: calc(100% + 8px); right: auto; width: 270px; max-height: 65vh; overflow: auto; padding: 10px; }
 .bm .bm__menu[hidden] { display: none; }
 .bm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bm-tile { display: grid; gap: 4px; justify-items: center; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
@@ -229,7 +235,7 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .bm-item:hover { background: #eef7f8; }
 .bm-item[aria-pressed="true"] { background: #e7f2f5; color: #0e6b87; font-weight: 700; }
 .bm-item[aria-pressed="true"]::before { content: '✓ '; }
-@media (max-width: 760px), (max-height: 520px) { .bm { top: 8px; left: 8px; } .bm__btn { width: 56px; height: 46px; } .bm__more { width: 56px; } .gl-search { left: 72px; } }
+@media (max-width: 760px), (max-height: 520px) { .bm { top: 8px; left: 8px; width: 60px; } .bm__btn { height: 42px; } .bm__more { height: 34px; gap: 3px; font-size: 11.5px; } .bm .bm__menu { width: min(270px, calc(100vw - 84px)); } .gl-search { left: 76px; } }
 .rh-branch { position: relative; }
 .rh-vbar--sub { position: absolute; top: -4px; inset-inline-end: 0; margin: 0; }
 .rh-vbar--sub button[data-cfg] { border: 0; background: none; color: #5b6b73; margin: 0; padding: 2px 4px; font-size: 14px; }
@@ -246,11 +252,16 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 .pr-preview canvas { display: block; max-width: calc(96vw - 28px); max-height: calc(94vh - 90px); box-shadow: 0 2px 12px rgba(0,0,0,.25); }
 
 /* מקרא: כפתור על המפה מתחת לכפתור הרקעים */
-.lg-btn { position: absolute; z-index: 4; top: 108px; left: 12px; display: flex; align-items: center; gap: 4px; justify-content: center; min-width: 68px; padding: 7px 10px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(0,0,0,.25); font: inherit; font-size: 13px; font-weight: 700; color: #0a3a4c; cursor: pointer; }
-.lg-btn[aria-expanded="true"] { background: #0e6b87; color: #fff; }
-.lg-panel { position: absolute; z-index: 8; top: 150px; left: 12px; width: min(240px, calc(100% - 24px)); max-height: calc(100% - 270px); overflow: auto; background: #fff; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 10px 12px; }
+.lg-panel { position: absolute; z-index: 8; top: 68px; left: 92px; box-sizing: border-box; width: min(260px, calc(100% - 104px)); max-height: calc(100% - 170px); overflow: auto; background: #fff; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 0 12px 10px; }
+.bm:has(#bm-menu:not([hidden])) .lg-btn { background: none; color: #24404a; }
+.lg-panel .lg-layer b { font-size: 13px; }
+.lg-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 8px 0 6px; font-size: 14px; }
+/* בזמן בחירת רקע המקרא מפנה את המקום וחוזר אחר כך. כשפתוח כלי: במסך רחב המקרא עובר לצידו */
+.bm:has(#bm-menu:not([hidden])) ~ .lg-panel { visibility: hidden; }
+@media (min-width: 761px) { .map-area:has(> .acct-panel:not([hidden])) .lg-panel { visibility: hidden; } }
+@media (min-width: 1360px) { .map-area:has(> .acct-panel:not([hidden])) .lg-panel { visibility: visible; left: 524px; } }
 .lg-panel[hidden] { display: none; }
-@media (max-width: 760px), (max-height: 520px) { .lg-btn { top: 90px; left: 8px; min-width: 56px; padding: 6px 4px; } .lg-panel { top: 130px; left: 8px; } }
+@media (max-width: 760px), (max-height: 520px) { .lg-panel { top: 60px; left: 76px; width: min(260px, calc(100% - 84px)); max-height: calc(100% - 160px); } }
 
 /* צבע לכל קטגוריה בחלון הסימבולוגיה */
 

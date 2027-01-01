@@ -37,7 +37,7 @@ export const DICT = `
 מדידה|Measure|قياس
 הדפסה|Print|طباعة
 הוספת שכבות|Add layers|إضافة طبقات
-מקרא|Legend|مفتاح الخريطة
+מקרא|Legend|المفتاح
 רקע|Base|الخلفية
 מפות רקע|Basemaps|خرائط الأساس
 עוד מפות רקע|More basemaps|خرائط أساس إضافية
@@ -3718,7 +3718,7 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כלים לשכבה|Layer tools|أدوات الطبقة
 טבלה, סינון, עיצוב ועוד|Table, filter, style and more|جدول وتصفية وتصميم وغير ذلك
 עיצוב|Style|تصميم
-רקעים|Basemaps|خلفيات
+רקעים|Base|خلفيات
 כל מפות הרקע|All basemaps|كل خرائط الأساس
 מעבר למפה|Switch to map|الانتقال إلى الخريطة
 מעבר ללוויין|Switch to satellite|الانتقال إلى القمر الصناعي

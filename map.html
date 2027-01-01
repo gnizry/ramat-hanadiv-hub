@@ -29,9 +29,9 @@
       <div id="gl" aria-label="מפה"></div>
       <div class="gl-search"><input type="search" id="place-search" placeholder="חיפוש מקום…" autocomplete="off" aria-label="חיפוש מקום"><ul id="place-results" hidden></ul></div>
       <div class="bm">
-        <!-- לחיצה על התמונה מחליפה מיד בין מפה ללוויין. הרצועה שמתחת פותחת את כל מפות הרקע -->
+        <!-- לחיצה על התמונה מחליפה מיד בין מפה ללוויין. מתחתיה שני כפתורים: כל מפות הרקע, והמקרא (נוסף ב-js/mapgl-tools.js) -->
         <button type="button" class="bm__btn" id="bm-swap"><span></span></button>
-        <button type="button" class="bm__more" id="bm-btn" aria-haspopup="true" aria-expanded="false" title="כל מפות הרקע" aria-label="כל מפות הרקע">רקעים</button>
+        <button type="button" class="bm__more" id="bm-btn" aria-haspopup="true" aria-expanded="false" title="כל מפות הרקע" aria-label="כל מפות הרקע"><calcite-icon icon="basemap" scale="s" aria-hidden="true"></calcite-icon><span>רקעים</span></button>
         <div class="menu bm__menu" id="bm-menu" hidden></div>
       </div>
       <div class="toolbar" role="toolbar" aria-label="כלי מפה">
