@@ -105,7 +105,7 @@ export function initWeather(ctx) {
     a.download = `weather-${view}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   const csvButton = () => `<div class="acct-row"><button type="button" class="acct-more" data-csv>${t('הורדת הנתונים (CSV)')}</button></div>`;
-  const stat = (label, value) => `<div class="rs-stat"><span>${t(label)}</span><b dir="ltr">${value}</b></div>`;
+  const stat = (label, value) => `<div class="rs-stat"><span>${t(label)}</span><b dir="auto">${value}</b></div>`;
 
   async function fire(pos) {
     const d = await get(NOW, { ...pos, daily: 'temperature_2m_max,relative_humidity_2m_min,wind_speed_10m_max,precipitation_sum', past_days: 60, forecast_days: 7 });
@@ -131,7 +131,7 @@ export function initWeather(ctx) {
     const d = await get(NOW, { ...pos, current: 'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m', daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max' });
     const c = d.current, D = d.daily, [, icon, text] = sky(c.weather_code);
     return `<div class="wx-now"><span>${icon}</span><b dir="ltr">${Math.round(c.temperature_2m)}°</b><div>${t(text)}<br><small>${t('לחות')} ${c.relative_humidity_2m}% · ${t('רוח')} ${Math.round(c.wind_speed_10m)} ${t('קמ״ש')} ${t(WIND[Math.round(c.wind_direction_10m / 45) % 8])}</small></div></div>
-      <div class="wx-days">${D.time.map((day, i) => `<div><small>${new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short' })}</small><span>${sky(D.weather_code[i])[1]}</span><b dir="ltr">${Math.round(D.temperature_2m_max[i])}°</b><small dir="ltr">${Math.round(D.temperature_2m_min[i])}°</small><em dir="ltr">${D.precipitation_sum[i] >= 0.1 ? `${D.precipitation_sum[i].toFixed(1)}mm` : ''}</em></div>`).join('')}</div>`;
+      <div class="wx-days">${D.time.map((day, i) => `<div><small>${new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short' })}</small><span>${sky(D.weather_code[i])[1]}</span><b dir="ltr">${Math.round(D.temperature_2m_max[i])}°</b><small dir="ltr">${Math.round(D.temperature_2m_min[i])}°</small><em>${D.precipitation_sum[i] >= 0.1 ? `${D.precipitation_sum[i].toFixed(1)} ${t('מ״מ')}` : ''}</em></div>`).join('')}</div>`;
   }
   async function daily(pos, from, to) {
     const d = await get(HISTORY, { ...pos, start_date: iso(from), end_date: iso(to), daily: 'precipitation_sum,temperature_2m_max,temperature_2m_min' });
@@ -158,7 +158,7 @@ export function initWeather(ctx) {
     const past = rows.filter((r) => r.y !== current);
     const mean = avg(past.map((r) => r.total)), sofarMean = avg(past.map((r) => r.sofar)), now_ = rows.find((r) => r.y === current);
     table = [['season', 'rain_mm', 'rain_to_same_date_mm'], ...rows.map((r) => [`${r.y}-${r.y + 1}`, r.total.toFixed(1), r.sofar.toFixed(1)])];
-    return `${stat('העונה עד היום', `${Math.round(now_?.sofar || 0)} mm`)}${stat('ממוצע עד אותו תאריך', `${Math.round(sofarMean)} mm`)}${stat('ממוצע עונה שלמה', `${Math.round(mean)} mm`)}
-      <div class="rs-title">${t('משקעים לעונה (מ״מ), 20 שנה')}</div>${chart({ labels: rows.map((r) => r.label), bars: rows.map((r) => r.total), unit: 'mm', highlight: rows.length - 1 })}${csvButton()}`;
+    return `${stat('העונה עד היום', `${Math.round(now_?.sofar || 0)} ${t('מ״מ')}`)}${stat('ממוצע עד אותו תאריך', `${Math.round(sofarMean)} ${t('מ״מ')}`)}${stat('ממוצע עונה שלמה', `${Math.round(mean)} ${t('מ״מ')}`)}
+      <div class="rs-title">${t('משקעים לעונה (מ״מ), 20 שנה')}</div>${chart({ labels: rows.map((r) => r.label), bars: rows.map((r) => r.total), unit: t('מ״מ'), highlight: rows.length - 1 })}${csvButton()}`;
   }
 }

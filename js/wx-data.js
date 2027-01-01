@@ -13,20 +13,20 @@ const today = () => iso(new Date());
 
 // המשתנים: daily = שם ב-API היומי, hourly = שם בשעתי, how = איך מסכמים לחודש או שנה
 const VARS = [
-  { id: 'rain', label: 'גשם', unit: 'mm', daily: 'precipitation_sum', hourly: 'precipitation', how: 'sum', bars: true, color: '#2f7fc1' },
+  { id: 'rain', label: 'גשם', unit: 'מ״מ', daily: 'precipitation_sum', hourly: 'precipitation', how: 'sum', bars: true, color: '#2f7fc1' },
   { id: 'tmax', label: 'טמפרטורה מרבית', unit: '°C', daily: 'temperature_2m_max', how: 'mean', color: '#d9480f' },
   { id: 'tmean', label: 'טמפרטורה ממוצעת', unit: '°C', daily: 'temperature_2m_mean', hourly: 'temperature_2m', how: 'mean', color: '#e8a100' },
   { id: 'tmin', label: 'טמפרטורה מזערית', unit: '°C', daily: 'temperature_2m_min', how: 'mean', color: '#1c7ed6' },
   { id: 'feel', label: 'עומס חום (טמפרטורה מורגשת)', unit: '°C', daily: 'apparent_temperature_max', hourly: 'apparent_temperature', how: 'mean', color: '#c2255c' },
   { id: 'rh', label: 'לחות יחסית', unit: '%', daily: 'relative_humidity_2m_mean', hourly: 'relative_humidity_2m', how: 'mean', color: '#0ca678' },
-  { id: 'wind', label: 'מהירות רוח', unit: 'km/h', daily: 'wind_speed_10m_max', hourly: 'wind_speed_10m', how: 'mean', color: '#5f3dc4' },
-  { id: 'gust', label: 'משבי רוח', unit: 'km/h', daily: 'wind_gusts_10m_max', hourly: 'wind_gusts_10m', how: 'max', color: '#862e9c' },
+  { id: 'wind', label: 'מהירות רוח', unit: 'קמ״ש', daily: 'wind_speed_10m_max', hourly: 'wind_speed_10m', how: 'mean', color: '#5f3dc4' },
+  { id: 'gust', label: 'משבי רוח', unit: 'קמ״ש', daily: 'wind_gusts_10m_max', hourly: 'wind_gusts_10m', how: 'max', color: '#862e9c' },
   { id: 'dir', label: 'כיוון רוח', unit: '°', daily: 'wind_direction_10m_dominant', hourly: 'wind_direction_10m', how: 'angle', color: '#495057' },
-  { id: 'et0', label: 'אידוי-דיות (ET0)', unit: 'mm', daily: 'et0_fao_evapotranspiration', hourly: 'et0_fao_evapotranspiration', how: 'sum', bars: true, color: '#e67700' },
-  { id: 'balance', label: 'מאזן מים (גשם פחות אידוי)', unit: 'mm', how: 'sum', bars: true, color: '#1098ad' },
-  { id: 'rainh', label: 'שעות גשם', unit: 'h', daily: 'precipitation_hours', how: 'sum', bars: true, color: '#4263eb' },
-  { id: 'rad', label: 'קרינת שמש', unit: 'MJ/m²', daily: 'shortwave_radiation_sum', how: 'sum', color: '#f08c00' },
-  { id: 'sun', label: 'שעות שמש', unit: 'h', daily: 'sunshine_duration', how: 'sum', bars: true, color: '#fab005', scale: 1 / 3600 },
+  { id: 'et0', label: 'אידוי-דיות (ET0)', unit: 'מ״מ', daily: 'et0_fao_evapotranspiration', hourly: 'et0_fao_evapotranspiration', how: 'sum', bars: true, color: '#e67700' },
+  { id: 'balance', label: 'מאזן מים (גשם פחות אידוי)', unit: 'מ״מ', how: 'sum', bars: true, color: '#1098ad' },
+  { id: 'rainh', label: 'שעות גשם', unit: 'שע׳', daily: 'precipitation_hours', how: 'sum', bars: true, color: '#4263eb' },
+  { id: 'rad', label: 'קרינת שמש', unit: 'מגה־ג׳ול/מ״ר', daily: 'shortwave_radiation_sum', how: 'sum', color: '#f08c00' },
+  { id: 'sun', label: 'שעות שמש', unit: 'שע׳', daily: 'sunshine_duration', how: 'sum', bars: true, color: '#fab005', scale: 1 / 3600 },
 ];
 const RANGES = [['7', '7 ימים'], ['30', '30 יום'], ['90', '3 חודשים'], ['365', 'שנה'], ['1825', '5 שנים'], ['7300', '20 שנה'], ['fc', 'תחזית 16 יום'], ['custom', 'תאריכים אחרים']];
 const STEPS = [['auto', 'אוטומטי'], ['hour', 'שעה'], ['day', 'יום'], ['month', 'חודש'], ['year', 'שנה']];
@@ -130,7 +130,7 @@ function chart(v, keys, values, prev, step) {
     ${v.bars ? values.map((val, i) => (val == null ? '' : `<rect x="${x(i) - w * 0.4}" y="${Math.min(y(val), y(0))}" width="${Math.max(0.6, w * 0.8)}" height="${Math.abs(y(val) - y(0))}" fill="${val < 0 ? '#e8590c' : v.color}"/>`)).join('') : line(values, 'stroke-width="2"')}
     ${prev ? line(prev, 'stroke-width="1.3" stroke-dasharray="4 3" opacity=".65"') : ''}
     ${keys.map((k, i) => (i % every === 0 ? `<text x="${x(i)}" y="${H - 5}" text-anchor="middle">${label(k, step).split(' ')[0]}</text>` : '')).join('')}
-    ${keys.map((k, i) => `<rect class="wx-hit" x="${x(i) - w / 2}" y="${T}" width="${w}" height="${H - T - B}"><title>${label(k, step)}: ${fmt(values[i])} ${v.unit}${prev ? ` (${t('שנה קודם')}: ${fmt(prev[i])})` : ''}</title></rect>`).join('')}</svg>`;
+    ${keys.map((k, i) => `<rect class="wx-hit" x="${x(i) - w / 2}" y="${T}" width="${w}" height="${H - T - B}"><title>${label(k, step)}: ${fmt(values[i])} ${t(v.unit)}${prev ? ` (${t('שנה קודם')}: ${fmt(prev[i])})` : ''}</title></rect>`).join('')}</svg>`;
 }
 
 // שושנת רוחות פשוטה: כמה מהזמן נשבה הרוח מכל כיוון
@@ -186,7 +186,7 @@ export function wxData(out, pos, stale) {
       box.innerHTML = `<div class="acct-msg">${date(from)} – ${date(to)}</div>
         ${vars.filter((v) => !missing.includes(v)).map((v) => {
           const values = data.values[v.id] || [], before = prev && v.id !== 'dir' ? prev.values[v.id]?.slice(0, data.keys.length) : null;
-          return `<section class="wx-var"><div class="rs-title">${t(v.label)} <small dir="ltr">${v.unit}</small></div>${v.id === 'dir' ? windRose(values) : summary(v, data.keys, values, before, step, data.whole) + chart(v, data.keys, values, before, step)}</section>`;
+          return `<section class="wx-var"><div class="rs-title">${t(v.label)} <small dir="auto">${t(v.unit)}</small></div>${v.id === 'dir' ? windRose(values) : summary(v, data.keys, values, before, step, data.whole) + chart(v, data.keys, values, before, step)}</section>`;
         }).join('')}
         ${missing.length ? `<div class="acct-msg">${t('אין ערכים לפי שעה עבור')}: ${missing.map((v) => t(v.label)).join(', ')}</div>` : ''}
         <details class="wx-table"><summary>${t('טבלה')}</summary><div></div></details>

@@ -143,8 +143,8 @@ export function initTools(ctx) {
     const feats = [];
     ctx.mounted.forEach((k) => { const L = ctx.cache.get(k); const cfg = ctx.allLayers.find((l) => ctx.layerKey(l) === k); if (L?.kind !== 'feature' || !cfg) return; L.geojson.features.forEach((f) => feats.push({ ...f, properties: { _layer: cfg.title, ...f.properties } })); });
     open('ייצוא השכבות הגלויות', feats.length ? `<p class="acct-msg">${feats.length} ישויות מכל השכבות הדולקות (כל הישויות, לא רק מה שנראה במסך).</p><div class="acct-row"><button type="button" class="acct-more" data-gj>הורדה כ-GeoJSON</button><button type="button" class="acct-more" data-kml>הורדה כ-KML</button></div>` : '<p class="acct-msg">אין שכבות דולקות לייצוא.</p>');
-    $('[data-gj]', panel)?.addEventListener('click', () => download('atlas-layers.geojson', JSON.stringify({ type: 'FeatureCollection', features: feats }), 'application/geo+json'));
-    $('[data-kml]', panel)?.addEventListener('click', () => download('atlas-layers.kml', toKml(feats), 'application/vnd.google-earth.kml+xml'));
+    $('[data-gj]', panel)?.addEventListener('click', () => download('map-layers.geojson', JSON.stringify({ type: 'FeatureCollection', features: feats }), 'application/geo+json'));
+    $('[data-kml]', panel)?.addEventListener('click', () => download('map-layers.kml', toKml(feats), 'application/vnd.google-earth.kml+xml'));
   }
   function toKml(feats) {
     const ring = (r) => r.map((c) => `${c[0]},${c[1]},0`).join(' ');

@@ -173,7 +173,7 @@ export function initField(ctx, site) {
     q('[data-gpx]').addEventListener('click', () => {
       const tr = track || lastTrack;
       if (!tr || tr.points.length < 2) return say(t('עדיין אין מסלול מוקלט.'));
-      download('ramat-hanadiv-track.gpx', 'application/gpx+xml', `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Ramat Hanadiv Atlas" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>${tr.points.map((p) => `<trkpt lat="${p.at[1].toFixed(6)}" lon="${p.at[0].toFixed(6)}">${p.alt != null ? `<ele>${p.alt.toFixed(1)}</ele>` : ''}<time>${new Date(p.time).toISOString()}</time></trkpt>`).join('')}</trkseg></trk></gpx>`);
+      download('ramat-hanadiv-track.gpx', 'application/gpx+xml', `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Ramat Hanadiv Map" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>${tr.points.map((p) => `<trkpt lat="${p.at[1].toFixed(6)}" lon="${p.at[0].toFixed(6)}">${p.alt != null ? `<ele>${p.alt.toFixed(1)}</ele>` : ''}<time>${new Date(p.time).toISOString()}</time></trkpt>`).join('')}</trkseg></trk></gpx>`);
     });
     q('[data-rep]').addEventListener('click', () => { if (me) setPoint(me.at); openReport(); });
     q('[data-save]').addEventListener('click', (e) => saveOffline(e.target));

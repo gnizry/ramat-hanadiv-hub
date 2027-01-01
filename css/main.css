@@ -423,7 +423,6 @@ dialog.preview::backdrop { background: rgba(10, 30, 40, .5); }
 @media (max-width: 900px) { .brand__name { display: none; } }
 @media (max-width: 560px) { .brand__logo { height: 28px; } }
 
-@media (max-width: 760px) { .nav-long { display: none; } }
 .dev { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; font-size: .88rem; }
 .dev__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .dev__row span { min-width: 110px; font-weight: 600; }

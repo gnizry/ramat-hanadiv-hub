@@ -183,6 +183,7 @@ let basemapId = state.basemap && BASEMAPS.some((b) => b.id === state.basemap) ? 
 // תוויות בעברית: בלי תוסף כתיבה מימין לשמאל הטקסט מוצג הפוך. כתובת מלאה כי התוסף נטען בתוך worker.
 maplibregl.setRTLTextPlugin(new URL('vendor/maplibre-gl/mapbox-gl-rtl-text.js', location.href).href, false);
 const map = new maplibregl.Map({
+  locale: { 'ScaleControl.Meters': t('מ׳'), 'ScaleControl.Kilometers': t('ק״מ') }, // קנה המידה בשפת הממשק
   container: 'gl',
   transformRequest: ownGlyphs,
   style: await basemapStyle(BASEMAPS.find((b) => b.id === basemapId)),
@@ -1724,7 +1725,7 @@ initField(ctx, site);
 if (startTool === 'field') ctx.openField();
 initHydro(ctx);
 initMeasure(ctx);
-arrangeToolsMenu();
+arrangeToolsMenu(ctx);
 initPrint(ctx);
 initMyMap(ctx, myMap);
 initCoords(ctx);

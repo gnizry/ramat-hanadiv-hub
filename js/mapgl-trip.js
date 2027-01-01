@@ -124,7 +124,7 @@ export function initTrip(ctx) {
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const name = q('[data-name]').value.trim() || t('טיול ברמת הנדיב');
     const pts = (profile || full().map((p) => ({ p }))).map(({ p, h }) => `<trkpt lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}">${h != null ? `<ele>${h.toFixed(1)}</ele>` : ''}</trkpt>`).join('');
-    const gpx = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Ramat Hanadiv Atlas" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(name)}</name><trkseg>${pts}</trkseg></trk></gpx>`;
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Ramat Hanadiv Map" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(name)}</name><trkseg>${pts}</trkseg></trk></gpx>`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' })); a.download = 'ramat-hanadiv-trip.gpx'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);

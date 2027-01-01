@@ -75,6 +75,7 @@ export function initCompare(ctx) {
     const q = (s) => box.querySelector(s);
 
     maps = ['.cx-a', '.cx-b'].map((sel) => new maplibregl.Map({
+      locale: { 'ScaleControl.Meters': t('מ׳'), 'ScaleControl.Kilometers': t('ק״מ') }, // קנה המידה בשפת הממשק
       container: q(sel), ...view, pitch: 0, maxPitch: 0, attributionControl: false, preserveDrawingBuffer: true, maxZoom: 21,
       style: { version: 8, glyphs: map.getStyle().glyphs, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#d8dee0' } }] },
     }));

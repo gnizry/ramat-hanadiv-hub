@@ -36,8 +36,8 @@ async function findItem() {
 async function saveOnline(map) {
   const item = await findItem();
   const params = {
-    title: 'אטלס רמת הנדיב – המפה שלי', type: 'Web Mapping Application', typeKeywords: TAG,
-    tags: 'אטלס רמת הנדיב', snippet: 'המפה שנשמרה באטלס רמת הנדיב',
+    title: 'רמת הנדיב – המפה שלי', type: 'Web Mapping Application', typeKeywords: TAG,
+    tags: 'רמת הנדיב', snippet: 'המפה שנשמרה באתר המפות של רמת הנדיב',
     url: `${location.origin}${location.pathname}${map.hash}`, text: JSON.stringify(map),
   };
   await call(item ? `${userPath()}/items/${item.id}/update` : `${userPath()}/addItem`, params);

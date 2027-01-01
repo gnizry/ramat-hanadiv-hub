@@ -30,6 +30,12 @@ export function initToolbox(ctx) {
     list();
   });
 
+  // פתיחה ישירה של כלי ניתוח אחד (מהחיפוש בתפריט הכלים)
+  ctx.openTool = (id) => {
+    document.querySelector('.tools-panel:not([hidden]) .tbl-x')?.click();
+    if (id === 'query') ctx.openQuery(); else form(TOOLS.find((x) => x.id === id));
+  };
+
   const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const BACK = svg('M5 12h14M13 6l6 6-6 6'), CHEVRON = svg('M15 6l-6 6 6 6'), PLAY = svg('M8 5l11 7-11 7z');
   // כותרת: לכלי יש אייקון בצבע הקבוצה שלו ושם הקבוצה מעל שם הכלי

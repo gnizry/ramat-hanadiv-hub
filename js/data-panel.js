@@ -12,7 +12,7 @@ const save = (blob, name) => {
 };
 
 // layers: [{ title (שם השכבה באטלס), key (itemId או itemId:layerId) }]
-export const layerLinks = (layers) => `<ul class="dp-links">${layers.map((l) => `<li><span data-i18n-skip>${esc(l.title)}</span> <a href="map.html#layers=${l.key}">${t('הצגה באטלס')}</a> · <a href="data.html#q=${encodeURIComponent(l.title)}">${t('הורדת השכבה המלאה')}</a></li>`).join('')}</ul>`;
+export const layerLinks = (layers) => `<ul class="dp-links">${layers.map((l) => `<li><span data-i18n-skip>${esc(l.title)}</span> <a href="map.html#layers=${l.key}">${t('הצגה במפה')}</a> · <a href="data.html#q=${encodeURIComponent(l.title)}">${t('הורדת השכבה המלאה')}</a></li>`).join('')}</ul>`;
 
 // columns: שמות העמודות. rows(): שורות לפי הסינון הנוכחי (מערך של מערכים). מחזיר פונקציית רענון
 export function dataPanel(host, { columns, rows, name, layers = [] }) {
@@ -21,7 +21,7 @@ export function dataPanel(host, { columns, rows, name, layers = [] }) {
     <div class="dp-bar"><input type="search" aria-label="${t('חיפוש בטבלה')}" placeholder="${t('חיפוש בטבלה')}"><button type="button" class="db-btn" data-dp="xlsx">${t('הורדה ל-Excel')}</button><button type="button" class="db-btn" data-dp="csv">${t('הורדת CSV')}</button><output></output></div>
     <div class="db-xscroll"><table class="dp-table"><thead><tr>${columns.map((c, i) => `<th><button type="button" data-col="${i}">${c}</button></th>`).join('')}</tr></thead><tbody></tbody></table></div>
     <button type="button" class="db-btn" data-dp="more">${t('עוד שורות')}</button></section>
-    ${layers.length ? `<section class="db-card"><header><h2>${t('השכבות באטלס ובדף הנתונים')}</h2></header>${layerLinks(layers)}</section>` : ''}`;
+    ${layers.length ? `<section class="db-card"><header><h2>${t('השכבות במפה ובדף הנתונים')}</h2></header>${layerLinks(layers)}</section>` : ''}`;
   if (layers.length) linkedData(host.querySelector('.ld'), layers);
   const state = { q: '', col: null, dir: 1, shown: PAGE };
   const table = host.querySelector('[data-all]');

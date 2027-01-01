@@ -200,7 +200,7 @@ export function initCad(ctx) {
       .map(({ L, cfg }) => ({ name: cfg.title, color: L.legend?.[0]?.color, features: L.geojson.features }));
     if (!layers.length) return message(t('אין שכבות דולקות לייצוא.'));
     message(t('מכין קובץ…'));
-    try { await downloadDrawing(layers, format, 'atlas'); message(t('הקובץ ירד.')); } catch (e) { console.warn(e); message(t('הייצוא נכשל.')); }
+    try { await downloadDrawing(layers, format, 'map'); message(t('הקובץ ירד.')); } catch (e) { console.warn(e); message(t('הייצוא נכשל.')); }
   }
 
   // --- גרירת קבצים אל המפה -------------------------------------------------------------------
@@ -224,7 +224,7 @@ export function initCad(ctx) {
       <div class="acct-msg" data-msg>הקבצים נקראים בדפדפן שלכם בלבד ולא נשלחים לשום שרת.</div>
       <div class="cad-tools" data-bar hidden><button type="button" data-fit>התמקדות בכולם</button><button type="button" data-clear>הסרת כל השרטוטים</button></div>
       <div data-list></div>
-      <div class="rs-title">ייצוא שכבות האטלס הדולקות (רשת ישראל החדשה)</div>
+      <div class="rs-title">ייצוא שכבות המפה הדולקות (רשת ישראל החדשה)</div>
       <div class="cad-tools"><button type="button" data-out="dwg">DWG</button><button type="button" data-out="dxf">DXF</button></div>`;
     panel.hidden = false;
     q('.tbl-x').addEventListener('click', () => { panel.hidden = true; });

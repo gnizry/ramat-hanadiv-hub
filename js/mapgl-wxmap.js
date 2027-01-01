@@ -15,7 +15,7 @@ const CORNERS = [[BOX.w, BOX.n], [BOX.e, BOX.n], [BOX.e, BOX.s], [BOX.w, BOX.s]]
 // לכל משתנה: שם בתחזית השעתית ובנתונים היומיים, יחידה וסולם צבעים [ערך, צבע]
 const RAIN_DAY = [[0, '#ffffff00'], [0.5, '#bfe3ffb0'], [3, '#7cc0f5'], [10, '#2f86d8'], [25, '#1b4fb0'], [50, '#5b2a9d'], [100, '#b0187a']];
 const VARS = {
-  rain: { he: 'גשם', hourly: 'precipitation', daily: 'precipitation_sum', unit: 'mm', sum: true, ramp: RAIN_DAY, hourRamp: [[0, '#ffffff00'], [0.1, '#bfe3ffb0'], [0.5, '#7cc0f5'], [2, '#2f86d8'], [5, '#1b4fb0'], [10, '#5b2a9d'], [20, '#b0187a']] },
+  rain: { he: 'גשם', hourly: 'precipitation', daily: 'precipitation_sum', unit: 'מ״מ', sum: true, ramp: RAIN_DAY, hourRamp: [[0, '#ffffff00'], [0.1, '#bfe3ffb0'], [0.5, '#7cc0f5'], [2, '#2f86d8'], [5, '#1b4fb0'], [10, '#5b2a9d'], [20, '#b0187a']] },
   temp: { he: 'טמפרטורה', hourly: 'temperature_2m', daily: 'temperature_2m_max', unit: '°C', ramp: [[0, '#313695'], [8, '#4575b4'], [14, '#74add1'], [19, '#abd9a0'], [24, '#fee08b'], [29, '#fdae61'], [34, '#f46d43'], [40, '#a50026']] },
   wind: { he: 'רוח', hourly: 'wind_speed_10m', daily: 'wind_speed_10m_max', dirH: 'wind_direction_10m', dirD: 'wind_direction_10m_dominant', unit: 'קמ״ש', ramp: [[0, '#f7fbff'], [10, '#c6e2c3'], [20, '#f4e285'], [30, '#f4a259'], [45, '#e5573f'], [70, '#7b2d8e']] },
   cloud: { he: 'עננות', hourly: 'cloud_cover', daily: 'cloud_cover_mean', unit: '%', ramp: [[0, '#ffffff00'], [30, '#cfd8dc80'], [60, '#aab7bfbb'], [100, '#64757f']] },
@@ -182,7 +182,7 @@ export function initWxMap(ctx) {
     const spec = VARS[key], hourly = frames[0].hourly, ramp = hourly ? spec.hourRamp || spec.ramp : spec.ramp;
     const vals = series(), unit = t(spec.unit), fmt = (v) => (Math.abs(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
     const max = Math.max(...vals), min = Math.min(...vals), total = vals.reduce((a, b) => a + b, 0);
-    const stat = (name, v) => `<div class="rs-stat"><span>${t(name)}</span><b dir="ltr">${v}</b></div>`;
+    const stat = (name, v) => `<div class="rs-stat"><span>${t(name)}</span><b dir="auto">${v}</b></div>`;
     const lo = spec.sum ? 0 : Math.floor(min), hi = Math.max(lo + 1, Math.ceil(max)), y = (v) => 78 - ((v - lo) / (hi - lo)) * 70, x = (i) => (i / Math.max(1, vals.length - 1)) * 320;
     const shape = spec.sum ? vals.map((v, i) => `<rect x="${x(i) - 1.5}" y="${y(v)}" width="${Math.max(1.2, 280 / vals.length)}" height="${78 - y(v)}" fill="#2f86d8"/>`).join('')
       : `<polyline fill="none" stroke="#d9480f" stroke-width="2" points="${vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
@@ -190,7 +190,7 @@ export function initWxMap(ctx) {
     out.innerHTML = `<div class="wm-legend" dir="ltr">${ramp.map(([v, c]) => `<span><i style="background:${c}"></i>${v}</span>`).join('')}<em>${unit}</em></div>
       <div class="rs-title">${t(point ? 'בנקודה שנבחרה' : 'ברמת הנדיב (לחצו על המפה לנקודה אחרת)')}</div>
       <svg data-chart viewBox="-4 0 328 92" dir="ltr" style="width:100%;cursor:pointer;direction:ltr;font-size:10px"><line x1="0" x2="320" y1="78" y2="78" stroke="#cfdbe0"/><text x="0" y="8">${fmt(hi)}</text><text x="0" y="90">${fmt(lo)}</text>${shape}<line class="wm-cursor" x1="0" x2="0" y1="6" y2="80" stroke="#14262e" stroke-width="1" transform="translate(${x(at)},0)"/></svg>
-      ${spec.sum ? stat('סה״כ בתקופה', `${fmt(total)} mm`) : stat('ממוצע', `${fmt(total / vals.length)} ${unit}`) + stat('מינימום', `${fmt(min)} ${unit}`)}
+      ${spec.sum ? stat('סה״כ בתקופה', `${fmt(total)} ${unit}`) : stat('ממוצע', `${fmt(total / vals.length)} ${unit}`) + stat('מינימום', `${fmt(min)} ${unit}`)}
       ${stat('מקסימום', `${fmt(max)} ${unit}`)}<div class="acct-msg">${t('בזמן:')} ${frames[vals.indexOf(max)].label}</div>
       <label class="wm-th"><span>${t('מתי מעל')}</span><input type="number" data-th step="1" value="${threshold}"><span>${unit}</span></label>
       <div class="wm-hits">${vals.map((v, i) => (v > threshold ? `<button type="button" data-go="${i}">${frames[i].label} · <b dir="ltr">${fmt(v)}</b></button>` : '')).join('') || `<span class="acct-msg">${t('אין תקופות כאלה.')}</span>`}</div>
@@ -199,7 +199,7 @@ export function initWxMap(ctx) {
     out.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { stop(); show(+b.dataset.go); }));
     q('[data-th]').addEventListener('change', info);
     q('[data-csv]').addEventListener('click', () => {
-      const rows = [['time', `${key}_${spec.unit === 'קמ״ש' ? 'kmh' : spec.unit}`], ...frames.map((f, i) => [f.time, vals[i].toFixed(2)])];
+      const rows = [['time', `${key}_${{ 'קמ״ש': 'kmh', 'מ״מ': 'mm' }[spec.unit] || spec.unit}`], ...frames.map((f, i) => [f.time, vals[i].toFixed(2)])];
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
       a.download = `weather-${key}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });

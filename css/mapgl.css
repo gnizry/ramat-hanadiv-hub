@@ -322,6 +322,13 @@ li.is-dragging { background: #eef7f8; border-radius: 8px; }
 #tools-menu .menu__head:first-child { margin-top: 0; }
 #tools-menu button { display: grid; grid-template-columns: 24px 1fr; column-gap: 10px; align-items: center; text-align: start; white-space: normal; padding: 2px 10px; flex: none; }
 #tools-menu button > * { pointer-events: none; }
+#tools-menu button[hidden], #tools-menu .menu__head[hidden], .menu__none[hidden] { display: none; }
+#tools-menu button i { grid-row: span 2; font-style: normal; font-size: 17px; text-align: center; }
+/* חיפוש כלי: נשאר למעלה בזמן גלילה */
+.menu__find { position: sticky; top: -8px; z-index: 1; background: #fff; margin: -8px -8px 2px; padding: 8px 8px 6px; flex: none; }
+.menu__find input { box-sizing: border-box; width: 100%; font: inherit; font-size: 15px; padding: 8px 14px; border: 1px solid #cfdde2; border-radius: 999px; background: #f2f7f8; }
+.menu__find input:focus { outline: 2px solid #0e6b87; outline-offset: 0; background: #fff; }
+.menu__none { margin: 10px 12px; font-size: 13px; color: #5b6b73; }
 #tools-menu button calcite-icon { grid-row: span 2; color: #0f5a6e; }
 #tools-menu button b { font-size: 14px; font-weight: 700; line-height: 1.25; }
 #tools-menu button small { font-size: 11.5px; color: #60757d; line-height: 1.25; }

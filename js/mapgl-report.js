@@ -222,7 +222,7 @@ export function initReport(ctx) {
     o.innerHTML = `<div class="rep-bar"><button type="button" data-print>הדפסה / שמירה כ-PDF</button><button type="button" data-word>Word</button><button type="button" data-csv>CSV</button><button type="button" data-geo>GeoJSON</button><button type="button" data-close>סגירה</button></div>
       <div class="rep-opts">${PARTS.map(([k, label]) => `<label><input type="checkbox" data-part="${k}" ${k === 'names' ? '' : 'checked'}> <span>${label}</span></label>`).join('')}<label><span>כיוון הדף</span> <select data-orient><option value="portrait">לאורך</option><option value="landscape">לרוחב</option></select></label></div>
       <article class="rep-page hide-names">
-        <header><img src="assets/logo-ramat-hanadiv.png" alt=""><div><h1><span>דוח אזור</span> <input data-title placeholder="שם האזור (לא חובה)"></h1><small>אטלס רמת הנדיב · ${date} · <span data-i18n-skip>ITM ${Math.round(ix)} / ${Math.round(iy)}</span></small><input class="rep-author" data-author placeholder="עורך הדוח (לא חובה)"></div></header>
+        <header><img src="assets/logo-ramat-hanadiv.png" alt=""><div><h1><span>דוח אזור</span> <input data-title placeholder="שם האזור (לא חובה)"></h1><small>מפת רמת הנדיב · ${date} · <span data-i18n-skip>ITM ${Math.round(ix)} / ${Math.round(iy)}</span></small><input class="rep-author" data-author placeholder="עורך הדוח (לא חובה)"></div></header>
         <div data-sec="map"><img class="rep-map" src="${d.image}" alt="מפת האזור"></div>
         <div class="rep-facts" data-sec="facts">
           ${fact('שטח', `${num(d.dunam, 1)} <span>דונם</span>`)}${fact('היקף', `${num(d.perimeter)} <span>מ׳</span>`)}
@@ -236,7 +236,7 @@ export function initReport(ctx) {
         ${d.sections.length ? d.sections.map((s) => `<section><h3><span>${esc(s.title)}</span><b>${s.total}</b></h3>${s.rows.length ? `<table>${s.rows.map(([k, v]) => `<tr><td data-i18n-skip>${esc(k)}</td><td>${v}</td></tr>`).join('')}</table>` : ''}${s.names?.length ? `<p class="rep-names" data-i18n-skip>${esc(s.names.slice(0, 60).join(' · '))}${s.names.length > 60 ? ' …' : ''}</p>` : ''}</section>`).join('') : `<p>${d.checked ? 'לא נמצאו בשטח ישויות מהשכבות שנבחרו.' : 'לא נבחרו שכבות לדוח.'}</p>`}
         ${d.failed.length ? `<p class="rep-note"><span>שכבות שלא נטענו:</span> ${esc(d.failed.join(', '))}</p>` : ''}</div>
         <div data-sec="notes" class="rep-notes"><h2>הערות</h2><textarea data-notes rows="4" placeholder="כאן אפשר להוסיף הערות והמלצות"></textarea></div>
-        <p class="rep-note">החישובים מקורבים ומבוססים על שכבות האטלס, מודל גבהים פתוח (כ-10 מ׳), תצלום Sentinel-2 ונתוני Open-Meteo. אינם תחליף למדידה.</p>
+        <p class="rep-note">החישובים מקורבים ומבוססים על שכבות המפה, מודל גבהים פתוח (כ-10 מ׳), תצלום Sentinel-2 ונתוני Open-Meteo. אינם תחליף למדידה.</p>
       </article>`;
     document.body.append(o);
     document.body.classList.add('rep-open');

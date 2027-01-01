@@ -130,10 +130,10 @@ try {
           ${s2.photos.length ? `<div class="st-thumbs">${s2.photos.map((p, n) => `<button type="button" data-src="${p.src}" data-cap="${esc(p.caption)}" aria-label="${esc(p.caption || `${t('הגדלת תמונה')} ${n + 1}`)}"><img src="${p.src}?w=400" alt="${esc(p.caption)}" loading="lazy"></button>`).join('')}</div>` : ''}
           <div class="st-actions">
             ${speech ? `<button type="button" data-say="${i}" aria-pressed="false">🔊 השמעה</button>` : ''}
-            ${s2.at ? `<a href="map.html#map=18.5/${s2.at[1].toFixed(5)}/${s2.at[0].toFixed(5)}">פתיחת המקום באטלס</a>
+            ${s2.at ? `<a href="map.html#map=18.5/${s2.at[1].toFixed(5)}/${s2.at[0].toFixed(5)}">פתיחת המקום במפה</a>
             <a href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${s2.at[1].toFixed(5)},${s2.at[0].toFixed(5)}" target="_blank" rel="noopener" class="ext">ניווט לכאן</a>` : ''}
           </div>
-          ${i < stops.length - 1 ? `<a class="st-next" href="#stop-${i + 2}"><span>לתחנה הבאה:</span> <b data-i18n-skip>${esc(stops[i + 1].title)}</b> ↓</a>` : `<div class="st-end"><h3>סיימתם את הסיור</h3><a class="own-btn own-btn--solid" href="#stop-1">מההתחלה</a> <a class="own-btn" href="apps.html">כל האפליקציות</a> <a class="own-btn" href="map.html">לאטלס</a></div>`}
+          ${i < stops.length - 1 ? `<a class="st-next" href="#stop-${i + 2}"><span>לתחנה הבאה:</span> <b data-i18n-skip>${esc(stops[i + 1].title)}</b> ↓</a>` : `<div class="st-end"><h3>סיימתם את הסיור</h3><a class="own-btn own-btn--solid" href="#stop-1">מההתחלה</a> <a class="own-btn" href="apps.html">כל האפליקציות</a> <a class="own-btn" href="map.html">למפה</a></div>`}
         </article>`;
       }).join('')}
       </div>

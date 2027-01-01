@@ -196,7 +196,7 @@ export function initDraw(ctx) {
   q('[data-exp]').addEventListener('click', () => {
     q('.dr-more').hidden = true;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'FeatureCollection', features: items.map(({ type, geometry, properties: { uid, ...p } }) => ({ type, geometry, properties: p })) })], { type: 'application/geo+json' }));
-    a.download = 'atlas-drawing.geojson'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    a.download = 'map-drawing.geojson'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   q('[data-imp]').addEventListener('change', async (e) => {
     q('.dr-more').hidden = true;
