@@ -98,20 +98,31 @@ function aboutTeaser(page) {
   page.prepend(e);
 }
 
-// תא בפס המדדים: ערך, גרף זעיר לאורך השנים, והפער בין שתי נקודות המדידה האחרונות
-export function kpiCard(label, value, { series = [], years = [], sub = '' } = {}) {
-  const known = series.map((v, i) => [v, years[i]]).filter(([v]) => v !== null && v !== undefined);
-  let spark = '', change = '';
+// כרטיס מדד: שם, מספר גדול, עמודות קטנות לאורך השנים, ומשפט שמשווה את שתי המדידות האחרונות.
+// partial: התקופה האחרונה עוד נמשכת. היא מוצגת מקווקוות ולא נכנסת להשוואה, כדי שלא תיראה כמו ירידה.
+// sub: שורת הסבר ליד המספר (למשל על איזו תקופה הוא מדבר)
+export function kpiCard(label, value, { series = [], years = [], sub = '', partial = false } = {}) {
+  const unit = /%\s*(<|$)/.test(String(value)) ? '%' : '', f = (v) => `${v.toLocaleString('en', { maximumFractionDigits: 1 })}${unit}`;
+  const points = series.map((v, i) => ({ v, year: years[i], part: partial && i === series.length - 1 })).map((x) => ({ ...x, v: x.v ?? null }));
+  const known = points.filter((x) => x.v !== null), full = known.filter((x) => !x.part);
+  let chart = '', note = '';
   if (known.length > 1) {
-    const max = Math.max(...known.map(([v]) => v), 1);
-    const pts = series.map((v, i) => (v === null || v === undefined ? null : `${(100 * i) / (series.length - 1)},${26 - (22 * v) / max}`)).filter(Boolean);
-    spark = `<svg viewBox="-3 0 106 28" preserveAspectRatio="none" direction="ltr" aria-hidden="true"><polyline points="${pts.join(' ')}"/></svg>`;
-    const [[prev, py], [now, ny]] = known.slice(-2);
-    const d = now - prev;
-    change = `<em class="${d >= 0 ? 'is-up' : 'is-down'}"><bdi dir="ltr">${d > 0 ? '+' : ''}${d.toLocaleString('en', { maximumFractionDigits: 1 })}</bdi> <span><bdi dir="ltr">${py} → ${ny}</bdi></span></em>`;
+    const max = Math.max(...known.map((x) => x.v)) || 1, last = full.at(-1), prev = full.at(-2);
+    const text = (x) => `<b><bdi dir="ltr">${x.year}</bdi>:</b> <bdi dir="ltr">${f(x.v)}</bdi>${x.part ? ` · ${t('עדיין נמשכת')}` : ''}`;
+    const d = last && prev ? last.v - prev.v : 0;
+    note = last && prev ? `<span>${text(last)}</span> <span><em><bdi dir="ltr">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${d ? f(Math.abs(d)) : ''}</bdi></em> ${t('לעומת')} <bdi dir="ltr">${prev.year}</bdi></span>` : text(known.at(-1));
+    chart = `<div class="kp-chart" dir="ltr" aria-hidden="true"><div class="kp-bars">${points.map((x) => (x.v === null ? '<i class="is-none"></i>' : `<i class="${x.part ? 'is-part' : x === last ? 'is-last' : ''}" data-kp="${text(x).replace(/"/g, '&quot;')}"><u style="height:${Math.max(4, (100 * x.v) / max)}%"></u></i>`)).join('')}</div><div class="kp-ends"><span>${points[0].year}</span><span>${points.at(-1).year}</span></div></div>`;
   }
-  return `<div class="db-kpi"><span>${label}</span><b>${value}</b>${spark}${change}${sub ? `<small>${sub}</small>` : ''}</div>`;
+  return `<div class="db-kpi${chart ? '' : ' is-plain'}"><span class="kp-name">${label}</span><div class="kp-val"><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>${chart}${note ? `<p class="kp-note">${note}</p>` : ''}</div>`;
 }
+// מעבר או נגיעה בעמודה קטנה: השורה שמתחת מציגה את הערך של אותה שנה
+const kpRead = (e) => {
+  const bar = e.target.closest?.('[data-kp]'), card = e.target.closest?.('.db-kpi');
+  document.querySelectorAll('.kp-note[data-was]').forEach((n) => { if (!bar || n.parentElement !== card) { n.innerHTML = n.dataset.was; delete n.dataset.was; } });
+  const note = bar && card.querySelector('.kp-note'); if (!note) return;
+  note.dataset.was ??= note.innerHTML; note.innerHTML = bar.dataset.kp;
+};
+['pointerover', 'pointerdown'].forEach((k) => document.addEventListener(k, kpRead));
 
 // טבלת בדיקות פשוטה לעמוד "איכות נתונים"
 export const checks = (rows) => `<table class="dsh-checks"><tbody>${rows.map(([label, value, note = '']) => `<tr><th>${label}</th><td>${value}</td><td>${note}</td></tr>`).join('')}</tbody></table>`;

@@ -7,6 +7,7 @@ import { esc, getJSON, miniMap, backLink } from './own-common.js';
 import { placeMap } from './place-map.js';
 import { lines, heat, stacked, donut, columns, scatter, diverging, legend, PALETTE } from './charts.js';
 import { shell, kpiCard, checks } from './dash-shell.js';
+import { kpiHelp } from './explain.js';
 import { dataPanel } from './data-panel.js';
 import { climatePage } from './oaks-climate.js';
 
@@ -49,7 +50,7 @@ try {
     const alive = list.filter((tr) => tr.status === 'חי' || tr.status === 'במצב קשה').length;
     const statusItems = Object.entries(STATUS).map(([k, color]) => ({ label: t(k || 'לא צוין'), color, value: list.filter((tr) => tr.status === k).length })).filter((x) => x.value);
     const heatRows = plotsShown().map((p) => ({ label: plotName(p), cells: cy.map((y) => { const a = avg(values(list.filter((tr) => tr.p === p), y, 0)); return a === null ? null : { v: a, text: num(a), tip: `${plotName(p)} · ${y}: ${num(a, 1)}%` }; }) }));
-    return `<div class="db-kpis">
+    return `${kpiHelp()}<div class="db-kpis">
         ${kpiCard(t('עצים בניטור'), num(list.length), { sub: `${num(plotsShown().length)} ${t('חלקות')}` })}
         ${kpiCard(t('עצים חיים במצב האחרון'), `${num((100 * alive) / (list.length || 1))}%`, { sub: `${num(alive)} / ${num(list.length)}` })}
         ${kpiCard(t('צפיפות עלווה ממוצעת'), `${num(now(0))}%`, { series: series(0, cy), years: cy })}

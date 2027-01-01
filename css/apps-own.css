@@ -359,17 +359,31 @@
 .dsh-main, .dsh-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
 .dsh-page[hidden], .dsh-bar[hidden] { display: none; }
 .dsh-bar { min-width: 0; }
-.dsh .db-kpis, #herb .db-kpis { display: flex; flex-wrap: wrap; gap: 1px; background: #2a7f98; border: 1px solid #0c566e; border-radius: 6px 22px 6px 22px; overflow: hidden; }
-.dsh .db-kpi { flex: 1 1 150px; background: #0e566c; color: #fff; border: 0; border-radius: 0; display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 10px; align-content: start; }
-.dsh .db-kpi > span { grid-column: 1 / -1; color: #bfe0ea; font-size: .8rem; }
-.dsh .db-kpi > b { color: #fff; font-size: 1.7rem; line-height: 1.1; }
-.db-kpi svg { width: 100%; height: 28px; min-width: 0; }
-.db-kpi polyline { fill: none; stroke: #ffc24d; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.db-kpi em { grid-column: 1 / -1; font-style: normal; font-size: .8rem; font-weight: 800; margin-top: 4px; }
-.db-kpi em span { font-weight: 400; color: #bfe0ea; margin-inline-start: 4px; }
-.db-kpi em.is-up { color: #8fe3b0; }
-.db-kpi em.is-down { color: #ffc24d; }
-.db-kpi small { grid-column: 1 / -1; font-size: .74rem; color: #bfe0ea; }
+/* מדדים: כרטיס לכל מדד, עם מספר גדול, עמודות לפי שנים ומשפט השוואה */
+.kp-head { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: -4px; }
+.kp-head h2 { margin: 0; font-size: 1.1rem; color: #12323c; }
+.kp-head .i-text { flex-basis: 100%; }
+.dsh .db-kpis, #herb .db-kpis { display: flex; flex-wrap: wrap; gap: 12px; }
+.dsh .db-kpi { flex: 1 1 180px; }
+.dsh .db-kpi.is-plain { flex: 1 1 130px; }
+.dsh .db-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 12px; border: 1px solid #dbe6ea; border-top: 4px solid #0e6b87; border-radius: 14px; box-shadow: 0 1px 4px rgba(16,50,60,.06); }
+.db-kpi .kp-name { font-size: .92rem; font-weight: 600; color: #33505b; }
+.kp-val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.dsh .kp-val b { font-size: 2.2rem; line-height: 1.1; letter-spacing: -.01em; }
+.kp-val small { font-size: .8rem; color: #52666e; }
+.kp-chart { margin-top: auto; padding-top: 6px; }
+.kp-bars { display: flex; align-items: flex-end; gap: 2px; height: 46px; border-bottom: 1px solid #c8d7dc; }
+.kp-bars i { flex: 1; max-width: 34px; height: 100%; display: flex; align-items: flex-end; }
+.kp-bars u { display: block; width: 100%; border-radius: 3px 3px 0 0; background: #a9cbd6; }
+.kp-bars .is-last u { background: #0e6b87; }
+.kp-bars .is-part u { background: repeating-linear-gradient(135deg, #a9cbd6 0 3px, #eaf3f5 3px 6px); }
+.kp-bars i:hover u { background: #e08a1e; }
+.kp-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: .74rem; color: #6b7f88; }
+.kp-note { margin: 2px 0 0; padding-top: 7px; border-top: 1px solid #edf2f4; font-size: .83rem; line-height: 1.45; color: #3d555f; }
+.db-kpi .kp-note b { font-size: inherit; }
+.kp-note span { display: inline-block; white-space: nowrap; margin-inline-end: 6px; font-size: inherit; color: inherit; }
+.dsh .is-plain .kp-val b { white-space: nowrap; font-size: clamp(1.4rem, 1.7vw, 2rem); }
+.kp-note em { font-style: normal; font-weight: 800; color: #12323c; white-space: nowrap; }
 .dsh .db-card { border-radius: 6px 22px 6px 22px; }
 .dsh-checks { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .dsh-checks th, .dsh-checks td { text-align: start; padding: 8px 6px; border-bottom: 1px solid #edf2f4; }
@@ -399,7 +413,10 @@
   .dsh-about { flex-direction: column; gap: 2px; }
   .dsh-about span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .mn-bar .mn-extra { display: grid !important; } .mn-bar .mn-extra.db-check { display: flex !important; } :is(.mn-bar, .db-filters) .mn-more { display: none; }
-  .dsh .db-kpi { flex-basis: 45%; }
+  .dsh .db-kpis { gap: 8px; }
+  .dsh .db-kpi, .dsh .db-kpi.is-plain { flex: 1 1 calc(50% - 8px); }
+  .dsh .db-kpi { padding: 11px 12px 10px; }
+  .dsh .kp-val b { font-size: 1.7rem; }
 }
 
 /* שאלות המחקר והניתוחים של הסקר */

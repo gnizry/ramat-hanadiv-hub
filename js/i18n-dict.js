@@ -1545,6 +1545,7 @@ NDVI ממוצע בפארק|Mean NDVI in the park|متوسط NDVI في المنت
 שינויים: בוחרים שני תאריכים ושיטה, ומקבלים שטחים לפי דרגות.|Changes: choose two dates and a method, and get areas by level.|التغيرات: اختاروا تاريخين وطريقة، وتحصلون على المساحات حسب الدرجات.
 סיווג: הופך את התצלום לקבוצות. מכל תוצאה אפשר להפיק שכבה וקטורית או להוריד GeoJSON.|Classification: turns the image into classes. From every result you can create a vector layer or download GeoJSON.|التصنيف: يحوّل الصورة إلى فئات. من كل نتيجة يمكن إنشاء طبقة متجهية أو تنزيل GeoJSON.
 תובנות: סריקה של הפארק שמצביעה על מקומות שכדאי לבדוק.|Insights: a scan of the park that points to places worth checking.|الرؤى: مسح للمنتزه يشير إلى أماكن تستحق الفحص.
+פרטים שנספרו|Individuals counted|أفراد أُحصوا
 המדדים בקצרה|The indices in short|المؤشرات باختصار
 NDVI, EVI, SAVI: כמות הצמחייה הירוקה.|NDVI, EVI, SAVI: the amount of green vegetation.|NDVI وEVI وSAVI: كمية النبات الأخضر.
 NDMI: מים בעלווה. NDWI: מים פתוחים.|NDMI: water in the foliage. NDWI: open water.|NDMI: الماء في الأوراق. NDWI: المياه المكشوفة.
@@ -2514,7 +2515,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 תצפיות|records|مشاهدات
 אין|None|لا يوجد
 תאריכים עם פחות מ-20 תצפיות (לא נספרים כיום סקר)|Dates with fewer than 20 records (not counted as survey days)|تواريخ بأقل من 20 مشاهدة (لا تُحسب أيام مسح)
-המספר הגדול הוא הערך לפי הסינון הנוכחי. הקו הצהוב מראה איך הוא השתנה לאורך השנים. המספר הצבעוני הוא ההפרש בין שתי נקודות המדידה האחרונות.|The big number is the value for the current filter. The yellow line shows how it changed over the years. The coloured number is the difference between the last two measurements.|الرقم الكبير هو القيمة حسب التصفية الحالية. الخط الأصفر يبيّن كيف تغيّرت عبر السنوات. الرقم الملوّن هو الفرق بين آخر قياسين.
+המספר הגדול הוא הערך לפי הסינון הנוכחי. העמודות הקטנות מראות את הערך בכל שנה, והכהה היא המדידה האחרונה שהסתיימה. מעבר על עמודה, או נגיעה בה, מציג את הערך שלה. המשפט שמתחת משווה בין שתי המדידות האחרונות. עמודה מקווקוות: התקופה עדיין נמשכת, ולכן היא לא נכנסת להשוואה.|The big number is the value for the current filter. The small bars show the value in each year, and the dark one is the latest completed measurement. Point at a bar, or tap it, to see its value. The sentence below compares the last two measurements. A hatched bar means the period is still in progress, so it is left out of the comparison.|الرقم الكبير هو القيمة حسب التصفية الحالية. تُظهر الأعمدة الصغيرة القيمة في كل سنة، والداكن منها هو آخر قياس مكتمل. مرّروا فوق عمود أو المسوه لرؤية قيمته. الجملة في الأسفل تقارن بين آخر قياسين. العمود المخطط يعني أن الفترة ما زالت مستمرة، لذلك لا يدخل في المقارنة.
+פרטים שנספרו|Individuals counted|أفراد أُحصوا
+המדדים בקצרה|Key figures|المؤشرات باختصار
+עדיין נמשכת|still in progress|ما زالت مستمرة
+בכל התקופה שנבחרה|over the selected period|خلال الفترة المختارة
 מגמה "מובהקת" היא שינוי שבדיקה סטטיסטית מצאה שקשה להסביר אותו במקריות. שינוי שאינו מובהק יכול להיות תנודה רגילה בין שנים.|A "significant" trend is a change that a statistical test found hard to explain by chance. A change that is not significant may be normal variation between years.|الاتجاه "الدالّ إحصائيًا" هو تغيّر وجد الفحص الإحصائي أنه يصعب تفسيره بالصدفة. التغيّر غير الدالّ قد يكون تذبذبًا عاديًا بين السنوات.
 עושר מינים הוא פשוט מספר המינים השונים שנרשמו בסקר. הוא לא אומר כמה פרטים יש מכל מין.|Species richness is simply the number of different species recorded in a survey. It does not say how many birds of each there were.|غنى الأنواع هو ببساطة عدد الأنواع المختلفة التي سُجّلت في المسح. ولا يدلّ على عدد الأفراد من كل نوع.
 כל גרף הוא מין אחד. הגובה הוא מספר התצפיות בממוצע ביום סקר, כדי ששנה עם יותר ימים לא תיראה עשירה יותר. כדאי להשוות את הכיוון לאורך זמן ולא קפיצה של שנה אחת.|Each chart is one species. The height is the average number of observations per survey day, so a year with more days does not look richer. Look at the long-term direction, not a single-year jump.|كل رسم بياني هو نوع واحد. الارتفاع هو متوسط عدد المشاهدات في يوم المسح، كي لا تبدو السنة ذات الأيام الأكثر أغنى. انظروا إلى الاتجاه عبر الزمن لا إلى قفزة سنة واحدة.

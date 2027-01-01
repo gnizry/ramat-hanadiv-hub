@@ -93,7 +93,10 @@ try {
     const byYear = groupBy(now, (r) => r.y);
     const days = surveysIn();
     const perYear = ys.map((y) => scale(value(byYear.get(y) || []), surveysIn((d, yy) => yy === y)));
-    const kpi = (l, v, series) => kpiCard(l, v, { series: series || [], years: ys.map(yearName) });
+    // העונה או השנה האחרונה עוד נמשכת? נשארו לה יותר מחודש וחצי ביום שבו נאספו הנתונים
+    const partial = ys.at(-1) === years.at(-1) && new Date(years.at(-1) + 1, start - 1, 1) - new Date(D.updated) > 45 * 864e5;
+    const period = ys.length > 1 ? t('בכל התקופה שנבחרה') : '';
+    const kpi = (l, v, series) => kpiCard(l, v, { series: series || [], years: ys.map(yearName), partial, sub: series ? period : `<bdi dir="ltr">${yearName(ys[0])} – ${yearName(ys.at(-1))}</bdi>` });
     const series = [{ name: measureName(), color: '#0e6b87', values: perYear }];
     const parts = leaders.filter((k) => now.some((r) => r.v[mainAt] === k)).slice(0, 6).map((k) => ({
       name: label(mainAt, k), color: colorOf(k),
@@ -102,7 +105,7 @@ try {
     return `${kpiHelp()}<div class="db-kpis">
         ${kpi(measureName(), num(scale(value(now), days), digits()), perYear.map((v) => (v === null ? null : Number(v.toFixed(2)))))}
         ${cfg.yearOnly ? '' : kpi(t('ימי סקר'), num(days), ys.map((y) => surveysIn((d, yy) => yy === y)))}
-        ${kpi(t(F[spAt] === 'קבוצה' ? 'קבוצות' : cfg.species ? 'מיני צמחים' : 'מינים'), num(new Set(now.map((r) => r.v[spAt])).size), ys.map((y) => new Set((byYear.get(y) || []).map((r) => r.v[spAt])).size))}
+        ${state.measure === 'kinds' ? '' : kpi(t(F[spAt] === 'קבוצה' ? 'קבוצות' : cfg.species ? 'מיני צמחים' : 'מינים'), num(new Set(now.map((r) => r.v[spAt])).size), ys.map((y) => new Set((byYear.get(y) || []).map((r) => r.v[spAt])).size))}
         ${kpi(cfg.season ? t('עונות') : t('שנים'), num(ys.filter((y) => byYear.has(y)).length))}
       </div>
       ${card(cfg.season ? t('לפי עונה') : t('לפי שנה'), now.length ? bars(ys.map(yearName), series, { digits: digits(), wide: true }) : empty, { note: esc(measureName()), help: 'mnPer' })}
