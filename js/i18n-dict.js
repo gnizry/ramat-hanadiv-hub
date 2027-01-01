@@ -2786,6 +2786,11 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 ערך מינימלי|Minimum|الحد الأدنى
 ערך מקסימלי|Maximum|الحد الأقصى
 הטווח בשכבה|Range in the layer|النطاق في الطبقة
+הדפדפן לא מצליח להציג מפה כרגע|Your browser cannot show the map right now|لا يستطيع المتصفح عرض الخريطة الآن
+תצוגת הגרפיקה (WebGL) כבויה או נתקעה בדפדפן. שאר האתר עובד כרגיל.|Graphics display (WebGL) is off or stuck in the browser. The rest of the site works as usual.|عرض الرسومات (WebGL) متوقف أو معلّق في المتصفح. باقي الموقع يعمل كالمعتاد.
+סגרו את כל חלונות הדפדפן ופתחו אותו מחדש. רענון הדף לא מספיק.|Close all browser windows and open it again. Refreshing the page is not enough.|أغلقوا كل نوافذ المتصفح وافتحوه من جديد. تحديث الصفحة لا يكفي.
+בכרום אפשר להקליד בשורת הכתובת|In Chrome you can type in the address bar|في كروم يمكن الكتابة في شريط العنوان
+אם זה חוזר, ודאו שהאצת הגרפיקה דולקת בהגדרות המערכת של הדפדפן.|If it happens again, make sure graphics acceleration is on in the browser's system settings.|إذا تكرر ذلك، تأكدوا من تفعيل تسريع الرسومات في إعدادات النظام بالمتصفح.
 חיפוש ערך…|Search value…|البحث عن قيمة…
 חיפוש ערך|Search value|البحث عن قيمة
 עוד שדות לסינון|More filter fields|حقول تصفية إضافية
