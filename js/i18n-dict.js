@@ -4019,4 +4019,57 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 הכפתור "תרשים" מעל המפה מציג את מה שבחרתם כתרשים: כל המערכת, ראש אחד, תוצאות חיפוש או הרשת הראשית.|The "Chart" button above the map shows your choice as a chart: the whole system, one head, search results or the main network.|زر "رسم" فوق الخريطة يعرض اختياركم كرسم: النظام كله أو رأس واحد أو نتائج البحث أو الشبكة الرئيسية.
 "חוברת השקיה להדפסה" מפיקה חוברת A4 מלאה, עם מפות, עמוד לכל ראש מערכת ומפתח מגופים.|"Printable irrigation booklet" makes a full A4 booklet, with maps, a page per system head and a valve index.|"كتيّب الري للطباعة" ينتج كتيّب A4 كاملًا مع خرائط وصفحة لكل رأس نظام وفهرس محابس.
 כל הרשומות בטבלה, והמפה שלהן מעליה: אפשר לחפש, למיין, להוריד ולעבור למפה.|All records in a table, with their map above it: search, sort, download and open the map.|كل السجلات في جدول وخريطتها فوقه: يمكن البحث والفرز والتنزيل والانتقال إلى الخريطة.
+ArcGIS לא אישר את השמירה. ייתכן שאין הרשאה או שהחיבור פג.|ArcGIS did not accept the change. You may not have permission, or the sign-in has expired.|لم يقبل ArcGIS الحفظ. ربما لا توجد صلاحية أو انتهى تسجيل الدخول.
+אפשר לבחור כמה שטחים יחד. כדי לשנות שם של מגוף, פותחים את הראש שלו ולוחצים על המגוף.|You can choose several areas together. To rename a valve, open its head and click the valve.|يمكن اختيار عدة مساحات معًا. لتغيير اسم محبس نفتح رأسه ونضغط على المحبس.
+בודקים את החיבור לאינטרנט ומרעננים את הדף.|Check the internet connection and refresh the page.|افحصوا الاتصال بالإنترنت وحدّثوا الصفحة.
+בודקים הרשאות…|Checking permissions…|جارٍ فحص الصلاحيات…
+הוספת ראש נוסף לאותו שטח|Add a second head to this area|إضافة رأس ثانٍ للمساحة نفسها
+החזרה למצב הקודם|Undo this update|إعادة إلى الحالة السابقة
+החיבור פג. התחברו שוב ונסו לשמור.|The sign-in has expired. Sign in again and try to save.|انتهى تسجيل الدخول. سجّلوا الدخول مجددًا وحاولوا الحفظ.
+החשבון הזה אינו של רמת הנדיב|This is not a Ramat Hanadiv account|هذا الحساب ليس لرمات هنديف
+המשתמש רואה את השכבה, אבל לא מוגדר בה שאפשר לעדכן. מנהל המערכת יכול לפתוח עריכה לקבוצה של צוות הגנים.|This user can see the layer, but updates are not enabled in it. The administrator can enable editing for the gardens team group.|هذا المستخدم يرى الطبقة لكن التحديث غير مفعّل فيها. يمكن لمدير النظام فتح التحرير لمجموعة فريق الحدائق.
+העדכון בוטל:|Update undone:|أُلغي التحديث:
+העדכון פתוח למשתמשים מחוברים|Updating is open to signed-in users|التحديث متاح للمستخدمين المسجلين
+העדכונים האחרונים מהמחשב הזה|Recent updates from this computer|آخر التحديثات من هذا الحاسوب
+העריכה סגורה בשכבת המקור|Editing is closed in the source layer|التحرير مغلق في طبقة المصدر
+השם ישתנה בכל השטחים שהמגוף הזה משקה.|The name will change in every area this valve irrigates.|سيتغير الاسم في كل المساحات التي يرويها هذا المحبس.
+השמירה לא הושלמה|The save was not completed|لم يكتمل الحفظ
+במקומו:|now:|بدلًا منه:
+נבחר לעדכון|Chosen for update|مختار للتحديث
+כדי לעדכן צריך להיכנס עם משתמש של רמת הנדיב ב-ArcGIS Online.|To update, sign in with a Ramat Hanadiv user in ArcGIS Online.|للتحديث يجب الدخول بمستخدم رمات هنديف في ArcGIS Online.
+כדי לרשום מגוף צריך לרשום גם ראש מערכת.|To record a valve, also record a system head.|لتسجيل محبس يجب تسجيل رأس نظام أيضًا.
+לא הצלחנו לבדוק את ההרשאות|Could not check the permissions|تعذر فحص الصلاحيات
+לוחצים במפה על השטחים שרוצים לעדכן, ממלאים את הפרטים ושומרים. השינוי נשמר בשכבה ומופיע לכולם.|Click the areas to update on the map, fill in the details and save. The change is saved in the layer and appears for everyone.|نضغط في الخريطة على المساحات المراد تحديثها، نملأ التفاصيل ونحفظ. يُحفظ التغيير في الطبقة ويظهر للجميع.
+לחיצה נוספת על שטח במפה מוסיפה או מסירה אותו.|Click another area on the map to add or remove it.|الضغط على مساحة أخرى في الخريطة يضيفها أو يزيلها.
+למשתמש הזה אין הרשאת עריכה|This user has no editing permission|لا يملك هذا المستخدم صلاحية تحرير
+לעדכון הנתונים|Update the data|تحديث البيانات
+מגוף בראש הנוסף|Valve at the second head|المحبس في الرأس الثاني
+מה ישתנה|What will change|ما الذي سيتغير
+מי שיש לו הרשאת עריכה יכול להשלים את הנתונים כאן, אחרי התחברות.|Anyone with editing permission can complete the data here after signing in.|من لديه صلاحية تحرير يمكنه استكمال البيانات هنا بعد تسجيل الدخول.
+מישהו עדכן בינתיים חלק מהשטחים. הערכים החדשים כבר מוצגים כאן. בדקו אותם ושמרו שוב.|Someone updated some of these areas in the meantime. The new values are shown here. Check them and save again.|حدّث شخص آخر بعض المساحات في هذه الأثناء. القيم الجديدة معروضة هنا. افحصوها واحفظوا مجددًا.
+נכנסים עם המשתמש של רמת הנדיב ב-ArcGIS Online. מי שיש לו הרשאת עריכה יוכל לעדכן כאן את הנתונים.|Sign in with your Ramat Hanadiv user in ArcGIS Online. Anyone with editing permission can update the data here.|ندخل بمستخدم رمات هنديف في ArcGIS Online. من لديه صلاحية تحرير يمكنه تحديث البيانات هنا.
+נשמר ב-ArcGIS Online:|Saved in ArcGIS Online:|حُفظ في ArcGIS Online:
+סוג המשתמש או התפקיד שלו ב-ArcGIS Online מאפשר צפייה בלבד. מנהל המערכת יכול לשנות זאת.|This user's type or role in ArcGIS Online allows viewing only. The administrator can change that.|نوع المستخدم أو دوره في ArcGIS Online يسمح بالمشاهدة فقط. يمكن لمدير النظام تغيير ذلك.
+עדכון|Update|تحديث
+עדכון השטח|Update this area|تحديث المساحة
+עדכון כל השטחים של המגוף|Update all areas of this valve|تحديث كل مساحات المحبس
+עדכון כמה שטחים יחד|Update several areas together|تحديث عدة مساحات معًا
+עדכון שטח|Update an area|تحديث مساحة
+עוד לא נבחרו שטחים|No areas chosen yet|لم تُختر مساحات بعد
+עוד לא שיניתם דבר.|Nothing has been changed yet.|لم تغيّروا شيئًا بعد.
+צריך לכתוב שם למגוף.|Enter a name for the valve.|يجب كتابة اسم للمحبس.
+צריך שמנהל המערכת ישתף את שכבת אזורי הגנים לעריכה עם קבוצה שהמשתמש חבר בה.|The administrator needs to share the garden areas layer for editing with a group this user belongs to.|يجب أن يشارك مدير النظام طبقة مناطق الحدائق للتحرير مع مجموعة ينتمي إليها هذا المستخدم.
+קוד של ראש הוא שתי אותיות באנגלית ומספר, למשל IE14.|A head code is two English letters and a number, such as IE14.|رمز الرأس حرفان بالإنجليزية ورقم، مثل IE14.
+ראש חדש, שעוד לא מופיע בנתונים|A new head, not in the data yet|رأس جديد غير موجود في البيانات بعد
+ראש נוסף|Second head|رأس ثانٍ
+רושמים קודם ראש ראשון, ורק אחר כך ראש נוסף.|Record the first head before a second one.|نسجل الرأس الأول قبل الثاني.
+שומרים…|Saving…|جارٍ الحفظ…
+שינוי שם המגוף|Rename the valve|تغيير اسم المحبس
+שינוי שם של מגוף בראש|Rename a valve at head|تغيير اسم محبس في الرأس
+שכבת המקור לא משותפת עם המשתמש הזה|The source layer is not shared with this user|طبقة المصدر غير مشاركة مع هذا المستخدم
+שם המגוף|Valve name|اسم المحبس
+שמירה ב-ArcGIS Online|Save in ArcGIS Online|حفظ في ArcGIS Online
+מגרש חניה|Car park|موقف سيارات
+הכלי טוב כמו הנתונים שמאחוריו. כאן רואים איפה חסר ראש מערכת, מגוף או סוג שטח. אפשר להוריד את הרשימה, או להיכנס עם משתמש שיש לו הרשאת עריכה ולהשלים כאן.|The tool is only as good as the data behind it. Here you see where a system head, valve or area type is missing. Download the list, or sign in with a user who can edit and complete it here.|الأداة جيدة بقدر البيانات التي وراءها. هنا نرى أين ينقص رأس نظام أو محبس أو نوع مساحة. يمكن تنزيل القائمة أو الدخول بمستخدم لديه صلاحية تحرير والاستكمال هنا.
+העדכון נשמר ישירות בשכבת אזורי הגנים ב-ArcGIS Online, בשם המשתמש המחובר. לפני השמירה רואים בדיוק מה ישתנה. אם מישהו אחר שינה את אותו שטח בינתיים, הכלי לא דורס אותו אלא מציג את הערך החדש. אפשר להחזיר כל עדכון למצב הקודם מהרשימה שבתחתית. המפה והטבלאות באתר מתעדכנות בתוך דקה בערך.|The update is saved directly in the garden areas layer in ArcGIS Online, under the signed-in user. Before saving you see exactly what will change. If someone else changed the same area in the meantime, the tool does not overwrite it and shows the new value. Any update can be undone from the list at the bottom. The map and tables on the site refresh within about a minute.|يُحفظ التحديث مباشرة في طبقة مناطق الحدائق في ArcGIS Online باسم المستخدم المسجل. قبل الحفظ نرى بالضبط ما سيتغير. إذا غيّر شخص آخر المساحة نفسها في هذه الأثناء فلا تستبدله الأداة بل تعرض القيمة الجديدة. يمكن إعادة كل تحديث إلى حالته السابقة من القائمة في الأسفل. تتحدث الخريطة والجداول في الموقع خلال دقيقة تقريبًا.
 `;

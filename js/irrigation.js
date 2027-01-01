@@ -10,6 +10,7 @@ import { exportButtons } from './table-export.js';
 import { buildNet, meters, BRANCH } from './irrigation-net.js';
 import { info } from './explain.js';
 import { bookHtml } from './irrigation-book.js';
+import { createEditor, EDIT_FIELDS, norm } from './irrigation-edit.js';
 import { flow, headTree, network } from './irrigation-chart.js';
 
 const { site } = await loadConfig();
@@ -31,7 +32,7 @@ const TYPE_COLOR = { 'עונתיים': '#d6336c', 'מדשאות': '#2b9348', 'ש
 const PALETTE = ['#257de0', '#f47230', '#00a884', '#e0a100', '#d9579a', '#008a17', '#6a4ce2', '#d93a3b', '#0e9bb5', '#8a5a2b'];
 const DRY = '#d62828', WET = '#1677c8', REST = '#b9c4bd';
 const BRANCH_NAME = { west: 'קו השקיה מערב', east: 'קו השקיה מזרח', parking: 'קו השקיה חניה צפונית', well: 'קו ההזנה מבאר גרף' };
-const TABS = [['heads', 'ראשי מערכת'], ['areas', 'שטחים'], ['fault', 'תקלה'], ['gaps', 'מה חסר']];
+const TABS = [['heads', 'ראשי מערכת'], ['areas', 'שטחים'], ['fault', 'תקלה'], ['gaps', 'מה חסר'], ['edit', 'עדכון']];
 
 // --- טעינה ---
 async function all(url, fields) {
@@ -46,7 +47,7 @@ async function all(url, fields) {
 let raw;
 try {
   raw = await Promise.all([
-    all(AREAS, 'OBJECTID_12,AreaType,Shape__Area,MemorialGardensAreaID,IrrigationBoxCode1,IrrigationBoxCode2,Valve1_Name,Valve2_Name'),
+    all(AREAS, 'OBJECTID_12,GlobalID,AreaType,Shape__Area,MemorialGardensAreaID,IrrigationBoxCode1,IrrigationBoxCode2,Valve1_Name,Valve2_Name'),
     all(WATER, 'OBJECTID,WaterElementType,WaterElementName,WaterElementCode'),
     all(LINES, 'OBJECTID,LineName'),
   ]);
@@ -54,11 +55,17 @@ try {
 
 // שטח: לכל שטח עד שני זוגות של ראש ומגוף
 const mid = (g) => { const r = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates.reduce((a, b) => (b[0].length > a[0].length ? b : a))[0]; return [(Math.min(...r.map((p) => p[0])) + Math.max(...r.map((p) => p[0]))) / 2, (Math.min(...r.map((p) => p[1])) + Math.max(...r.map((p) => p[1]))) / 2]; };
+// raw: הערכים כפי שהם בשכבה. מהם נגזרים סוג השטח והזוגות של ראש ומגוף, גם אחרי עדכון (js/irrigation-edit.js)
+function read(a) {
+  const r = a.raw;
+  a.type = clean(r.AreaType);
+  a.feeds = [[r.IrrigationBoxCode1, r.Valve1_Name], [r.IrrigationBoxCode2, r.Valve2_Name]].filter(([h]) => clean(h)).map(([h, v]) => ({ head: codeOf(h), valve: clean(v) }));
+  a.names = a.feeds.map((f) => f.valve).join(' ');
+  return a;
+}
 const areas = raw[0].map((f) => {
   const p = f.properties;
-  const feeds = [[p.IrrigationBoxCode1, p.Valve1_Name], [p.IrrigationBoxCode2, p.Valve2_Name]].filter(([h]) => clean(h)).map(([h, v]) => ({ head: codeOf(h), valve: clean(v) }));
-  const names = feeds.map((f) => f.valve).join(' ');
-  return { names, id: p.OBJECTID_12, no: p.MemorialGardensAreaID, type: clean(p.AreaType), m2: p.Shape__Area || 0, feeds, geometry: f.geometry, at: mid(f.geometry) };
+  return read({ id: p.OBJECTID_12, gid: norm(p.GlobalID), no: p.MemorialGardensAreaID, m2: p.Shape__Area || 0, raw: Object.fromEntries(EDIT_FIELDS.map((k) => [k, p[k] ?? null])), geometry: f.geometry, at: mid(f.geometry) });
 });
 const areaById = new Map(areas.map((a) => [a.id, a]));
 const water = raw[1].map((f) => ({ id: f.properties.OBJECTID, type: f.properties.WaterElementType, name: clean(f.properties.WaterElementName), code: codeOf(f.properties.WaterElementCode), at: f.geometry.coordinates }));
@@ -66,14 +73,20 @@ const water = raw[1].map((f) => ({ id: f.properties.OBJECTID, type: f.properties
 const heads = new Map();
 const headOf = (code) => heads.get(code) || heads.set(code, { code, spots: [], areas: [], valves: new Map(), m2: 0, drinking: null }).get(code);
 water.filter((w) => /^Irrigation water box/.test(w.type || '') && w.code).forEach((w) => { const h = headOf(w.code); h.spots.push(w); h.drinking = /Drinking/.test(w.type); h.name = w.name; });
-areas.forEach((a) => a.feeds.forEach((f) => {
-  const h = headOf(f.head); if (h.areas.includes(a)) return;
-  h.areas.push(a); h.m2 += a.m2;
-}));
-areas.forEach((a) => a.feeds.forEach((f) => { const h = headOf(f.head), v = h.valves.get(f.valve) || h.valves.set(f.valve, { name: f.valve, areas: [], m2: 0 }).get(f.valve); v.areas.push(a); v.m2 += a.m2; }));
+// מחלק את השטחים בין הראשים והמגופים. רץ שוב אחרי כל עדכון
+function group() {
+  heads.forEach((h) => { h.areas = []; h.valves = new Map(); h.m2 = 0; });
+  areas.forEach((a) => a.feeds.forEach((f) => {
+    const h = headOf(f.head); if (h.areas.includes(a)) return;
+    h.areas.push(a); h.m2 += a.m2;
+  }));
+  areas.forEach((a) => a.feeds.forEach((f) => { const h = headOf(f.head), v = h.valves.get(f.valve) || h.valves.set(f.valve, { name: f.valve, areas: [], m2: 0 }).get(f.valve); v.areas.push(a); v.m2 += a.m2; }));
+}
+group();
 const number = (c) => Number(String(c).match(/\d+/)?.[0] || 999);
 const list = [...heads.values()].sort((a, b) => number(a.code) - number(b.code) || a.code.localeCompare(b.code));
-list.forEach((h, i) => { h.color = `hsl(${Math.round(i * 137.5) % 360} 62% ${i % 2 ? 42 : 54}%)`; });
+const tint = (h, i) => { h.color = `hsl(${Math.round(i * 137.5) % 360} 62% ${i % 2 ? 42 : 54}%)`; };
+list.forEach(tint);
 const valvesOf = (h) => [...h.valves.values()].sort((a, b) => number(a.name) - number(b.name) || a.name.localeCompare(b.name, 'he'));
 const valveColor = (h, name) => PALETTE[valvesOf(h).findIndex((v) => v.name === name) % PALETTE.length];
 
@@ -128,6 +141,13 @@ function found() {
   return areas.filter((a) => (a.feeds.length || PLANTED.includes(a.type)) && (!S.types.size || S.types.has(a.type)) && a.m2 >= S.min && words.every((w) => hit(a, w)));
 }
 
+// --- עדכון הנתונים, רק למשתמש מחובר עם הרשאת עריכה ---
+const editor = createEditor({
+  areas, areaById, heads, codeOf, body, size, nAreas: (n) => nAreas(n), editUrl: site.irrigation?.editUrl || '',
+  regroup() { areas.forEach(read); group(); heads.forEach((h) => { if (!list.includes(h)) { tint(h, list.length); list.push(h); } }); list.sort((a, b) => number(a.code) - number(b.code) || a.code.localeCompare(b.code)); },
+  redraw: () => draw(),
+});
+
 // --- חישוב התקלה: מה סוגרים, מי בלי מים ומה החלופות ---
 function impact() {
   if (!S.fault && !S.closed.size) return null;
@@ -164,7 +184,7 @@ function areaCard(a) {
   const more = a.feeds.map((f) => { const v = heads.get(f.head).valves.get(f.valve); return `<div class="ir-feed">${route(heads.get(f.head), f.valve)}<p>${v.areas.length > 1 ? `${t('אותו מגוף משקה יחד')} <b>${nAreas(v.areas.length)}</b>, ${size(v.m2)}. ` : t('המגוף הזה משקה רק את השטח הזה.')}</p><div class="ir-go">${chip(f.head)}<button type="button" class="gd-btn" data-head="${esc(f.head)}" data-valve="${esc(f.valve)}">${t('כל השטחים של המגוף')}</button></div></div>`; }).join('');
   return `<section class="ir-area"><header><small>${t('השטח שנבחר')}</small><button type="button" class="ir-x" data-clear-area aria-label="${t('סגירה')}">×</button></header><h3>${esc(t(a.type || 'לא צוין'))} · ${size(a.m2)}</h3>
     ${a.feeds.length ? `${more}${a.feeds.length > 1 ? `<p class="ir-tag">${t('שני ראשים')}: ${t('אם אחד מושבת, השני עדיין משקה.')}</p>` : ''}` : `<p>${PLANTED.includes(a.type) ? t('לא רשום איזה ראש מערכת משקה את השטח הזה.') : t('שטח שאינו מושקה.')}</p>`}
-    <p class="gd-note">${t('מזהה שטח')}: <bdi>${esc(a.no ?? '')}</bdi>${a.type ? ` · <button type="button" class="ir-link" data-same="${esc(a.type)}">${t('כל השטחים מהסוג הזה')}</button>` : ''}</p></section>`;
+    ${editor.can() ? `<button type="button" class="gd-btn" data-edit-area="${a.id}">${t('עדכון השטח')}</button>` : ''}<p class="gd-note">${t('מזהה שטח')}: <bdi>${esc(a.no ?? '')}</bdi>${a.type ? ` · <button type="button" class="ir-link" data-same="${esc(a.type)}">${t('כל השטחים מהסוג הזה')}</button>` : ''}</p></section>`;
 }
 function headList() {
   const q = S.q.toLowerCase(), rows = list.filter((h) => h.areas.length && (!q || h.code.toLowerCase().includes(q) || String(number(h.code)) === q || valvesOf(h).some((v) => v.name.toLowerCase().includes(q))));
@@ -184,6 +204,7 @@ function headCard(h) {
     ${facts([[size(h.m2), t('שטח מושקה')], [num(h.areas.length), t('שטחים')], [num(vs.length), t('מגופים')]])}
     <h3>${t('מגופים')} ${info('irValves')}</h3>
     <ul class="ir-valves">${vs.map((v) => `<li><button type="button" data-valve="${esc(v.name)}" aria-pressed="${on === v}"><i style="background:${valveColor(h, v.name)}"></i><span data-i18n-skip>${esc(v.name || t('מגוף לא רשום'))}</span><small>${nAreas(v.areas.length)}</small><em>${size(v.m2)}</em></button></li>`).join('')}</ul>
+    ${on && editor.can() ? `<div class="gd-actions">${on.name ? `<button type="button" class="gd-btn" data-edit-name>${t('שינוי שם המגוף')}</button>` : ''}<button type="button" class="gd-btn" data-edit-valve>${t('עדכון כל השטחים של המגוף')}</button></div>` : ''}
     <h3>${on ? `${t('סוגי השטח במגוף')} <span data-i18n-skip>${esc(on.name)}</span>` : t('מה הוא משקה')}</h3>${typeRows(on ? on.areas : h.areas, true)}<p class="gd-note">${t('לחיצה על סוג מבליטה אותו במפה ובתרשים.')}</p>
     ${both.length ? `<p class="ir-tag">${num(both.length)} ${t('מהשטחים מקבלים מים גם מראש נוסף')}: ${[...new Set(both.flatMap((a) => a.feeds.map((f) => f.head)))].filter((c) => c !== h.code).map(chip).join(' ')}</p>` : ''}
     ${acts(`<button type="button" class="gd-btn is-main" data-what-if="${esc(h.code)}">${t('מה קורה אם הוא מושבת?')}</button>`)}<div class="ir-export" data-export="head"></div>`;
@@ -259,7 +280,7 @@ function gapsTab() {
     <div class="ir-meter"><b>${pct}%</b><span>${t('מהשטחים הנטועים רשומים עם ראש ומגוף')}</span><i><u style="width:${pct}%"></u></i></div>
     <ul class="ir-gaps">${g.map((x) => `<li><button type="button" data-gap="${x.id}" aria-pressed="${gapOpen === x.id}"><span>${t(x.title)}</span><b>${num((x.list || x.heads).length)}</b></button>${gapOpen === x.id ? `<div>${x.heads ? x.heads.map((h) => chip(h.code)).join(' ') : [...x.list].sort((a, b) => b.m2 - a.m2).slice(0, 60).map((a) => `<button type="button" class="ir-link" data-area="${a.id}">${esc(t(a.type || 'לא צוין'))} · ${size(a.m2)}</button>`).join('')}</div>` : ''}</li>`).join('')}</ul>
     <h3>${t('הורדת הרשימה')}</h3><div class="ir-export" data-export="gaps"></div>
-    <p class="gd-note">${t('ההשלמה נעשית בשכבת אזורי הגנים ב-ArcGIS, בשדות "ראש מערכת" ו"שם מגוף". הכלי קורא משם ישירות.')}</p>`;
+    <p class="gd-note">${t('מי שיש לו הרשאת עריכה יכול להשלים את הנתונים כאן, אחרי התחברות.')}</p><div class="gd-actions"><button type="button" class="gd-btn is-main" data-tab-edit>${t('לעדכון הנתונים')}</button></div>`;
 }
 
 const EXPORT = {
@@ -270,9 +291,9 @@ const EXPORT = {
 };
 
 function draw() {
-  tabs.innerHTML = TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t(l)}</button>`).join('');
-  const a = S.tab !== 'fault' && areaById.get(S.area);
-  body.innerHTML = `${a ? areaCard(a) : ''}${S.tab === 'fault' ? faultTab() : S.tab === 'areas' ? areasTab() : S.tab === 'gaps' ? gapsTab() : S.head ? headCard(heads.get(S.head)) : headList()}`;
+  tabs.innerHTML = TABS.filter(([k]) => k !== 'edit' || editor.can() || S.tab === 'edit').map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t(l)}</button>`).join('');
+  const a = S.tab !== 'fault' && S.tab !== 'edit' && areaById.get(S.area);
+  body.innerHTML = `${a ? areaCard(a) : ''}${S.tab === 'edit' ? editor.html() : S.tab === 'fault' ? faultTab() : S.tab === 'areas' ? areasTab() : S.tab === 'gaps' ? gapsTab() : S.head ? headCard(heads.get(S.head)) : headList()}`;
   body.querySelectorAll('[data-export]').forEach((e) => exportButtons(e, EXPORT[e.dataset.export]));
   writeHash(); paint(); chart();
 }
@@ -290,11 +311,12 @@ function areaPaint() {
   return fc(areas.map((a) => {
     let c = REST, o = 0.12;
     if (S.tab === 'fault') { if (lost.has(a)) { c = DRY; o = 0.62; } else if (saved.has(a)) { c = '#f0a020'; o = 0.65; } else if (a.feeds.length) { c = '#5aa9e6'; o = 0.3; } }
+    else if (S.tab === 'edit') { if (editor.has(a.id)) { c = '#ff7a00'; o = 0.85; } else if (a.feeds.length) { c = heads.get(a.feeds[0].head).color; o = 0.28; } else { o = 0.3; } }
     else if (S.tab === 'gaps') { if (mark.has(a)) { c = '#d6336c'; o = 0.7; } else if (a.feeds.length) { c = '#6fae86'; o = 0.35; } }
     else if (S.tab === 'areas') { if (hits.has(a)) { c = S.paint === 'type' ? TYPE_COLOR[a.type] || '#8a9a93' : a.feeds.length ? heads.get(a.feeds[0].head).color : '#555'; o = searching() ? 0.78 : 0.5; } }
     else if (h) { const f = a.feeds.find((x) => x.head === h.code); if (f) { c = valveColor(h, f.valve); o = (S.valve === null || f.valve === S.valve) && (S.kind === null || a.type === S.kind) ? 0.72 : 0.16; } }
     else if (a.feeds.length) { c = heads.get(a.feeds[0].head).color; o = 0.55; }
-    return ft(a.geometry, { c, o, on: a.id === S.area ? 1 : 0 }, a.id);
+    return ft(a.geometry, { c, o, on: a.id === S.area || (S.tab === 'edit' && editor.has(a.id)) ? 1 : 0 }, a.id);
   }));
 }
 function linePaint() {
@@ -408,7 +430,7 @@ let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = se
 
 const key = document.createElement('ul'); key.className = 'ir-key'; root.querySelector('.gd-map').append(key);
 function drawKey() {
-  const rows = S.tab === 'fault' ? [[DRY, 'בלי מים'], ['#f0a020', 'יש ראש נוסף'], ['#5aa9e6', 'מקבל מים'], [WET, 'קו השקיה ראשי', 1], ['#0a9396', 'קו מי שתייה', 1]] : S.tab === 'gaps' ? [['#d6336c', 'להשלמה'], ['#6fae86', 'רשום ראש מערכת']] : S.tab === 'areas' ? (S.paint === 'type' ? typesAll.filter((k) => TYPE_COLOR[k]).map((k) => [TYPE_COLOR[k], k]) : [[WET, 'קו השקיה ראשי', 1]]) : S.head ? [[REST, 'שטחים של ראשים אחרים']] : [[WET, 'קו השקיה ראשי', 1]];
+  const rows = S.tab === 'fault' ? [[DRY, 'בלי מים'], ['#f0a020', 'יש ראש נוסף'], ['#5aa9e6', 'מקבל מים'], [WET, 'קו השקיה ראשי', 1], ['#0a9396', 'קו מי שתייה', 1]] : S.tab === 'edit' ? [['#ff7a00', 'נבחר לעדכון']] : S.tab === 'gaps' ? [['#d6336c', 'להשלמה'], ['#6fae86', 'רשום ראש מערכת']] : S.tab === 'areas' ? (S.paint === 'type' ? typesAll.filter((k) => TYPE_COLOR[k]).map((k) => [TYPE_COLOR[k], k]) : [[WET, 'קו השקיה ראשי', 1]]) : S.head ? [[REST, 'שטחים של ראשים אחרים']] : [[WET, 'קו השקיה ראשי', 1]];
   key.innerHTML = `${(S.tab === 'heads' && !S.head) || (S.tab === 'areas' && S.paint === 'head') ? `<li>${t('צבע לכל ראש מערכת')}</li>` : S.tab === 'heads' ? `<li>${t('צבע לכל מגוף')}</li>` : ''}${rows.map(([c, l, line]) => `<li><i class="${line ? 'is-line' : ''}" style="background:${c}"></i>${t(l)}</li>`).join('')}`;
 }
 function fit(list2, at) {
@@ -486,6 +508,7 @@ function makeMap() {
       const hit = at(e, ['pipes'], 9); if (hit) setFault(net.edgeAt([e.lngLat.lng, e.lngLat.lat], 60));
       return;
     }
+    if (S.tab === 'edit') { const f = editor.can() && at(e, ['areas']); if (f) { editor.toggle(Number(f.id)); panel.classList.remove('is-low'); draw(); } return; }
     if (head) { S.area = 0; pickHead(head.properties.code); return; }
     const f = at(e, ['areas']); S.area = f ? Number(f.id) : 0;
     if (S.area && panel.classList.contains('is-low')) panel.classList.remove('is-low');
@@ -548,6 +571,9 @@ body.addEventListener('click', (e) => {
   const hit = (k) => e.target.closest(`[data-${k}]`);
   let b;
   if (hit('info')) return;
+  if (hit('tab-edit')) { S.tab = 'edit'; S.area = 0; draw(); body.scrollTop = 0; return; }
+  if ((b = hit('edit-area'))) { editor.pick([Number(b.dataset.editArea)]); S.tab = 'edit'; S.area = 0; draw(); body.scrollTop = 0; return; }
+  if (hit('edit-name') || hit('edit-valve')) { if (hit('edit-name')) editor.renameValve(S.head, S.valve); else editor.pick(heads.get(S.head).valves.get(S.valve).areas.map((a) => a.id)); S.tab = 'edit'; draw(); body.scrollTop = 0; return; }
   if ((b = hit('type'))) { S.types[S.types.has(b.dataset.type) ? 'delete' : 'add'](b.dataset.type); S.area = 0; draw(); fitFound(); return; }
   if ((b = hit('word'))) { const w = b.dataset.word, l = S.find.trim().split(/\s+/).filter(Boolean); S.find = (l.includes(w) ? l.filter((x) => x !== w) : [w]).join(' '); S.area = 0; draw(); fitFound(); return; }
   if ((b = hit('same'))) { S.tab = 'areas'; S.types = new Set([b.dataset.same]); S.find = ''; S.min = 0; draw(); body.scrollTop = 0; fitFound(); return; }
@@ -581,5 +607,5 @@ addEventListener('hashchange', () => { readHash(); draw(); });
 
 readHash();
 if (canDraw()) makeMap(); else root.querySelector('.gd-map').innerHTML = `<p class="gd-empty">${t('המפה לא זמינה בדפדפן הזה. הרשימות והחישובים עובדים גם בלעדיה.')}</p>`;
-draw();
+draw(); editor.check();
 window.__ir = { S, net, heads, areas, setFault, get map() { return map; } };
