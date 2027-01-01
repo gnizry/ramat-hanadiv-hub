@@ -29,6 +29,8 @@ export function placeCard(host, c) {
     S.all = c.rows.filter(same);
     draw(); el.hidden = false; el.scrollTop = 0;
     el.querySelector('.pc-x').focus({ preventScroll: true });
+    // אם חלק מהמפה מחוץ למסך, מביאים אותה כולה לתצוגה
+    const r = host.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) host.scrollIntoView({ block: r.height > innerHeight - 200 ? 'end' : 'center', behavior: 'smooth' });
     // מזיזים את המפה כך שהמקום שנבחר נשאר גלוי ליד הכרטיס
     if (map && at) { const wide = host.clientWidth > 620, side = document.dir === 'rtl' ? -1 : 1; map.easeTo({ center: at, offset: wide ? [(side * el.offsetWidth) / 2, 0] : [0, -host.clientHeight * 0.4], duration: 500 }); }
   }

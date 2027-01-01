@@ -9,6 +9,8 @@ import { canDraw } from './no-map.js';
 import { exportButtons } from './table-export.js';
 import { buildNet, meters, BRANCH } from './irrigation-net.js';
 import { info } from './explain.js';
+import { bookHtml } from './irrigation-book.js';
+import { flow, headTree, network } from './irrigation-chart.js';
 
 const { site } = await loadConfig();
 renderLayout('apps', site, { footer: false });
@@ -29,7 +31,7 @@ const TYPE_COLOR = { 'עונתיים': '#d6336c', 'מדשאות': '#2b9348', 'ש
 const PALETTE = ['#257de0', '#f47230', '#00a884', '#e0a100', '#d9579a', '#008a17', '#6a4ce2', '#d93a3b', '#0e9bb5', '#8a5a2b'];
 const DRY = '#d62828', WET = '#1677c8', REST = '#b9c4bd';
 const BRANCH_NAME = { west: 'קו השקיה מערב', east: 'קו השקיה מזרח', parking: 'קו השקיה חניה צפונית', well: 'קו ההזנה מבאר גרף' };
-const TABS = [['heads', 'ראשי מערכת'], ['fault', 'תקלה'], ['gaps', 'מה חסר']];
+const TABS = [['heads', 'ראשי מערכת'], ['areas', 'שטחים'], ['fault', 'תקלה'], ['gaps', 'מה חסר']];
 
 // --- טעינה ---
 async function all(url, fields) {
@@ -55,7 +57,8 @@ const mid = (g) => { const r = g.type === 'Polygon' ? g.coordinates[0] : g.coord
 const areas = raw[0].map((f) => {
   const p = f.properties;
   const feeds = [[p.IrrigationBoxCode1, p.Valve1_Name], [p.IrrigationBoxCode2, p.Valve2_Name]].filter(([h]) => clean(h)).map(([h, v]) => ({ head: codeOf(h), valve: clean(v) }));
-  return { id: p.OBJECTID_12, no: p.MemorialGardensAreaID, type: clean(p.AreaType), m2: p.Shape__Area || 0, feeds, geometry: f.geometry, at: mid(f.geometry) };
+  const names = feeds.map((f) => f.valve).join(' ');
+  return { names, id: p.OBJECTID_12, no: p.MemorialGardensAreaID, type: clean(p.AreaType), m2: p.Shape__Area || 0, feeds, geometry: f.geometry, at: mid(f.geometry) };
 });
 const areaById = new Map(areas.map((a) => [a.id, a]));
 const water = raw[1].map((f) => ({ id: f.properties.OBJECTID, type: f.properties.WaterElementType, name: clean(f.properties.WaterElementName), code: codeOf(f.properties.WaterElementCode), at: f.geometry.coordinates }));
@@ -85,10 +88,12 @@ const net = buildNet(pipes.filter((p) => p.branch), [...mains.map((m) => ({ id: 
 const taps = water.filter((w) => ['Garden tap', 'Drinking water box'].includes(w.type));
 
 // --- מצב, נשמר גם בקישור ---
-const S = { tab: 'heads', q: '', head: '', valve: null, area: 0, fault: null, closed: new Set(), sort: 'no' };
+const S = { view: 'map', tab: 'heads', q: '', head: '', valve: null, kind: null, types: new Set(), find: '', min: 0, paint: 'head', area: 0, fault: null, closed: new Set(), sort: 'no' };
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   S.tab = TABS.some(([k]) => k === p.get('tab')) ? p.get('tab') : 'heads';
+  S.view = p.get('view') === 'chart' ? 'chart' : 'map';
+  S.types = new Set((p.get('types') || '').split('|').filter(Boolean)); S.find = p.get('find') || ''; S.min = Number(p.get('min')) || 0;
   S.head = heads.has(p.get('head')) ? p.get('head') : ''; S.valve = p.get('valve'); S.area = areaById.has(Number(p.get('area'))) ? Number(p.get('area')) : 0;
   const f = p.get('fault') || ''; S.fault = null; S.closed = new Set((p.get('closed') || '').split(',').map(Number).filter((id) => mains.some((m) => m.id === id)));
   if (heads.has(f)) S.fault = { head: f }; else if (/^-?[\d.]+,-?[\d.]+$/.test(f)) { const x = net.edgeAt(f.split(',').map(Number), 8); if (x) S.fault = x; }
@@ -96,9 +101,31 @@ function readHash() {
 function writeHash() {
   const p = new URLSearchParams();
   if (S.tab !== 'heads') p.set('tab', S.tab);
+  if (S.view === 'chart') p.set('view', 'chart');
+  if (S.tab === 'areas') { if (S.types.size) p.set('types', [...S.types].join('|')); if (S.find) p.set('find', S.find); if (S.min) p.set('min', S.min); }
   if (S.tab === 'fault') { if (S.fault) p.set('fault', S.fault.head || S.fault.at.map((v) => v.toFixed(6)).join()); if (S.closed.size) p.set('closed', [...S.closed].join()); }
-  else { if (S.head) p.set('head', S.head); if (S.valve !== null && S.head) p.set('valve', S.valve); if (S.area) p.set('area', S.area); }
+  else { if (S.head && S.tab === 'heads') p.set('head', S.head); if (S.valve !== null && S.head && S.tab === 'heads') p.set('valve', S.valve); if (S.area) p.set('area', S.area); }
   history.replaceState(null, '', `${location.pathname}${location.search}${p.size ? `#${p}` : ''}`);
+}
+
+// --- הדרך של המים: מתחנת המים, דרך הקו והמגופים הראשיים, עד הראש ---
+const WAY = new Map();
+const roots = net.tree();
+const climb = (n, branch, over) => { const here = [...over, ...n.ids.filter((id) => mains.some((m) => m.id === id))]; n.ids.forEach((id) => { const w = water.find((x) => x.id === id); if (w && w.type !== 'Main valve' && !WAY.has(w.code)) WAY.set(w.code, { branch, valves: here }); }); n.kids.forEach((k) => climb(k, branch, here)); };
+roots.forEach((r) => climb(r, r.branch, []));
+const branchOf = (h) => WAY.get(h.code)?.branch || (h.drinking ? 'drink' : 'none');
+const LINE_NAME = { ...BRANCH_NAME, drink: 'מי שתייה', none: 'קו לא ממופה' }, LINE_COLOR = { west: '#1677c8', east: '#5a4fcf', parking: '#2c9c8a', drink: '#0a9396', none: '#8a9a93' };
+
+// --- חיפוש שטחים: לפי סוג, מילים בשם המגוף, גודל, ראש או מזהה ---
+// שמות המגופים מתארים מקומות וצמחים ("דשא חרובים"), ולכן מהמילים שחוזרות בהם נבנות הצעות לחיפוש
+const DULL = new Set('שיחים דשא עצים עונתי עונתיים צפון דרום מזרח מערב מזרחית מערבית צפונית דרומית לדשא לשביל שביל בין ליד מול סביב ראש מערכת אזור שורות צמוד לגן גן מרכז עד אחרי מעל מצד ועצים ברמה גבעה המטרה יציאת מים ימין שמאל כביש לכביש אי תנועה חדשים צפוניות עליון לכניסה'.split(' '));
+const places = (() => { const n = new Map(); new Set(areas.flatMap((a) => a.feeds.map((f) => f.valve))).forEach((v) => new Set(v.replace(/[\d+]/g, '').split(/\s+/)).forEach((w) => { if (w.length > 2 && !DULL.has(w)) n.set(w, (n.get(w) || 0) + 1); })); return [...n].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([w]) => w); })();
+const typesAll = [...new Set(areas.filter((a) => a.feeds.length || PLANTED.includes(a.type)).map((a) => a.type).filter(Boolean))].sort((a, b) => (PLANTED.indexOf(a) + 1 || 99) - (PLANTED.indexOf(b) + 1 || 99));
+const searching = () => S.types.size || S.find.trim() || S.min;
+function found() {
+  const words = S.find.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (a, w) => a.names.toLowerCase().includes(w) || a.type.includes(w) || t(a.type).toLowerCase().includes(w) || String(a.no) === w || a.feeds.some((f) => f.head.toLowerCase() === codeOf(w).toLowerCase() || String(number(f.head)) === w);
+  return areas.filter((a) => (a.feeds.length || PLANTED.includes(a.type)) && (!S.types.size || S.types.has(a.type)) && a.m2 >= S.min && words.every((w) => hit(a, w)));
 }
 
 // --- חישוב התקלה: מה סוגרים, מי בלי מים ומה החלופות ---
@@ -122,16 +149,22 @@ const sum = (l) => l.reduce((s, a) => s + a.m2, 0);
 const byType = (l) => [...new Set(l.map((a) => a.type))].map((k) => [k, l.filter((a) => a.type === k)]).sort((a, b) => (PLANTED.indexOf(a[0]) + 1 || 99) - (PLANTED.indexOf(b[0]) + 1 || 99));
 
 // --- ציור הלוח ---
-const typeRows = (l) => { const rows = byType(l), max = Math.max(1, ...rows.map(([, x]) => sum(x))); return `<ul class="ir-types">${rows.map(([k, x]) => `<li><span>${esc(t(k || 'לא צוין'))}</span><i><b style="width:${(100 * sum(x)) / max}%;background:${TYPE_COLOR[k] || '#8a9a93'}"></b></i><em>${size(sum(x))}</em></li>`).join('')}</ul>`; };
+const typeRows = (l, click = false) => { const rows = byType(l), max = Math.max(1, ...rows.map(([, x]) => sum(x))); return `<ul class="ir-types">${rows.map(([k, x]) => `<li${click ? ` role="button" tabindex="0" data-kind="${esc(k)}" aria-pressed="${S.kind === k}"` : ''}><span>${esc(t(k || 'לא צוין'))}</span><i><b style="width:${(100 * sum(x)) / max}%;background:${TYPE_COLOR[k] || '#8a9a93'}"></b></i><em>${size(sum(x))}</em></li>`).join('')}</ul>`; };
 const facts = (rows) => `<div class="ir-facts">${rows.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
 const chip = (code) => `<button type="button" class="ir-chip" data-head="${esc(code)}"><i style="background:${heads.get(code)?.color}"></i><bdi>${esc(code)}</bdi></button>`;
 const source = (h) => (h.drinking === null ? t('לא ממופה בשכבת מתקני המים') : t(h.drinking ? 'מי שתייה' : 'מי השקיה'));
 const acts = (html) => `<div class="gd-actions">${html}<button type="button" class="gd-btn" data-share>${t('העתקת קישור')}</button><button type="button" class="gd-btn" data-print>${t('הדפסה')}</button></div>`;
 
+// מסלול המים כשרשרת קצרה: תחנה, קו, מגופים ראשיים, ראש ומגוף
+function route(h, valve) {
+  const w = WAY.get(h.code), dot = (c, s, skip) => `<li><i style="background:${c}"></i><span${skip ? ' data-i18n-skip' : ''}>${esc(s)}</span></li>`;
+  return `<ol class="ir-way" aria-label="${t('הדרך של המים')}">${w ? dot('#1677c8', t('תחנת המים')) : ''}${dot(LINE_COLOR[branchOf(h)], t(LINE_NAME[branchOf(h)]))}${(w?.valves || []).map((v) => dot('#1d7a46', mainName(v))).join('')}${dot(h.color, h.code, 1)}${valve !== undefined ? dot(valveColor(h, valve), valve || t('מגוף לא רשום'), 1) : ''}</ol>`;
+}
 function areaCard(a) {
+  const more = a.feeds.map((f) => { const v = heads.get(f.head).valves.get(f.valve); return `<div class="ir-feed">${route(heads.get(f.head), f.valve)}<p>${v.areas.length > 1 ? `${t('אותו מגוף משקה יחד')} <b>${nAreas(v.areas.length)}</b>, ${size(v.m2)}. ` : t('המגוף הזה משקה רק את השטח הזה.')}</p><div class="ir-go">${chip(f.head)}<button type="button" class="gd-btn" data-head="${esc(f.head)}" data-valve="${esc(f.valve)}">${t('כל השטחים של המגוף')}</button></div></div>`; }).join('');
   return `<section class="ir-area"><header><small>${t('השטח שנבחר')}</small><button type="button" class="ir-x" data-clear-area aria-label="${t('סגירה')}">×</button></header><h3>${esc(t(a.type || 'לא צוין'))} · ${size(a.m2)}</h3>
-    ${a.feeds.length ? `<ul>${a.feeds.map((f) => `<li>${chip(f.head)} <button type="button" class="ir-link" data-head="${esc(f.head)}" data-valve="${esc(f.valve)}"><span data-i18n-skip>${esc(f.valve || t('מגוף לא רשום'))}</span></button></li>`).join('')}</ul>${a.feeds.length > 1 ? `<p class="ir-tag">${t('שני ראשים')}: ${t('אם אחד מושבת, השני עדיין משקה.')}</p>` : ''}` : `<p>${PLANTED.includes(a.type) ? t('לא רשום איזה ראש מערכת משקה את השטח הזה.') : t('שטח שאינו מושקה.')}</p>`}
-    <p class="gd-note">${t('מזהה שטח')}: <bdi>${esc(a.no ?? '')}</bdi></p></section>`;
+    ${a.feeds.length ? `${more}${a.feeds.length > 1 ? `<p class="ir-tag">${t('שני ראשים')}: ${t('אם אחד מושבת, השני עדיין משקה.')}</p>` : ''}` : `<p>${PLANTED.includes(a.type) ? t('לא רשום איזה ראש מערכת משקה את השטח הזה.') : t('שטח שאינו מושקה.')}</p>`}
+    <p class="gd-note">${t('מזהה שטח')}: <bdi>${esc(a.no ?? '')}</bdi>${a.type ? ` · <button type="button" class="ir-link" data-same="${esc(a.type)}">${t('כל השטחים מהסוג הזה')}</button>` : ''}</p></section>`;
 }
 function headList() {
   const q = S.q.toLowerCase(), rows = list.filter((h) => h.areas.length && (!q || h.code.toLowerCase().includes(q) || String(number(h.code)) === q || valvesOf(h).some((v) => v.name.toLowerCase().includes(q))));
@@ -142,22 +175,42 @@ function headList() {
     <input type="search" class="gd-search" data-q placeholder="${t('מספר ראש או שם מגוף')}" aria-label="${t('מספר ראש או שם מגוף')}" value="${esc(S.q)}">
     <div class="gd-row"><span>${num(rows.length)} ${t('ראשי מערכת')}</span><label>${t('סדר')} <select data-sort><option value="no"${S.sort === 'no' ? ' selected' : ''}>${t('לפי מספר')}</option><option value="size"${S.sort === 'size' ? ' selected' : ''}>${t('לפי שטח')}</option></select></label></div>
     <ul class="ir-list">${rows.map((h) => `<li><button type="button" data-head="${esc(h.code)}"><i style="background:${h.color}"></i><b><bdi>${esc(h.code)}</bdi></b><small>${nValves(h.valves.size)} · ${source(h)}</small><em>${size(h.m2)}</em><u><s style="width:${(100 * h.m2) / max}%;background:${h.color}"></s></u></button></li>`).join('') || `<li class="gd-empty">${t('לא נמצא ראש מתאים')}</li>`}</ul>
-    <div class="gd-actions"><button type="button" class="gd-btn" data-book>${t('חוברת השקיה להדפסה')}</button></div><p class="gd-note">${t('עמוד לכל ראש מערכת: מפת השטחים שלו וטבלת המגופים, לפי הנתונים של היום.')}</p>`;
+    <div class="gd-actions"><button type="button" class="gd-btn" data-book>${t('חוברת השקיה להדפסה')}</button></div><p class="gd-note">${t('חוברת A4 מהנתונים של היום: רשת המים, מפות, עמוד לכל ראש ומפתח מגופים. לשמירה כקובץ בוחרים PDF בחלון ההדפסה.')}</p>`;
 }
 function headCard(h) {
   const vs = valvesOf(h), both = h.areas.filter((a) => a.feeds.length > 1), on = S.valve !== null ? h.valves.get(S.valve) : null;
   return `<button type="button" class="gd-back" data-back>${t('כל ראשי המערכת')}</button>
-    <h2 class="ir-h"><i style="background:${h.color}"></i>${t('ראש מערכת')} <bdi>${esc(h.code)}</bdi></h2><p class="gd-note">${source(h)}${h.spots.length ? '' : ` · ${t('אין לו מיקום במפה')}`}</p>
+    <h2 class="ir-h"><i style="background:${h.color}"></i>${t('ראש מערכת')} <bdi>${esc(h.code)}</bdi></h2><p class="gd-note">${route(h)}${source(h)}${h.spots.length ? '' : ` · ${t('אין לו מיקום במפה')}`}</p>
     ${facts([[size(h.m2), t('שטח מושקה')], [num(h.areas.length), t('שטחים')], [num(vs.length), t('מגופים')]])}
     <h3>${t('מגופים')} ${info('irValves')}</h3>
     <ul class="ir-valves">${vs.map((v) => `<li><button type="button" data-valve="${esc(v.name)}" aria-pressed="${on === v}"><i style="background:${valveColor(h, v.name)}"></i><span data-i18n-skip>${esc(v.name || t('מגוף לא רשום'))}</span><small>${nAreas(v.areas.length)}</small><em>${size(v.m2)}</em></button></li>`).join('')}</ul>
-    <h3>${on ? `${t('סוגי השטח במגוף')} <span data-i18n-skip>${esc(on.name)}</span>` : t('מה הוא משקה')}</h3>${typeRows(on ? on.areas : h.areas)}
+    <h3>${on ? `${t('סוגי השטח במגוף')} <span data-i18n-skip>${esc(on.name)}</span>` : t('מה הוא משקה')}</h3>${typeRows(on ? on.areas : h.areas, true)}<p class="gd-note">${t('לחיצה על סוג מבליטה אותו במפה ובתרשים.')}</p>
     ${both.length ? `<p class="ir-tag">${num(both.length)} ${t('מהשטחים מקבלים מים גם מראש נוסף')}: ${[...new Set(both.flatMap((a) => a.feeds.map((f) => f.head)))].filter((c) => c !== h.code).map(chip).join(' ')}</p>` : ''}
     ${acts(`<button type="button" class="gd-btn is-main" data-what-if="${esc(h.code)}">${t('מה קורה אם הוא מושבת?')}</button>`)}<div class="ir-export" data-export="head"></div>`;
 }
 // יחיד ורבים
 const many = (n, one, more) => (n === 1 ? t(one) : `${num(n)} ${t(more)}`);
 const nAreas = (n) => many(n, 'שטח אחד', 'שטחים'), nValves = (n) => many(n, 'מגוף אחד', 'מגופים');
+// הלשונית "שטחים": מסננים, ואז מי משקה את מה שנמצא
+function areasTab() {
+  const l = found(), feeds = new Map();
+  l.forEach((a) => a.feeds.forEach((f) => { const h = feeds.get(f.head) || feeds.set(f.head, { m2: 0, areas: new Set(), valves: new Map() }).get(f.head); if (!h.areas.has(a)) { h.areas.add(a); h.m2 += a.m2; } const v = h.valves.get(f.valve) || h.valves.set(f.valve, []).get(f.valve); v.push(a); }));
+  const rows = [...feeds].sort((a, b) => b[1].m2 - a[1].m2), max = Math.max(1, ...rows.map(([, h]) => h.m2)), lone = l.filter((a) => !a.feeds.length);
+  const word = (w) => S.find.trim().split(/\s+/).includes(w);
+  return `<p class="ir-lead">${t('מחפשים שטחים ורואים מי משקה אותם. אפשר גם ללחוץ על שטח במפה.')} ${info('irAreas')}</p>
+    <input type="search" class="gd-search" data-find placeholder="${t('מקום, צמח, סוג או מזהה: חרובים, מסעדה, דשא')}" aria-label="${t('חיפוש שטחים')}" value="${esc(S.find)}">
+    <div class="ir-chips" role="group" aria-label="${t('סוג שטח')}">${typesAll.map((k) => `<button type="button" data-type="${esc(k)}" aria-pressed="${S.types.has(k)}"><i style="background:${TYPE_COLOR[k] || '#8a9a93'}"></i>${esc(t(k))}</button>`).join('')}</div>
+    <div class="ir-chips is-words" role="group" aria-label="${t('מקומות וצמחים')}" data-i18n-skip>${places.map((w) => `<button type="button" data-word="${esc(w)}" aria-pressed="${word(w)}">${esc(w)}</button>`).join('')}</div>
+    <div class="gd-row"><label>${t('גודל')} <select data-min>${[[0, 'כל הגדלים'], [50, 'מעל 50 מ"ר'], [200, 'מעל 200 מ"ר'], [1000, 'מעל דונם']].map(([v, n]) => `<option value="${v}"${S.min === v ? ' selected' : ''}>${t(n)}</option>`).join('')}</select></label><label>${t('צבע במפה')} <select data-paint><option value="head"${S.paint === 'head' ? ' selected' : ''}>${t('לפי ראש מערכת')}</option><option value="type"${S.paint === 'type' ? ' selected' : ''}>${t('לפי סוג שטח')}</option></select></label></div>
+    <div class="gd-actions ir-tight"><button type="button" class="gd-btn" data-here>${t('מי משקה את המקום שבו אני עומד?')}</button>${searching() ? `<button type="button" class="gd-btn" data-clear-find>${t('ניקוי החיפוש')}</button>` : ''}</div><p class="gd-note" data-here-note hidden></p>
+    ${facts([[num(l.length), t('שטחים')], [size(sum(l)), t('שטח מושקה')], [num(rows.length), t('ראשי מערכת')]])}
+    <h3>${t('מי משקה אותם')}</h3>
+    ${rows.map(([code, h], i) => `<details class="acc ir-who"${searching() && (i === 0 || rows.length < 4) ? ' open' : ''}><summary><span><i style="background:${heads.get(code).color}"></i><b><bdi>${esc(code)}</bdi></b><small>${nAreas(h.areas.size)}</small><em>${size(h.m2)}</em></span><u><s style="width:${(100 * h.m2) / max}%;background:${heads.get(code).color}"></s></u></summary>
+      <ul>${[...h.valves].sort((a, b) => sum(b[1]) - sum(a[1])).map(([v, x]) => `<li><button type="button" class="ir-link" data-head="${esc(code)}" data-valve="${esc(v)}"><span data-i18n-skip>${esc(v || t('מגוף לא רשום'))}</span></button><small>${nAreas(x.length)} · ${size(sum(x))}</small><div>${[...x].sort((a, b) => b.m2 - a.m2).slice(0, 24).map((a) => `<button type="button" class="ir-bit" data-area="${a.id}" title="${esc(t(a.type))}" aria-pressed="${S.area === a.id}"><i style="background:${TYPE_COLOR[a.type] || '#8a9a93'}"></i>${size(a.m2)}</button>`).join('')}${x.length > 24 ? `<small>+${num(x.length - 24)}</small>` : ''}</div></li>`).join('')}</ul><button type="button" class="gd-btn" data-head="${esc(code)}">${t('לכל מה שהראש משקה')}</button></details>`).join('')}
+    ${lone.length ? `<p class="ir-tag">${nAreas(lone.length)} ${t('בלי ראש מערכת רשום')} (${size(sum(lone))}).</p>` : ''}
+    ${l.length ? '' : `<p class="gd-empty">${t('לא נמצאו שטחים. נסו מילה אחרת או פחות מסננים.')}</p>`}
+    ${acts('')}<div class="ir-export" data-export="areas"></div>`;
+}
 const dist = (d) => `<span class="ir-dist"><bdi>${num(d)}</bdi> ${t('מ׳')}</span>`;
 function faultTab() {
   const r = impact();
@@ -210,6 +263,7 @@ function gapsTab() {
 }
 
 const EXPORT = {
+  areas: () => ({ name: t('שטחים ומי משקה אותם'), header: [t('סוג שטח'), t('שטח במ"ר'), t('ראש מערכת'), t('מגוף'), t('מזהה שטח'), t('קו רוחב'), t('קו אורך')], rows: found().map((a) => [t(a.type), Math.round(a.m2), a.feeds.map((f) => f.head).join(', '), a.feeds.map((f) => f.valve).join(', '), a.no, a.at[1].toFixed(6), a.at[0].toFixed(6)]) }),
   head: () => ({ name: `${t('ראש מערכת')} ${S.head}`, header: [t('ראש מערכת'), t('מגוף'), t('סוג שטח'), t('שטח במ"ר'), t('מזהה שטח')], rows: valvesOf(heads.get(S.head)).flatMap((v) => v.areas.map((a) => [S.head, v.name, t(a.type), Math.round(a.m2), a.no])) }),
   fault: () => { const r = impact(); return { name: t('שטחים נפגעים'), header: [t('מצב'), t('סוג שטח'), t('שטח במ"ר'), t('ראש מערכת'), t('מגוף'), t('מזהה שטח')], rows: [...r.lost.map((a) => [t('בלי מים'), a]), ...r.saved.map((a) => [t('יש ראש נוסף'), a])].map(([k, a]) => [k, t(a.type), Math.round(a.m2), a.feeds.map((f) => f.head).join(', '), a.feeds.map((f) => f.valve).join(', '), a.no]) }; },
   gaps: () => ({ name: t('נתוני השקיה להשלמה'), header: [t('מה חסר'), t('סוג שטח'), t('שטח במ"ר'), t('ראש מערכת'), t('מגוף'), t('מזהה שטח'), t('קו רוחב'), t('קו אורך')], rows: gaps().flatMap((g) => (g.list || []).map((a) => [t(g.title), t(a.type), Math.round(a.m2), a.feeds.map((f) => f.head).join(', '), a.feeds.map((f) => f.valve).join(', '), a.no, a.at[1].toFixed(6), a.at[0].toFixed(6)]).concat((g.heads || []).map((h) => [t(g.title), '', '', h.code, '', '', '', '']))) }),
@@ -218,9 +272,9 @@ const EXPORT = {
 function draw() {
   tabs.innerHTML = TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t(l)}</button>`).join('');
   const a = S.tab !== 'fault' && areaById.get(S.area);
-  body.innerHTML = `${a ? areaCard(a) : ''}${S.tab === 'fault' ? faultTab() : S.tab === 'gaps' ? gapsTab() : S.head ? headCard(heads.get(S.head)) : headList()}`;
+  body.innerHTML = `${a ? areaCard(a) : ''}${S.tab === 'fault' ? faultTab() : S.tab === 'areas' ? areasTab() : S.tab === 'gaps' ? gapsTab() : S.head ? headCard(heads.get(S.head)) : headList()}`;
   body.querySelectorAll('[data-export]').forEach((e) => exportButtons(e, EXPORT[e.dataset.export]));
-  writeHash(); paint();
+  writeHash(); paint(); chart();
 }
 
 // --- מפה ---
@@ -232,11 +286,13 @@ const pt = (c) => ({ type: 'Point', coordinates: c });
 // הצבע של כל שטח לפי מה שמוצג בלוח
 function areaPaint() {
   const r = S.tab === 'fault' ? impact() : null, h = S.tab === 'heads' && heads.get(S.head), lost = new Set(r?.lost), saved = new Set(r?.saved), gap = S.tab === 'gaps' && gaps().find((g) => g.id === gapOpen), mark = new Set(gap?.list || (S.tab === 'gaps' && !gap ? gaps().find((g) => g.id === 'nohead')?.list : []));
+  const hits = new Set(S.tab === 'areas' ? found() : []);
   return fc(areas.map((a) => {
     let c = REST, o = 0.12;
     if (S.tab === 'fault') { if (lost.has(a)) { c = DRY; o = 0.62; } else if (saved.has(a)) { c = '#f0a020'; o = 0.65; } else if (a.feeds.length) { c = '#5aa9e6'; o = 0.3; } }
     else if (S.tab === 'gaps') { if (mark.has(a)) { c = '#d6336c'; o = 0.7; } else if (a.feeds.length) { c = '#6fae86'; o = 0.35; } }
-    else if (h) { const f = a.feeds.find((x) => x.head === h.code); if (f) { c = valveColor(h, f.valve); o = S.valve === null || f.valve === S.valve ? 0.72 : 0.16; } }
+    else if (S.tab === 'areas') { if (hits.has(a)) { c = S.paint === 'type' ? TYPE_COLOR[a.type] || '#8a9a93' : a.feeds.length ? heads.get(a.feeds[0].head).color : '#555'; o = searching() ? 0.78 : 0.5; } }
+    else if (h) { const f = a.feeds.find((x) => x.head === h.code); if (f) { c = valveColor(h, f.valve); o = (S.valve === null || f.valve === S.valve) && (S.kind === null || a.type === S.kind) ? 0.72 : 0.16; } }
     else if (a.feeds.length) { c = heads.get(a.feeds[0].head).color; o = 0.55; }
     return ft(a.geometry, { c, o, on: a.id === S.area ? 1 : 0 }, a.id);
   }));
@@ -263,23 +319,121 @@ function paint() {
     mark(station, 'is-station', '💧', t('תחנת המים'));
     const at = S.fault?.head ? heads.get(S.fault.head).spots[0]?.at : S.fault?.at; if (at) mark(at, 'is-fault', '!', t('מקום התקלה'));
   }
-  drawKey();
+  drawKey(); hot(areaById.get(S.area));
 }
+// הדגשה של שטח: הוא עצמו, שאר השטחים של אותם מגופים, וקו מקווקו אל כל ראש שמשקה אותו
+function hot(a) {
+  if (!ready) return;
+  const mates = a ? new Set([a, ...a.feeds.flatMap((f) => heads.get(f.head).valves.get(f.valve).areas)]) : [];
+  map.getSource('hot').setData(fc([...[...mates].map((x) => ft(x.geometry, { me: x === a ? 1 : 0 })), ...(a ? a.feeds.flatMap((f) => { const s = heads.get(f.head).spots.map((p) => p.at).sort((p, q) => meters(p, a.at) - meters(q, a.at))[0]; return s ? [ft({ type: 'LineString', coordinates: [a.at, s] }, {})] : []; }) : [])]));
+}
+// --- תצוגת התרשים: במקום המפה, לפי מה שנבחר בלוח ---
+const pane = document.createElement('div'); pane.className = 'ir-chart'; pane.hidden = true;
+const flip = document.createElement('div'); flip.className = 'ir-flip'; flip.setAttribute('role', 'group');
+flip.innerHTML = `<button type="button" data-view="map">${t('מפה')}</button><button type="button" data-view="chart">${t('תרשים')}</button>`;
+root.querySelector('.gd-map').append(pane, flip);
+const rtl = lang !== 'en', plain = (m2) => (m2 >= 1000 ? `${num(m2 / 1000, 1)} ${t('דונם')}` : `${num(m2)} ${t('מ"ר')}`);
+const ringOf = (a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.reduce((x, y) => (y[0].length > x[0].length ? y : x))[0]);
+const colorOf = (k) => TYPE_COLOR[k] || '#8a9a93';
+function pairs(l, keyA, keyB, color) { const m = new Map(); l.forEach((x) => { const a = keyA(x), b = keyB(x), k = `${a}\u0000${b}`, o = m.get(k) || m.set(k, { a, b, v: 0, color: color(x) }).get(k); o.v += x.a.m2; }); return [...m.values()].map((o) => ({ ...o, tip: plain(o.v) })); }
+// הרשת הראשית כתרשים. r: תוצאת התקלה, או null כשהכול תקין
+function networkSvg(W, H, r) {
+  const got = r?.got, part = (n) => n.edges.some((e) => r?.cut.has(e));
+  const grow = (n) => {
+    const kids = [...n.ids.map((id) => water.find((w) => w.id === id)).filter((w) => w && w.type !== 'Main valve').map((w) => { const x = heads.get(w.code), dry = r?.dry.has(w.code); return { kind: 'head', label: w.code, sub: plain(x.m2), color: dry ? DRY : WET, act: { head: w.code }, pipe: dry ? '#8d99a0' : WET, pipeTip: w.code, kids: [] }; }), ...n.kids.map(grow)];
+    const v = n.ids.find((id) => mains.some((m) => m.id === id)), shut = v && (S.closed.has(v) || r?.close.includes(v)), mid2 = n.edges[Math.floor(n.edges.length / 2)], [p, q] = net.shape(mid2);
+    return { kind: v ? 'valve' : '', label: v ? mainName(v).replace(t('מגוף ראשי'), '').trim() : '', tip: v ? `${mainName(v)}: ${t(shut ? 'סגור' : 'פתוח')}` : '', color: shut ? DRY : '#1d7a46', act: v ? { valveMain: v } : null, broken: part(n), pipe: part(n) ? DRY : got && !n.edges.every((e) => got.has(e)) ? '#8d99a0' : WET, pipeTip: t('לחיצה מסמנת כאן פיצוץ'), pipeAct: { burst: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2].join() }, kids };
+  };
+  const lines = roots.map((x) => { const g = grow(x); return { ...g, kind: g.kind || 'joint', line: x.branch }; }).filter((x) => x.kids.length);
+  const fix = (o) => { if (o.act?.valveMain) o.act = { main: o.act.valveMain }; o.kids.forEach(fix); return o; };
+  return network({ W, H, rtl, label: t('רשת ההשקיה הראשית'), root: { kind: 'root', label: t('תחנת המים'), kids: lines.map((l) => ({ kind: 'line', label: t({ west: 'מערב', east: 'מזרח', parking: 'חניה צפונית' }[l.line] || ''), pipe: l.pipe, broken: l.broken, pipeAct: l.pipeAct, pipeTip: l.pipeTip, kids: [fix(l)] })) } });
+}
+function chart() {
+  const on = S.view === 'chart'; pane.hidden = !on; root.classList.toggle('is-chart', on);
+  flip.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  if (!on) return;
+  const W = Math.max(540, pane.clientWidth - 28), H = Math.max(300, pane.clientHeight - 120); let title, note, svg, legend = '';
+  const types = (l) => `<ul class="ir-legend">${[...new Set(l.map((a) => a.type))].sort((a, b) => (PLANTED.indexOf(a) + 1 || 99) - (PLANTED.indexOf(b) + 1 || 99)).map((k) => `<li><i style="background:${colorOf(k)}"></i>${esc(t(k || 'לא צוין'))}</li>`).join('')}</ul>`;
+  const h = S.tab === 'heads' && heads.get(S.head);
+  const headNode = (c, v) => ({ id: `h:${c}`, label: c, sub: plain(v), color: heads.get(c).color, v, act: { head: c } });
+  if (S.tab === 'fault') {
+    title = t('רשת ההשקיה הראשית'); note = t('לחיצה על קו מסמנת פיצוץ. לחיצה על מעוין סוגרת או פותחת מגוף ראשי. המרחקים אינם לפי קנה מידה.'); svg = networkSvg(W, H, impact());
+    legend = `<ul class="ir-legend"><li><i style="background:${WET}"></i>${t('מקבל מים')}</li><li><i style="background:${DRY}"></i>${t('בלי מים')}</li><li><i class="is-valve"></i>${t('מגוף ראשי')}</li></ul>`;
+  } else if (h) {
+    title = `${t('ראש מערכת')} ${h.code}`; note = t('כל צורה היא שטח אחד, בצורתו האמיתית ובצבע של סוג השטח. הגדלים מקורבים. לחיצה על מגוף או על שטח מבליטה אותו.');
+    svg = headTree({ W, rtl, code: h.code, color: h.color, sub: plain(h.m2), label: title, valves: valvesOf(h).map((v) => ({ name: v.name, label: v.name || t('מגוף לא רשום'), sub: `${nAreas(v.areas.length)} · ${plain(v.m2)}`, color: valveColor(h, v.name), off: S.valve !== null && S.valve !== v.name, areas: v.areas.map((a) => ({ id: a.id, m2: a.m2, ring: ringOf(a), color: colorOf(a.type), tip: `${t(a.type || 'לא צוין')} · ${plain(a.m2)}`, on: a.id === S.area, off: S.kind !== null && a.type !== S.kind })) })) });
+    legend = route(h) + types(h.areas);
+  } else {
+    const l = (S.tab === 'areas' ? found() : garden).flatMap((a) => [...new Map(a.feeds.map((f) => [f.head, { a, ...f }])).values()]), total = (key) => { const m = new Map(); l.forEach((x) => m.set(key(x), (m.get(key(x)) || 0) + x.a.m2)); return m; };
+    const byHead = total((x) => x.head), typeCol = [...total((x) => x.a.type)].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ id: `t:${k}`, label: t(k || 'לא צוין'), sub: plain(v), color: colorOf(k), v, act: { type: k } }));
+    if (!l.length) { title = t('שטחים'); note = t('לא נמצאו שטחים. נסו מילה אחרת או פחות מסננים.'); svg = ''; }
+    else if (S.tab === 'areas') {
+      const headCol = [...byHead].sort((a, b) => b[1] - a[1]).map(([c, v]) => headNode(c, v)), vk = (x) => `v:${x.head}/${x.valve}`, valves = total(vk), deep = valves.size <= 40, first = new Map(l.map((x) => [vk(x), x])), order = new Map(headCol.map((n, i) => [n.id, i]));
+      title = t('מי משקה את השטחים שנמצאו'); note = t(deep ? 'מסוג השטח, דרך ראש המערכת, אל המגוף. עובי הפס לפי השטח.' : 'מסוג השטח אל ראש המערכת. עובי הפס לפי השטח. חיפוש ממוקד יותר מוסיף גם את המגופים.');
+      svg = flow({ W, H, rtl, label: title, cols: [typeCol, headCol, ...(deep ? [[...valves].sort((a, b) => order.get(`h:${first.get(a[0]).head}`) - order.get(`h:${first.get(b[0]).head}`) || b[1] - a[1]).map(([k, v]) => { const x = first.get(k); return { id: k, label: x.valve || t('מגוף לא רשום'), sub: '', color: heads.get(x.head).color, v, act: { head: x.head, valve: x.valve } }; })] : [])], links: [...pairs(l, (x) => `t:${x.a.type}`, (x) => `h:${x.head}`, (x) => colorOf(x.a.type)), ...(deep ? pairs(l, (x) => `h:${x.head}`, vk, (x) => heads.get(x.head).color) : [])] });
+    } else {
+      const order = ['west', 'east', 'parking', 'drink', 'none'], br = (x) => branchOf(heads.get(x.head)), lines = total(br);
+      title = t('מי משקה מה: המערכת כולה'); note = t('מהקו, דרך ראש המערכת, אל סוג השטח. עובי הפס לפי השטח. לחיצה על ראש פותחת את התרשים שלו, ולחיצה על סוג מציגה את כל השטחים שלו.');
+      svg = flow({ W, H, rtl, label: title, cols: [order.filter((k) => lines.has(k)).map((k) => ({ id: `l:${k}`, label: t(LINE_NAME[k]), sub: plain(lines.get(k)), color: LINE_COLOR[k], v: lines.get(k) })), [...byHead].sort((a, b) => order.indexOf(branchOf(heads.get(a[0]))) - order.indexOf(branchOf(heads.get(b[0]))) || number(a[0]) - number(b[0])).map(([c, v]) => headNode(c, v)), typeCol], links: [...pairs(l, (x) => `l:${br(x)}`, (x) => `h:${x.head}`, (x) => LINE_COLOR[br(x)]), ...pairs(l, (x) => `h:${x.head}`, (x) => `t:${x.a.type}`, (x) => colorOf(x.a.type))] });
+    }
+  }
+  const keep = pane.dataset.key === title ? pane.scrollTop : 0; pane.dataset.key = title;
+  pane.innerHTML = `<header><h2>${esc(title)}</h2><button type="button" class="gd-btn" data-print-chart>${t('הדפסת התרשים')}</button><p>${note}</p>${legend}</header><div class="ir-svg">${svg}</div>`;
+  pane.scrollTop = keep;
+}
+// ריחוף על צומת בתרשים הזרימה משאיר מודגש רק את מה שמחובר אליו
+pane.addEventListener('pointerover', (e) => {
+  const n = e.target.closest('.ic-node[data-n]'), svg = pane.querySelector('svg.ic'); if (!svg) return;
+  svg.classList.toggle('is-focus', !!n); if (!n) return;
+  const id = n.dataset.n, near = new Set([id]);
+  svg.querySelectorAll('.ic-link').forEach((l) => { const yes = l.dataset.a === id || l.dataset.b === id; l.classList.toggle('is-hot', yes); if (yes) near.add(l.dataset.a).add(l.dataset.b); });
+  svg.querySelectorAll('.ic-node').forEach((x) => x.classList.toggle('is-hot', near.has(x.dataset.n)));
+});
+pane.addEventListener('pointerleave', () => pane.querySelector('svg.ic')?.classList.remove('is-focus'));
+const press = (e) => {
+  const b = e.target.closest('[data-print-chart], [data-main], [data-burst], [data-type], [data-area], [data-head], [data-valve]'); if (!b) return;
+  const d = b.dataset;
+  if ('printChart' in d) printSheet(`<section class="ip-page is-chart">${pane.innerHTML}</section>`);
+  else if (d.main) { const id = Number(d.main); S.closed[S.closed.has(id) ? 'delete' : 'add'](id); draw(); }
+  else if (d.burst) setFault(net.edgeAt(d.burst.split(',').map(Number), 60));
+  else if ('type' in d) { S.tab = 'areas'; S.types = new Set([d.type]); S.find = ''; S.area = 0; draw(); body.scrollTop = 0; }
+  else if (d.area) { S.area = S.area === Number(d.area) ? 0 : Number(d.area); draw(); body.scrollTop = 0; }
+  else if (d.head) { if (S.tab === 'fault') setFault({ head: d.head }); else { S.area = 0; pickHead(d.head, 'valve' in d ? d.valve : null); } }
+  else if ('valve' in d) pickHead(S.head, S.valve === d.valve ? null : d.valve);
+};
+pane.addEventListener('click', press);
+pane.addEventListener('keydown', (e) => { if (['Enter', ' '].includes(e.key) && e.target.closest('g')) { e.preventDefault(); press(e); } });
+flip.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (!b) return; S.view = b.dataset.view; writeHash(); chart(); if (S.view === 'map') map?.resize(); });
+let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(chart, 200); });
+
 const key = document.createElement('ul'); key.className = 'ir-key'; root.querySelector('.gd-map').append(key);
 function drawKey() {
-  const rows = S.tab === 'fault' ? [[DRY, 'בלי מים'], ['#f0a020', 'יש ראש נוסף'], ['#5aa9e6', 'מקבל מים'], [WET, 'קו השקיה ראשי', 1], ['#0a9396', 'קו מי שתייה', 1]] : S.tab === 'gaps' ? [['#d6336c', 'להשלמה'], ['#6fae86', 'רשום ראש מערכת']] : S.head ? [[REST, 'שטחים של ראשים אחרים']] : [[WET, 'קו השקיה ראשי', 1]];
-  key.innerHTML = `${S.tab === 'heads' && !S.head ? `<li>${t('צבע לכל ראש מערכת')}</li>` : S.tab === 'heads' ? `<li>${t('צבע לכל מגוף')}</li>` : ''}${rows.map(([c, l, line]) => `<li><i class="${line ? 'is-line' : ''}" style="background:${c}"></i>${t(l)}</li>`).join('')}`;
+  const rows = S.tab === 'fault' ? [[DRY, 'בלי מים'], ['#f0a020', 'יש ראש נוסף'], ['#5aa9e6', 'מקבל מים'], [WET, 'קו השקיה ראשי', 1], ['#0a9396', 'קו מי שתייה', 1]] : S.tab === 'gaps' ? [['#d6336c', 'להשלמה'], ['#6fae86', 'רשום ראש מערכת']] : S.tab === 'areas' ? (S.paint === 'type' ? typesAll.filter((k) => TYPE_COLOR[k]).map((k) => [TYPE_COLOR[k], k]) : [[WET, 'קו השקיה ראשי', 1]]) : S.head ? [[REST, 'שטחים של ראשים אחרים']] : [[WET, 'קו השקיה ראשי', 1]];
+  key.innerHTML = `${(S.tab === 'heads' && !S.head) || (S.tab === 'areas' && S.paint === 'head') ? `<li>${t('צבע לכל ראש מערכת')}</li>` : S.tab === 'heads' ? `<li>${t('צבע לכל מגוף')}</li>` : ''}${rows.map(([c, l, line]) => `<li><i class="${line ? 'is-line' : ''}" style="background:${c}"></i>${t(l)}</li>`).join('')}`;
 }
 function fit(list2, at) {
   if (!map || !list2.length) { if (map && at) map.easeTo({ center: at, zoom: 18 }); return; }
   const b = new maplibregl.LngLatBounds(); list2.forEach((a) => (a.geometry.type === 'Polygon' ? a.geometry.coordinates[0] : a.geometry.coordinates.flatMap((p) => p[0])).forEach((p) => b.extend(p)));
   map.fitBounds(b, { padding: 50, maxZoom: 19, duration: 700 });
 }
+const fitFound = () => { const l = found(); if (l.length && searching()) fit(l); };
+// השטח שמתחת לרגליים: מי שמכיל את המיקום, ואם אין כזה, הקרוב ביותר עד 30 מטר
+function here() {
+  const say = (s) => { const e = body.querySelector('[data-here-note]'); if (e) { e.textContent = s; e.hidden = false; } };
+  if (!navigator.geolocation) { say(t('המיקום לא זמין בדפדפן הזה.')); return; }
+  say(t('מאתר את המיקום…'));
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    const p = [coords.longitude, coords.latitude], inside = (r) => r.reduce((ok, a, i) => { const b = r[(i || r.length) - 1]; return (a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0] ? !ok : ok; }, false);
+    const l = areas.filter((a) => a.feeds.length).map((a) => [a, inside(ringOf(a)) ? 0 : Math.min(...ringOf(a).map((q) => meters(p, q)))]).sort((a, b) => a[1] - b[1])[0];
+    if (!l || l[1] > 30) { say(t('אין שטח מושקה במרחק של עד 30 מטר מכאן.')); return; }
+    S.area = l[0].id; draw(); body.scrollTop = 0; fit([l[0]]);
+  }, () => say(t('לא ניתן לקבל את המיקום. בודקים שיש הרשאת מיקום לדפדפן.')), { enableHighAccuracy: true, timeout: 15000 });
+}
 const garden = areas.filter((a) => a.feeds.length);
 // רוב השטחים קרובים זה לזה, ויש כמה רחוקים (כרם, משתלה). המבט הראשון הוא על הגנים עצמם
 const core = () => { const s = (k) => garden.map((a) => a.at[k]).sort((x, y) => x - y), q = (l, f) => l[Math.floor(l.length * f)], x = s(0), y = s(1); return garden.filter((a) => a.at[0] >= q(x, 0.02) && a.at[0] <= q(x, 0.98) && a.at[1] >= q(y, 0.02) && a.at[1] <= q(y, 0.98)); };
 function setFault(f) { S.tab = 'fault'; S.fault = f; S.area = 0; draw(); const r = impact(); if (r?.lost.length) fit([...r.lost, ...r.saved]); panel.querySelector('.ir-result')?.scrollIntoView({ block: 'start' }); }
-function pickHead(code, valve = null) { S.tab = 'heads'; S.head = code; S.valve = valve; draw(); body.scrollTop = 0; const h = heads.get(code); fit((valve !== null && h.valves.get(valve)?.areas) || h.areas, h.spots[0]?.at); }
+function pickHead(code, valve = null) { S.tab = 'heads'; S.kind = null; S.head = code; S.valve = valve; draw(); body.scrollTop = 0; const h = heads.get(code); fit((valve !== null && h.valves.get(valve)?.areas) || h.areas, h.spots[0]?.at); }
 
 function makeMap() {
   map = new maplibregl.Map({ container: 'gd-map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [34.9458, 32.5533], zoom: 16, maxZoom: 21, attributionControl: { compact: true }, preserveDrawingBuffer: true, locale: { 'GeolocateControl.FindMyLocation': t('איפה אני?') } });
@@ -291,6 +445,9 @@ function makeMap() {
     map.addSource('areas', { type: 'geojson', data: areaPaint() });
     map.addLayer({ id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['get', 'o'] } });
     map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 15, paint: { 'line-color': ['case', ['==', ['get', 'on'], 1], '#111', '#fff'], 'line-width': ['case', ['==', ['get', 'on'], 1], 3.5, 0.6] } });
+    map.addSource('hot', { type: 'geojson', data: fc([]) });
+    map.addLayer({ id: 'hot', type: 'fill', source: 'hot', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#fff', 'fill-opacity': 0.28 } });
+    map.addLayer({ id: 'hot-line', type: 'line', source: 'hot', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#12323c', 'line-width': ['case', ['==', ['get', 'me'], 1], 3.5, 1.6] } });
     map.addSource('drink', { type: 'geojson', data: fc(pipes.filter((p) => /^Drinking/.test(p.name)).map((p) => ft({ type: 'LineString', coordinates: p.path }, {}))) });
     map.addLayer({ id: 'drink', type: 'line', source: 'drink', paint: { 'line-color': '#0a9396', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
     map.addSource('pipes', { type: 'geojson', data: linePaint() });
@@ -298,6 +455,7 @@ function makeMap() {
     map.addLayer({ id: 'pipes', type: 'line', source: 'pipes', layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': ['get', 'w'] } });
     map.addSource('taps', { type: 'geojson', data: fc(taps.map((w) => ft(pt(w.at), {}))) });
     map.addLayer({ id: 'taps', type: 'circle', source: 'taps', minzoom: 15.5, paint: { 'circle-radius': 4.5, 'circle-color': '#fff', 'circle-stroke-color': '#0a9396', 'circle-stroke-width': 2.5 } });
+    map.addLayer({ id: 'hot-ray', type: 'line', source: 'hot', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#12323c', 'line-width': 2, 'line-dasharray': [1.5, 1.5] } });
     map.addSource('heads', { type: 'geojson', data: marks() });
     map.addLayer({ id: 'heads', type: 'circle', source: 'heads', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 5, 17, ['case', ['==', ['get', 'big'], 1], 17, 13]], 'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5, 'circle-opacity': ['get', 'o'], 'circle-stroke-opacity': ['get', 'o'] } });
     map.addLayer({ id: 'heads-t', type: 'symbol', source: 'heads', minzoom: 15.6, layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.45)', 'text-halo-width': 1, 'text-opacity': ['get', 'o'] } });
@@ -306,6 +464,19 @@ function makeMap() {
     if (a && !h) fit([a]); else fit(h ? (h.valves.get(S.valve)?.areas || h.areas) : r?.lost?.length ? r.lost : core());
   });
   const at = (e, layers, pad = 0) => map.queryRenderedFeatures(pad ? [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]] : e.point, { layers })[0];
+  // ריחוף: כרטיסון קצר, וכל השטחים של אותו מגוף מודגשים עם קו אל הראש
+  const tip = document.createElement('div'); tip.className = 'ir-tip'; tip.hidden = true; root.querySelector('.gd-map').append(tip);
+  let last = 0;
+  const leave = () => { tip.hidden = true; if (last) { last = 0; hot(areaById.get(S.area)); } };
+  map.on('mouseout', leave); map.on('movestart', leave);
+  if (matchMedia('(hover: hover)').matches) map.on('mousemove', (e) => {
+    if (!ready || S.tab === 'fault' || map.isMoving()) return;
+    const head = at(e, ['heads'], 3), f = !head && at(e, ['areas']), a = f && areaById.get(Number(f.id));
+    if (!head && !(a && (a.feeds.length || PLANTED.includes(a.type)))) { leave(); return; }
+    if (head) { const h = heads.get(head.properties.code); tip.innerHTML = `<b>${t('ראש מערכת')} <bdi>${esc(h.code)}</bdi></b><span>${size(h.m2)} · ${nAreas(h.areas.length)} · ${nValves(h.valves.size)}</span>`; if (last) { last = 0; hot(null); } }
+    else if (last !== a.id) { last = a.id; hot(a); tip.innerHTML = `<b>${esc(t(a.type || 'לא צוין'))} · ${size(a.m2)}</b>${a.feeds.map((x) => `<span><i style="background:${heads.get(x.head).color}"></i><bdi>${esc(x.head)}</bdi> · <span data-i18n-skip>${esc(x.valve || t('מגוף לא רשום'))}</span></span>`).join('') || `<span>${t('לא רשום ראש מערכת')}</span>`}`; }
+    tip.hidden = false; const w = map.getContainer().clientWidth; tip.style.transform = `translate(${Math.min(Math.max(8, e.point.x + 14), w - tip.offsetWidth - 8)}px, ${Math.max(8, e.point.y - tip.offsetHeight - 12)}px)`;
+  });
   map.on('mousemove', (e) => { if (ready) map.getCanvas().style.cursor = at(e, S.tab === 'fault' ? ['heads', 'pipes'] : ['heads', 'areas'], 3) ? 'pointer' : ''; });
   map.on('click', (e) => {
     if (!ready) return;
@@ -337,21 +508,34 @@ function svgMap(shown, color, dots = []) {
   const f = Math.max(w, h) / 55;
   return `<svg viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" direction="ltr">${areas.filter((a) => set.has(a) || inside(a)).map((a) => `<path d="${d(a)}" fill-rule="evenodd" fill="${set.has(a) ? color(a) : '#eef1ef'}" stroke="${set.has(a) ? '#333' : '#c9d1cc'}" stroke-width="${f / 20}"/>`).join('')}${dots.map((p) => `<g><circle cx="${X(p.at) - x0}" cy="${Y(p.at) - y0}" r="${f}" fill="#12323c" stroke="#fff" stroke-width="${f / 6}"/><text x="${X(p.at) - x0}" y="${Y(p.at) - y0 + f * 2.1}" text-anchor="middle" font-size="${f * 1.2}" font-weight="700" stroke="#fff" stroke-width="${f / 4}" paint-order="stroke">${esc(p.label)}</text></g>`).join('')}</svg>`;
 }
-const headPage = (h) => `<section class="ip-page"><h1>${t('ראש מערכת')} <bdi>${esc(h.code)}</bdi></h1><p>${source(h)} · ${size(h.m2)} · ${nAreas(h.areas.length)} · ${nValves(h.valves.size)}</p>${svgMap(h.areas, (a) => valveColor(h, a.feeds.find((f) => f.head === h.code).valve), h.spots.map((s) => ({ at: s.at, label: h.code })).filter((s) => h.areas.some((a) => meters(a.at, s.at) < 250)))}
-  <table><thead><tr><th></th><th>${t('מגוף')}</th><th>${t('סוג שטח')}</th><th>${t('שטחים')}</th><th>${t('שטח')}</th></tr></thead><tbody>${valvesOf(h).map((v) => `<tr><td><i style="background:${valveColor(h, v.name)}"></i></td><td data-i18n-skip>${esc(v.name || t('מגוף לא רשום'))}</td><td>${byType(v.areas).map(([k]) => esc(t(k || 'לא צוין'))).join(', ')}</td><td>${num(v.areas.length)}</td><td>${size(v.m2)}</td></tr>`).join('')}</tbody></table></section>`;
-function printSheet(html) {
+function printSheet(html, name) {
   document.querySelector('.ir-print')?.remove();
-  const e = document.createElement('div'); e.className = 'ir-print'; e.innerHTML = html; document.body.append(e); document.body.classList.add('is-printing');
-  const done = () => { document.body.classList.remove('is-printing'); e.remove(); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); print();
+  const e = document.createElement('div'), old = document.title; e.className = 'ir-print'; e.innerHTML = html; document.body.append(e); document.body.classList.add('is-printing');
+  if (name) document.title = name; // שם הקובץ כששומרים כ-PDF
+  const done = () => { document.body.classList.remove('is-printing'); document.title = old; e.remove(); removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done);
+  Promise.all([...e.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => print());
 }
 const today = () => new Date().toLocaleDateString({ he: 'he-IL', en: 'en-GB', ar: 'ar-u-nu-latn' }[lang]);
-function book() {
-  const on = list.filter((h) => h.areas.length);
-  printSheet(`<section class="ip-page"><h1>${t('חוברת השקיה: גני הזיכרון, רמת הנדיב')}</h1><p>${t('הופק בתאריך')} ${today()}</p>${svgMap(core(), (a) => heads.get(a.feeds[0].head).color)}<table><thead><tr><th></th><th>${t('ראש מערכת')}</th><th>${t('מקור')}</th><th>${t('מגופים')}</th><th>${t('שטחים')}</th><th>${t('שטח')}</th></tr></thead><tbody>${on.map((h) => `<tr><td><i style="background:${h.color}"></i></td><td>${esc(h.code)}</td><td>${source(h)}</td><td>${num(h.valves.size)}</td><td>${num(h.areas.length)}</td><td>${size(h.m2)}</td></tr>`).join('')}</tbody></table></section>${on.map(headPage).join('')}`);
+// מה שצריך לדעת על ראש אחד כשסוגרים אותו או כשהוא מושבת
+function safety(h) {
+  const w = WAY.get(h.code), last = w?.valves.at(-1), spot = h.spots[0]?.at, near = (rows) => spot && rows.map((x) => [x, Math.min(...(x.spots || [x]).map((p) => meters(p.at, spot)))]).sort((a, b) => a[1] - b[1])[0];
+  const dryBy = (v) => list.filter((x) => WAY.get(x.code)?.valves.includes(v)).map((x) => x.code), n = near(list.filter((x) => x !== h && x.spots.length && x.areas.length)), p = near(taps);
+  return {
+    line: t(LINE_NAME[branchOf(h)]), close: last ? `${mainName(last)}.` : w ? `${t('בתחנת המים')}: ${t(BRANCH_NAME[w.branch])}.` : t('ברז הכניסה של הראש. אין מגוף ראשי ממופה בדרך אליו.'),
+    also: last ? dryBy(last).filter((x) => x !== h.code) : w ? list.filter((x) => WAY.get(x.code)?.branch === w.branch && x !== h).map((x) => x.code) : [],
+    second: [...new Set(h.areas.flatMap((a) => a.feeds.map((f) => f.head)))].filter((x) => x !== h.code), near: n && [n[0].code, n[1]], tap: p && [p[0].type === 'Garden tap' ? 'ברז גינה' : 'ארון מי שתייה', p[1], p[0].name],
+  };
 }
+const bookData = (only) => ({
+  t, num, size, meters, source, valvesOf, valveColor, safety, areas, core: core(), planted: PLANTED, typeColor: colorOf, today: today(), heads: only || list.filter((h) => h.areas.length), head: (code) => heads.get(code),
+  pipes: pipes.filter((p) => p.branch).map((p) => p.path), network: networkSvg(760, 900, null),
+  mains: mains.map((m) => { const dry = list.filter((h) => WAY.get(h.code)?.valves.includes(m.id)); return { at: m.at, name: mainName(m.id), dry: dry.map((h) => h.code), m2: sum([...new Set(dry.flatMap((h) => h.areas))]) }; }),
+});
+const book = () => printSheet(bookHtml(bookData()), t('חוברת השקיה: גני הזיכרון, רמת הנדיב'));
 function printNow() {
-  if (S.tab === 'heads' && S.head) { printSheet(headPage(heads.get(S.head))); return; }
+  if (S.tab === 'heads' && S.head) { printSheet(bookHtml(bookData([heads.get(S.head)])).match(/<section class="bk "><header[\s\S]*?<\/footer><\/section>/g).join(''), `${t('ראש מערכת')} ${S.head}`); return; }
+  if (S.tab === 'areas') { const l = found(); printSheet(`<section class="ip-page"><h1>${t('שטחים ומי משקה אותם')}</h1><p>${[...[...S.types].map((k) => t(k)), S.find].filter(Boolean).map(esc).join(' · ')}</p>${svgMap(l.filter((a) => core().includes(a)).length ? l.filter((a) => core().includes(a)) : l, (a) => (S.paint === 'type' ? colorOf(a.type) : a.feeds.length ? heads.get(a.feeds[0].head).color : '#555'))}<table><thead><tr><th>${t('ראש מערכת')}</th><th>${t('מגוף')}</th><th>${t('סוג שטח')}</th><th>${t('שטחים')}</th><th>${t('שטח')}</th></tr></thead><tbody>${list.flatMap((h) => valvesOf(h).map((v) => [h, v, v.areas.filter((a) => l.includes(a))])).filter((x) => x[2].length).map(([h, v, x]) => `<tr><td>${esc(h.code)}</td><td>${esc(v.name || t('מגוף לא רשום'))}</td><td>${byType(x).map(([k]) => esc(t(k))).join(', ')}</td><td>${num(x.length)}</td><td>${size(sum(x))}</td></tr>`).join('')}</tbody></table></section>`); return; }
   const r = impact(); if (!r) return;
   const at = S.fault?.head ? heads.get(S.fault.head).spots[0]?.at : S.fault?.at, lost = new Set(r.lost);
   const copy = body.querySelector('.ir-result').cloneNode(true); copy.querySelectorAll('.gd-actions, .ir-export').forEach((x) => x.remove()); copy.querySelectorAll('details').forEach((x) => { x.open = true; });
@@ -364,6 +548,12 @@ body.addEventListener('click', (e) => {
   const hit = (k) => e.target.closest(`[data-${k}]`);
   let b;
   if (hit('info')) return;
+  if ((b = hit('type'))) { S.types[S.types.has(b.dataset.type) ? 'delete' : 'add'](b.dataset.type); S.area = 0; draw(); fitFound(); return; }
+  if ((b = hit('word'))) { const w = b.dataset.word, l = S.find.trim().split(/\s+/).filter(Boolean); S.find = (l.includes(w) ? l.filter((x) => x !== w) : [w]).join(' '); S.area = 0; draw(); fitFound(); return; }
+  if ((b = hit('same'))) { S.tab = 'areas'; S.types = new Set([b.dataset.same]); S.find = ''; S.min = 0; draw(); body.scrollTop = 0; fitFound(); return; }
+  if (hit('clear-find')) { S.types.clear(); S.find = ''; S.min = 0; draw(); fit(core()); return; }
+  if ((b = hit('kind'))) { S.kind = S.kind === b.dataset.kind ? null : b.dataset.kind; draw(); return; }
+  if (hit('here')) { here(); return; }
   if ((b = hit('what-if'))) setFault({ head: b.dataset.whatIf });
   else if (hit('back')) { S.head = ''; S.valve = null; draw(); body.scrollTop = 0; fit(core()); }
   else if (hit('clear-area')) { S.area = 0; draw(); }
@@ -377,9 +567,11 @@ body.addEventListener('click', (e) => {
   else if ((b = hit('gap'))) { gapOpen = gapOpen === b.dataset.gap ? '' : b.dataset.gap; draw(); const g = gaps().find((x) => x.id === gapOpen); if (g?.list) fit(g.list); }
   else if ((b = hit('area'))) { S.area = Number(b.dataset.area); draw(); body.scrollTop = 0; fit([areaById.get(S.area)]); }
 });
-body.addEventListener('input', (e) => { if (!e.target.matches('[data-q]')) return; S.q = e.target.value; const at = e.target.selectionStart; draw(); const i = body.querySelector('[data-q]'); i.focus(); i.setSelectionRange(at, at); });
+body.addEventListener('input', (e) => { if (e.target.matches('[data-find]')) { S.find = e.target.value; const at = e.target.selectionStart; draw(); const i = body.querySelector('[data-find]'); i.focus(); i.setSelectionRange(at, at); return; } if (!e.target.matches('[data-q]')) return; S.q = e.target.value; const at = e.target.selectionStart; draw(); const i = body.querySelector('[data-q]'); i.focus(); i.setSelectionRange(at, at); });
 body.addEventListener('change', (e) => {
-  if (e.target.matches('[data-sort]')) { S.sort = e.target.value; draw(); }
+  if (e.target.matches('[data-min]')) { S.min = Number(e.target.value); draw(); fitFound(); }
+  else if (e.target.matches('[data-paint]')) { S.paint = e.target.value; draw(); }
+  else if (e.target.matches('[data-sort]')) { S.sort = e.target.value; draw(); }
   else if (e.target.matches('[data-fault-head]')) { if (e.target.value) setFault({ head: e.target.value }); else { S.fault = null; draw(); } }
   else if (e.target.matches('[data-main]')) { S.closed[e.target.checked ? 'add' : 'delete'](Number(e.target.dataset.main)); draw(); }
 });

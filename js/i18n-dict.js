@@ -3918,4 +3918,105 @@ OpenStreetMap (מפה קהילתית)|OpenStreetMap (community map)|OpenStreetMa
 כל עיגול הוא שנה אחת. עיגול גדול יותר: יותר בלוטים על העץ. משווים בין השנים כדי לראות שנות שפע ושנות מיעוט.|Each circle is one year. A larger circle means more acorns on the tree. Compare years to see good years and poor years.|كل دائرة هي سنة واحدة. الدائرة الأكبر تعني بلوطًا أكثر على الشجرة. نقارن السنوات لنرى سنوات الوفرة وسنوات القلة.
 הרשימה בנויה בשלבים, מקבוצה גדולה לקבוצות שבתוכה. אורך הפס הוא מספר הדבורים. לחיצה על שורה מסננת את כל העמודים לפי הקבוצה.|The list is built in levels, from a large group to the groups inside it. The bar length is the number of bees. Clicking a row filters all pages by that group.|القائمة مبنية على مراحل، من مجموعة كبيرة إلى المجموعات داخلها. طول الشريط هو عدد النحل. الضغط على سطر يصفّي كل الصفحات حسب المجموعة.
 איפה אני?|Where am I?|أين أنا؟
+אותו מגוף משקה יחד|The same valve irrigates together|المحبس نفسه يروي معًا
+איזה ראש מערכת ואיזה מגוף משקים כל שטח, ומה סוגרים כשיש תקלה.|Which system head and valve irrigate each area, and what to close when there is a fault.|أي رأس نظام وأي محبس يروي كل مساحة، وماذا نغلق عند العطل.
+איך משתמשים בחוברת|How to use this booklet|كيف نستخدم الكتيّب
+אין שטח מושקה במרחק של עד 30 מטר מכאן.|No irrigated area within 30 metres of here.|لا توجد مساحة مروية ضمن 30 مترًا من هنا.
+אם הראש מושבת|If this head is down|إذا توقف الرأس
+ארון שממנו יוצאים כמה מגופים. לכל ראש יש קוד, למשל IE14. ברוב הראשים האות W מציינת את הקו המערבי והאות E את המזרחי.|A box with several valves. Each head has a code, such as IE14. In most heads the letter W marks the west line and E the east line.|صندوق تخرج منه عدة محابس. لكل رأس رمز مثل IE14. في معظم الرؤوس يشير الحرف W إلى الخط الغربي وE إلى الشرقي.
+בכל עמוד של ראש, לכל מגוף יש צבע ומספר. אותו מספר מופיע במפה ובטבלה.|On each head's page, every valve has a colour and a number. The same number appears on the map and in the table.|في صفحة كل رأس، لكل محبس لون ورقم. الرقم نفسه يظهر في الخريطة والجدول.
+בלי ראש מערכת רשום|with no system head recorded|بلا رأس نظام مسجل
+במפתח המגופים בסוף החוברת כל המגופים לפי סדר האלף־בית, עם הראש והעמוד.|The valve index at the end lists all valves alphabetically, with their head and page.|فهرس المحابس في نهاية الكتيّب يسرد كل المحابس أبجديًا مع الرأس والصفحة.
+ברז הכניסה של הראש. אין מגוף ראשי ממופה בדרך אליו.|The head's own inlet tap. No main valve is mapped on the way to it.|محبس مدخل الرأس نفسه. لا يوجد محبس رئيسي مرسوم في الطريق إليه.
+ברז על הקו הראשי. סגירה שלו עוצרת את המים לכל הראשים שאחריו.|A tap on the main pipe. Closing it stops the water to every head after it.|محبس على الخط الرئيسي. إغلاقه يوقف الماء عن كل الرؤوس بعده.
+ברז שמשקה קבוצה של שטחים יחד. לרוב יש לו מספר ושם של מקום או צמח.|A tap that irrigates a group of areas together. It usually has a number and the name of a place or plant.|محبس يروي مجموعة مساحات معًا. غالبًا له رقم واسم مكان أو نبات.
+בתוכן העניינים רשומים כל הראשים ומספר העמוד של כל אחד.|The contents page lists every head and its page number.|صفحة المحتويات تسرد كل الرؤوس ورقم صفحة كل منها.
+בתיבה "אם הראש מושבת" רשומים ראש אחר שמשקה חלק מהשטחים, והמקור הקרוב לחיבור זמני.|The "If this head is down" box lists another head that irrigates some of the areas, and the nearest source for a temporary connection.|في مربع "إذا توقف الرأس" يُذكر رأس آخر يروي بعض المساحات وأقرب مصدر لتوصيل مؤقت.
+בתיבה "לסגירת המים" כתוב איזה מגוף ראשי סוגרים, ואילו ראשים נוספים נשארים בלי מים.|The "To shut off the water" box says which main valve to close and which other heads lose water.|في مربع "لإغلاق الماء" يُذكر المحبس الرئيسي الذي نغلقه والرؤوس الأخرى التي تبقى بلا ماء.
+גני הזיכרון, רמת הנדיב|Memorial Gardens, Ramat Hanadiv|حدائق الذكرى، رمات هنديف
+הגדלת המפה לכל החלון|Enlarge the map to the whole window|تكبير الخريطة إلى كامل النافذة
+הדפסת התרשים|Print the chart|طباعة الرسم
+הדרך של המים|The water's route|مسار الماء
+המגוף הזה משקה רק את השטח הזה.|This valve irrigates only this area.|هذا المحبس يروي هذه المساحة فقط.
+המיקום בגנים|Location in the gardens|الموقع في الحدائق
+המיקום לא זמין בדפדפן הזה.|Location is not available in this browser.|الموقع غير متاح في هذا المتصفح.
+המספרים האדומים במפה הם המגופים הראשיים.|The red numbers on the map are the main valves.|الأرقام الحمراء على الخريطة هي المحابس الرئيسية.
+המשך|continued|تتمة
+המשך הטבלה בעמוד הבא.|The table continues on the next page.|يتابع الجدول في الصفحة التالية.
+הנתונים נלקחו משכבות הגנים ב-ArcGIS ביום ההפקה. מצב המגופים בשטח אינו נמדד, ולכן בודקים במקום לפני סגירה או פתיחה.|The data comes from the garden layers in ArcGIS on the day of printing. The real state of the valves is not measured, so check on site before closing or opening.|البيانات من طبقات الحدائق في ArcGIS يوم الإنتاج. حالة المحابس الفعلية غير مقاسة، لذلك نفحص ميدانيًا قبل الإغلاق أو الفتح.
+הערות מהשטח|Field notes|ملاحظات ميدانية
+השטחים שמתייבשים ראשונים בקיץ, מהגדול לקטן. העמודה האחרונה היא מספר העמוד בחוברת.|The areas that dry out first in summer, largest to smallest. The last column is the booklet page.|المساحات التي تجف أولًا في الصيف، من الأكبر إلى الأصغر. العمود الأخير هو رقم الصفحة.
+חוברת A4 מהנתונים של היום: רשת המים, מפות, עמוד לכל ראש ומפתח מגופים. לשמירה כקובץ בוחרים PDF בחלון ההדפסה.|An A4 booklet from today's data: the water network, maps, a page per head and a valve index. To save it as a file, choose PDF in the print window.|كتيّب A4 من بيانات اليوم: شبكة المياه وخرائط وصفحة لكل رأس وفهرس محابس. للحفظ كملف نختار PDF في نافذة الطباعة.
+חוברת השקיה|Irrigation booklet|كتيّب الري
+חזרה לגודל הרגיל|Back to normal size|العودة إلى الحجم العادي
+חיפוש שטחים|Search areas|بحث عن مساحات
+חלק מהשטחים מקבלים מים גם מראש|Some areas also get water from head|بعض المساحات تتلقى الماء أيضًا من الرأس
+חניה צפונית|North parking|الموقف الشمالي
+יומן תקלות ושינויים|Log of faults and changes|سجل الأعطال والتغييرات
+יש תקלה בראש או בקו|A head or pipe has a fault|هناك عطل في رأس أو خط
+כל הגדלים|All sizes|كل المساحات
+כל המגופים לפי סדר האלף־בית, בלי להתחשב במספר שלפני השם. ליד כל מגוף: הראש ומספר העמוד.|All valves alphabetically, ignoring the number before the name. Beside each valve: its head and page.|كل المحابس أبجديًا دون اعتبار الرقم قبل الاسم. بجانب كل محبس: الرأس ورقم الصفحة.
+כל השטחים מהסוג הזה|All areas of this type|كل المساحات من هذا النوع
+כל השטחים של המגוף|All areas of this valve|كل مساحات المحبس
+כל צבע הוא ראש מערכת אחד. הקווים הכחולים הם קווי ההשקיה הראשיים.|Each colour is one system head. The blue lines are the main irrigation pipes.|كل لون هو رأس نظام واحد. الخطوط الزرقاء هي خطوط الري الرئيسية.
+כל צורה היא שטח אחד, בצורתו האמיתית ובצבע של סוג השטח. הגדלים מקורבים. לחיצה על מגוף או על שטח מבליטה אותו.|Each shape is one area, in its real outline and the colour of its type. Sizes are approximate. Click a valve or an area to highlight it.|كل شكل هو مساحة واحدة بشكلها الحقيقي ولون نوعها. الأحجام تقريبية. الضغط على محبس أو مساحة يبرزها.
+לא ניתן לקבל את המיקום. בודקים שיש הרשאת מיקום לדפדפן.|Could not get the location. Check that the browser has location permission.|تعذر الحصول على الموقع. تحققوا من إذن الموقع في المتصفح.
+לא נמצאו שטחים. נסו מילה אחרת או פחות מסננים.|No areas found. Try another word or fewer filters.|لم يتم العثور على مساحات. جربوا كلمة أخرى أو عوامل تصفية أقل.
+לא רשום ראש מערכת|No system head recorded|لا رأس نظام مسجل
+לחיצה מסמנת כאן פיצוץ|Click to mark a burst here|الضغط يحدد انفجارًا هنا
+לחיצה על סוג מבליטה אותו במפה ובתרשים.|Click a type to highlight it on the map and in the chart.|الضغط على نوع يبرزه في الخريطة والرسم.
+לחיצה על קו מסמנת פיצוץ. לחיצה על מעוין סוגרת או פותחת מגוף ראשי. המרחקים אינם לפי קנה מידה.|Click a line to mark a burst. Click a diamond to close or open a main valve. Distances are not to scale.|الضغط على خط يحدد انفجارًا. الضغط على معيّن يغلق أو يفتح محبسًا رئيسيًا. المسافات ليست بمقياس.
+לכל מה שהראש משקה|Everything this head irrigates|كل ما يرويه الرأس
+לסגירת המים|To shut off the water|لإغلاق الماء
+לפי סוג שטח|By area type|حسب نوع المساحة
+לפי ראש מערכת|By system head|حسب رأس النظام
+מגופים ראשיים|Main valves|المحابس الرئيسية
+מגופים ראשיים: מה כל אחד סוגר|Main valves: what each one shuts off|المحابس الرئيسية: ماذا يغلق كل منها
+מה קרה או השתנה|What happened or changed|ماذا حدث أو تغيّر
+מהקו, דרך ראש המערכת, אל סוג השטח. עובי הפס לפי השטח. לחיצה על ראש פותחת את התרשים שלו, ולחיצה על סוג מציגה את כל השטחים שלו.|From the line, through the system head, to the area type. Band width follows area. Click a head to open its chart, or a type to show all its areas.|من الخط عبر رأس النظام إلى نوع المساحة. عرض الشريط حسب المساحة. الضغط على رأس يفتح رسمه، والضغط على نوع يعرض كل مساحاته.
+מושגים|Terms|مصطلحات
+מזהים את השטח במפה|Identify the area on the map|تحديد المساحة على الخريطة
+מחפשים לפי מגוף או מקום|Search by valve or place|البحث حسب المحبس أو المكان
+מחפשים לפי ראש|Search by head|البحث حسب الرأس
+מחפשים שטחים ורואים מי משקה אותם. אפשר גם ללחוץ על שטח במפה.|Search for areas and see what irrigates them. You can also click an area on the map.|نبحث عن مساحات ونرى من يرويها. يمكن أيضًا الضغط على مساحة في الخريطة.
+מי משקה אותם|What irrigates them|من يرويها
+מי משקה את המקום שבו אני עומד?|What irrigates the spot where I'm standing?|من يروي المكان الذي أقف فيه؟
+מי משקה את השטחים שנמצאו|What irrigates the areas found|من يروي المساحات التي وُجدت
+מי משקה מה: המערכת כולה|What irrigates what: the whole system|من يروي ماذا: النظام كله
+ממלאים בשטח, ומעבירים למי שמעדכן את השכבות. כך החוברת הבאה תהיה מדויקת יותר.|Fill in on site and pass on to whoever updates the layers, so the next booklet is more accurate.|نملأ ميدانيًا ونسلّم لمن يحدّث الطبقات، ليكون الكتيّب التالي أدق.
+מסוג השטח אל ראש המערכת. עובי הפס לפי השטח. חיפוש ממוקד יותר מוסיף גם את המגופים.|From area type to system head. Band width follows area. A narrower search also adds the valves.|من نوع المساحة إلى رأس النظام. عرض الشريط حسب المساحة. البحث الأضيق يضيف المحابس أيضًا.
+מסוג השטח, דרך ראש המערכת, אל המגוף. עובי הפס לפי השטח.|From area type, through the system head, to the valve. Band width follows area.|من نوع المساحة عبر رأس النظام إلى المحبس. عرض الشريط حسب المساحة.
+מס׳|No.|رقم
+מעודכן לתאריך|Updated|محدّث بتاريخ
+מעל 200 מ"ר|Over 200 m²|أكثر من 200 م²
+מעל 50 מ"ר|Over 50 m²|أكثر من 50 م²
+מעל דונם|Over 1,000 m²|أكثر من دونم
+מפת הגנים לפי ראש מערכת|Garden map by system head|خريطة الحدائق حسب رأس النظام
+מפתח המגופים|Valve index|فهرس المحابس
+מקום, צמח, סוג או מזהה: חרובים, מסעדה, דשא|Place, plant, type or ID|مكان أو نبات أو نوع أو معرّف
+מקומות וצמחים|Places and plants|أماكن ونباتات
+מתחנת המים, דרך הקווים והמגופים הראשיים, אל ראשי המערכת. המרחקים אינם לפי קנה מידה.|From the water station, through the pipes and main valves, to the system heads. Distances are not to scale.|من محطة المياه عبر الخطوط والمحابس الرئيسية إلى رؤوس الأنظمة. المسافات ليست بمقياس.
+ניקוי החיפוש|Clear the search|مسح البحث
+נסגרים יחד איתו|Also lose water|تُغلق معه أيضًا
+סגור|closed|مغلق
+סוגי השטחים|Area types|أنواع المساحات
+עונתיים ומדשאות: מי משקה אותם|Seasonal beds and lawns: what irrigates them|الموسميات والمروج: من يرويها
+ערוגה, מדשאה או חלקת שיחים אחת, כפי שמופתה בגנים.|One bed, lawn or shrub plot, as mapped in the gardens.|حوض أو مرج أو قطعة شجيرات واحدة كما رُسمت في الحدائق.
+צ|N|ش
+צבע במפה|Map colour|لون الخريطة
+צריך להשקות בינתיים|Need to irrigate meanwhile|يجب الري مؤقتًا
+קו לא ממופה|Unmapped line|خط غير مرسوم
+ראש קרוב|Nearest head|أقرب رأس
+ראשי המערכת|The system heads|رؤوس الأنظمة
+ראשים שנשארים בלי מים|Heads left without water|رؤوس تبقى بلا ماء
+רשת ההשקיה הראשית|Main irrigation network|شبكة الري الرئيسية
+שטחים ומי משקה אותם|Areas and what irrigates them|المساحات ومن يرويها
+שטחים מושקים|irrigated areas|مساحات مروية
+שם|Name|الاسم
+תוכן העניינים|Contents|المحتويات
+חורשה|Grove|حرش
+כאן מחפשים בכיוון ההפוך: מתחילים מהשטח ומגיעים לראש. אפשר לבחור סוג שטח, לכתוב שם של מקום או צמח, או לבחור גודל. המילים המוצעות נלקחו משמות המגופים. התוצאה מראה כמה מהשטח שנמצא משקה כל ראש, ובתוכו המגופים והשטחים עצמם. ב"תרשים" רואים את אותו דבר כזרימה.|Here you search the other way round: start from the area and reach the head. Choose an area type, type the name of a place or plant, or choose a size. The suggested words come from the valve names. The result shows how much of the area found each head irrigates, with its valves and the areas themselves. "Chart" shows the same thing as a flow.|هنا نبحث بالاتجاه المعاكس: نبدأ من المساحة ونصل إلى الرأس. نختار نوع مساحة أو نكتب اسم مكان أو نبات أو نختار حجمًا. الكلمات المقترحة من أسماء المحابس. تبيّن النتيجة كم يروي كل رأس من المساحة التي وُجدت، وبداخله المحابس والمساحات. "رسم" يعرض الشيء نفسه كتدفق.
+הכפתור "תרשים" מעל המפה מציג את מה שבחרתם כתרשים: כל המערכת, ראש אחד, תוצאות חיפוש או הרשת הראשית.|The "Chart" button above the map shows your choice as a chart: the whole system, one head, search results or the main network.|زر "رسم" فوق الخريطة يعرض اختياركم كرسم: النظام كله أو رأس واحد أو نتائج البحث أو الشبكة الرئيسية.
+"חוברת השקיה להדפסה" מפיקה חוברת A4 מלאה, עם מפות, עמוד לכל ראש מערכת ומפתח מגופים.|"Printable irrigation booklet" makes a full A4 booklet, with maps, a page per system head and a valve index.|"كتيّب الري للطباعة" ينتج كتيّب A4 كاملًا مع خرائط وصفحة لكل رأس نظام وفهرس محابس.
+כל הרשומות בטבלה, והמפה שלהן מעליה: אפשר לחפש, למיין, להוריד ולעבור למפה.|All records in a table, with their map above it: search, sort, download and open the map.|كل السجلات في جدول وخريطتها فوقه: يمكن البحث والفرز والتنزيل والانتقال إلى الخريطة.
 `;

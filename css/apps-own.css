@@ -462,7 +462,6 @@
 .br-pairs em { display: block; height: 100%; background: #0e6b87; }
 .br-pairs b { grid-column: 2; grid-row: 1 / span 3; font-size: .84rem; }
 .br-scope { max-width: 620px; margin-bottom: 10px; }
-#birds .db-map { height: 62vh; min-height: 380px; }
 
 /* כפתור i והסבר בשפה פשוטה */
 .i-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-inline-start: 6px; padding: 0; vertical-align: middle; border-radius: 50%; border: 1.5px solid #0e6b87; background: #fff; color: #0e6b87; font: italic 700 13px/1 Georgia, serif; cursor: pointer; flex: none; }
@@ -659,7 +658,6 @@
 .bee-scroll { overflow-x: auto; min-width: 0; }
 .dsh-page .db-card { min-width: 0; }
 /* מפה מוקטנת בתוך עמוד דשבורד */
-.pm .pm-map { height: 380px; }
 .pm-tools { display: flex; gap: 6px; flex-wrap: wrap; }
 .pm-key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 8px 0 0; padding: 0; font-size: .85rem; }
 .pm-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-inline-end: 5px; }
@@ -765,7 +763,7 @@
 
 /* כרטיס מקום: כל מה שנרשם בתחנה או בנקודה, על המפה (js/place-card.js) */
 .pc-host { position: relative; }
-.pc { position: absolute; z-index: 5; inset-block: 10px; inset-inline-start: 10px; width: min(390px, calc(100% - 70px)); overflow-y: auto; overscroll-behavior: contain; border-radius: 6px 20px 6px 20px; background: #fff; box-shadow: 0 10px 34px rgba(10,40,52,.28); color: #12323c; font-size: .88rem; }
+.pc { position: absolute; z-index: 5; inset-block: 10px; inset-inline-start: 10px; width: min(460px, calc(100% - 70px)); overflow-y: auto; overscroll-behavior: contain; border-radius: 6px 20px 6px 20px; background: #fff; box-shadow: 0 10px 34px rgba(10,40,52,.28); color: #12323c; font-size: .88rem; }
 .pc[hidden] { display: none; }
 .pc > header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; position: sticky; top: 0; z-index: 2; padding: 10px 14px 6px; background: #fff; }
 .pc > header > div { flex: 1; min-width: 0; }
@@ -817,3 +815,21 @@
 .dsh-ask h3 { break-after: avoid; } .dsh-ask ol { break-inside: avoid; }
 .mn-help { display: inline-flex; flex-wrap: wrap; align-items: center; } .mn-help .i-text:not([hidden]) { flex-basis: 100%; }
 .mn-bar:has(.mn-help .i-text:not([hidden])) .mn-help { flex-basis: 100%; }
+
+/* מפות גבוהות: כל הגובה שנשאר מתחת לתפריט ולשורת הסינון, כדי שיהיה מקום לחקור את המפה ואת מה שלצידה */
+.dsh { --map-h: clamp(460px, calc(100dvh - var(--header-h, 56px) - var(--dsh-bar-h, 64px) - 130px), 900px); }
+@media (min-width: 701px) {
+  .dsh .db-map { height: var(--map-h); } .dsh .ol-pair .db-map { height: max(560px, var(--map-h)); }
+  .pc { width: clamp(390px, 42%, 560px); }
+}
+/* סקר עשבוניים: הרשימה והמפה זו לצד זו באותו גובה, והרשימה נגללת בתוך עצמה */
+@media (min-width: 901px) {
+  #herb .hb-main { --h: clamp(520px, calc(100dvh - var(--header-h, 56px) - var(--dsh-bar-h, 150px) - 24px), 980px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: var(--h); }
+  #herb .hb-nav { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } #herb .hb-nav, #herb .hb-mapcard { max-height: 100%; box-sizing: border-box; } #herb .hb-mapcard { position: static; } #herb .hb-mapcard .db-map { height: auto; min-height: 0; }
+}
+/* הגדלה לכל החלון */
+.has-big { overflow: hidden; }
+.is-big { position: fixed !important; inset: 0; z-index: 1000; margin: 0 !important; border-radius: 0 !important; overflow: auto; background: #f6f9fa; box-sizing: border-box; }
+.db-card.is-big { display: flex; flex-direction: column; background: #fff; max-height: none !important; } .db-card.is-big > .pc-host, .db-card.is-big > .db-map { flex: 1; min-height: 300px; } .db-card.is-big .pc-host .db-map { height: 100% !important; } .db-card.is-big > .db-map { height: auto !important; }
+#herb .hb-main.is-big { --h: calc(100dvh - 20px); padding: 10px; } .big-btn { display: grid !important; place-items: center; } .big-btn[aria-pressed="true"] { background: #0e6b87 !important; color: #fff; }
+#herb .hb-nav .ch-heat td button, #herb .hb-nav .ch-heat .ch-none { min-width: 12px; padding: 0; } #herb .hb-nav .ch-heat thead th { padding: 1px 0; font-size: .66rem; } /* כל 25 הריבועים נכנסים ברוחב של חצי עמוד */

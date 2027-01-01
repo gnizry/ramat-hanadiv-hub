@@ -86,6 +86,8 @@ const UI = { he: { gardens: 'גני הזיכרון', print: 'הדפסה' }, en: 
     await step('irrigation', async (p) => {
       await p.goto(`http://localhost:8766/irrigation.html?lang=${lang}#tab=fault&closed=10071`); await p.reload();
       await p.waitForFunction(() => window.__ir?.map?.loaded(), null, { timeout: 60000 }); await shot(p, 'irrigation', 3000);
+      // אותו כלי במצב תרשים: מי משקה את המדשאות
+      await p.goto(`http://localhost:8766/irrigation.html?lang=${lang}#tab=areas&view=chart&types=${encodeURIComponent('מדשאות')}`); await p.reload(); await p.waitForSelector('.ir-chart svg', { timeout: 60000 }); await shot(p, 'irrigation-chart', 1500);
     });
     await step('profile', async (p) => {
       await p.locator('#tools-btn').click(); await p.locator('[data-ms="profile"]').click(); await wait(p, 1000);

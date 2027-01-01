@@ -366,7 +366,7 @@ try {
   }
   let placeMax = 1;
   function showPlaces(slot, after) {
-    const p = places[slot], node = nodes[slot];
+    const p = places[slot] || places.overview, node = nodes[slot]; // בעמוד "כל הנתונים" מוצגת אותה מפה של עמוד הפתיחה
     if (after) after.after(p.el); else node.prepend(p.el);
     placeMax = Math.max(1, ...geo().features.map((f) => f.properties.v));
     if (D.transects) p.el.querySelector('.pm-tools').innerHTML = [['group', 'הדבורה השולטת'], ['sum', 'כמות נחיתות'], ['kinds', 'מגוון צמחים']].map(([k, l]) => `<button type="button" class="chip${mapBy === k ? ' is-on' : ''}" data-mapby="${k}" aria-pressed="${mapBy === k}">${t(l)}</button>`).join('');
@@ -404,7 +404,7 @@ try {
     else if (state.view === 'weather') weather();
     else drawMap();
     if (state.view === 'overview') showPlaces('overview', nodes.overview.querySelector('.db-kpis'));
-    if (state.view === 'links') showPlaces('links');
+    if (state.view === 'links' || state.view === 'data') showPlaces(state.view);
     const p = new URLSearchParams();
     p.set('view', state.view);
     if (state.measure !== cfg.measures[0]) p.set('measure', state.measure);

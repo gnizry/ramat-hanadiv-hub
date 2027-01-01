@@ -79,6 +79,21 @@ export function buildNet(lines, things, station) {
   // האם מתקן מקבל מים: אחד הקטעים שנוגעים בו רטוב. undefined = לא מחובר לקו במיפוי
   const isWet = (id, got) => { const n = where.get(id); return n === undefined ? undefined : nodes[n].edges.some((e) => got.has(e)); };
   const edgeAt = (p, max) => { let best = null; edges.forEach((e, i) => { const x = project(p, nodes[e.a].at, nodes[e.b].at); if (x.d <= max && (!best || x.d < best.d)) best = { edge: i, at: x.at, d: x.d }; }); return best; };
+  // הרשת כעץ מהתחנה והלאה, רק עם מה שחשוב: מגופים, ראשים והסתעפויות. edges: הקטעים שבין צומת לקודם שלו
+  function tree() {
+    const at = new Map(); where.forEach((n, id) => at.set(n, [...(at.get(n) || []), id]));
+    const seen = new Set(roots);
+    const grow = (n, path) => {
+      for (;;) {
+        const next = nodes[n].edges.filter((e) => edges[e].branch !== 'well').map((e) => [e, edges[e].a === n ? edges[e].b : edges[e].a]).filter(([, o]) => !seen.has(o));
+        next.forEach(([, o]) => seen.add(o));
+        const ids = at.get(n) || [];
+        if (next.length === 1 && !ids.length) { path.push(next[0][0]); n = next[0][1]; continue; }
+        return { node: n, ids, edges: path, kids: next.map(([e, o]) => grow(o, [e])).filter((k) => k.ids.length || k.kids.length) };
+      }
+    };
+    return [...roots].flatMap((r) => nodes[r].edges.filter((e) => edges[e].branch !== 'well').map((e) => { const o = edges[e].a === r ? edges[e].b : edges[e].a; if (seen.has(o)) return null; seen.add(o); return { branch: edges[e].branch, ...grow(o, [e]) }; })).filter((x) => x && (x.ids.length || x.kids.length));
+  }
   const shape = (i) => [nodes[edges[i].a].at, nodes[edges[i].b].at];
-  return { nodes, edges, where, section, wet, isWet, edgeAt, shape, roots };
+  return { nodes, edges, where, section, wet, isWet, edgeAt, shape, tree, roots };
 }

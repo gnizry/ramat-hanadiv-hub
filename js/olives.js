@@ -241,7 +241,7 @@ try {
   // איפה העצים בפארק, צבועים לפי המקור. לחיצה על עץ מסננת לפי מקורו
   const where = placeMap((o) => { state.origin = state.origin === o ? '' : o; sync(); draw(); });
   function showPlaces() {
-    nodes.overview.querySelector('.db-kpis')?.after(where.el);
+    if (state.view === 'data') nodes.data.prepend(where.el); else nodes.overview.querySelector('.db-kpis')?.after(where.el);
     where.update({ title: t('איפה העצים בפארק'), note: t('כל נקודה היא עץ, בצבע לפי המקום שממנו הגיע. לחיצה מסננת לפי המקור, ולחיצה נוספת מבטלת.'),
       points: trees().filter((x) => x.xy).map((x) => ({ at: x.xy, color: color(x.o), r: 4, pick: x.o || '', text: [name(x.o), x.r].filter(Boolean).join(' · ') })),
       key: ranked.slice(0, COLORS.length).map((o) => ({ label: name(o), color: color(o) })) });
@@ -257,7 +257,7 @@ try {
     else if (state.view === 'gallery') nodes.gallery.innerHTML = gallery();
     else if (state.view === 'mothers') { if (!nodes.mothers.querySelector('[data-site-card]').innerHTML) drawSiteCard(); drawSites('sites', nodes.mothers.querySelector('[data-sites]'), openSite); markLinks(); }
     else if (state.view === 'park') drawPark();
-    else if (state.view === 'data') table();
+    else if (state.view === 'data') { table(); showPlaces(); }
     else nodes.quality.innerHTML = quality();
     history.replaceState(null, '', `${location.pathname}${location.search}#view=${state.view}`);
   }

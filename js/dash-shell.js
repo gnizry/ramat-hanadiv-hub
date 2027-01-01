@@ -61,6 +61,7 @@ export function shell(host, pages, { bar = null, about = true, onNav }) {
   if (bar) {
     const place = () => wrap.style.setProperty('--dsh-nav-h', `${getComputedStyle(pick).display === 'none' ? 0 : box.offsetHeight}px`);
     new ResizeObserver(place).observe(wrap);
+    new ResizeObserver(() => wrap.style.setProperty('--dsh-bar-h', `${bar.offsetHeight}px`)).observe(bar); // גובה המפות מחושב לפי המקום שנשאר
     addEventListener('scroll', () => bar.classList.toggle('is-stuck', scrollY > 0 && bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1), { passive: true });
   }
   // בטלפון התפריט מקופל לכפתור אחד שמראה באיזה עמוד נמצאים

@@ -107,7 +107,7 @@ try {
   // שמות העמודים והסדר שלהם: js/app-pages.js
   const show = shell(db, appMenu('herb', 'home', {
     overview: [oMain], composition: [oComp], treatment: [oTreat], trends: [oTrend], habitats: [oHab],
-    explore: [kpiNote, exploreKpis, main], charts: [grid, more], quality: [oQual, source],
+    explore: [main, kpiNote, exploreKpis], charts: [grid, more], quality: [oQual, source],
   }), { bar: scope, about: false, onNav: (id) => { state.view = id; draw(); scrollTo({ top: 0 }); } });
   $('[data-over]').remove(); $('[data-explore]').remove();
 

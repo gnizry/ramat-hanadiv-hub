@@ -166,6 +166,10 @@ export const GUIDES = {
     { q: L('עומדים לסגור ראש מערכת. מה יישאר בלי מים?', 'A head is about to be shut. What will be left dry?', 'سيُغلق رأس نظام. ماذا سيبقى بلا ماء؟'), s: [
       L('בוחרים את הראש ורואים את כל השטחים, הסוגים והמגופים שלו.', 'Choose the head to see all its areas, types and valves.', 'نختار الرأس ونرى كل مساحاته وأنواعها ومحابسه.'),
       L('שטח שמסומן "שני ראשים" מקבל מים גם ממקור נוסף.', 'An area marked "two heads" also gets water from another source.', 'المساحة المعلّمة "رأسان" تحصل على ماء من مصدر إضافي أيضًا.')] },
+    { q: L('מי משקה את המדשאות, או מקום מסוים?', 'What irrigates the lawns, or a certain place?', 'من يروي المروج أو مكانًا معينًا؟'), s: [
+      L('עוברים ללשונית "שטחים" ובוחרים סוג, למשל "מדשאות", או כותבים שם של מקום או צמח.', 'Go to the "Areas" tab and choose a type, such as "Lawns", or type the name of a place or plant.', 'ننتقل إلى تبويب "مساحات" ونختار نوعًا مثل "مروج" أو نكتب اسم مكان أو نبات.'),
+      L('רואים אילו ראשים משקים אותם, מהגדול לקטן. פותחים ראש כדי לראות את המגופים.', 'See which heads irrigate them, largest first. Open a head to see its valves.', 'نرى أي رؤوس ترويها من الأكبر إلى الأصغر. نفتح رأسًا لنرى محابسه.'),
+      L('לוחצים על "תרשים" מעל המפה כדי לראות את הקשרים במבט אחד.', 'Click "Chart" above the map to see the connections at a glance.', 'نضغط على "رسم" فوق الخريطة لنرى العلاقات بنظرة واحدة.')] },
     { q: L('התפוצץ קו. מה סוגרים ומה נפגע?', 'A pipe burst. What do I close and what is affected?', 'انفجر خط. ماذا نغلق وماذا يتضرر؟'), s: [
       L('עוברים ללשונית "תקלה" ולוחצים על הקו הכחול במקום הפיצוץ.', 'Go to the "Fault" tab and click the blue line where it burst.', 'ننتقل إلى تبويب "عطل" ونضغط على الخط الأزرق في مكان الانفجار.'),
       L('בשלב 1 מופיעים המגופים הראשיים שמבודדים את המקום. "במפה" מראה איפה כל אחד.', 'Step 1 lists the main valves that isolate the spot. "On the map" shows where each one is.', 'في الخطوة 1 تظهر المحابس الرئيسية التي تعزل المكان. "على الخريطة" يبيّن موقع كل منها.'),
